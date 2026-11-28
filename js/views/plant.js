@@ -456,7 +456,7 @@
     const t = svg('text', { x, y: y - r - 4, class: 'pid-machine-tag', 'text-anchor': 'middle' });
     t.textContent = m.tag;
     const title = svg('title');
-    title.textContent = `${m.tag}: ${m.service}, ${UI.num(m.fromBar)} → ${UI.num(m.toBar)} bar, ${UI.num(m.designKgPerH)} kg/h design · ${m.priced ? `priced: ${UI.usd(m.priced.usd)} installed, ${UI.num(m.priced.fromBar)} → ${UI.num(m.priced.toBar)} bar (the recipe assumes ${UI.num(m.priced.toBar)} bar H₂)` : `cost and power are in ${m.host}'s package`}`;
+    title.textContent = `${m.tag}: ${m.service}, ${UI.num(m.fromBar)} → ${UI.num(m.toBar)} bar, ${UI.num(m.designKgPerH)} kg/h design · ${m.priced ? `priced: ${UI.usd(m.priced.usd)} installed, ${UI.num(m.priced.fromBar)} → ${UI.num(m.priced.toBar)} bar: ${m.host} needs H₂ at ${UI.num(m.priced.toBar)} bar and gets it at ${UI.num(m.priced.fromBar)}` : `cost and power are in ${m.host}'s package`}`;
     g.append(t, title);
     return g;
   }
@@ -827,10 +827,11 @@
         const under = x => others.some(o => Math.abs(o - x) < 15);
         if (valved.length === 2) {
           const [a, b] = valved;
-          const as = [[a.inlet.x2 - 16, b.inlet.x2 - 38], [a.inlet.x2 - 38, b.inlet.x2 - 16]];
+          // Only assignments that keep each valve on its own line's last horizontal run.
+          const fits = (v, x) => x - v.inlet.x1 > 14;
+          const as = [[a.inlet.x2 - 16, b.inlet.x2 - 38], [a.inlet.x2 - 38, b.inlet.x2 - 16]].filter(([xa, xb]) => fits(a, xa) && fits(b, xb));
           const best = as.sort((p, q) => (under(p[0]) + under(p[1])) - (under(q[0]) + under(q[1])))[0];
-          a.vx = best[0];
-          b.vx = best[1];
+          if (best) [a.vx, b.vx] = best;
         }
         insts.forEach((inst, i) => {
           const bx = bubbleX(i);
@@ -944,6 +945,73 @@
     return g;
   }
 
+  // ------------------------------------------------------------------ drawing check
+  // Run on each drawing as it is made (it needs the laid-out SVG): what a checker would mark up on a
+  // P&ID. Returns the problems found; the view reports them as console errors with the drawing's id.
+  //   - every process line starts and ends on a drawn outline (unit, connector, tank, valve), not near it;
+  //   - every instrument signal ends on its vessel's outline; a controller's valve branches end on valve actuators;
+  //   - every valve and machine sits on a process line;
+  //   - no stream number sits on a package boundary; each package label fits the gap cut for it.
+  function lintPid(svg) {
+    const problems = [];
+    const pts = d => d.replace(/[MLC]/g, ' ').trim().split(/\s+/).map(s => s.split(',').map(Number)).filter(p => p.length === 2);
+    const shapes = sel => [...svg.querySelectorAll(sel)].map(e => ({ e, b: e.getBBox() }));
+    const outlines = shapes('.pid-shape, .pid-conn, .pid-valve-body, .pid-valve-act');
+    const actuators = shapes('.pid-valve-act');
+    const pt = svg.createSVGPoint();
+    // On a drawn stroke (±1.5 px): test only the shapes whose box is that close.
+    const onStroke = (list, x, y) => list.some(({ e, b }) => {
+      if (x < b.x - 2 || x > b.x + b.width + 2 || y < b.y - 2 || y > b.y + b.height + 2) return false;
+      for (let dx = -1.5; dx <= 1.5; dx += 0.5) for (let dy = -1.5; dy <= 1.5; dy += 0.5) {
+        pt.x = x + dx; pt.y = y + dy;
+        if (e.isPointInStroke(pt)) return true;
+      }
+      return false;
+    });
+    const at = ([x, y]) => `(${Math.round(x)}, ${Math.round(y)})`;
+    for (const p of svg.querySelectorAll('.pid-line')) {
+      const P = pts(p.getAttribute('d'));
+      if (!onStroke(outlines, ...P[0])) problems.push(`stream ${p.dataset.stream} starts off any outline at ${at(P[0])}`);
+      if (!onStroke(outlines, ...P[P.length - 1])) problems.push(`stream ${p.dataset.stream} ends off any outline at ${at(P[P.length - 1])}`);
+    }
+    for (const s of svg.querySelectorAll('.pid-signal')) {
+      if (s.tagName === 'line') {
+        const end = [+s.getAttribute('x2'), +s.getAttribute('y2')];
+        if (!onStroke(outlines, ...end)) problems.push(`instrument signal ends off its vessel at ${at(end)}`);
+        continue;
+      }
+      // A controller's path: a trunk down from its bubble, then one branch per valve.
+      const [, ...branches] = s.getAttribute('d').split('M').filter(Boolean).map(part => pts('M' + part));
+      if (!branches.length) problems.push('controller signal reaches no valve');
+      for (const B of branches) if (!onStroke(actuators, ...B[B.length - 1])) problems.push(`controller signal ends off a valve actuator at ${at(B[B.length - 1])}`);
+    }
+    // Every valve and machine sits on a process line (its centre on the line’s stroke).
+    const lines = [...svg.querySelectorAll('.pid-line')];
+    for (const v of svg.querySelectorAll('.pid-valve-body')) {
+      const b = v.getBBox();
+      const c = [b.x + b.width / 2, b.y + b.height / 2];
+      if (!lines.some(l => { pt.x = c[0]; pt.y = c[1]; return l.isPointInStroke(pt); })) problems.push(`valve or machine at ${at(c)} is off its line`);
+    }
+    const bounds = shapes('.pid-bound').map(s => s.b);
+    for (const t of svg.querySelectorAll('.pid-stream-tag')) {
+      const b = t.getBBox();
+      const cx = b.x + b.width / 2;
+      const cy = b.y + b.height / 2;
+      for (const r of bounds) {
+        const onV = [r.x, r.x + r.width].some(x => Math.abs(cx - x) < b.width / 2 + 2) && cy > r.y - 2 && cy < r.y + r.height + 2;
+        const onH = [r.y, r.y + r.height].some(y => Math.abs(cy - y) < b.height / 2 + 2) && cx > r.x - 2 && cx < r.x + r.width + 2;
+        if (onV || onH) problems.push(`stream number ${t.dataset.stream} sits on a package boundary`);
+      }
+    }
+    const gaps = shapes('.pid-bound-gap').map(s => s.b);
+    [...svg.querySelectorAll('.pid-bound-label')].forEach((t, i) => {
+      const b = t.getBBox();
+      const g = gaps[i];
+      if (!g || b.x < g.x - 0.5 || b.x + b.width > g.x + g.width + 0.5) problems.push(`label "${t.textContent}" runs into its boundary line`);
+    });
+    return problems;
+  }
+
   // SVG with computed styles inlined, so the download looks like the page (current theme).
   function exportSvg(node) {
     const clone = node.cloneNode(true);
@@ -971,9 +1039,9 @@
       const host = hosts.get(m.host);
       return {
         tag: m.tag, service: m.service, machine: m, host,
-        // Priced: the recipe unit assumes H₂ at the basis pressure, so the step up to it is added cost.
+        // Priced: the recipe unit needs H₂ above the supply pressure, so the step up to it is added cost.
         type: m.priced
-          ? `${m.kind === 'compressor' ? 'Compressor' : 'Pump'}, priced: ${m.host} assumes H₂ at ${UI.num(m.priced.toBar)} bar`
+          ? `${m.kind === 'compressor' ? 'Compressor' : 'Pump'}, priced: ${m.host} needs H₂ at ${UI.num(m.priced.toBar)} bar`
           : `${m.kind === 'compressor' ? 'Compressor' : 'Pump'}, inside ${m.host}’s package`,
         mode: host?.mode, storeKind: host?.storeKind, minTurndown: host?.minTurndown,
         conditions: { T: `stream ${m.stream}`, P: `${UI.num(m.fromBar)} → ${UI.num(m.toBar)} bar` },
@@ -1432,7 +1500,12 @@
       );
       for (const k of kpis.querySelectorAll('.kpi')) k.classList.add('sim-result');
 
-      pidHost.replaceChildren(drawPid(UI, Store, pathway, pkg));
+      const pid = drawPid(UI, Store, pathway, pkg);
+      pidHost.replaceChildren(pid);
+      // Checked as it is drawn: a defect is reported against this drawing, where it was made.
+      const problems = lintPid(pid);
+      pid.dataset.checkProblems = String(problems.length);
+      if (problems.length) console.error(`P&ID check, ${pathway.id} at ${siteId}: ${problems.length} problem(s)\n  ${problems.join('\n  ')}`);
       equipHost.replaceChildren(equipmentTable(UI, pkg, pathway.id));
       utilHost.replaceChildren(utilitiesTable(UI, pkg, pathway.id));
       streamHost.replaceChildren(streamTable(UI, pkg, pathway.id));
@@ -1477,5 +1550,6 @@
     // The first year needs no run; the run (in a worker) fills in later years' costs.
     needsSimulation: true,
     mount,
+    lint: lintPid,
   };
 })();

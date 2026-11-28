@@ -37,10 +37,12 @@ test('an atmospheric electrolyzer feeding a recipe consumer pays for 1.05 → 30
   const c = ev.compression;
   assert.ok(c, 'priced');
   assert.deepEqual(c.consumers.map(x => x.consumer), ['ft-liquids']);
-  // Multistage intercooled compression on an isothermal basis at 40 °C, 70% efficient.
-  const expected = 8.314 * 313.15 / 2.016 * Math.log(30 / 1.05) / 0.7 / 3600;
+  // Multistage intercooled compression on an isothermal basis at 40 °C, 70% efficient, to the FT loop's
+  // lowest operating pressure (20 bar; below the recipes' 30 bar basis).
+  assert.equal(c.consumers[0].toBar, 20);
+  const expected = 8.314 * 313.15 / 2.016 * Math.log(20 / 1.05) / 0.7 / 3600;
   assert.ok(Math.abs(c.kWhPerKgH2 - expected) < 1e-12, `${c.kWhPerKgH2} kWh/kg H₂`);
-  assert.ok(c.kWhPerKgH2 > 1.5 && c.kWhPerKgH2 < 2, 'about 1.7 kWh/kg H₂');
+  assert.ok(c.kWhPerKgH2 > 1.3 && c.kWhPerKgH2 < 1.7, 'about 1.5 kWh/kg H₂');
   const kgH2PerKg = sum(c.consumers, x => x.kgH2PerKg);
   assert.ok(rel(c.energyKWhPerYear, c.kWhPerKgH2 * kgH2PerKg * ev.annualKg) < 1e-12);
   assert.ok(rel(c.usd, sum(Object.entries(ev.unitCapexUsd).filter(([k]) => k.startsWith('compression:')), ([, v]) => v)) < 1e-12);
@@ -60,9 +62,37 @@ test('an atmospheric electrolyzer feeding a recipe consumer pays for 1.05 → 30
   }
 });
 
+test('each consumer is compressed only to the pressure it runs at, capped at the basis', () => {
+  const config = { designs: { units: { ...leanElec } } };
+  // Ammonia and methanol loops run above 30 bar: compressed to the basis, their recipes cover the rest.
+  for (const id of ['green-ammonia', 'green-mto']) {
+    const c = at(config, id, input.pathways.find(p => p.id === id).refSiteId || 'chile-mejillones').compression;
+    assert.ok(c.consumers.every(x => x.toBar === 30), id);
+  }
+  // A recipe shaft furnace and a Sabatier reactor run from ~1 bar: nothing to price, nothing drawn.
+  for (const id of ['green-h2-dri', 'sabatier']) {
+    const site = input.pathways.find(p => p.id === id).refSiteId || 'chile-mejillones';
+    assert.equal(at(config, id, site).compression, null, id);
+    const { pkg } = PlantDesign.forPlant(Company, { ...input, config }, id, site, size(id));
+    assert.ok(!pkg.machines.some(m => m.priced) && !pkg.tea.capexItems.some(i => i.compressionFor), id);
+  }
+});
+
+test('compression electricity is priced at the plant’s own $/kWh, as seasonal electricity is', () => {
+  // A hot site with seasonal pricing on: the compression price per kWh matches the seasonal one.
+  const config = { designs: { units: { ...leanElec } } };
+  for (const site of ['chile-mejillones', ...input.sites.map(s => s.id)]) {
+    const ev = at(config, 'green-ft', site);
+    if (!(ev.seasonal?.energyKWhPerYear > 0) || !ev.compression) continue;
+    assert.ok(rel(ev.compression.energyUsdPerYear / ev.compression.energyKWhPerYear, ev.seasonal.energyUsdPerYear / ev.seasonal.energyKWhPerYear) < 1e-12, site);
+    return;
+  }
+  assert.fail('no site with both seasonal and compression electricity');
+});
+
 test('consumers with engineered designs price their own compression: not counted twice', () => {
   const both = { designs: { units: { ...leanElec, ...consumersLean } } };
-  for (const id of ['green-ammonia', 'green-mto', 'green-h2-dri']) {
+  for (const id of ['green-ammonia', 'green-mto']) {
     const onlyElec = at({ designs: { units: { ...leanElec } } }, id, input.pathways.find(p => p.id === id).refSiteId || 'chile-mejillones');
     assert.ok(onlyElec.compression, `${id}: priced when its consumer is a recipe unit`);
     assert.equal(at(both, id, input.pathways.find(p => p.id === id).refSiteId || 'chile-mejillones').compression, null, `${id}: its design compresses`);

@@ -239,7 +239,8 @@
       // H₂ compression the simulator priced (config.compression): tagged once its machine is known.
       if (id.startsWith('compression:')) {
         const consumer = id.slice(12);
-        capexItems.push({ group: 'equipment', tag: '', compressionFor: consumer, label: `H₂ compressor to ${byId.get(consumer)?.label || consumer}, ${Number(ev.compression?.supplyBar?.toPrecision(3))} → ${Number(ev.compression?.basisBar?.toPrecision(3))} bar`, usd });
+        const toBar = ev.compression?.consumers.find(c => c.consumer === consumer)?.toBar;
+        capexItems.push({ group: 'equipment', tag: '', compressionFor: consumer, label: `H₂ compressor to ${byId.get(consumer)?.label || consumer}, ${Number(ev.compression?.supplyBar?.toPrecision(3))} → ${Number(toBar?.toPrecision(3))} bar`, usd });
       }
     }
     for (const e of equipment) capexItems.push({ group: 'equipment', tag: e.tag, label: e.service, usd: e.capexUsd });
@@ -390,7 +391,7 @@
       const host = tagOf.get(toN.id);
       const need = pressureRange(t.P)?.lo ?? 1;
       const kind = st.phase === 'gas' ? 'compressor' : st.phase === 'liquid' ? 'pump' : null;
-      if (kind && need > 2 && need > 1.3 * st.P_bar && need - st.P_bar > 2) {
+      if (kind && needsMachine(st.P_bar, need)) {
         const tag = nextTag(host, kind === 'compressor' ? 'K' : 'P');
         machines.push({
           tag, kind, host, stream: st.no,
@@ -401,7 +402,7 @@
         // Priced by the simulator when a recipe consumer takes H₂ below the recipes' basis pressure.
         const priced = ev.unitCapexUsd?.['compression:' + toN.id];
         if (priced > 0 && st.composition[0]?.[0] === 'H2') {
-          machines[machines.length - 1].priced = { usd: priced, fromBar: ev.compression.supplyBar, toBar: ev.compression.basisBar };
+          machines[machines.length - 1].priced = { usd: priced, fromBar: ev.compression.supplyBar, toBar: ev.compression.consumers.find(c => c.consumer === toN.id)?.toBar };
           for (const item of capexItems) if (item.compressionFor === toN.id) item.tag = tag;
         }
       }
@@ -734,6 +735,10 @@
   const fmtT = c => `${Math.round(c)} °C`.replace('-', '−');
 
   // '150–250 bar' → { lo: 150, hi: 250 }; 'atmospheric' (or no number) → 1 bar.
+  // A pressure step big enough for its own pump or compressor (smaller ones are fan / blower duty in the unit).
+  function needsMachine(fromBar, toBar) {
+    return toBar > 2 && toBar > 1.3 * fromBar && toBar - fromBar > 2;
+  }
   function pressureRange(text) {
     if (!text) return null;
     const nums = String(text).replace(/,/g, '').match(/\d+(\.\d+)?/g);
@@ -982,5 +987,5 @@
     return { ev, pkg };
   }
 
-  return { forPlant, seasonalNeeds, mediumOf, coolingStatus, PRICED_COOLING, sourceNodeFor, pressureRange, temperatureOf, sizeLine, UNIT_TYPES, typeOf, fluidCode, annuityFactor, irr, npvAt, designPackage, evaluateParts, sensitivity, LEVERS };
+  return { forPlant, seasonalNeeds, mediumOf, coolingStatus, PRICED_COOLING, sourceNodeFor, pressureRange, needsMachine, temperatureOf, sizeLine, UNIT_TYPES, typeOf, fluidCode, annuityFactor, irr, npvAt, designPackage, evaluateParts, sensitivity, LEVERS };
 });

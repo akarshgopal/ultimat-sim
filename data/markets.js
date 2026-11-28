@@ -57,6 +57,8 @@ const CHEMANALYST_CAUSTIC = 'https://www.chemanalyst.com/industry-report/caustic
 const INDEXBOX_CAUSTIC = 'https://www.indexbox.io/blog/caustic-soda-world-market-overview-2024-5/';
 const RSC_OXYGEN = 'https://edu.rsc.org/download?ac=11070';
 const TSE_ASU = 'https://thundersaidenergy.com/2023/05/31/industrial-gases-air-separation-units/';
+const RM_NAPHTHA = 'https://www.researchandmarkets.com/reports/5743498/global-naphtha-market-analysis-plant-capacity';
+const CME_NAPHTHA = 'https://www.cmegroup.com/markets/energy/refined-products/japan-cf-naphtha-platts-swap.html';
 const BNN_DIESEL = 'https://bnnbloomberg.ca/investing/2024/11/05/diesel-set-for-growing-glut-as-demand-falters';
 const IEA_GER_2026_OIL = 'https://www.iea.org/reports/global-energy-review-2026/oil';
 const BERNREUTER_POLYSI_2025 = 'https://www.bernreuter.com/newsroom/press-releases/polysilicon-industry-is-risking-new-shortage/';
@@ -319,6 +321,25 @@ const MARKETS = {
       { label: 'IEA Global Energy Review 2026 — oil: gasoline and diesel demand virtually unchanged in 2025', url: IEA_GER_2026_OIL },
     ],
     note: '28 Mb/d × 0.159 m³/bbl × 0.835 t/m³ × 365 ≈ 1.36 Gt; secondary-press figure, hence screening. Flat-to-declining demand (road peak).',
+  },
+  naphtha: {
+    name: 'Naphtha',
+    basis: 'naphtha (light + heavy, steam-cracker and reformer feed)',
+    worldDemandTPerYear: 180e6 * 1.0412 ** 3, // ≈ 203 Mt in 2024
+    demandYear: 2024,
+    growthPerYear: 0.04,
+    priceUsdPerKg: 0.65,
+    priceBandUsdPerKg: [0.5, 0.95],
+    priceElasticity: 0.3,
+    quality: 'screening',
+    // Only a co-product here (Fischer–Tropsch naphtha beside the diesel): no recipe makes it as its product,
+    // so it is not a scoreboard row; its demand caps how much co-product credit a diesel plant can claim.
+    coproductOnly: true,
+    sources: [
+      { label: 'Research and Markets — global naphtha market ~180 Mt in 2021, ~4.1%/yr to 2035 (secondary)', url: RM_NAPHTHA },
+      { label: 'CME Japan C&F Naphtha (Platts) swap — price family; screening $0.65/kg 2024 mid', url: CME_NAPHTHA },
+    ],
+    note: '180 Mt (2021) × 1.041³ ≈ 203 Mt in 2024; trade-press figure, hence screening. Price band spans 2024 lows (~$520/t China Q1) to 2026 highs (~$950/t CFR Japan).',
   },
   urea: {
     name: 'Urea',

@@ -430,8 +430,9 @@
     const units = cfg.designs?.units;
     const fs = pathway?.flowsheet;
     if (!units || !fs?.nodes?.length) return pathway;
-    const wanted = fs.nodes.filter(n => n.kind === 'converter' && units[n.unit]?.inputFactors
-      && Object.values(units[n.unit].inputFactors).some(f => Number(f) > 0 && Math.abs(Number(f) - 1) > 1e-12));
+    const moves = d => Object.values(d?.inputFactors || {}).some(f => Number(f) > 0 && Math.abs(Number(f) - 1) > 1e-12)
+      || (d?.coproductOutputs || []).some(c => Number(c.kgPerKg) > 0);
+    const wanted = fs.nodes.filter(n => n.kind === 'converter' && moves(units[n.unit]));
     if (!wanted.length) return pathway;
     let byUnits = designedPathwayCache.get(pathway);
     if (!byUnits) designedPathwayCache.set(pathway, byUnits = new WeakMap());
@@ -503,21 +504,45 @@
       }
     };
     for (const n of wanted) {
-      const factors = units[n.unit].inputFactors;
-      let purge = [];
+      const d = units[n.unit];
+      const factors = d.inputFactors || {};
+      const extraIn = []; // [substance, kg per kg]
       for (const e of edges.filter(x => x.to === n.id && x.kind === 'material')) {
         const main = (e.substances || []).slice().sort((a, b) => b[1] - a[1])[0];
         const f = Number(factors[main?.[0]]);
         if (!(f > 0) || Math.abs(f - 1) < 1e-12) continue;
         const delta = mass(e) * (f - 1);
         supply(e, delta);
-        purge.push([main[0], delta]);
+        extraIn.push([main[0], delta]);
       }
-      purge = purge.filter(([, kg]) => kg > 0);
-      if (!purge.length) continue;
+      // Outputs that grow with the unit (outputFactors, by dominant substance), and co-products it adds
+      // (coproductOutputs: a sold stream, e.g. FT naphtha beside the diesel).
+      let extraOut = 0;
+      for (const e of edges.filter(x => x.from === n.id && x.kind === 'material')) {
+        const main = (e.substances || []).slice().sort((a, b) => b[1] - a[1])[0];
+        const f = Number(d.outputFactors?.[main?.[0]]);
+        if (!(f > 0) || Math.abs(f - 1) < 1e-12) continue;
+        extraOut += mass(e) * (f - 1);
+        scaleEdge(e, f);
+      }
+      for (const c of d.coproductOutputs || []) {
+        const kg = Number(c.kgPerKg);
+        if (!(kg > 0)) continue;
+        const id = `${n.id}-${c.id}`;
+        nodes.push({ id, unit: 'material-sink', kind: 'sink', label: c.label || c.id, disposition: 'coproduct' });
+        edges.push({ from: n.id, to: id, kind: 'material', kgPerKg: kg, substances: [[c.substance || c.id, kg]], phase: c.phase || 'liquid', T_C: 40, P_bar: 1 });
+        coproducts.push({ id: c.id, product: c.product || null, kgPerKg: kg, usdPerKg: Number(c.usdPerKg) || 0 });
+        extraOut += kg;
+      }
+      // What the extra input does not leave as product, water or co-product goes to flare, in the
+      // proportions it came in.
+      const inKg = extraIn.reduce((t, [, kg]) => t + kg, 0);
+      const purgeKg = inKg - extraOut;
+      if (!(purgeKg > 1e-12) || !(inKg > 0)) continue;
+      const purge = extraIn.filter(([, kg]) => kg > 0).map(([sub, kg]) => [sub, kg * purgeKg / inKg]);
       const id = `${n.id}-purge`;
       nodes.push({ id, unit: 'material-sink', kind: 'sink', label: `${n.label || n.unit} purge to flare`, disposition: 'waste' });
-      edges.push({ from: n.id, to: id, kind: 'material', kgPerKg: purge.reduce((t, [, kg]) => t + kg, 0), substances: purge, phase: 'gas', T_C: 40, P_bar: 1.05 });
+      edges.push({ from: n.id, to: id, kind: 'material', kgPerKg: purgeKg, substances: purge, phase: 'gas', T_C: 40, P_bar: 1.05 });
     }
     const out = {
       ...pathway,
@@ -1956,7 +1981,8 @@
     const pathwayById = new Map(pathways.map(p => [p.id, p]));
     const rows = [];
     for (const [key, market] of Object.entries(markets)) {
-      if (groupOf(key) !== key || !(market.worldDemandTPerYear > 0)) continue;
+      // A co-product-only market (naphtha beside FT diesel) caps credit (worldScale) but is not a row.
+      if (groupOf(key) !== key || !(market.worldDemandTPerYear > 0) || market.coproductOnly) continue;
       const options = ranked.filter(r => groupOf(r.product) === key && r.priceUsdPerKg > 0).map(worldScale);
       const best = options.reduce((a, r) => (!a || r.lcopUsdPerKg / r.priceUsdPerKg < a.lcopUsdPerKg / a.priceUsdPerKg ? r : a), null);
       const row = {

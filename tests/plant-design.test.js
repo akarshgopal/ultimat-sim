@@ -297,3 +297,85 @@ test('plant view: P&ID, tables and TEA; site and size selectors; link from pathw
   assert.equal(await pageOverflow(page), 0);
   assert.deepEqual(errors, []);
 }));
+
+// Every drawing: lines and signals end on what they connect to, not in the air next to it.
+test('P&ID connections: every line and signal ends on a drawn outline; numbers off boundaries', { ...VIEW_TEST, timeout: 240000 }, () => withApp(async ({ page, base, errors }) => {
+  await page.goto(`${base}#/abundance`);
+  const ids = await page.evaluate(() => Store.PATHWAYS.map(p => p.id));
+  const problems = [];
+  for (const id of ids) {
+    await page.goto(`${base}#/plant/${id}`);
+    await page.waitForSelector('.v-plant svg.pid');
+    const r = await page.evaluate(() => {
+      const svg = document.querySelector('.v-plant svg.pid');
+      const geo = [...svg.querySelectorAll('.pid-shape, .pid-conn, .pid-valve-body, .pid-valve-act')];
+      // On a drawn outline's stroke (±1.5 px), not merely inside a bounding box.
+      const onStroke = (x, y) => {
+        for (const e of geo) for (let dx = -1.5; dx <= 1.5; dx += 0.5) for (let dy = -1.5; dy <= 1.5; dy += 0.5) {
+          const pt = svg.createSVGPoint(); pt.x = x + dx; pt.y = y + dy;
+          if (e.isPointInStroke(pt)) return true;
+        }
+        return false;
+      };
+      const pts = d => d.replace(/[MLC]/g, ' ').trim().split(/\s+/).map(s => s.split(',').map(Number)).filter(p => p.length === 2);
+      const out = [];
+      for (const p of svg.querySelectorAll('.pid-line')) {
+        const P = pts(p.getAttribute('d'));
+        if (!onStroke(...P[0])) out.push(`stream ${p.dataset.stream} starts in the air`);
+        if (!onStroke(...P[P.length - 1])) out.push(`stream ${p.dataset.stream} ends in the air`);
+      }
+      for (const s of svg.querySelectorAll('.pid-signal')) {
+        if (s.tagName === 'line') { if (!onStroke(+s.getAttribute('x2'), +s.getAttribute('y2'))) out.push('signal line ends in the air'); continue; }
+        // Paths: every sub-path (M … L …) ends on something.
+        for (const part of s.getAttribute('d').split('M').filter(Boolean)) {
+          const P = pts('M' + part);
+          const end = P[P.length - 1];
+          const isJunction = [...svg.querySelectorAll('.pid-junction')].some(j => Math.hypot(+j.getAttribute('cx') - end[0], +j.getAttribute('cy') - end[1]) < 2);
+          const isTrunk = P.length === 2 && Math.abs(P[0][0] - P[1][0]) < 0.5 && part === s.getAttribute('d').split('M').filter(Boolean)[0];
+          if (!isTrunk && !isJunction && !onStroke(...end)) out.push('valve signal ends in the air');
+        }
+      }
+      const bounds = [...svg.querySelectorAll('.pid-bound')].map(b => b.getBBox());
+      for (const t of svg.querySelectorAll('.pid-stream-tag')) {
+        const b = t.getBBox();
+        const cx = b.x + b.width / 2;
+        const cy = b.y + b.height / 2;
+        for (const r of bounds) {
+          const onV = [r.x, r.x + r.width].some(x => Math.abs(cx - x) < b.width / 2 + 2) && cy > r.y - 2 && cy < r.y + r.height + 2;
+          const onH = [r.y, r.y + r.height].some(y => Math.abs(cy - y) < b.height / 2 + 2) && cx > r.x - 2 && cx < r.x + r.width + 2;
+          if (onV || onH) out.push(`stream number ${t.dataset.stream} on a package boundary`);
+        }
+      }
+      const gaps = [...svg.querySelectorAll('.pid-bound-gap')].map(g => g.getBBox());
+      [...svg.querySelectorAll('.pid-bound-label')].forEach((t, i) => {
+        const b = t.getBBox();
+        if (!gaps[i] || b.x < gaps[i].x - 0.5 || b.x + b.width > gaps[i].x + gaps[i].width + 0.5) out.push(`label "${t.textContent}" runs into its boundary`);
+      });
+      return out;
+    });
+    for (const p of r) problems.push(`${id}: ${p}`);
+  }
+  assert.deepEqual(problems, []);
+  assert.deepEqual(errors, []);
+}));
+
+test('a flow or ratio controller connects to its valves, not to the vessel', VIEW_TEST, () => withApp(async ({ page, base, errors }) => {
+  await page.goto(`${base}#/plant/green-ammonia`);
+  await page.waitForSelector('.v-plant svg.pid');
+  const r = await page.evaluate(() => {
+    const svg = document.querySelector('.v-plant svg.pid');
+    const ffic = [...svg.querySelectorAll('.pid-inst')].find(g => g.querySelector('title').textContent.startsWith('FFIC-104'));
+    const c = ffic.querySelector('circle');
+    const cx = +c.getAttribute('cx');
+    const toVessel = [...svg.querySelectorAll('line.pid-signal')].filter(l => Math.abs(+l.getAttribute('x1') - cx) < 0.5).length;
+    const path = [...svg.querySelectorAll('path.pid-signal')].find(p => p.getAttribute('d').startsWith(`M${cx},`));
+    const ends = path ? path.getAttribute('d').split('M').filter(Boolean).slice(1).map(seg => seg.trim().split(/\s+/).at(-1).replace(/^[A-Z]/, '').split(',').map(Number)) : [];
+    const valveTops = [...svg.querySelectorAll('.pid-valve .pid-valve-act')].map(a => a.getBBox()).map(b => [b.x + b.width / 2, b.y]);
+    const reached = ends.filter(([x, y]) => valveTops.some(([vx, vy]) => Math.abs(vx - x) < 1 && Math.abs(vy - y) < 1.5)).length;
+    return { toVessel, branches: ends.length, reached };
+  });
+  assert.equal(r.toVessel, 0, 'no signal from FFIC-104 to the vessel');
+  assert.equal(r.branches, 2, 'it branches to two valves');
+  assert.equal(r.reached, 2, 'both branches end on a valve actuator');
+  assert.deepEqual(errors, []);
+}));

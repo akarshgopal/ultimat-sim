@@ -63,6 +63,70 @@
     return { nodes, edges };
   }
 
+  // ------------------------------------------------------------------ symbol outlines
+  // The outline each symbol actually draws (see symbol()), so lines, ports, signal lines and valves
+  // attach to the drawn shape, not to the box it sits in:
+  //   left(y) / right(y) — the outline's x on each side at height y; top(x) — its top at x;
+  //   band — the heights lines can attach at; xMin / xMax — its horizontal extent.
+  const INSET = { pump: 30, compressor: 30, electrolyzer: 16, column: 20, contactor: 12, membrane: 30, reactor: 24, kiln: 40, furnace: 24, package: 16, 'tank-gas': 16, tank: 16 };
+  function outline(kind, x, y, w, h) {
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const rectLike = (x0, x1, y0, y1) => ({ left: () => x0, right: () => x1, top: () => y0, band: [y0 + 4, y1 - 4], xMin: x0, xMax: x1 });
+    const capsule = (half, cap) => {
+      const side = yy => {
+        const d = yy < y + cap ? (y + cap - yy) / cap : yy > y + h - cap ? (yy - (y + h - cap)) / cap : 0;
+        return half * Math.sqrt(Math.max(0, 1 - Math.min(1, d) ** 2));
+      };
+      return {
+        left: yy => cx - side(yy), right: yy => cx + side(yy),
+        top: xx => y + cap - cap * Math.sqrt(Math.max(0, 1 - ((xx - cx) / half) ** 2)),
+        band: [y + cap + 2, y + h - cap - 2], xMin: cx - half, xMax: cx + half,
+      };
+    };
+    switch (kind) {
+      case 'pump': case 'compressor': {
+        const r = Math.min(w, h) / 2 - 4;
+        const chord = d => Math.sqrt(Math.max(0, r * r - d * d));
+        return { left: yy => cx - chord(yy - cy), right: yy => cx + chord(yy - cy), top: xx => cy - chord(xx - cx), band: [cy - r * 0.6, cy + r * 0.6], xMin: cx - r, xMax: cx + r };
+      }
+      case 'electrolyzer': return rectLike(x + 2, x + w - 2, y + 6, y + h - 6);
+      case 'contactor': return rectLike(x + 4, x + w - 4, y + 4, y + h - 4);
+      case 'membrane': return rectLike(x + 2, x + w - 2, y + 12, y + h - 12);
+      case 'column': return capsule(13, 8);
+      case 'reactor': return capsule(17, 10);
+      case 'kiln': {
+        // Slanted drum: top edge from (x+2, y+14) to (x+w−2, y+22); sides x+2 (y+14…y+h−18) and x+w−2 (y+22…y+h−10).
+        return { left: () => x + 2, right: () => x + w - 2, top: xx => y + 14 + 8 * (xx - x - 2) / (w - 4), band: [y + 26, y + h - 22], xMin: x + 2, xMax: x + w - 2 };
+      }
+      case 'furnace': {
+        // Arched roof: quadratic from (x+4, y+16) through control (cx, y−2) to (x+w−4, y+16).
+        const x0 = x + 4;
+        const x1 = x + w - 4;
+        return { left: () => x0, right: () => x1, top: xx => { const t = Math.min(1, Math.max(0, (xx - x0) / (x1 - x0))); return (1 - t) ** 2 * (y + 16) + 2 * t * (1 - t) * (y - 2) + t ** 2 * (y + 16); }, band: [y + 20, y + h - 8], xMin: x0, xMax: x1 };
+      }
+      case 'tank-gas': {
+        const hh = (h - 12) / 2;
+        const end = yy => 12 * Math.sqrt(Math.max(0, 1 - ((yy - cy) / hh) ** 2));
+        return { left: yy => x + 12 - end(yy), right: yy => x + w - 12 + end(yy), top: () => y + 6, band: [cy - hh * 0.6, cy + hh * 0.6], xMin: x, xMax: x + w };
+      }
+      case 'tank': {
+        // Cone roof from (x+8, y+10) up to (cx, y+2) and down to (x+w−8, y+10).
+        return { left: () => x + 8, right: () => x + w - 8, top: xx => y + 2 + 8 * Math.abs(xx - cx) / (cx - x - 8), band: [y + 14, y + h - 6], xMin: x + 8, xMax: x + w - 8 };
+      }
+      case 'source': {
+        // Off-page connector pointing right: flat left, tip at (x+w, cy).
+        return { left: () => x, right: yy => x + w - 12 * Math.abs(yy - cy) / (h / 2), top: () => y, band: [cy - h * 0.25, cy + h * 0.25], xMin: x, xMax: x + w };
+      }
+      case 'sink': return { left: () => x, right: yy => x + w - 12 * Math.abs(yy - cy) / (h / 2), top: () => y, band: [y + 6, y + h - 6], xMin: x, xMax: x + w };
+      case 'captive': return rectLike(x, x + w, y, y + h);
+      default: return rectLike(x + 2, x + w - 2, y + 6, y + h - 6); // 'package' symbol
+    }
+  }
+  const symbolKindOf = n => (n.kind === 'equip' ? n.equip.symbol
+    : n.kind === 'tank' ? (['H2', 'O2', 'N2', 'CO2', 'CH4'].includes(n.buffer.substance) ? 'tank-gas' : 'tank')
+      : n.kind === 'package' ? 'captive' : n.kind);
+
   function layoutGraph(graph) {
     const { nodes, edges } = graph;
     const ids = [...nodes.keys()];
@@ -166,7 +230,8 @@
       if (st.machine || st.feedExchanger) carriesIn.add(sg.to);
       if (st.productExchanger) carriesOut.add(sg.from);
     }
-    const sideH = (n, side) => ((carriesIn.has(n.id) && side === 'in') || (carriesOut.has(n.id) && side === 'out') ? 36 : 15) * ((ports.get(n.id)?.[side] || 0) + 1) / 0.7;
+    const sideH = (n, side) => ((carriesIn.has(n.id) && side === 'in') || (carriesOut.has(n.id) && side === 'out') ? 36 : 15) * ((ports.get(n.id)?.[side] || 0) + 1)
+      + (INSET[n.equip?.symbol] ?? 16);
     const symH = n => Math.max(G.symH, sideH(n, 'in'), sideH(n, 'out'));
     const heightOf = n => (n.kind === 'equip' ? G.equipH + symH(n) - G.symH : n.kind === 'tank' ? G.tankH : n.kind === 'package' ? G.packH : n.kind === 'dummy' ? G.dummyH : G.connH);
     const colHeight = col => col.reduce((s, n) => s + heightOf(n), 0) + Math.max(0, col.length - 1) * G.rowGap;
@@ -212,6 +277,7 @@
         else if (n.kind === 'package') { n.sx = n.x + 12; n.sy = n.y + 6; n.sw = G.colW - 24; n.sh = 54; }
         else if (n.kind === 'dummy') { n.sx = n.x; n.sy = n.y + n.h / 2; n.sw = G.colW; n.sh = 0; }
         else { n.sx = n.x + 6; n.sy = n.y + 6; n.sw = G.colW - 12; n.sh = 32; }
+        if (n.kind !== 'dummy') n.ol = outline(symbolKindOf(n), n.sx, n.sy, n.sw, n.sh);
         y += n.h + G.rowGap;
       }
     }
@@ -236,7 +302,8 @@
         const n = L.all.get(id);
         if (n.kind === 'dummy') { for (const s of list) target.set(s, n.sy); continue; }
         list.sort((a, b) => far(a, key) - far(b, key));
-        list.forEach((s, i) => target.set(s, n.sy + n.sh * (0.15 + 0.7 * ((i + 1) / (list.length + 1)))));
+        const [b0, b1] = n.ol.band;
+        list.forEach((s, i) => target.set(s, b0 + (b1 - b0) * ((i + 1) / (list.length + 1))));
       }
     }
     return { yOut, yIn, backRef };
@@ -473,20 +540,6 @@
     const busLabel = svg('text', { x: busX1, y: busY - 6, class: 'pid-note', 'text-anchor': 'end' });
     busLabel.textContent = busLabelText;
     elec.append(busLabel);
-    // Each powered unit gets a feeder stub from the bus (one-line diagrams carry the detail).
-    for (const n of powered) {
-      const xd = n.sx + n.sw - 6;
-      const g = svg('g', { class: 'pid-feeder' });
-      g.append(svg('path', { d: `M${xd},${n.sy - 13} L${xd},${n.sy}`, class: 'pid-power' }));
-      g.append(svg('path', { d: `M${xd - 4},${n.sy - 13} L${xd + 4},${n.sy - 13}`, class: 'pid-bus-stub' }));
-      const k = svg('text', { x: xd + 6, y: n.sy - 4, class: 'pid-kw' });
-      const kw = n.equip.powerKW.design;
-      k.textContent = kw >= 1000 ? `${UI.num(kw / 1000, 2)} MW` : `${UI.num(kw, 2)} kW`;
-      const t = svg('title');
-      t.textContent = `${n.equip.tag}: ${UI.num(kw)} kW at nameplate, ${UI.num(n.equip.powerKW.average)} kW average, fed from the plant bus`;
-      g.append(k, t);
-      elec.append(g);
-    }
     root.append(elec);
 
     // ---- process lines.
@@ -525,6 +578,7 @@
     }
     // Stream number diamonds: on a line's longest horizontal runs, away from other diamonds.
     const placedTags = [];
+    const boundaryLines = []; // package boundary edges, once drawn
     // A point on a horizontal run of the polyline, away from placed tags; the final run loses `endClear`
     // px at its end (inlet valves), every run `margin` px at both ends.
     const freeSpot = (pts, endClear, margin, vertical = false) => {
@@ -538,7 +592,9 @@
         if (x1 > x0) runs.push({ x0, x1, y: ay });
       }
       runs.sort((a, b) => (b.x1 - b.x0) - (a.x1 - a.x0));
-      const free = (x, y) => !placedTags.some(p => Math.abs(p.x - x) < 26 && Math.abs(p.y - y) < 20);
+      // Clear of other items, and off package boundary lines (a number on a boundary reads as part of it).
+      const free = (x, y) => !placedTags.some(p => Math.abs(p.x - x) < 26 && Math.abs(p.y - y) < 20)
+        && !boundaryLines.some(b => (b.v ? Math.abs(x - b.at) < 12 && y > b.from - 12 && y < b.to + 12 : Math.abs(y - b.at) < 12 && x > b.from - 12 && x < b.to + 12));
       for (const r of runs) {
         const mid = (r.x0 + r.x1) / 2;
         for (const off of [0, -24, 24, -48, 48, -72, 72]) if (mid + off >= r.x0 && mid + off <= r.x1 && free(mid + off, r.y)) return { x: mid + off, y: r.y };
@@ -565,7 +621,8 @@
         for (let d = 8; d < len - 8; d += 4) {
           const x = ax + ((bx - ax) * d) / len;
           const y = ay + ((by - ay) * d) / len;
-          const near = Math.min(Infinity, ...placedTags.map(p => Math.max(Math.abs(p.x - x) / 26, Math.abs(p.y - y) / 20)));
+          const onBoundary = boundaryLines.some(b => (b.v ? Math.abs(x - b.at) < 12 && y > b.from - 12 && y < b.to + 12 : Math.abs(y - b.at) < 12 && x > b.from - 12 && x < b.to + 12));
+          const near = onBoundary ? -1 : Math.min(Infinity, ...placedTags.map(p => Math.max(Math.abs(p.x - x) / 26, Math.abs(p.y - y) / 20)));
           if (!best || near > best.near) best = { x, y, near };
         }
       }
@@ -590,7 +647,7 @@
       const b = L.all.get(last.to);
       if (b.kind !== 'equip') continue;
       const y = yIn.get(last);
-      placedTags.push({ x: b.sx - 16, y }, { x: b.sx - 38, y });
+      placedTags.push({ x: b.ol.left(y) - 16, y }, { x: b.ol.left(y) - 38, y });
     }
     // Each line's rank among the lines into its unit (by inlet height) and out of its unit (by outlet height).
     const inRank = new Map();
@@ -612,9 +669,9 @@
       list.forEach(s => {
         const a = L.all.get(s.from);
         const b = L.all.get(s.to);
-        const x1 = a.kind === 'dummy' ? a.x + G.colW : a.sx + a.sw;
+        const x1 = a.kind === 'dummy' ? a.x + G.colW : a.ol.right(yOut.get(s));
         const y1 = yOut.get(s);
-        const x2 = b.kind === 'dummy' ? b.x : b.sx;
+        const x2 = b.kind === 'dummy' ? b.x : b.ol.left(yIn.get(s));
         const y2 = yIn.get(s);
         const lx = laneX.get(s);
         pts.push([x1, y1], [lx, y1], [lx, y2], [x2, y2]);
@@ -662,7 +719,32 @@
       if (st.machine) fit(machineByTag.get(st.machine), machineSymbol, 'in');
       pendingTags.push([st, pts]);
     }
-    // Stream numbers after every fitting is down: fittings have fixed places, numbers can move.
+    // Package boundaries: a unit and the machines inside its package (dash-dot, as on a vendor package).
+    const bounds = svg('g', { class: 'pid-bounds' });
+    for (const n of L.nodes.values()) {
+      if (n.kind !== 'equip') continue;
+      // Only machines drawn next to the unit; one placed further up its line keeps its tag but stays outside.
+      // Its fittings in the gap before its column (inlet side) and the gap after it (outlet side).
+      const lo = n.x - (L.gaps[n.col - 1] ?? 0);
+      const hi = n.x + G.colW + (L.gaps[n.col] ?? 0);
+      const spots = machineSpots.filter(m => m.host === n.equip.tag && m.x > lo && m.x < hi);
+      if (!spots.length) continue;
+      // The unit's whole cell (instrument bubbles to the last label line) plus its machines.
+      const x0 = Math.min(n.x + 2, ...spots.map(m => m.x - 22));
+      const x1 = Math.max(n.x + G.colW - 2, ...spots.map(m => m.x + 22));
+      const y0 = Math.min(n.y - 2, ...spots.map(m => m.y - 30));
+      const y1 = Math.max(n.sy + n.sh + 64, ...spots.map(m => m.y + 16));
+      bounds.append(svg('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 4, class: 'pid-bound' }));
+      boundaryLines.push({ v: true, at: x0, from: y0, to: y1 }, { v: true, at: x1, from: y0, to: y1 }, { v: false, at: y0, from: x0, to: x1 }, { v: false, at: y1, from: x0, to: x1 });
+      // Label set into the bottom border line (a gap in the dash-dot), clear of the cells around it.
+      const label = `${n.equip.tag} package`;
+      const lw = label.length * 5.6 + 10; // 9 px italic: ~5.3 px a character, plus clearance
+      bounds.append(svg('rect', { x: x1 - lw - 8, y: y1 - 6, width: lw, height: 10, class: 'pid-bound-gap' }));
+      const t = svg('text', { x: x1 - lw - 3, y: y1 + 2.5, class: 'pid-bound-label' });
+      t.textContent = label;
+      bounds.append(t);
+    }
+    // Stream numbers after every fitting and package boundary is down: those have fixed places, numbers can move.
     for (const [st, pts] of pendingTags) placeTag(st, pts);
     // Heat-traced lines (freeze protection): an ET tag on the line's own stream number, as on a P&ID.
     for (const [st] of pendingTags) {
@@ -679,10 +761,10 @@
     L.back.forEach((e, i) => {
       const a = L.all.get(e.from);
       const b = L.all.get(e.to);
-      const x1 = a.sx + a.sw;
       const y1 = yOut.get(backRef.get(e)) ?? (a.sy + a.sh / 2);
-      const x2 = b.sx;
+      const x1 = a.ol.right(y1);
       const y2 = yIn.get(backRef.get(e)) ?? (b.sy + b.sh / 2);
+      const x2 = b.ol.left(y2);
       const yb = L.bodyBottom + 14 + i * 12;
       const d = `M${x1},${y1} L${x1 + 14},${y1} L${x1 + 14},${yb} L${x2 - 14},${yb} L${x2 - 14},${y2} L${x2},${y2}`;
       const path = svg('path', { d, class: 'pid-line is-recycle is-' + e.stream.kind, 'marker-end': 'url(#pidArrow)', 'data-stream': e.stream.no });
@@ -711,6 +793,13 @@
         const cx = n.x + G.colW / 2;
         const tag = svg('text', { x: cx, y: n.sy + n.sh + 16, class: 'pid-tag', 'text-anchor': 'middle' });
         tag.textContent = e.tag;
+        // Its electrical load from the plant bus, beside the tag (the one-line diagram carries the feeders).
+        const kw = e.powerKW.design;
+        if (kw > 0) {
+          const k = svg('tspan', { class: 'pid-kw' });
+          k.textContent = `  ${kw >= 1000 ? UI.num(kw / 1000, 2) + ' MW' : UI.num(kw, 2) + ' kW'}`;
+          tag.append(k);
+        }
         const name = svg('text', { x: cx, y: n.sy + n.sh + 29, class: 'pid-name', 'text-anchor': 'middle' });
         name.textContent = fit(e.service, 26);
         const mode = svg('text', { x: cx, y: n.sy + n.sh + 41, class: 'pid-note' + (e.mode === 'sun-following' ? ' is-sun' : ''), 'text-anchor': 'middle' });
@@ -720,27 +809,53 @@
         const t = svg('title');
         t.textContent = `${e.tag} ${e.service} · ${e.type} · ${modeText(e)}${e.conditions ? ` · typically ${e.conditions.T}, ${e.conditions.P}` : ''} · design ${UI.num(e.throughputKgPerH.design)} kg/h · ${UI.usd(e.capexUsd)} installed`;
         g.append(t, tag, name, mode, cond);
-        // Instruments in a row above the symbol, signal lines down to it.
+        // Instruments in a row above the symbol. A flow or ratio controller drives the valve(s) on the inlet
+        // line(s) it sets, so its signal goes to them; the others measure the vessel and go to its top.
         const insts = instByEquip.get(e.tag) || [];
         const span = Math.min(G.colW - 30, insts.length * 27 - 3);
+        const bubbleX = i => n.x + 8 + (G.colW - 30 - span) / 2 + (insts.length === 1 ? span / 2 : (span - 24) * i / (insts.length - 1) + 12);
+        const by = n.y + 14;
+        const flowIdx = insts.findIndex(i => /^F+IC$/.test(i.letters));
+        const inlets = (lastSegIn.get(n.id) || []).filter(sg => sg.stream.kind === 'material').sort((a, b) => b.stream.perKgProduct - a.stream.perKgProduct);
+        const valved = flowIdx >= 0 ? inlets.slice(0, insts[flowIdx].letters === 'FFIC' ? 2 : 1)
+          .map((inlet, vi) => ({ inlet, vx: inlet.x2 - 16 - vi * 22 })) // a ratio loop's second valve one step upstream
+          .filter(({ inlet, vx }) => vx - inlet.x1 > 14) : [];
+        // Valves sit in the two slots reserved for them at each inlet (16 and 38 px upstream of the unit;
+        // fittings were placed around those). With two, pick the assignment that puts fewer valves
+        // straight under another controller's bubble.
+        const others = insts.map((_, i) => bubbleX(i)).filter((_, i) => i !== flowIdx);
+        const under = x => others.some(o => Math.abs(o - x) < 15);
+        if (valved.length === 2) {
+          const [a, b] = valved;
+          const as = [[a.inlet.x2 - 16, b.inlet.x2 - 38], [a.inlet.x2 - 38, b.inlet.x2 - 16]];
+          const best = as.sort((p, q) => (under(p[0]) + under(p[1])) - (under(q[0]) + under(q[1])))[0];
+          a.vx = best[0];
+          b.vx = best[1];
+        }
         insts.forEach((inst, i) => {
-          const bx = n.x + 8 + (G.colW - 30 - span) / 2 + (insts.length === 1 ? span / 2 : (span - 24) * i / (insts.length - 1) + 12);
-          const by = n.y + 14;
-          signal.append(svg('line', { x1: bx, x2: Math.min(Math.max(bx, n.sx + 4), n.sx + n.sw - 4), y1: by + G.bubbleR, y2: n.sy, class: 'pid-signal' }));
+          const bx = bubbleX(i);
+          if (!(i === flowIdx && valved.length)) {
+            const tx = Math.min(Math.max(bx, n.ol.xMin + 4), n.ol.xMax - 4);
+            signal.append(svg('line', { x1: bx, x2: tx, y1: by + (inst.interlock ? G.bubbleR + 1 : G.bubbleR), y2: n.ol.top(tx), class: 'pid-signal' }));
+          }
           g.append(bubble(UI, inst, bx, by));
         });
-        // Control valve on the inlet line(s) of flow / ratio loops.
-        // Control valves on the inlets the flow loop sets: the largest feed, or both feeds of a ratio loop.
-        const flowLoop = insts.find(i => /^F+IC$/.test(i.letters));
-        const inlets = (lastSegIn.get(n.id) || []).filter(sg => sg.stream.kind === 'material').sort((a, b) => b.stream.perKgProduct - a.stream.perKgProduct);
-        const valved = flowLoop ? inlets.slice(0, flowLoop.letters === 'FFIC' ? 2 : 1) : [];
-        const bx = n.x + 8 + (G.colW - 30 - span) / 2 + (insts.length === 1 ? span / 2 : 12);
-        valved.forEach((inlet, vi) => {
-          if (!(inlet.x2 - inlet.x1 > 30 + vi * 22)) return;
-          const vx = inlet.x2 - 16 - vi * 22; // a ratio loop's second valve sits one step upstream
-          valves.append(controlValve(UI, vx, inlet.y));
-          signal.append(svg('path', { d: `M${bx - G.bubbleR},${n.y + 14} L${vx},${n.y + 14} L${vx},${inlet.y - 16}`, class: 'pid-signal' }));
-        });
+        if (valved.length) {
+          // Down from the controller, across to each valve, down onto its actuator.
+          const bx = bubbleX(flowIdx);
+          const jy = by + G.bubbleR + 6;
+          let d = `M${bx},${by + G.bubbleR} L${bx},${jy}`;
+          for (const { inlet, vx } of valved) {
+            valves.append(controlValve(UI, vx, inlet.y));
+            d += ` M${bx},${jy} L${vx},${jy} L${vx},${inlet.y - 16}`;
+          }
+          signal.append(svg('path', { d, class: 'pid-signal' }));
+          // A ratio loop's signal branches to two valves: a junction dot at the branch.
+          if (valved.length > 1) {
+            const xs = valved.map(v => v.vx).sort((p, q) => Math.abs(p - bx) - Math.abs(q - bx));
+            signal.append(svg('circle', { cx: xs[0], cy: jy, r: 1.8, class: 'pid-junction' }));
+          }
+        }
       } else if (n.kind === 'tank') {
         const b = n.buffer;
         g.setAttribute('data-tag', b.tag);
@@ -757,7 +872,8 @@
         const insts = instByEquip.get(b.tag) || [];
         insts.forEach((inst, i) => {
           const bx = cx - ((insts.length - 1) * 27) / 2 + i * 27;
-          signal.append(svg('line', { x1: bx, x2: cx, y1: n.y + 14 + G.bubbleR, y2: n.sy + 4, class: 'pid-signal' }));
+          const tx = Math.min(Math.max(bx, n.ol.xMin + 6), n.ol.xMax - 6);
+          signal.append(svg('line', { x1: bx, x2: tx, y1: n.y + 14 + (inst.interlock ? G.bubbleR + 1 : G.bubbleR), y2: n.ol.top(tx), class: 'pid-signal' }));
           g.append(bubble(UI, inst, bx, n.y + 14));
         });
       } else if (n.kind === 'package') {
@@ -791,27 +907,6 @@
         g.append(lab, subT);
       }
       items.append(g);
-    }
-    // Package boundaries: a unit and the machines inside its package (dash-dot, as on a vendor package).
-    const bounds = svg('g', { class: 'pid-bounds' });
-    for (const n of L.nodes.values()) {
-      if (n.kind !== 'equip') continue;
-      // Only machines drawn next to the unit; one placed further up its line keeps its tag but stays outside.
-      const spots = machineSpots.filter(m => m.host === n.equip.tag && m.x > n.sx - 150 && m.x < n.sx + n.sw + 150);
-      if (!spots.length) continue;
-      // The unit's whole cell (instrument bubbles to the last label line) plus its machines.
-      const x0 = Math.min(n.x + 2, ...spots.map(m => m.x - 22));
-      const x1 = Math.max(n.x + G.colW - 2, ...spots.map(m => m.x + 22));
-      const y0 = Math.min(n.y - 2, ...spots.map(m => m.y - 30));
-      const y1 = Math.max(n.sy + n.sh + 64, ...spots.map(m => m.y + 16));
-      bounds.append(svg('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 4, class: 'pid-bound' }));
-      // Label set into the bottom border line (a gap in the dash-dot), clear of the cells around it.
-      const label = `${n.equip.tag} package`;
-      const lw = label.length * 4.9 + 6;
-      bounds.append(svg('rect', { x: x1 - lw - 8, y: y1 - 6, width: lw, height: 10, class: 'pid-bound-gap' }));
-      const t = svg('text', { x: x1 - lw - 5, y: y1 + 2.5, class: 'pid-bound-label' });
-      t.textContent = label;
-      bounds.append(t);
     }
     root.append(bounds, lines, signal, valves, items, labels);
 

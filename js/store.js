@@ -31,7 +31,7 @@
     return { ...(api.PRESETS[entry.preset]?.params || {}), ...(entry.overrides || {}) };
   }
   // Designs that compress H₂ from its supply pressure, and the parameter that holds it.
-  const H2_SUPPLY_PARAM = Object.freeze({ synthesis: 'h2SupplyBar', 'haber-bosch': 'feedH2Bar', 'dri-shaft': 'h2SupplyBarAbs' });
+  const H2_SUPPLY_PARAM = Object.freeze({ synthesis: 'h2SupplyBar', 'haber-bosch': 'feedH2Bar', 'dri-shaft': 'h2SupplyBarAbs', 'fischer-tropsch': 'h2SupplyBar' });
   // config.designs.units for a scenario's active designs. The H₂ consumers' designs take the pressure
   // the H₂ actually arrives at (the electrolyzer design's outlet, else the recipe electrolyzer's), so a
   // pressurized stack is not compressed twice; a supply pressure the user set stays.

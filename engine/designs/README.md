@@ -45,6 +45,11 @@ config.designs.units = {
   contain the unit, e.g. an inert-anode smelter `{ 'carbon-anode': 0 }`. A removed bought
   intermediate no longer blocks infinite-sources-only.
 - `variableOmFactor` (optional) — scales the unit's own variable O&M (`node.variableOmUsdPerKg`).
+- `inputFactors` (optional) — `{ <substance>: factor }`: the unit needs that much more of an input per kg
+  of product than its recipe (a Fischer–Tropsch loop's real carbon efficiency: `{ H2: 1.03, CO2: 1.02 }`).
+  `engine/company.js` `designedPathway` scales the input's supply chain upstream: a bought feed's kg per
+  kg, or the unit that makes it (capex, kWh, variable O&M, its own feeds and co-products), and so on. The
+  extra leaves the unit as a purge to flare, so every unit still balances; the plant design draws it.
 
 ## Module contract (`engine/designs/<id>.js`)
 

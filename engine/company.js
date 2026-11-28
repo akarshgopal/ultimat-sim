@@ -418,6 +418,120 @@
     return { variableOmDelta, feedFactor };
   }
 
+  // A designed unit that needs more of an input per kg of product than its recipe
+  // (designs.units.<unit>.inputFactors: { <substance>: factor }, e.g. a Fischer–Tropsch loop's real carbon
+  // efficiency: { H2: 1.03, CO2: 1.02 }) scales that input's supply chain: a bought feed's kg per kg, or
+  // the unit that makes it (an electrolyzer: its capex, kWh, variable O&M, its own feeds such as the
+  // seawater behind its RO, and its co-products such as O₂), and so on upstream. The extra input leaves
+  // the designed unit as a purge to flare (a waste sink), so every unit still balances. Returns the
+  // pathway unchanged when no designed unit asks for more (memoized per pathway and design set).
+  const designedPathwayCache = new WeakMap();
+  function designedPathway(pathway, cfg) {
+    const units = cfg.designs?.units;
+    const fs = pathway?.flowsheet;
+    if (!units || !fs?.nodes?.length) return pathway;
+    const wanted = fs.nodes.filter(n => n.kind === 'converter' && units[n.unit]?.inputFactors
+      && Object.values(units[n.unit].inputFactors).some(f => Number(f) > 0 && Math.abs(Number(f) - 1) > 1e-12));
+    if (!wanted.length) return pathway;
+    let byUnits = designedPathwayCache.get(pathway);
+    if (!byUnits) designedPathwayCache.set(pathway, byUnits = new WeakMap());
+    if (byUnits.has(units)) return byUnits.get(units);
+
+    const nodes = fs.nodes.map(n => ({ ...n }));
+    const edges = fs.edges.map(e => ({ ...e, substances: e.substances ? e.substances.map(([k, v]) => [k, v]) : e.substances }));
+    const byId = new Map(nodes.map(n => [n.id, n]));
+    const feeds = (pathway.feeds || []).map(f => ({ ...f }));
+    const coproducts = (pathway.coproducts || []).map(c => ({ ...c }));
+    const capexByTech = { ...(pathway.capexByTechUsdPerKgDay || {}) };
+    let electricity = Number(pathway.electricityKWhPerKg) || 0;
+    let variableOm = Number(pathway.variableOmUsdPerKg) || 0;
+    const mass = e => (e.substances || []).reduce((t, [, v]) => t + v, 0);
+    const scaleEdge = (e, f) => {
+      if (e.substances) e.substances = e.substances.map(([k, v]) => [k, v * f]);
+      if (Number.isFinite(e.kgPerKg)) e.kgPerKg *= f;
+      if (Number.isFinite(e.kWhPerKg)) e.kWhPerKg *= f;
+    };
+    const amountOf = (e, sub) => (e.substances || []).filter(([k]) => k === sub).reduce((t, [, v]) => t + v, 0);
+    // Add `delta` kg per kg to material edge e (its whole mix scales) and supply it from upstream.
+    const supply = (e, delta, depth = 0) => {
+      const before = mass(e);
+      if (!(before > 0) || !(Math.abs(delta) > 0) || depth > 8) return;
+      const g = 1 + delta / before;
+      const main = (e.substances || []).slice().sort((a, b) => b[1] - a[1])[0]?.[0];
+      // What u sends its consumers of that substance (by-product streams to sinks are not demand).
+      const u = byId.get(e.from);
+      const toConsumers = u ? edges.filter(x => x.from === u.id && x.kind === 'material' && byId.get(x.to)?.kind !== 'sink')
+        .reduce((t, x) => t + amountOf(x, main), 0) : 0;
+      const extra = amountOf(e, main) * (g - 1);
+      const sourceOut = u?.kind === 'source' ? edges.filter(x => x.from === u.id && x.kind === 'material').reduce((t, x) => t + mass(x), 0) : 0;
+      scaleEdge(e, g);
+      if (!u) return;
+      if (u.kind === 'source') {
+        // The feed grows by this line's share of what the source sends.
+        const feed = feeds.find(f => f.id === u.id || f.id === u.sourcePreset);
+        if (feed && sourceOut > 0) feed.kgPerKg *= 1 + delta / sourceOut;
+        return;
+      }
+      if (u.kind !== 'converter' || !(toConsumers > 0)) return;
+      // u makes that much more of the substance: every one of its flows, and its size, grow with it.
+      const outs = edges.filter(x => x.from === u.id && x.kind === 'material' && x !== e);
+      const su = 1 + extra / toConsumers;
+      const was = { capex: Number(u.capexUsdPerKgDay) || 0, kWh: Number(u.kWhPerKg) || 0, vom: Number(u.variableOmUsdPerKg) || 0 };
+      for (const k of ['capexUsdPerKgDay', 'kWhPerKg', 'variableOmUsdPerKg']) if (Number(u[k]) > 0) u[k] = Number(u[k]) * su;
+      const cls = Utilization.UNIT_TECH[u.unit] || 'process';
+      capexByTech[cls] = (capexByTech[cls] || 0) + was.capex * (su - 1);
+      const addedKWh = was.kWh * (su - 1);
+      electricity += addedKWh;
+      variableOm += was.vom * (su - 1);
+      // Its other outputs, and what they feed: a co-product sale grows with it.
+      for (const x of outs) {
+        const sink = byId.get(x.to);
+        const old = mass(x);
+        scaleEdge(x, su);
+        if (sink?.kind === 'sink' && sink.disposition === 'coproduct') {
+          const c = coproducts.find(cp => Math.abs(cp.kgPerKg - old) <= 0.02 * old);
+          if (c) c.kgPerKg *= su;
+        }
+      }
+      // Its power, and its inputs, upstream.
+      for (const x of edges.filter(y => y.to === u.id)) {
+        if (x.kind === 'electricity') {
+          scaleEdge(x, su);
+          const bus = edges.find(y => y.kind === 'electricity' && y.to === x.from && Number.isFinite(y.kWhPerKg));
+          if (bus) bus.kWhPerKg += addedKWh;
+        } else if (x.kind === 'material') supply(x, mass(x) * (su - 1), depth + 1);
+      }
+    };
+    for (const n of wanted) {
+      const factors = units[n.unit].inputFactors;
+      let purge = [];
+      for (const e of edges.filter(x => x.to === n.id && x.kind === 'material')) {
+        const main = (e.substances || []).slice().sort((a, b) => b[1] - a[1])[0];
+        const f = Number(factors[main?.[0]]);
+        if (!(f > 0) || Math.abs(f - 1) < 1e-12) continue;
+        const delta = mass(e) * (f - 1);
+        supply(e, delta);
+        purge.push([main[0], delta]);
+      }
+      purge = purge.filter(([, kg]) => kg > 0);
+      if (!purge.length) continue;
+      const id = `${n.id}-purge`;
+      nodes.push({ id, unit: 'material-sink', kind: 'sink', label: `${n.label || n.unit} purge to flare`, disposition: 'waste' });
+      edges.push({ from: n.id, to: id, kind: 'material', kgPerKg: purge.reduce((t, [, kg]) => t + kg, 0), substances: purge, phase: 'gas', T_C: 40, P_bar: 1.05 });
+    }
+    const out = {
+      ...pathway,
+      electricityKWhPerKg: electricity,
+      variableOmUsdPerKg: variableOm,
+      feeds,
+      coproducts,
+      capexByTechUsdPerKgDay: capexByTech,
+      flowsheet: { ...fs, nodes, edges },
+    };
+    byUnits.set(units, out);
+    return out;
+  }
+
   // Utilization config with designed units' energy factors folded into unitEnergyScale (memoized).
   const utilCache = new WeakMap();
   function utilFor(cfg) {
@@ -515,7 +629,7 @@
   }
 
   // Units whose engineered designs compress H₂ from its supply pressure themselves.
-  const H2_DESIGNED_CONSUMERS = new Set(['ammonia', 'methanol', 'sabatier', 'mto', 'hydrogen-dri']);
+  const H2_DESIGNED_CONSUMERS = new Set(['ammonia', 'methanol', 'sabatier', 'mto', 'hydrogen-dri', 'ft-liquids']);
   // H₂ flows into recipe consumers that arrive below the pressure they need, per kg of product. A consumer
   // needs its unit type's lowest operating pressure, capped at the recipes' basis (above it the recipe's own
   // energy covers the rest): a shaft furnace or Sabatier reactor near 1 bar needs none.
@@ -590,8 +704,9 @@
 
   // ctx: a yearContext() result; its optional suppliers (Map product → pathways) and sitesById enable
   // integration.
-  function evaluatePlant(pathway, site, sizeKgPerDay, ctx) {
+  function evaluatePlant(recipePathway, site, sizeKgPerDay, ctx) {
     const { cfg } = ctx;
+    const pathway = designedPathway(recipePathway, cfg);
     const sf = scaleFactor(cfg.scale, sizeKgPerDay, pathway.refOutputKgPerDay);
     const perKgDay = capexByTech(pathway, cfg);
     const siteMult = Number(site.capexMultiplier) || 1;
@@ -1853,7 +1968,7 @@
       };
       if (best) {
         const b = best.costBreakdownUsdPerKg;
-        const items = costItems(pathwayById.get(best.pathwayId), best);
+        const items = costItems(designedPathway(pathwayById.get(best.pathwayId), cfg), best);
         Object.assign(row, {
           siteId: best.siteId,
           lcopUsdPerKg: best.lcopUsdPerKg,
@@ -1947,6 +2062,7 @@
     marketGroupOf: (product, config) => marketGroupOf(mergeConfig(config), product),
     evaluatePlant,
     designedOpex,
+    designedPathway,
     evaluateAtYear,
     simulateCompany,
     rankOpportunities,

@@ -38,7 +38,7 @@
   };
 
   function buildGraph(pathway, pkg) {
-    const fs = pathway.flowsheet;
+    const fs = pkg.flowsheet || pathway.flowsheet; // the flowsheet as designed, which the package was built from
     const byId = new Map(fs.nodes.map(n => [n.id, n]));
     const equipByNode = new Map(pkg.equipment.map(e => [e.nodeId, e]));
     const captiveByFeed = new Map(pkg.captive.filter(c => c.nodeId).map(c => [c.nodeId, c]));

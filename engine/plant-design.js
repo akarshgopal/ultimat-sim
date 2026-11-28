@@ -951,8 +951,9 @@
     if (!ev) return null;
     const cfg = Company.mergeConfig(input.config);
     // As the simulator evaluated it: a designed unit that needs more of an input scales its supply chain.
+    // …and with its designed units' compression read at the pressure each input really arrives at.
     const recipe = input.pathways.find(p => p.id === pathwayId);
-    const pathway = Company.designedPathway ? Company.designedPathway(recipe, cfg) : recipe;
+    const pathway = Company.asBuiltPathway ? Company.asBuiltPathway(recipe, cfg, ev.integration, new Map(input.pathways.map(p => [p.id, p]))) : recipe;
     const site = input.sites.find(s => s.id === siteId);
     const year = cfg.startYear + yearIndex;
     const markets = input.markets || {};

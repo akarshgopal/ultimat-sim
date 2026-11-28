@@ -557,6 +557,131 @@
     return out;
   }
 
+  // ---- Supply pressure. A designed H₂ or CO₂ consumer (Haber-Bosch, synthesis, DRI, Fischer–Tropsch)
+  // compresses its feed from whatever pressure it arrives at, but its override is one set of factors for
+  // every recipe, computed at one supply pressure (its h2SupplyBar / co2SupplyBar). withSupplyCurves()
+  // records the factors across a ladder of supply pressures (supplyCurves: { H2: { refBar, points:
+  // [[bar, capexFactor, energyFactor]] } }), and asBuiltPathway() reads them at the pressure the input
+  // really has in each plant: on-site from an electrolyzer at that design's outlet (the recipe PEM: 30
+  // bar), bought at its delivery pressure (H₂ 30 bar, CO₂ 15 bar), made in-house at the captive
+  // supplier's outlet (DAC CO₂ ~1 bar). Plain data, so the config still crosses to the worker.
+  const SUPPLY_LADDER_BAR = Object.freeze([1.05, 2, 4, 8, 15, 30, 60]);
+  function withSupplyCurves(design, params, keys) {
+    const base = design.simulatorOverride(params);
+    for (const [substance, key] of Object.entries(keys || {})) {
+      if (!key || !(key in (design.DEFAULTS || {}))) continue;
+      const refBar = Number(params[key] ?? design.DEFAULTS[key]);
+      const at = SUPPLY_LADDER_BAR.map(bar => [bar, design.simulatorOverride({ ...params, [key]: bar })]);
+      for (const unit of Object.keys(base)) {
+        const points = at.map(([bar, o]) => [bar, o[unit].capexFactor, o[unit].energyFactor]);
+        const moves = points.some(([, c, e]) => Math.abs(c - points[0][1]) > 1e-9 * c || Math.abs(e - points[0][2]) > 1e-9 * e);
+        if (!moves) continue;
+        base[unit].supplyCurves = { ...(base[unit].supplyCurves || {}), [substance]: { refBar, points } };
+      }
+    }
+    return base;
+  }
+  // Factors at a supply pressure: linear in ln(bar), held flat beyond the ladder.
+  function curveAt(points, bar) {
+    const x = Math.log(bar);
+    if (x <= Math.log(points[0][0])) return [points[0][1], points[0][2]];
+    for (let i = 1; i < points.length; i += 1) {
+      const [b1, c1, e1] = points[i];
+      if (x <= Math.log(b1)) {
+        const [b0, c0, e0] = points[i - 1];
+        const t = (x - Math.log(b0)) / (Math.log(b1) - Math.log(b0));
+        return [c0 + (c1 - c0) * t, e0 + (e1 - e0) * t];
+      }
+    }
+    const last = points[points.length - 1];
+    return [last[1], last[2]];
+  }
+  const mainOf = e => (e.substances || []).slice().sort((a, b) => b[1] - a[1])[0]?.[0];
+  // Captive suppliers by pathway id, for the pressure they deliver at.
+  const supplierMaps = new WeakMap();
+  function supplierLookup(suppliers) {
+    if (!suppliers) return new Map();
+    if (!supplierMaps.has(suppliers)) supplierMaps.set(suppliers, new Map([...suppliers.values()].flat().map(p => [p.id, p])));
+    return supplierMaps.get(suppliers);
+  }
+  // The pressure an input edge's substance arrives at in this plant.
+  function supplyBarOf(fs, edge, cfg, integration, supplierById) {
+    const units = cfg.designs?.units || {};
+    const electrolyzerBar = bar => Number(units.electrolyzer?.outletP_bar) || bar;
+    const from = fs.nodes.find(n => n.id === edge.from);
+    if (from?.unit === 'electrolyzer') return electrolyzerBar(Number(edge.P_bar) || cfg.compression.h2SupplyBar);
+    if (from?.kind === 'source') {
+      const item = (integration || []).find(i => i.feedId === from.id || i.feedId === from.sourcePreset);
+      const supplier = item && supplierById.get(item.supplierId);
+      if (supplier?.flowsheet) {
+        // The supplier's product line, from the unit that makes it.
+        const sub = mainOf(edge);
+        const sinkIds = new Set(supplier.flowsheet.nodes.filter(n => n.kind === 'sink' && n.disposition === 'product').map(n => n.id));
+        const out = supplier.flowsheet.edges.find(e => sinkIds.has(e.to) && mainOf(e) === sub);
+        if (out) {
+          const maker = supplier.flowsheet.nodes.find(n => n.id === out.from);
+          return maker?.unit === 'electrolyzer' ? electrolyzerBar(Number(out.P_bar) || 30) : Number(out.P_bar) || 1;
+        }
+      }
+    }
+    return Number(edge.P_bar) || 1;
+  }
+  // The designed pathway with each supply-sensitive designed unit's capex and kWh re-read at the pressure
+  // its H₂ and CO₂ really arrive at (memoized per designed pathway and pressure set).
+  const asBuiltCache = new WeakMap();
+  function asBuiltPathway(recipePathway, cfg, integration, supplierById = new Map()) {
+    const designed = designedPathway(recipePathway, cfg);
+    const units = cfg.designs?.units;
+    const fs = designed?.flowsheet;
+    if (!units || !fs?.nodes?.length) return designed;
+    const changes = [];
+    for (const n of fs.nodes) {
+      const curves = n.kind === 'converter' ? units[n.unit]?.supplyCurves : null;
+      if (!curves) continue;
+      const d = units[n.unit];
+      let cf = d.capexFactor;
+      let ef = d.energyFactor;
+      const bars = {};
+      for (const [sub, c] of Object.entries(curves)) {
+        const edge = fs.edges.find(e => e.to === n.id && e.kind === 'material' && mainOf(e) === sub);
+        if (!edge) continue;
+        const bar = supplyBarOf(fs, edge, cfg, integration, supplierById);
+        bars[sub] = bar;
+        if (Math.abs(Math.log(bar / c.refBar)) < 1e-9) continue;
+        const [ca, ea] = curveAt(c.points, bar);
+        const [cr, er] = curveAt(c.points, c.refBar);
+        cf += ca - cr;
+        ef += ea - er;
+      }
+      const capexRatio = d.capexFactor > 0 ? Math.max(0, cf) / d.capexFactor : 1;
+      const energyRatio = d.energyFactor > 0 ? Math.max(0, ef) / d.energyFactor : 1;
+      if (Math.abs(capexRatio - 1) > 1e-12 || Math.abs(energyRatio - 1) > 1e-12) changes.push({ id: n.id, unit: n.unit, capexRatio, energyRatio, bars });
+    }
+    if (!changes.length) return designed;
+    const key = changes.map(c => `${c.id}:${c.capexRatio}:${c.energyRatio}`).join('|');
+    let byKey = asBuiltCache.get(designed);
+    if (!byKey) asBuiltCache.set(designed, byKey = new Map());
+    if (byKey.has(key)) return byKey.get(key);
+    const nodes = fs.nodes.map(n => ({ ...n }));
+    const capexByTech = { ...(designed.capexByTechUsdPerKgDay || {}) };
+    let electricity = Number(designed.electricityKWhPerKg) || 0;
+    const supplyBars = {};
+    for (const c of changes) {
+      const n = nodes.find(x => x.id === c.id);
+      const cls = Utilization.UNIT_TECH[n.unit] || 'process';
+      const capex = Number(n.capexUsdPerKgDay) || 0;
+      const kWh = Number(n.kWhPerKg) || 0;
+      n.capexUsdPerKgDay = capex * c.capexRatio;
+      n.kWhPerKg = kWh * c.energyRatio;
+      capexByTech[cls] = (capexByTech[cls] || 0) + capex * (c.capexRatio - 1);
+      electricity += kWh * (c.energyRatio - 1);
+      supplyBars[c.id] = c.bars;
+    }
+    const out = { ...designed, electricityKWhPerKg: electricity, capexByTechUsdPerKgDay: capexByTech, supplyBars, flowsheet: { ...fs, nodes } };
+    byKey.set(key, out);
+    return out;
+  }
+
   // Utilization config with designed units' energy factors folded into unitEnergyScale (memoized).
   const utilCache = new WeakMap();
   function utilFor(cfg) {
@@ -733,12 +858,14 @@
   // integration.
   function evaluatePlant(recipePathway, site, sizeKgPerDay, ctx) {
     const { cfg } = ctx;
-    const pathway = designedPathway(recipePathway, cfg);
+    // Make vs buy first: where an input comes from sets the pressure it arrives at.
+    const designed = designedPathway(recipePathway, cfg);
+    const integration = planIntegration(designed, site, sizeKgPerDay, ctx);
+    const integrated = new Set(integration.map(item => item.feedId));
+    const pathway = asBuiltPathway(recipePathway, cfg, integration, supplierLookup(ctx.suppliers));
     const sf = scaleFactor(cfg.scale, sizeKgPerDay, pathway.refOutputKgPerDay);
     const perKgDay = capexByTech(pathway, cfg);
     const siteMult = Number(site.capexMultiplier) || 1;
-    const integration = planIntegration(pathway, site, sizeKgPerDay, ctx);
-    const integrated = new Set(integration.map(item => item.feedId));
 
     const processByTech = {};
     const refCapexByTech = {};
@@ -1996,7 +2123,7 @@
       };
       if (best) {
         const b = best.costBreakdownUsdPerKg;
-        const items = costItems(designedPathway(pathwayById.get(best.pathwayId), cfg), best);
+        const items = costItems(asBuiltPathway(pathwayById.get(best.pathwayId), cfg, best.integration, supplierLookup(captiveSuppliers(cfg, pathways))), best);
         Object.assign(row, {
           siteId: best.siteId,
           lcopUsdPerKg: best.lcopUsdPerKg,
@@ -2091,6 +2218,8 @@
     evaluatePlant,
     designedOpex,
     designedPathway,
+    asBuiltPathway,
+    withSupplyCurves,
     evaluateAtYear,
     simulateCompany,
     rankOpportunities,

@@ -297,3 +297,36 @@ test('plant view: P&ID, tables and TEA; site and size selectors; link from pathw
   assert.equal(await pageOverflow(page), 0);
   assert.deepEqual(errors, []);
 }));
+
+// The view checks each P&ID as it draws it (Views.plant.lint) and reports problems as console errors, so any
+// view test that draws one fails on a defect. Here: the check is clean on a real drawing and catches each defect.
+test('P&ID check: run on each drawing as it is made; catches lines and signals off their outlines', VIEW_TEST, () => withApp(async ({ page, base, errors }) => {
+  await page.goto(`${base}#/plant/green-ammonia`);
+  await page.waitForSelector('.v-plant svg.pid');
+  const r = await page.evaluate(() => {
+    const svg = document.querySelector('.v-plant svg.pid');
+    const lint = Views.plant.lint;
+    const out = { ranOnDraw: svg.dataset.checkProblems, clean: lint(svg) };
+    const shift = (el, attr, f) => { const old = el.getAttribute(attr); el.setAttribute(attr, f(old)); const p = lint(svg); el.setAttribute(attr, old); return p; };
+    // A process line ending 10 px short of the unit it feeds and 12 px below its inlet (clear of the inlet valves).
+    const line = svg.querySelector('.pid-line');
+    out.line = shift(line, 'd', d => d.replace(/([\d.]+),([\d.]+)$/, (_, x, y) => `${+x - 10},${+y + 12}`));
+    // An instrument signal stopping 8 px above its vessel.
+    const sig = svg.querySelector('line.pid-signal');
+    out.signal = shift(sig, 'y2', y => String(+y - 8));
+    // FFIC-104's ratio loop: two branches, each ending on a valve actuator; one moved off.
+    const ffic = [...svg.querySelectorAll('.pid-inst')].find(g => g.querySelector('title').textContent.startsWith('FFIC-104'));
+    const cx = ffic.querySelector('circle').getAttribute('cx');
+    const path = [...svg.querySelectorAll('path.pid-signal')].find(p => p.getAttribute('d').startsWith(`M${cx},`));
+    out.branches = path.getAttribute('d').split('M').filter(Boolean).length - 1;
+    out.valve = shift(path, 'd', d => d.replace(/([\d.]+)$/, y => String(+y - 6)));
+    return out;
+  });
+  assert.equal(r.ranOnDraw, '0', 'the view checked the drawing it made');
+  assert.deepEqual(r.clean, []);
+  assert.ok(r.line.some(p => /ends off any outline/.test(p)), r.line.join('; '));
+  assert.ok(r.signal.some(p => /signal ends off its vessel/.test(p)), r.signal.join('; '));
+  assert.equal(r.branches, 2, 'the ratio controller branches to its two valves');
+  assert.ok(r.valve.some(p => /off a valve actuator/.test(p)), r.valve.join('; '));
+  assert.deepEqual(errors, []);
+}));

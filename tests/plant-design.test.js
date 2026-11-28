@@ -300,7 +300,7 @@ test('plant view: P&ID, tables and TEA; site and size selectors; link from pathw
 
 // The view checks each P&ID as it draws it (Views.plant.lint) and reports problems as console errors, so any
 // view test that draws one fails on a defect. Here: the check is clean on a real drawing and catches each defect.
-test('P&ID check: run on each drawing as it is made; catches lines and signals off their outlines', VIEW_TEST, () => withApp(async ({ page, base, errors }) => {
+test('P&ID check: run on each drawing as it is made; catches each kind of drawing defect', VIEW_TEST, () => withApp(async ({ page, base, errors }) => {
   await page.goto(`${base}#/plant/green-ammonia`);
   await page.waitForSelector('.v-plant svg.pid');
   const r = await page.evaluate(() => {
@@ -320,6 +320,31 @@ test('P&ID check: run on each drawing as it is made; catches lines and signals o
     const path = [...svg.querySelectorAll('path.pid-signal')].find(p => p.getAttribute('d').startsWith(`M${cx},`));
     out.branches = path.getAttribute('d').split('M').filter(Boolean).length - 1;
     out.valve = shift(path, 'd', d => d.replace(/([\d.]+)$/, y => String(+y - 6)));
+    out.withPkg = lint(svg); // with the package it was drawn from
+    // K-102A and E-102A on the ASU nitrogen line: compressor, then feed exchanger. Swapped: out of order.
+    const k = svg.querySelector('.pid-machine[data-tag="K-102A"]');
+    const e = svg.querySelector('.pid-machine[data-tag="E-102A"]');
+    out.sameLine = k.dataset.stream === e.dataset.stream;
+    k.dataset.fit = 'feed-exchanger'; e.dataset.fit = 'machine';
+    out.order = lint(svg);
+    k.dataset.fit = 'machine'; e.dataset.fit = 'feed-exchanger';
+    // A second copy of an instrument bubble on top of the first.
+    const bubble = svg.querySelector('.pid-inst');
+    const copy = bubble.cloneNode(true);
+    bubble.after(copy);
+    out.overlap = lint(svg);
+    copy.remove();
+    // A compressor the package lists but the drawing lost.
+    const next = k.nextSibling;
+    const parent = k.parentNode;
+    k.remove();
+    out.missing = lint(svg);
+    parent.insertBefore(k, next);
+    // A line rerouted through the middle of a unit it does not connect.
+    const unit = svg.querySelector('.pid-item[data-tag] .pid-sym').getBBox();
+    const [mx, my] = [unit.x + unit.width / 2, unit.y + unit.height / 2];
+    out.cut = shift(line, 'd', d => { const P = d.split(' L'); P.splice(1, 0, `${mx - 30},${my}`, `${mx + 30},${my}`); return P.join(' L'); });
+    out.after = lint(svg);
     return out;
   });
   assert.equal(r.ranOnDraw, '0', 'the view checked the drawing it made');
@@ -328,5 +353,12 @@ test('P&ID check: run on each drawing as it is made; catches lines and signals o
   assert.ok(r.signal.some(p => /signal ends off its vessel/.test(p)), r.signal.join('; '));
   assert.equal(r.branches, 2, 'the ratio controller branches to its two valves');
   assert.ok(r.valve.some(p => /off a valve actuator/.test(p)), r.valve.join('; '));
+  assert.deepEqual(r.withPkg, [], 'clean with the package too');
+  assert.ok(r.sameLine, 'K-102A and E-102A share a line');
+  assert.ok(r.order.some(p => /out of process order/.test(p)), r.order.join('; '));
+  assert.ok(r.overlap.some(p => /overlaps/.test(p)), r.overlap.join('; '));
+  assert.ok(r.missing.some(p => /K-102A is in the package but not drawn/.test(p)), r.missing.join('; '));
+  assert.ok(r.cut.some(p => /cuts through/.test(p)), r.cut.join('; '));
+  assert.deepEqual(r.after, [], 'every change put back');
   assert.deepEqual(errors, []);
 }));

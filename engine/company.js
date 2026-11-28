@@ -164,10 +164,15 @@
       chillerUsdPerKWth: 300, // packaged industrial water chillers, installed ~$900–1,200 per ton of refrigeration
       chillerCop: 4, // water-cooled chiller at hot-month condensing conditions
       roAreaShareOfRoCapex: 0.15, // membranes, pressure vessels and their skids as a share of an SWRO train's installed cost
-      tracedRunM: 50, // assumed run per traced line between units (pipe lengths are not modelled)
-      tracingUsdPerM: 150, // self-regulating electric tracing + insulation, installed
+      tracingUsdPerM: 150, // self-regulating electric tracing + insulation, installed, per m of traced line
+      // (run lengths from the plant's plot layout: engine/plant-design.js plantLayout)
       tracingWPerM: 30, // tracing power while running (months with mean air ≤ 5 °C)
     }),
+    // Interconnecting piping: every material line's run from the plot layout (engine/plant-design.js
+    // plantLayout: unit pads from published land intensities along a pipe rack), sized for velocity and a
+    // pressure-drop budget, and the electricity to make its Darcy–Weisbach drop up (ΔP / (ρ·η) per kg
+    // moved), priced at the plant's own levelized $/kWh and reported as energy.
+    piping: Object.freeze({ enabled: true, frictionFactor: 0.018, fittingsAllowance: 0.5, pumpEfficiency: 0.7, liquidBarPer100m: 0.5, gasBarPer100m: 0.25, gasShareOfPPer100m: 0.02 }),
     // Hydrogen compression. Recipe units that take H₂ (FT, and synthesis loops without an engineered
     // design) assume it arrives at h2BasisBar, as from a pressurized PEM stack or a pipeline; their energy
     // covers compression from there. When the electrolyzer delivers lower (the lean atmospheric design:
@@ -766,18 +771,22 @@
   // A site's climate (null when it has none: the recipe's annual-mean conditions stand) and the seasonal
   // fixes a recipe needs there.
   const climateBySite = new Map();
-  function seasonalNeedsAt(pathway, site) {
-    if (!PlantDesign?.seasonalNeeds || !FeedConditions) return null;
+  function climateAt(site) {
+    if (!FeedConditions) return null;
     const key = `${site.latitude},${site.longitude}`;
     if (!climateBySite.has(key)) {
       const places = climatePlaces();
       if (!places) return null; // climate data not loaded (yet): do not remember the miss
       let climate = null;
       try { climate = FeedConditions.siteClimate(site, places); } catch { climate = null; }
-      climateBySite.set(key, climate?.seasonal ? climate : null);
+      climateBySite.set(key, climate);
     }
-    const climate = climateBySite.get(key);
-    return climate ? PlantDesign.seasonalNeeds(pathway, climate) : null;
+    return climateBySite.get(key);
+  }
+  function seasonalNeedsAt(pathway, site) {
+    if (!PlantDesign?.seasonalNeeds) return null;
+    const climate = climateAt(site);
+    return climate?.seasonal ? PlantDesign.seasonalNeeds(pathway, climate) : null;
   }
 
   // Units whose engineered designs compress H₂ from its supply pressure themselves.
@@ -925,7 +934,7 @@
     const needs = sc?.enabled ? seasonalNeedsAt(pathway, site) : null;
     const seasonalClass = {};
     const seasonalModes = {};
-    const seasonal = { chillerKWth: 0, chillerKWthByHost: {}, chillerUsd: 0, roUsd: 0, tracingUsd: 0, tracedLines: 0, energyKWhPerYear: 0, energyUsdPerYear: 0 };
+    const seasonal = { chillerKWth: 0, chillerKWthByHost: {}, chillerUsd: 0, roUsd: 0, tracingUsd: 0, tracedLines: 0, tracedLengthM: 0, energyKWhPerYear: 0, energyUsdPerYear: 0 };
     if (needs) {
       const f = (ctx.costFactors.process ?? 1) * siteMult;
       // host: the flowsheet unit a fix belongs to; it is resized with that unit (sun-following → nameplate).
@@ -953,7 +962,10 @@
         add('seasonal:ro:' + r.nodeId, Utilization.UNIT_TECH.swro || 'desal', usd, r.nodeId);
       }
       seasonal.tracedLines = needs.tracedLines;
-      seasonal.tracingUsd = needs.tracedLines * sc.tracedRunM * sc.tracingUsdPerM * f;
+      // Traced metres: each traced line's run on the plot layout.
+      const runs = PlantDesign?.plantLayout ? PlantDesign.plantLayout(pathway, sizeKgPerDay)?.lineLengthM : null;
+      seasonal.tracedLengthM = (needs.tracedEdges || []).reduce((t, i) => t + (runs?.[i] || 0), 0);
+      seasonal.tracingUsd = seasonal.tracedLengthM * sc.tracingUsdPerM * f;
       add('seasonal:tracing', 'process', seasonal.tracingUsd, null);
     }
     // Hydrogen compression a recipe consumer needs because its H₂ arrives below the recipes' basis.
@@ -1134,7 +1146,7 @@
     if (needs && electricityKWhPerYear > 0) {
       const usdPerKWh = ownUsdPerKWh;
       seasonal.energyKWhPerYear = needs.chillerKWhThPerKg / sc.chillerCop * annualKg
-        + needs.tracedLines * sc.tracedRunM * sc.tracingWPerM * needs.tracingHoursPerYear / 1000;
+        + seasonal.tracedLengthM * sc.tracingWPerM * needs.tracingHoursPerYear / 1000;
       seasonal.energyUsdPerYear = seasonal.energyKWhPerYear * usdPerKWh;
       // In opex as variable O&M (bought from the plant's own PV system), reported as energy.
       otherVariable += seasonal.energyUsdPerYear;
@@ -1147,7 +1159,24 @@
       otherVariable += compression.energyUsdPerYear;
       electricityKWhPerYear += compression.energyKWhPerYear;
     }
-    const addedEnergyUsd = seasonal.energyUsdPerYear + (compression?.energyUsdPerYear || 0);
+    // Line pressure drop, at the same price: each line at its design rate (a sun-following unit's lines at
+    // its nameplate factor, as the plant design draws them).
+    let piping = null;
+    if (cfg.piping?.enabled && PlantDesign?.lineHydraulics && electricityKWhPerYear > 0) {
+      const sunFollowing = design?.strategy === 'sun-following';
+      const rateOf = id => (sunFollowing && profile?.modes?.[id] === 'flex' ? design.flexNameplateFactor : 1);
+      // Lines through the design's buffers (sun-following in, steady out).
+      const splitAt = sunFollowing ? new Set((profile?.buffers || []).filter((b, i) => design.buffers?.[i]?.kg > 0).map(b => b.from + '>' + b.to)) : null;
+      const conditions = PlantDesign.lineConditions ? PlantDesign.lineConditions(pathway, climateAt(site), cfg.designs?.units) : null;
+      const h = PlantDesign.lineHydraulics(pathway, sizeKgPerDay, cfg.piping, rateOf, splitAt, conditions);
+      if (h) {
+        piping = { lineM: h.layout.totalLineM, rackM: h.layout.rackM, kWhPerKg: h.kWhPerKg, energyKWhPerYear: h.kWhPerKg * annualKg, energyUsdPerYear: 0 };
+        piping.energyUsdPerYear = piping.energyKWhPerYear * ownUsdPerKWh;
+        otherVariable += piping.energyUsdPerYear;
+        electricityKWhPerYear += piping.energyKWhPerYear;
+      }
+    }
+    const addedEnergyUsd = seasonal.energyUsdPerYear + (compression?.energyUsdPerYear || 0) + (piping?.energyUsdPerYear || 0);
     const fixedOm = pvOm + storageOm + equipmentOm + storageReplacementUsdPerYear;
     const variableOm = feedCost + otherVariable;
     const opex = fixedOm + variableOm;
@@ -1199,6 +1228,8 @@
         medium: needs.medium.kind,
       } : null,
       // H₂ compression priced into this plant (unitCapexUsd 'compression:<consumer>', energy in other O&M).
+      // Interconnecting lines: run, rack, and the electricity their pressure drop takes.
+      piping,
       compression: compression ? {
         supplyBar: compression.supplyBar, basisBar: compression.basisBar, kWhPerKgH2: compression.kWhPerKgH2,
         consumers: compression.consumers,

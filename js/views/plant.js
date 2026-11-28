@@ -38,7 +38,7 @@
   };
 
   function buildGraph(pathway, pkg) {
-    const fs = pathway.flowsheet;
+    const fs = pkg.flowsheet || pathway.flowsheet; // the flowsheet as designed, which the package was built from
     const byId = new Map(fs.nodes.map(n => [n.id, n]));
     const equipByNode = new Map(pkg.equipment.map(e => [e.nodeId, e]));
     const captiveByFeed = new Map(pkg.captive.filter(c => c.nodeId).map(c => [c.nodeId, c]));
@@ -711,7 +711,11 @@
         const spot = clear ? near : freeSpot(pts, 50, 18);
         if (!spot) return;
         machineSpots.push({ host: item.host, stream: st.no, end, x: spot.x, y: spot.y });
-        valves.append(draw(UI, item, spot.x, spot.y));
+        const g = draw(UI, item, spot.x, spot.y);
+        // Which line it is on and its place in process order, for the drawing check.
+        g.dataset.stream = st.no;
+        g.dataset.fit = draw === machineSymbol ? 'machine' : end === 'in' ? 'feed-exchanger' : 'product-exchanger';
+        valves.append(g);
         placedTags.push({ x: spot.x, y: spot.y }, { x: spot.x, y: spot.y - 14 }); // the symbol and its tag
       };
       if (st.productExchanger) fit(exchangerByTag.get(st.productExchanger), exchangerSymbol, 'out');
@@ -951,8 +955,14 @@
   //   - every process line starts and ends on a drawn outline (unit, connector, tank, valve), not near it;
   //   - every instrument signal ends on its vessel's outline; a controller's valve branches end on valve actuators;
   //   - every valve and machine sits on a process line;
+  //   - with the package (pkg): every compressor, pump and exchanger it lists is drawn, on its own line, in
+  //     process order (product exchanger just after the sending unit; compressor or pump, then feed exchanger,
+  //     then the inlet valves before the receiving unit);
+  //   - no two labels, bubbles, stream numbers or fittings overlap, and no line cuts through a symbol it does
+  //     not connect;
   //   - no stream number sits on a package boundary; each package label fits the gap cut for it.
-  function lintPid(svg) {
+  const drawnFrom = new WeakMap(); // drawing → the package it was drawn from
+  function lintPid(svg, pkg = drawnFrom.get(svg)) {
     const problems = [];
     const pts = d => d.replace(/[MLC]/g, ' ').trim().split(/\s+/).map(s => s.split(',').map(Number)).filter(p => p.length === 2);
     const shapes = sel => [...svg.querySelectorAll(sel)].map(e => ({ e, b: e.getBBox() }));
@@ -991,6 +1001,51 @@
       const b = v.getBBox();
       const c = [b.x + b.width / 2, b.y + b.height / 2];
       if (!lines.some(l => { pt.x = c[0]; pt.y = c[1]; return l.isPointInStroke(pt); })) problems.push(`valve or machine at ${at(c)} is off its line`);
+    }
+    // Fittings: all drawn, each on its own line, in process order along it.
+    const fitX = new Map(); // stream → [{ role, x, tag }]
+    for (const g of svg.querySelectorAll('.pid-machine')) {
+      const b = g.querySelector('.pid-valve-body').getBBox();
+      const x = b.x + b.width / 2;
+      const y = b.y + b.height / 2;
+      const line = svg.querySelector(`.pid-line[data-stream="${g.dataset.stream}"]`);
+      pt.x = x; pt.y = y;
+      if (!line || !line.isPointInStroke(pt)) problems.push(`${g.dataset.tag} is not on its line, stream ${g.dataset.stream}`);
+      if (!fitX.has(g.dataset.stream)) fitX.set(g.dataset.stream, []);
+      fitX.get(g.dataset.stream).push({ role: g.dataset.fit, x, tag: g.dataset.tag });
+    }
+    const RANK = { 'product-exchanger': 0, machine: 1, 'feed-exchanger': 2 };
+    for (const list of fitX.values()) {
+      const byX = [...list].sort((a, b) => a.x - b.x);
+      for (let i = 1; i < byX.length; i++) if (RANK[byX[i - 1].role] > RANK[byX[i].role]) problems.push(`${byX[i - 1].tag} is drawn after ${byX[i].tag} on its line (out of process order)`);
+    }
+    if (pkg) {
+      const drawn = new Set([...svg.querySelectorAll('.pid-machine')].map(g => g.dataset.tag));
+      for (const m of [...(pkg.machines || []), ...(pkg.exchangers || [])]) if (!drawn.has(m.tag)) problems.push(`${m.tag} is in the package but not drawn`);
+    }
+    // Overlaps: text, instrument bubbles, stream numbers and fittings must each have their own space.
+    const hit = (a, b, pad) => a.x < b.x + b.width - pad && b.x < a.x + a.width - pad && a.y < b.y + b.height - pad && b.y < a.y + a.height - pad;
+    const marks = [
+      ...[...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && !t.closest('.pid-inst, .pid-stream-tag, .pid-machine')).map(t => ({ name: `"${t.textContent.slice(0, 24)}"`, b: t.getBBox() })),
+      ...[...svg.querySelectorAll('.pid-stream-tag')].map(g => ({ name: `stream number ${g.dataset.stream}`, b: g.getBBox() })),
+      ...[...svg.querySelectorAll('.pid-inst')].map(g => ({ name: g.querySelector('title').textContent.split(':')[0], b: g.getBBox() })),
+      ...[...svg.querySelectorAll('.pid-valve, .pid-machine')].map(g => ({ name: g.dataset.tag || 'a control valve', b: g.getBBox() })),
+    ];
+    for (let i = 0; i < marks.length; i++) for (let j = i + 1; j < marks.length; j++) {
+      if (hit(marks[i].b, marks[j].b, 1.5)) problems.push(`${marks[i].name} overlaps ${marks[j].name}`);
+    }
+    // Lines through symbols: a line's inner segments (not its first or last, which connect) must miss every
+    // unit symbol's inside.
+    const syms = [...svg.querySelectorAll('.pid-item')].map(g => ({ g, b: (g.querySelector('.pid-sym, .pid-conn, rect.pid-shape') || g).getBBox() }));
+    for (const l of svg.querySelectorAll('.pid-line')) {
+      const P = pts(l.getAttribute('d'));
+      for (let k = 1; k + 2 < P.length; k++) {
+        const [[x1, y1], [x2, y2]] = [P[k], P[k + 1]];
+        const seg = { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1) || 0.5, height: Math.abs(y2 - y1) || 0.5 };
+        for (const { g, b } of syms) {
+          if (hit(seg, { x: b.x + 3, y: b.y + 3, width: b.width - 6, height: b.height - 6 }, 0)) problems.push(`stream ${l.dataset.stream} cuts through ${g.dataset.tag || g.dataset.node}`);
+        }
+      }
     }
     const bounds = shapes('.pid-bound').map(s => s.b);
     for (const t of svg.querySelectorAll('.pid-stream-tag')) {
@@ -1503,6 +1558,7 @@
       const pid = drawPid(UI, Store, pathway, pkg);
       pidHost.replaceChildren(pid);
       // Checked as it is drawn: a defect is reported against this drawing, where it was made.
+      drawnFrom.set(pid, pkg);
       const problems = lintPid(pid);
       pid.dataset.checkProblems = String(problems.length);
       if (problems.length) console.error(`P&ID check, ${pathway.id} at ${siteId}: ${problems.length} problem(s)\n  ${problems.join('\n  ')}`);

@@ -97,8 +97,11 @@ test('consumers with engineered designs price their own compression: not counted
     assert.ok(onlyElec.compression, `${id}: priced when its consumer is a recipe unit`);
     assert.equal(at(both, id, input.pathways.find(p => p.id === id).refSiteId || 'chile-mejillones').compression, null, `${id}: its design compresses`);
   }
-  // FT has no engineered design: still priced with every lean design on.
+  // The FT recipe unit (its design off) is still priced with the other consumers' designs on; with its design
+  // on, the loop compresses its own H₂.
   assert.ok(at(both, 'green-ft').compression);
+  const ft = require('../engine/designs/fischer-tropsch.js');
+  assert.equal(at({ designs: { units: { ...both.designs.units, ...ft.simulatorOverride(ft.PRESETS.lean.params) } } }, 'green-ft').compression, null);
 });
 
 test('the plant design shows the atmospheric supply and itemizes the priced compressor exactly', () => {

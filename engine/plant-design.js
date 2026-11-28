@@ -950,7 +950,9 @@
     const ev = Company.evaluateAtYear(input, pathwayId, siteId, sizeKgPerDay, yearIndex, yearOpts);
     if (!ev) return null;
     const cfg = Company.mergeConfig(input.config);
-    const pathway = input.pathways.find(p => p.id === pathwayId);
+    // As the simulator evaluated it: a designed unit that needs more of an input scales its supply chain.
+    const recipe = input.pathways.find(p => p.id === pathwayId);
+    const pathway = Company.designedPathway ? Company.designedPathway(recipe, cfg) : recipe;
     const site = input.sites.find(s => s.id === siteId);
     const year = cfg.startYear + yearIndex;
     const markets = input.markets || {};
@@ -977,6 +979,7 @@
     }
     const pkg = designPackage({ pathway, ev, site, cfg, evaluate, priceOf, feedFactor, feedConditions, climate });
     pkg.basis.climate = climate;
+    pkg.flowsheet = pathway.flowsheet; // as designed (a purge a design added, scaled supply chains)
     // What the seasonal fixes add: the same plant evaluated without them.
     if (ev.seasonal) {
       const off = Company.evaluateAtYear({ ...input, config: { ...(input.config || {}), seasonal: { ...(input.config?.seasonal || {}), enabled: false } } }, pathwayId, siteId, sizeKgPerDay, yearIndex, yearOpts);

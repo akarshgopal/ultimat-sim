@@ -578,11 +578,13 @@
     const plan = [];
     const feedProducts = ctx.cfg.integration?.feedProducts || {};
     if (!ctx.suppliers?.size) return plan;
+    // A designed unit's feedFactors scale (or remove) a feed: the captive supplier makes what is needed.
+    const { feedFactor } = designedOpex(pathway, ctx.cfg);
     for (const feed of pathway.feeds || []) {
       if (!feed.purchased || feed.origin !== 'intermediate') continue;
       const product = feedProducts[feed.id];
       const candidates = product ? ctx.suppliers.get(product) || [] : [];
-      const kgPerDay = (Number(feed.kgPerKg) || 0) * sizeKgPerDay;
+      const kgPerDay = (Number(feed.kgPerKg) || 0) * feedFactor(feed.id) * sizeKgPerDay;
       if (!(kgPerDay > 0)) continue;
       const buyUsdPerKg = (Number(feed.usdPerKg) || 0) + (Number(feed.freightUsdPerKg) || 0);
       let best = null;

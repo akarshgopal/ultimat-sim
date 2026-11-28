@@ -131,3 +131,17 @@ test('plant view draws the designed loop: purge to flare, drawing check clean', 
   assert.ok(r.purge);
   assert.deepEqual(errors, []);
 }));
+
+test('a captive supplier makes the feed a design needs: feedFactors scale it, 0 removes it', () => {
+  // ft-liquids buys H₂; with integration 'always' a captive electrolysis plant makes it.
+  const size = 100000;
+  const recipeKg = input.pathways.find(p => p.id === 'ft-liquids').feeds.find(f => f.id === 'hydrogen-feed').kgPerKg;
+  const h2Item = factor => {
+    const units = factor == null ? {} : { 'ft-liquids': { feedFactors: { 'hydrogen-feed': factor } } };
+    const ev = Company.evaluateAtYear({ ...input, config: { integration: { mode: 'always' }, designs: { units } } }, 'ft-liquids', 'chile-mejillones', size, 0);
+    return ev.integration.find(i => i.feedId === 'hydrogen-feed');
+  };
+  close(h2Item(null).kgPerDay, recipeKg * size, 1e-9);
+  close(h2Item(0.5).kgPerDay, recipeKg * 0.5 * size, 1e-9);
+  assert.equal(h2Item(0), undefined, 'a removed feed needs no supplier');
+});

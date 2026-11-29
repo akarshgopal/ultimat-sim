@@ -37,6 +37,7 @@
   const RWGS_DH = 41200;
   const RWGS_DS = (41200 - 28600) / 298.15;
   const DRM_DH = 247000; // CH₄ + CO₂ → 2CO + 2H₂, per mol CH₄ (the lights reformed in the RWGS section)
+  const SR_DH = 206000; // steam reforming per mol C (CH₄ + H₂O → CO + 3H₂; recycled naphtha, screening)
   const FT_DH = 152000; // −ΔH per mol CH₂ at 220 °C
   // Lower heating values (J/mol) of the tail gas, for the fired furnace: CO, H₂, lights per mol C.
   const LHV = Object.freeze({ CO: 283000, H2: 242000, lightsPerC: 700000 });
@@ -80,6 +81,9 @@
     coolantDeltaK: 12, // reactor minus boiling-water temperature
     crackYield: 0.92, // wax (C₂₁+) to liquid in the hydrocracker; the rest to lights
     crackDieselShare: 0.8, // of the cracked wax, to middle distillate (diesel/jet); the rest to naphtha
+    // Share of the naphtha sent back to a pre-reformer ahead of the shift (dry-reformed to syngas: more
+    // diesel per kg of CO₂, at the cost of reforming heat and a bigger loop) instead of being sold.
+    naphthaRecycle: 0,
     // C₅–C₉ naphtha is sold as a co-product (steam-cracker feed): CFR Japan ≈ $630–700/t in 2024
     // (Platts / Argus order), below diesel's $0.90/kg. Middle distillate (C₁₀–C₂₀, jet included) is the product.
     naphthaUsdPerKg: 0.65,
@@ -167,8 +171,11 @@
       }),
     }),
     lean: Object.freeze({
-      label: 'Lean sun-following: electric RWGS, lights reformed, steam turbine, small modules',
-      params: Object.freeze({ operation: 'sun-following' }),
+      label: 'Lean sun-following: electric RWGS, lights and most naphtha reformed, steam turbine, small modules',
+      // Recycle 60% of the naphtha to the pre-reformer: what is left (~0.16 kg per kg diesel) fits even the
+      // low estimate of the world naphtha market at world diesel scale, so the diesel cost does not hang on
+      // that estimate (docs/designs/fischer-tropsch.md: 40% is cheaper if the IEA's larger market holds).
+      params: Object.freeze({ operation: 'sun-following', naphthaRecycle: 0.6 }),
     }),
   });
 
@@ -180,6 +187,7 @@
     { key: 'asfAlpha', label: 'Chain growth (ASF α)', unit: '', min: 0.8, max: 0.95, step: 0.005, hint: 'higher → fewer lights, more wax to crack' },
     { key: 'purgeFraction', label: 'Tail-gas purge', unit: '', min: 0.005, max: 0.2, step: 0.005, hint: 'carbon lost to flare vs lights and inerts building up in the loop' },
     { key: 'lightsReformed', label: 'Lights reformed per pass', unit: '', min: 0, max: 0.95, step: 0.05, hint: 'C₁–C₄ turned back into syngas in the RWGS section' },
+    { key: 'naphthaRecycle', label: 'Naphtha recycled', unit: '', min: 0, max: 1, step: 0.05, hint: 'share of the naphtha steam-reformed back to syngas: more diesel per kg CO₂, more heat; the rest is sold' },
     { key: 'h2SupplyBar', label: 'H₂ supply pressure', unit: 'bar', min: 1, max: 40, step: 1, hint: 'atmospheric lean electrolyzer vs ~30 bar pressurized stack' },
     { key: 'co2SupplyBar', label: 'CO₂ supply pressure', unit: 'bar', min: 1, max: 40, step: 1, hint: 'DAC ~1 bar; bought CO₂ vaporized at ~15 bar' },
     { key: 'scaleKgPerDay', label: 'Plant scale', unit: 'kg/day', min: 1000, max: 5e6, step: 1000, hint: 'nameplate liquids per day' },
@@ -280,7 +288,8 @@
     const rho = p.lightsReformed;
     const fired = p.rwgsHeating === 'fired';
     const cpGas = 31; // J/(mol·K), syngas average
-    let rec = { co2: 0, co: 0, lights: 0 };
+    const nr = Math.min(1, Math.max(0, Number(p.naphthaRecycle) || 0));
+    let rec = { co2: 0, co: 0, lights: 0, naphtha: 0 };
     let beta = 0;
     let s = null;
     for (let i = 0; i < 400; i += 1) {
@@ -289,32 +298,43 @@
       const eq = rwgsEquilibrium({ co2: inCo2, h2, co: rec.co }, p.rwgsTemperatureC);
       // Dry reforming of the lights, CH₄ + CO₂ → 2CO + 2H₂ (per mol lights carbon), on what the shift left.
       const reformed = Math.min(rho * rec.lights, inCo2 - eq.extent);
-      const outCo = rec.co + eq.extent + 2 * reformed;
+      // Recycled naphtha: fully steam-reformed in a pre-reformer ahead of the shift (CₙHₘ + nH₂O → nCO +
+      // (n + m/2)H₂, steam from the FT steam system), one CO per carbon.
+      const naphthaReformed = rec.naphtha;
+      const outCo = rec.co + eq.extent + 2 * reformed + naphthaReformed;
       const outCo2 = inCo2 - eq.extent - reformed;
       const outLights = rec.lights - reformed;
       const converted = X * outCo;
-      const product = converted * sel.product;
+      const dieselC = converted * sel.diesel;
+      const naphthaMade = converted * sel.naphtha;
+      const naphthaKept = naphthaMade * (1 - nr);
+      const product = dieselC + naphthaKept; // sold liquids
       const lightsMade = converted * sel.lights;
       const tail = { co2: outCo2, co: outCo - converted, lights: outLights + lightsMade };
       const tailC = tail.co2 + tail.co + tail.lights;
       // RWGS duty: reaction + reforming + the last ΔT of sensible heat (the recuperator does the rest).
-      const inletMol = inCo2 + h2 + rec.co + rec.lights;
-      const dutyW = eq.extent * RWGS_DH + reformed * DRM_DH + inletMol * cpGas * p.recuperatorApproachK;
+      const inletMol = inCo2 + h2 + rec.co + rec.lights + rec.naphtha;
+      const dutyW = eq.extent * RWGS_DH + reformed * DRM_DH + naphthaReformed * SR_DH + inletMol * cpGas * p.recuperatorApproachK;
       if (fired) {
         // Fuel: tail gas at its LHV (H₂ in the tail ≈ 2 per CO left plus 3 per mol lights C), to cover the duty.
         const tailLhvPerC = (tail.co * (LHV.CO + 2 * LHV.H2) + tail.lights * LHV.lightsPerC + tail.co2 * 0) / Math.max(tailC, 1e-12);
         beta = Math.min(0.9, dutyW / p.furnaceEfficiency / Math.max(tailLhvPerC * tailC, 1e-12));
       }
       const keep = Math.max(0, 1 - p.purgeFraction - beta);
-      const next = { co2: tail.co2 * keep, co: tail.co * keep, lights: tail.lights * keep };
-      s = { eq, inCo2, h2, inletMol, outCo, converted, product, lightsMade, tail, tailC, dutyW, reformed, beta, keep, sel };
-      const d = Math.abs(next.co2 - rec.co2) + Math.abs(next.co - rec.co) + Math.abs(next.lights - rec.lights);
+      // Recycled naphtha is a liquid sent back, not tail gas: no purge, no furnace.
+      const next = { co2: tail.co2 * keep, co: tail.co * keep, lights: tail.lights * keep, naphtha: naphthaMade * nr };
+      s = { eq, inCo2, h2, inletMol, outCo, converted, product, dieselC, naphthaMade, naphthaKept, naphthaReformed, lightsMade, tail, tailC, dutyW, reformed, beta, keep, sel };
+      const d = Math.abs(next.co2 - rec.co2) + Math.abs(next.co - rec.co) + Math.abs(next.lights - rec.lights) + Math.abs(next.naphtha - rec.naphtha);
       rec = next;
       if (d < 1e-12) break;
     }
-    const recycledC = rec.co2 + rec.co + rec.lights;
+    const recycledC = rec.co2 + rec.co + rec.lights + rec.naphtha;
     return {
       ...s,
+      // Of the liquids sold: diesel (middle distillate) share, and everything the FT reactor makes per
+      // unit of sold liquids (recycled naphtha included), which sizes the reactor and workup.
+      dieselShare: s.dieselC / Math.max(s.product, 1e-12),
+      madePerSold: (s.dieselC + s.naphthaMade) / Math.max(s.product, 1e-12),
       recycle: rec,
       recycleRatio: recycledC, // mol recycled carbon per mol fresh CO₂
       carbonEfficiency: s.product, // mol product C per mol fresh CO₂ (steady state)
@@ -341,7 +361,7 @@
     // Per kg product: fresh carbon and hydrogen (H₂ in proportion to carbon, plus hydrocracking).
     // The plant makes S kg/day of diesel (middle distillate) and, with it, naphtha: S / ds kg/day of liquids.
     // Everything is per kg of diesel, the recipe's product; the naphtha is a co-product.
-    const ds = L.sel.dieselShare;
+    const ds = L.dieselShare;
     const liqPerDiesel = 1 / ds;
     const naphthaKgPerKg = liqPerDiesel - 1;
     const freshCMolPerKg = C_PER_KG / ce * liqPerDiesel;
@@ -417,7 +437,8 @@
     const rwgsCatKg = rwgsCatM3 * 1000;
     const rwgsCatUsdPerKg = 0.15 * price('nickel', p) + 0.85 * price('alumina', p);
     // FT reactor: catalyst for the productivity; tubes the larger of catalyst volume and heat-removal area.
-    const catKg = (S * liqPerDiesel / 24) / p.catalystProductivity;
+    const madePerDiesel = liqPerDiesel * L.madePerSold; // C₅+ the FT reactor makes per kg diesel sold
+    const catKg = (S * madePerDiesel / 24) / p.catalystProductivity;
     const vCat = catKg / p.catalystBulkKgPerM3;
     const d = p.ftTubeIdMm / 1000;
     const t = wallM(p.pressureBar, d, p.steelAllowableMPa, 0.5, 1.5);
@@ -466,8 +487,9 @@
     const hxM2 = recupW / (p.hx.gasGasU * p.recuperatorApproachK) + coolerW / (p.hx.condenserU * 60) + condW / (p.hx.condenserU * p.hx.condenserLmtdK);
     add('Heat exchangers (recuperator, syngas cooler, condensers)', 'steel', hxM2 * p.hx.kgPerM2 * 0.8, mf.hx, `${(hxM2 / S * 1000).toFixed(1)} m² per t/day`);
     add('Recuperator hot end (stainless)', 'stainless-steel', hxM2 * p.hx.kgPerM2 * 0.2, mf.hx, '');
-    add('Separation, hydrocracker, product column, tanks', 'steel', p.separationSteelKgPerKgDay * S * liqPerDiesel, mf.vessels, `${p.separationSteelKgPerKgDay} kg steel per kg/day of liquids (lumped)`);
-    add('Separation: alloy service', 'stainless-steel', p.separationStainlessKgPerKgDay * S * liqPerDiesel, mf.vessels, '');
+    add('Separation, hydrocracker, product column, tanks', 'steel', p.separationSteelKgPerKgDay * S * madePerDiesel, mf.vessels, `${p.separationSteelKgPerKgDay} kg steel per kg/day of liquids (lumped)`);
+    add('Separation: alloy service', 'stainless-steel', p.separationStainlessKgPerKgDay * S * madePerDiesel, mf.vessels, '');
+    if (L.naphthaReformed > 0) add('Naphtha pre-reformer', 'stainless-steel', S * madePerDiesel * 0.02, mf.rwgs, `${(p.naphthaRecycle * 100).toFixed(0)}% of the naphtha reformed back to syngas ahead of the shift`);
     add('Steam drum', 'steel', Math.max(500, ftHeatW / 1e6 * 400), mf.vessels, `${steamBar.toFixed(0)} bar`);
     if (p.steamTurbine && turbineW > 0) bought('Steam turbine generator', turbineW / 1000 * p.steamTurbineUsdPerKW, `${(turbineW / 1e6).toFixed(1)} MW on the surplus FT steam`);
     const equipSteel = parts.filter(x => x.material === 'steel' || x.material === 'stainless-steel').reduce((a, x) => a + x.kg * S, 0);

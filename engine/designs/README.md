@@ -50,6 +50,13 @@ config.designs.units = {
   `engine/company.js` `designedPathway` scales the input's supply chain upstream: a bought feed's kg per
   kg, or the unit that makes it (capex, kWh, variable O&M, its own feeds and co-products), and so on. The
   extra leaves the unit as a purge to flare, so every unit still balances; the plant design draws it.
+- `outputFactors` (optional) — `{ <substance>: factor }` scales the unit's output streams by dominant
+  substance (the FT loop's process water grows with the liquids it makes).
+- `coproductOutputs` (optional) — `[{ id, product, label, substance, kgPerKg, usdPerKg }]`: streams the
+  unit adds and sells per kg of the pathway's product (FT naphtha beside the diesel). Each gets a
+  co-product sink and a sale; with a `product` market (`data/markets.js`; `coproductOnly: true` keeps it
+  off the scoreboard) the scoreboard caps its credit at what that market can absorb. Only the extra
+  input not leaving as these streams goes to the purge.
 
 ## Module contract (`engine/designs/<id>.js`)
 

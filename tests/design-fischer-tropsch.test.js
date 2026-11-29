@@ -39,9 +39,10 @@ test('physics: RWGS equilibrium, chain growth, and a loop whose carbon balances'
 test('presets: today lands near (above) the recipe, lean is cheaper, more efficient, and honest about heat', () => {
   const today = D.design(D.PRESETS.today.params);
   const l = D.design(lean);
-  // The recipe is IEA's 890 USD/kW-liquid scaled to 100 t/day with the engine's 0.85 law ($233 per kg/day):
-  // a stick-built e-FT train with a fired RWGS furnace prices ~1.8× that.
-  assert.ok(today.vsRecipe.capexFactor > 0.6 && today.vsRecipe.capexFactor < 2.5, `today ×${today.vsRecipe.capexFactor}`);
+  // The recipe is IEA's 890 USD/kW-liquid scaled to 100 t/day with the engine's 0.85 law ($233 per kg/day),
+  // all of it diesel. Per kg of diesel, a stick-built e-FT train with a fired RWGS furnace prices ~2.5× that:
+  // ~1.8× per kg of liquids, and a third of its liquids is naphtha.
+  assert.ok(today.vsRecipe.capexFactor > 0.6 && today.vsRecipe.capexFactor < 3.5, `today ×${today.vsRecipe.capexFactor}`);
   assert.equal(today.flexible, false);
   assert.equal(l.flexible, true);
   assert.ok(l.installedUsdPerKgDay < today.installedUsdPerKgDay / 2, `${l.installedUsdPerKgDay} vs ${today.installedUsdPerKgDay}`);
@@ -50,16 +51,25 @@ test('presets: today lands near (above) the recipe, lean is cheaper, more effici
   assert.ok(today.carbonEfficiency > 0.75 && today.carbonEfficiency < 0.9, `today CE ${today.carbonEfficiency}`);
   assert.ok(l.carbonEfficiency > 0.93 && l.carbonEfficiency < 0.99, `lean CE ${l.carbonEfficiency}`);
   // The RWGS heat the recipe's 0.22 kWh/kg leaves out: ≥ 41.2 kJ per mol of fresh CO₂, electric in lean.
-  const fresh = 12 / 0.17034 / l.carbonEfficiency;
+  const fresh = 12 / 0.17034 / l.carbonEfficiency / l.dieselShare; // mol CO₂ per kg diesel
   assert.ok(l.kWhParts.rwgsHeat > fresh * 41.2 / 3600 / 0.95, `${l.kWhParts.rwgsHeat} kWh/kg`);
   assert.ok(l.kWhParts.steamTurbine < 0, 'surplus FT steam makes power');
-  assert.ok(l.kWhPerKg > 1 && l.kWhPerKg < 4, `${l.kWhPerKg}`);
+  assert.ok(l.kWhPerKg > 1.5 && l.kWhPerKg < 5, `${l.kWhPerKg}`);
   assert.equal(today.kWhParts.rwgsHeat, 0, 'fired: the heat is tail gas, not electricity');
   // Feed: H₂ and CO₂ in proportion to carbon lost, plus hydrocracking H₂.
   const o = D.simulatorOverride(lean)['ft-liquids'];
-  close(o.inputFactors.CO2, 1 / l.carbonEfficiency, 1e-9);
+  // Per kg of diesel: carbon lost, and the naphtha made with it.
+  close(o.inputFactors.CO2, 1 / l.carbonEfficiency / l.dieselShare, 1e-9);
   assert.ok(o.inputFactors.H2 >= o.inputFactors.CO2);
-  close(l.feed.co2KgPerKg, 12 * 44.01 / 170.34 / l.carbonEfficiency, 1e-9);
+  close(l.feed.co2KgPerKg, 12 * 44.01 / 170.34 / l.carbonEfficiency / l.dieselShare, 1e-9);
+  // Naphtha (C₅–C₉ and a fifth of the cracked wax) is a quarter to a third of the liquids, sold at its own price.
+  assert.ok(l.dieselShare > 0.6 && l.dieselShare < 0.8, `${l.dieselShare}`);
+  close(o.coproductOutputs[0].kgPerKg, 1 / l.dieselShare - 1, 1e-12);
+  assert.equal(o.coproductOutputs[0].usdPerKg, 0.65);
+  close(o.outputFactors.H2O, 1 / l.dieselShare, 1e-12);
+  const sel = D.ftSelectivity(0.9, 0.04, 0.92, 0.8);
+  close(sel.diesel + sel.naphtha, sel.product, 1e-12);
+  assert.ok(D.ftSelectivity(0.93, 0.04, 0.92).dieselShare > D.ftSelectivity(0.86, 0.04, 0.92).dieselShare, 'longer chains: more distillate');
   // Installed $ per kg/day falls with scale.
   const at = S => D.design({ ...lean, scaleKgPerDay: S }).installedUsdPerKgDay;
   assert.ok(at(5000) > at(50000) && at(50000) > at(500000));
@@ -75,8 +85,17 @@ test('inputFactors scale the supply chain: bought feeds, or the electrolyzer and
   close(feed(b, 'hydrogen-feed'), feed(bought, 'hydrogen-feed') * f.H2, 1e-9);
   close(feed(b, 'co2-feed'), feed(bought, 'co2-feed') * f.CO2, 1e-9);
   const purge = b.flowsheet.edges.find(e => e.to === 'ft-liquids-purge');
+  // The extra input leaves as more water, the naphtha co-product, and what is left to flare.
+  const o = D.simulatorOverride(lean)['ft-liquids'];
   const into = (p, sub) => mass(p.flowsheet.edges.filter(e => e.to === 'ft-liquids' && e.substances?.[0]?.[0] === sub));
-  close(mass([purge]), into(bought, 'H2') * (f.H2 - 1) + into(bought, 'CO2') * (f.CO2 - 1), 1e-9);
+  const water = p => mass(p.flowsheet.edges.filter(e => e.from === 'ft-liquids' && e.substances?.[0]?.[0] === 'H2O'));
+  const naphtha = b.flowsheet.edges.find(e => e.to === 'ft-liquids-naphtha');
+  close(mass([naphtha]), o.coproductOutputs[0].kgPerKg, 1e-12);
+  close(water(b), water(bought) * o.outputFactors.H2O, 1e-9);
+  close(mass([purge]), into(bought, 'H2') * (f.H2 - 1) + into(bought, 'CO2') * (f.CO2 - 1) - (water(b) - water(bought)) - mass([naphtha]), 1e-9);
+  assert.ok(mass([purge]) > 0);
+  assert.deepEqual(b.coproducts.find(c => c.id === 'naphtha'), { id: 'naphtha', product: 'naphtha', kgPerKg: o.coproductOutputs[0].kgPerKg, usdPerKg: 0.65 });
+  assert.equal(b.flowsheet.nodes.find(n => n.id === 'ft-liquids-naphtha').disposition, 'coproduct');
   assert.equal(b.flowsheet.nodes.find(n => n.id === 'ft-liquids-purge').disposition, 'waste');
   // On-site H₂ (green-ft): the electrolyzer grows with the H₂ it must make, with its O₂, its water and the
   // seawater and RO behind that; its share of the plant's capex and electricity follows.

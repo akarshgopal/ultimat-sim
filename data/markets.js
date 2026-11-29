@@ -57,6 +57,8 @@ const CHEMANALYST_CAUSTIC = 'https://www.chemanalyst.com/industry-report/caustic
 const INDEXBOX_CAUSTIC = 'https://www.indexbox.io/blog/caustic-soda-world-market-overview-2024-5/';
 const RSC_OXYGEN = 'https://edu.rsc.org/download?ac=11070';
 const TSE_ASU = 'https://thundersaidenergy.com/2023/05/31/industrial-gases-air-separation-units/';
+const IEA_OMR_MAY2026 = 'https://iea.blob.core.windows.net/assets/2b89a47b-34a2-40e0-90ff-68f7ccd80715/-13MAY2026__OilMarketReport_publicversion.pdf';
+const CME_NAPHTHA = 'https://www.cmegroup.com/markets/energy/refined-products/japan-cf-naphtha-platts-swap.html';
 const BNN_DIESEL = 'https://bnnbloomberg.ca/investing/2024/11/05/diesel-set-for-growing-glut-as-demand-falters';
 const IEA_GER_2026_OIL = 'https://www.iea.org/reports/global-energy-review-2026/oil';
 const BERNREUTER_POLYSI_2025 = 'https://www.bernreuter.com/newsroom/press-releases/polysilicon-industry-is-risking-new-shortage/';
@@ -319,6 +321,25 @@ const MARKETS = {
       { label: 'IEA Global Energy Review 2026 — oil: gasoline and diesel demand virtually unchanged in 2025', url: IEA_GER_2026_OIL },
     ],
     note: '28 Mb/d × 0.159 m³/bbl × 0.835 t/m³ × 365 ≈ 1.36 Gt; secondary-press figure, hence screening. Flat-to-declining demand (road peak).',
+  },
+  naphtha: {
+    name: 'Naphtha',
+    basis: 'naphtha (light + heavy, steam-cracker and reformer feed)',
+    worldDemandTPerYear: 7.204e6 * 365 * 0.158987 * 0.70, // ≈ 293 Mt in 2024
+    demandYear: 2024,
+    growthPerYear: 0.015, // 6.69 mb/d (2019) → 7.20 mb/d (2024)
+    priceUsdPerKg: 0.65,
+    priceBandUsdPerKg: [0.5, 0.95],
+    priceElasticity: 0.3,
+    quality: 'screening',
+    // Only a co-product here (Fischer–Tropsch naphtha beside the diesel): no recipe makes it as its product,
+    // so it is not a scoreboard row; its demand caps how much co-product credit a diesel plant can claim.
+    coproductOnly: true,
+    sources: [
+      { label: 'IEA Oil Market Report, 13 May 2026 — global demand by product: naphtha 7,204 kb/d in 2024 (6,690 in 2019)', url: IEA_OMR_MAY2026 },
+      { label: 'CME Japan C&F Naphtha (Platts) swap — price family; screening $0.65/kg 2024 mid', url: CME_NAPHTHA },
+    ],
+    note: '7.204 mb/d × 0.159 m³/bbl × 0.70 t/m³ × 365 ≈ 293 Mt in 2024 (IEA). Price band spans 2024 lows (~$520/t) to 2026 highs (~$950/t CFR Japan); screening.',
   },
   urea: {
     name: 'Urea',

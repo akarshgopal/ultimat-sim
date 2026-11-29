@@ -19,12 +19,13 @@
   const api = factory(
     node ? require('./utilization') : root.FoundryUtilization,
     node ? require('./feed-conditions') : root.FoundryFeedConditions,
+    node ? require('./footprint') : root.FlowsheetFootprint,
     // Site climate for feed conditions: always in Node; in the browser when data/site-climate.js is loaded.
     () => (node ? require('../data/site-climate.js').PLACES : root.FoundrySiteClimate?.PLACES),
   );
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.FoundryPlantDesign = api;
-})(globalThis, (Utilization, FeedConditions, climatePlaces) => {
+})(globalThis, (Utilization, FeedConditions, Footprint, climatePlaces) => {
   'use strict';
 
   // ------------------------------------------------------------------ unit catalogue
@@ -126,6 +127,7 @@
     const u = ev.utilization;
     const firmed = !u || u.strategy === 'firmed';
     const nameplate = u && !firmed ? u.flexNameplateFactor || 1 : 1;
+    const layout = plantLayout(pathway, size); // plot plan: unit pads along a pipe rack, line runs
     const outputFactor = u ? u.outputFactor : 1;
     const util = Utilization.mergeCfg(cfg.utilization || Utilization.DEFAULTS);
     const designUnits = cfg.designs?.units || {};
@@ -234,7 +236,7 @@
         const kw = ev.seasonal?.chillerKWthByHost?.[host];
         capexItems.push({ group: 'seasonal', tag: tagOf.get(host) || '', label: `Chilled water for ${byId.get(host)?.label || host}'s coolers${kw ? `, ${fmtNum(kw)} kW` : ''}`, usd });
       }
-      if (id === 'seasonal:tracing') capexItems.push({ group: 'seasonal', tag: '', label: `Heat tracing, ${ev.seasonal?.tracedLines} line${ev.seasonal?.tracedLines === 1 ? '' : 's'} (winter)`, usd });
+      if (id === 'seasonal:tracing') capexItems.push({ group: 'seasonal', tag: '', label: `Heat tracing, ${ev.seasonal?.tracedLines} line${ev.seasonal?.tracedLines === 1 ? '' : 's'}, ${Math.round(ev.seasonal?.tracedLengthM || 0).toLocaleString('en-US')} m (winter)`, usd });
       if (id.startsWith('seasonal:ro:')) capexItems.push({ group: 'seasonal', tag: tagOf.get(id.slice(12)) || '', label: 'RO membrane margin for the coldest feed', usd });
       // H₂ compression the simulator priced (config.compression): tagged once its machine is known.
       if (id.startsWith('compression:')) {
@@ -279,6 +281,9 @@
       return Math.max(a ?? b ?? 1, b ?? a ?? 1);
     };
     const bufferOn = new Map(buffers.filter(b => !b.captive).map(b => [b.from + '>' + b.to, b]));
+    // Every line's run, size and drop: at each unit's design rate, split at the buffers, at the site's
+    // conditions (the same call the simulator prices the pressure drop with).
+    const hydraulics = layout ? lineHydraulics(pathway, size, cfg.piping || PIPING_DEFAULTS, id => rateFactor.get(id) ?? 1, new Set(bufferOn.keys()), lineConditions(pathway, opts.climate || null, designUnits)) : null;
     const tagOrLabel = id => tagOf.get(id) || byId.get(id)?.label || id;
     const pushStream = (edge, fromTag, toTag, factor, extra = {}) => {
       sno += 1;
@@ -296,6 +301,7 @@
         design: per * size * factor / 24,
         perYear: per * ev.annualKg, // kg/yr (heat: kWh/yr)
         composition: (edge.substances || []).map(([s, m]) => [s, m / total]),
+        edgeIndex: fs.edges.indexOf(edge.source || edge),
         ...extra,
       });
       return streams[streams.length - 1];
@@ -307,9 +313,9 @@
       const buf = bufferOn.get(e.from + '>' + e.to);
       if (buf) {
         // Upstream at the sun-following rate into the buffer, downstream at the steady rate.
-        const up = pushStream({ ...e, to: buf.tag }, tagOrLabel(e.from), buf.tag, factorOf(e.from) ?? nameplate, { buffer: buf.tag });
+        const up = pushStream({ ...e, to: buf.tag, source: e }, tagOrLabel(e.from), buf.tag, factorOf(e.from) ?? nameplate, { buffer: buf.tag });
         up.to = buf.tag;
-        const down = pushStream({ ...e, from: buf.tag }, buf.tag, tagOrLabel(e.to), factorOf(e.to) ?? 1, { buffer: buf.tag });
+        const down = pushStream({ ...e, from: buf.tag, source: e }, buf.tag, tagOrLabel(e.to), factorOf(e.to) ?? 1, { buffer: buf.tag });
         down.from = buf.tag;
         buf.inStream = up.no;
         buf.outStream = down.no;
@@ -448,7 +454,13 @@
       st.pressureBar = st.machine ? (pressureRange(typeOf(toN?.unit).P)?.lo ?? st.P_bar) : st.P_bar;
       // Gas lines are sized for the hottest month (least dense, largest volume); liquids barely change.
       st.sizingT_C = st.phase === 'gas' ? Math.max(st.T_C, st.T_summer_C ?? st.T_C) : st.T_C;
-      Object.assign(st, sizeLine(st, byId.get(st.from)?.kind === 'source'));
+      // Its run on the plot layout (a line through a buffer: half on each side), sized for velocity and
+      // the pressure-drop budget over that run: the simulator's own line (lineHydraulics, same rates,
+      // buffers and conditions), so the drawing and the priced energy are one calculation.
+      const line = hydraulics?.lines[st.edgeIndex];
+      const h = line?.halves ? line.halves[st.to === st.buffer ? 0 : 1] : line;
+      if (h && 'size' in h) Object.assign(st, h);
+      else Object.assign(st, sizeLine(st, byId.get(st.from)?.kind === 'source'), { lengthM: h?.lengthM ?? null });
       st.lineNumber = `${st.size ? st.size + '-' : ''}${st.line}`;
     }
 
@@ -547,6 +559,223 @@
     if (st.phase === 'gas' && st.pressureBar <= 1.1 && (fromOutside || dM > 3)) return { size: null, openIntake: true, densityKgM3: rho, velocityMS: v, innerDiameterM: dM };
     return { size: st.phase === 'gas' ? `duct ⌀${dM.toFixed(1)} m` : `${Math.ceil(inch / 48)}×48"`, densityKgM3: rho, velocityMS: v, innerDiameterM: dM };
   }
+
+  // ------------------------------------------------------------------ plot layout and line lengths
+  // A screening plot plan: each unit on a square pad sized from its published land intensity
+  // (engine/footprint.js PROCESS_INTENSITIES: m² per kW, per kg/h, per t/day … at its 24 h nameplate), the
+  // pads along one pipe rack in process order with a fire-spacing gap between them; feeds enter and wastes
+  // leave at the battery limit at the rack's start, products and co-products go to a tank farm at its end.
+  // A line runs from its source pad's centre up to the rack, along it, and down into its destination pad.
+  const LAYOUT = Object.freeze({
+    padGapM: 15, // between process pads (CCPS / GAP 2.5.2 order for process units)
+    riserM: 6, // up to the rack and down again, each end
+    tankFarmGapM: 30,
+    minLineM: 10,
+    defaultIntensity: Object.freeze({ basis: 'kgPerHour', intensity: 4, floorM2: 40 }), // units without a published intensity
+  });
+  // A unit's pad driver at plant size S (kg/day of product), from its solved flows per kg of product.
+  function padDriver(spec, n, fs, S) {
+    const outs = fs.edges.filter(e => e.from === n.id && e.kind === 'material');
+    const ins = fs.edges.filter(e => e.to === n.id && e.kind === 'material');
+    const mass = es => es.reduce((t, e) => t + (e.substances || []).reduce((u, [, v]) => u + v, 0), 0);
+    const amountOf = (es, sub) => es.reduce((t, e) => t + (e.substances || []).filter(([k]) => k === sub).reduce((u, [, v]) => u + v, 0), 0);
+    // Main product: the largest output that is not water (water if that is all it makes).
+    const bySub = new Map();
+    for (const e of outs) for (const [k, v] of e.substances || []) bySub.set(k, (bySub.get(k) || 0) + v);
+    const ranked = [...bySub.entries()].sort((a, b) => b[1] - a[1]);
+    const main = (ranked.find(([k]) => k !== 'H2O') || ranked[0] || [null, 0])[1];
+    switch (spec.basis) {
+      case 'allocatedKW': return (Number(n.kWhPerKg) || 0) * S / 24;
+      case 'tCO2PerYear': return amountOf(outs, 'CO2') * S * 365 / 1000;
+      case 'm3PerDay': return amountOf(outs.filter(e => fs.nodes.find(x => x.id === e.to)?.kind !== 'sink'), 'H2O') * S / 1000 || amountOf(outs, 'H2O') * S / 1000;
+      case 'feedTonnesPerDay': return mass(ins) * S / 1000;
+      case 'tonnesPerDay': return main * S / 1000;
+      default: return main * S / 24; // kgPerHour
+    }
+  }
+  const layoutCache = new WeakMap();
+  function plantLayout(pathway, sizeKgPerDay) {
+    const fs = pathway?.flowsheet;
+    if (!fs?.nodes?.length || !(sizeKgPerDay > 0)) return null;
+    let bySize = layoutCache.get(pathway);
+    if (!bySize) layoutCache.set(pathway, (bySize = new Map()));
+    if (bySize.has(sizeKgPerDay)) return bySize.get(sizeKgPerDay);
+    const order = topoOrder(fs.nodes, fs.edges).map(id => fs.nodes.find(n => n.id === id));
+    const pads = new Map();
+    let x = 0;
+    for (const n of order.filter(m => m.kind === 'converter')) {
+      const spec = Footprint?.PROCESS_INTENSITIES?.[n.unit] || LAYOUT.defaultIntensity;
+      const areaM2 = Math.max(Number(spec.floorM2) || 0, padDriver(spec, n, fs, sizeKgPerDay) * Number(spec.intensity));
+      const side = Math.sqrt(areaM2);
+      x += LAYOUT.padGapM;
+      pads.set(n.id, { nodeId: n.id, unit: n.unit, areaM2, sideM: side, x0: x, centreM: x + side / 2, intensity: spec === LAYOUT.defaultIntensity ? null : spec.unitLabel });
+      x += side;
+    }
+    const rackM = x + LAYOUT.padGapM;
+    const tankFarmM = rackM + LAYOUT.tankFarmGapM;
+    const placeOf = id => {
+      const pad = pads.get(id);
+      if (pad) return { at: pad.centreM, half: pad.sideM / 2 };
+      const n = fs.nodes.find(m => m.id === id);
+      if (n?.kind === 'sink' && (n.disposition === 'product' || n.disposition === 'coproduct')) return { at: tankFarmM, half: 0 };
+      return { at: 0, half: 0 }; // battery limit: feeds in, wastes out
+    };
+    const lines = fs.edges.map(e => {
+      if (e.kind !== 'material') return null;
+      const a = placeOf(e.from);
+      const b = placeOf(e.to);
+      return Math.max(LAYOUT.minLineM, Math.abs(b.at - a.at) + a.half + b.half + 2 * LAYOUT.riserM);
+    });
+    const out = { pads: [...pads.values()], rackM, tankFarmM, lineLengthM: lines, totalLineM: lines.reduce((t, l) => t + (l || 0), 0) };
+    bySize.set(sizeKgPerDay, out);
+    return out;
+  }
+
+  // Line hydraulics: Darcy–Weisbach on a standard pipe size, with an allowance for fittings and valves.
+  // A line is sized for its design velocity (sizeLine) and, over its run, for a pressure-drop budget
+  // (liquids 0.5 bar per 100 m; gases the smaller of 0.25 bar and 2% of line pressure per 100 m), the
+  // next standard size up until it fits. The drop is made up by the unit packages' own pumps and
+  // compressors: its energy is ΔP / (ρ·η) per kg moved, whatever the hours.
+  const PIPING_DEFAULTS = Object.freeze({ frictionFactor: 0.018, fittingsAllowance: 0.5, pumpEfficiency: 0.7, liquidBarPer100m: 0.5, gasBarPer100m: 0.25, gasShareOfPPer100m: 0.02 });
+  function hydraulicsOf(st, lengthM, fromOutside, piping = PIPING_DEFAULTS) {
+    const sized = sizeLine(st, fromOutside);
+    if (!(lengthM > 0) || !sized.size || sized.openIntake || !(sized.densityKgM3 > 0) || !/"$/.test(sized.size)) return { ...sized, lengthM };
+    const rho = sized.densityKgM3;
+    const Q = (st.design / 3600) / rho;
+    const budgetPa = (st.phase === 'gas' ? Math.min(piping.gasBarPer100m, piping.gasShareOfPPer100m * st.pressureBar) : piping.liquidBarPer100m) * 1e5 * lengthM / 100;
+    const dropAt = D => {
+      const v = Q / (Math.PI * D * D / 4);
+      return { v, dPPa: piping.frictionFactor * (lengthM * (1 + piping.fittingsAllowance) / D) * rho * v * v / 2 };
+    };
+    let i = NPS.indexOf(parseFloat(sized.size));
+    let h = dropAt(NPS[i] * 0.0254);
+    while (h.dPPa > budgetPa && i < NPS.length - 1) { i += 1; h = dropAt(NPS[i] * 0.0254); }
+    return {
+      ...sized, size: `${NPS[i]}"`, innerDiameterM: NPS[i] * 0.0254, velocityMS: h.v, lengthM,
+      upsized: NPS[i] > parseFloat(sized.size), dPBar: h.dPPa / 1e5, kWhPerKgMoved: h.dPPa / rho / piping.pumpEfficiency / 3.6e6,
+    };
+  }
+  // Each material line's conditions at a site, by the same rules the stream table uses (designPackage):
+  // the temperature and pressure it leaves its unit with; feeds at the site's climate (annual mean and
+  // hottest month); outlets that follow their feed (pumps, blowers, RO) at its temperature; an engineered
+  // electrolyzer's H₂ at its own outlet pressure; a line into a unit that needs a compressor or pump at the
+  // unit's pressure after it; gases sized for the hottest month. Per flowsheet edge (null: not material).
+  const conditionsCache = new WeakMap();
+  function lineConditions(pathway, climate, designUnits = {}) {
+    const fs = pathway?.flowsheet;
+    if (!fs?.edges?.length) return [];
+    const outletBar = Number(designUnits?.electrolyzer?.outletP_bar);
+    const key = `${climate ? `${climate.airC}|${climate.seaC}|${climate.airSummerC}|${climate.pressureBar}` : 'none'}|${outletBar}`;
+    let byKey = conditionsCache.get(pathway);
+    if (!byKey) conditionsCache.set(pathway, (byKey = new Map()));
+    if (byKey.has(key)) return byKey.get(key);
+    const byId = new Map(fs.nodes.map(n => [n.id, n]));
+    const out = fs.edges.map(e => {
+      if (e.kind !== 'material' || !byId.has(e.from) || !byId.has(e.to)) return null;
+      const c = { T_C: Number.isFinite(e.T_C) ? e.T_C : 25, P_bar: Number.isFinite(e.P_bar) ? e.P_bar : 1 };
+      c.T_summer_C = c.T_C;
+      if (outletBar > 0 && byId.get(e.from).unit === 'electrolyzer' && e.substances?.[0]?.[0] === 'H2') c.P_bar = outletBar;
+      const src = byId.get(e.from);
+      if (climate && FeedConditions && src.kind === 'source') {
+        const f = FeedConditions.feedConditions(src.resource || src.id, climate);
+        c.T_C = f.T_C;
+        c.T_summer_C = f.T_summer_C ?? f.T_C;
+        c.P_bar = f.P_bar;
+      }
+      return c;
+    });
+    if (climate && FeedConditions) {
+      for (let pass = 0; pass < fs.edges.length; pass += 1) {
+        let changed = false;
+        fs.edges.forEach((e, i) => {
+          if (!out[i] || !e.followsFeed) return;
+          const j = fs.edges.findIndex((x, k) => out[k] && x.to === e.from);
+          if (j < 0 || (out[j].T_C === out[i].T_C && out[j].T_summer_C === out[i].T_summer_C)) return;
+          out[i].T_C = out[j].T_C;
+          out[i].T_summer_C = out[j].T_summer_C;
+          changed = true;
+        });
+        if (!changed) break;
+      }
+    }
+    fs.edges.forEach((e, i) => {
+      const c = out[i];
+      if (!c) return;
+      const to = byId.get(e.to);
+      const t = typeOf(to.unit);
+      const phase = phaseOf(e);
+      const need = pressureRange(t.P)?.lo ?? 1;
+      const machine = to.kind === 'converter' && t.symbol !== 'pump' && t.symbol !== 'compressor' && (phase === 'gas' || phase === 'liquid') && needsMachine(c.P_bar, need);
+      c.pressureBar = machine ? need : c.P_bar;
+      c.sizingT_C = phase === 'gas' ? Math.max(c.T_C, c.T_summer_C) : c.T_C;
+    });
+    byKey.set(key, out);
+    return out;
+  }
+
+  // Every material line of a plant: its run (plantLayout), size and drop at its design rate (rateOf: a
+  // unit's design rate over the 24 h rate, the larger end of a line; sun-following units' nameplate), and
+  // the energy per kg of product to move it (memoized per pathway, size, rates and piping basis). A line
+  // through a buffer (splitAt: 'from>to' keys) is two half-runs: in at the upstream unit's rate, out at the
+  // downstream unit's, as the plant design draws it.
+  // Not cached: the plant design calls it once per drawing. The simulator calls lineEnergy (below).
+  function lineHydraulics(pathway, sizeKgPerDay, piping = PIPING_DEFAULTS, rateOf = null, splitAt = null, conditions = null) {
+    const layout = plantLayout(pathway, sizeKgPerDay);
+    if (!layout) return null;
+    const fs = pathway.flowsheet;
+    const rate = e => Math.max(rateOf?.(e.from) ?? 1, rateOf?.(e.to) ?? 1);
+    const split = e => Boolean(splitAt?.has(e.from + '>' + e.to));
+    const cond = conditions || lineConditions(pathway, null);
+    let kWhPerKg = 0;
+    const lines = fs.edges.map((e, i) => {
+      const L = layout.lineLengthM[i];
+      if (!L) return null;
+      const subs = e.substances || [];
+      const total = subs.reduce((t, [, v]) => t + v, 0);
+      const phase = phaseOf(e);
+      if (!(total > 0) || (phase !== 'gas' && phase !== 'liquid')) return { lengthM: L };
+      const c = cond[i] || { T_C: 25, sizingT_C: 25, pressureBar: 1.013 };
+      const at = (r, run) => hydraulicsOf({ design: total * sizeKgPerDay * r / 24, phase, composition: subs.map(([k, v]) => [k, v / total]), T_C: c.T_C, sizingT_C: c.sizingT_C, pressureBar: c.pressureBar }, run, byIdKind(fs, e.from) === 'source', piping);
+      if (split(e)) {
+        const halves = [at(rateOf?.(e.from) ?? 1, L / 2), at(rateOf?.(e.to) ?? 1, L / 2)];
+        for (const h of halves) if (h.kWhPerKgMoved > 0) kWhPerKg += total * h.kWhPerKgMoved;
+        return { lengthM: L, halves, dPBar: halves.reduce((t, h) => t + (h.dPBar || 0), 0) };
+      }
+      const h = at(rate(e), L);
+      if (h.kWhPerKgMoved > 0) kWhPerKg += total * h.kWhPerKgMoved;
+      return h;
+    });
+    return { layout, lines, kWhPerKg };
+  }
+  // What the simulator needs from lineHydraulics, per plant evaluation: the energy per kg and the line and
+  // rack lengths. Cached per pathway and condition set (stable objects), then by size, piping basis and
+  // rates (which move with each site's and year's solar design), keeping the latest LINE_ENERGY_KEEP.
+  const energyCache = new WeakMap();
+  const pipingKeys = new WeakMap();
+  const LINE_ENERGY_KEEP = 512;
+  function lineEnergy(pathway, sizeKgPerDay, piping = PIPING_DEFAULTS, rateOf = null, splitAt = null, conditions = null) {
+    const fs = pathway?.flowsheet;
+    if (!fs?.edges?.length) return null;
+    const cond = conditions || lineConditions(pathway, null);
+    if (!pipingKeys.has(piping)) pipingKeys.set(piping, JSON.stringify(piping));
+    let rates = '';
+    for (const e of fs.edges) {
+      if (e.kind !== 'material') continue;
+      rates += `${Math.max(rateOf?.(e.from) ?? 1, rateOf?.(e.to) ?? 1)}${splitAt?.has(e.from + '>' + e.to) ? `s${rateOf?.(e.from) ?? 1}/${rateOf?.(e.to) ?? 1}` : ''},`;
+    }
+    const key = `${sizeKgPerDay}|${pipingKeys.get(piping)}|${rates}`;
+    let byCond = energyCache.get(pathway);
+    if (!byCond) energyCache.set(pathway, (byCond = new WeakMap()));
+    let byKey = byCond.get(cond);
+    if (!byKey) byCond.set(cond, (byKey = new Map()));
+    if (byKey.has(key)) return byKey.get(key);
+    const h = lineHydraulics(pathway, sizeKgPerDay, piping, rateOf, splitAt, cond);
+    const out = h ? { kWhPerKg: h.kWhPerKg, lineM: h.layout.totalLineM, rackM: h.layout.rackM } : null;
+    if (byKey.size >= LINE_ENERGY_KEEP) byKey.delete(byKey.keys().next().value);
+    byKey.set(key, out);
+    return out;
+  }
+  const byIdKind = (fs, id) => fs.nodes.find(n => n.id === id)?.kind;
 
   // Seasonal checks for one plant at one site.
   //   cooling — every cooler and condenser against the hottest month's cooling medium: once-through
@@ -695,12 +924,13 @@
       ro.push({ nodeId: n.id, feedWinterC: tw, extraArea: Math.max(0, tcf(RO_RATING_C) / tcf(tw) - 1) });
     }
     let traced = 0;
+    const tracedEdges = []; // indices into the flowsheet's edges
     if (climate.airWinterC <= FREEZE_C) {
       for (const e of edges) {
         if (e.phase !== 'liquid') continue;
         const total = (e.substances || []).reduce((t, [, m]) => t + m, 0) || 1;
         const water = (e.substances || []).find(([sub]) => sub === 'H2O')?.[1] || 0;
-        if (water / total >= 0.3) traced += 1;
+        if (water / total >= 0.3) { traced += 1; tracedEdges.push(fs.edges.indexOf(e)); }
       }
     }
     const tracingHours = climate.airMonthlyC.reduce((t, c, i) => t + (c <= TRACING_ON_C ? MONTH_DAYS[i] * 24 : 0), 0);
@@ -718,6 +948,7 @@
       chillerKWhThPerKg: coolers.reduce((t, c) => t + c.monthlyKJPerKg.reduce((u, q, i) => u + q * MONTH_DAYS[i], 0) / 365, 0) / 3600,
       ro,
       tracedLines: traced,
+      tracedEdges,
       tracingHoursPerYear: traced ? tracingHours : 0,
     };
     out.chillerKWthPerKgDay = Object.values(out.chillerKWthPerKgDayByHost).reduce((t, v) => t + v, 0);
@@ -822,8 +1053,9 @@
       cp.storageOm > 0 ? { group: 'fixed', label: 'Storage O&M', usd: cp.storageOm } : null,
       cp.storageReplacement > 0 ? { group: 'fixed', label: 'Battery / store replacement reserve', usd: cp.storageReplacement } : null,
       ...feedLines,
-      { group: 'variable', label: 'Variable O&M (consumables, haulage)', usd: cp.otherVariable - (ev.seasonal?.energyUsdPerYear || 0) - (ev.compression?.energyUsdPerYear || 0) },
+      { group: 'variable', label: 'Variable O&M (consumables, haulage)', usd: cp.otherVariable - (ev.seasonal?.energyUsdPerYear || 0) - (ev.compression?.energyUsdPerYear || 0) - (ev.piping?.energyUsdPerYear || 0) },
       ev.compression?.energyUsdPerYear > 0 ? { group: 'variable', label: 'H₂ compression electricity', usd: ev.compression.energyUsdPerYear } : null,
+      ev.piping?.energyUsdPerYear > 0 ? { group: 'variable', label: `Line pressure drop (${Math.round(ev.piping.lineM).toLocaleString('en-US')} m of lines)`, usd: ev.piping.energyUsdPerYear } : null,
       ev.seasonal?.energyUsdPerYear > 0 ? { group: 'variable', label: 'Seasonal electricity (chiller trim, heat tracing)', usd: ev.seasonal.energyUsdPerYear } : null,
     ].filter(Boolean);
 
@@ -850,8 +1082,9 @@
       { key: 'land', label: 'Land', usdPerKg: perKg(capBy('land') * crf) },
       { key: 'fixedOm', label: 'Fixed O&M', usdPerKg: perKg(ev.opex.fixed) },
       { key: 'feedstock', label: 'Feedstock', usdPerKg: perKg(cp.feedCost) },
-      { key: 'other', label: 'Variable O&M', usdPerKg: perKg(cp.otherVariable - (ev.seasonal?.energyUsdPerYear || 0) - (ev.compression?.energyUsdPerYear || 0)) },
+      { key: 'other', label: 'Variable O&M', usdPerKg: perKg(cp.otherVariable - (ev.seasonal?.energyUsdPerYear || 0) - (ev.compression?.energyUsdPerYear || 0) - (ev.piping?.energyUsdPerYear || 0)) },
       ev.compression?.energyUsdPerYear > 0 ? { key: 'compressionEnergy', label: 'H₂ compression electricity', usdPerKg: perKg(ev.compression.energyUsdPerYear) } : null,
+      ev.piping?.energyUsdPerYear > 0 ? { key: 'pipingEnergy', label: 'Line pressure drop', usdPerKg: perKg(ev.piping.energyUsdPerYear) } : null,
       ev.seasonal?.energyUsdPerYear > 0 ? { key: 'seasonalEnergy', label: 'Seasonal electricity', usdPerKg: perKg(ev.seasonal.energyUsdPerYear) } : null,
       { key: 'credit', label: 'Co-product credit', usdPerKg: -ev.coproductCreditUsdPerKg },
     ].filter(Boolean);
@@ -951,8 +1184,9 @@
     if (!ev) return null;
     const cfg = Company.mergeConfig(input.config);
     // As the simulator evaluated it: a designed unit that needs more of an input scales its supply chain.
+    // …and with its designed units' compression read at the pressure each input really arrives at.
     const recipe = input.pathways.find(p => p.id === pathwayId);
-    const pathway = Company.designedPathway ? Company.designedPathway(recipe, cfg) : recipe;
+    const pathway = Company.asBuiltPathway ? Company.asBuiltPathway(recipe, cfg, ev.integration, new Map(input.pathways.map(p => [p.id, p]))) : recipe;
     const site = input.sites.find(s => s.id === siteId);
     const year = cfg.startYear + yearIndex;
     const markets = input.markets || {};
@@ -980,6 +1214,9 @@
     const pkg = designPackage({ pathway, ev, site, cfg, evaluate, priceOf, feedFactor, feedConditions, climate });
     pkg.basis.climate = climate;
     pkg.flowsheet = pathway.flowsheet; // as designed (a purge a design added, scaled supply chains)
+    // Plot plan and interconnecting lines: pads along the rack, the runs, and what their drop costs.
+    pkg.layout = plantLayout(pathway, sizeKgPerDay);
+    pkg.piping = ev.piping || null;
     // What the seasonal fixes add: the same plant evaluated without them.
     if (ev.seasonal) {
       const off = Company.evaluateAtYear({ ...input, config: { ...(input.config || {}), seasonal: { ...(input.config?.seasonal || {}), enabled: false } } }, pathwayId, siteId, sizeKgPerDay, yearIndex, yearOpts);
@@ -990,5 +1227,5 @@
     return { ev, pkg };
   }
 
-  return { forPlant, seasonalNeeds, mediumOf, coolingStatus, PRICED_COOLING, sourceNodeFor, pressureRange, needsMachine, temperatureOf, sizeLine, UNIT_TYPES, typeOf, fluidCode, annuityFactor, irr, npvAt, designPackage, evaluateParts, sensitivity, LEVERS };
+  return { forPlant, seasonalNeeds, plantLayout, lineHydraulics, lineEnergy, lineConditions, hydraulicsOf, PIPING_DEFAULTS, LAYOUT, mediumOf, coolingStatus, PRICED_COOLING, sourceNodeFor, pressureRange, needsMachine, temperatureOf, sizeLine, UNIT_TYPES, typeOf, fluidCode, annuityFactor, irr, npvAt, designPackage, evaluateParts, sensitivity, LEVERS };
 });

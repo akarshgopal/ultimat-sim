@@ -49,7 +49,7 @@
 
   const DEFAULTS = Object.freeze({
     operation: 'sun-following', // 'sun-following' (flexible: true) | 'baseload' (firmed by the simulator)
-    scaleKgPerDay: null, // nameplate kg product/day; null → 100 × the recipe reference (the scoreboard plant)
+    scaleKgPerDay: null, // nameplate kg diesel/day (the naphtha comes with it); null → 100 × the recipe reference (the scoreboard plant)
     pressureBar: 25, // loop pressure (RWGS and FT; cobalt LTFT 20–30 bar)
     h2SupplyBar: 1.05, // lean electrolyzer is atmospheric; a pressurized stack gives ~30 bar
     co2SupplyBar: 1.05, // DAC desorbs at ~1 bar; bought CO₂ arrives vaporized at ~15 bar
@@ -79,6 +79,10 @@
     ftHeatTransferU: 250, // W/m²K bed-to-wall
     coolantDeltaK: 12, // reactor minus boiling-water temperature
     crackYield: 0.92, // wax (C₂₁+) to liquid in the hydrocracker; the rest to lights
+    crackDieselShare: 0.8, // of the cracked wax, to middle distillate (diesel/jet); the rest to naphtha
+    // C₅–C₉ naphtha is sold as a co-product (steam-cracker feed): CFR Japan ≈ $630–700/t in 2024
+    // (Platts / Argus order), below diesel's $0.90/kg. Middle distillate (C₁₀–C₂₀, jet included) is the product.
+    naphthaUsdPerKg: 0.65,
     hydrocrackH2KgPerKgWax: 0.012,
     purgeFraction: 0.02, // of the tail gas, to flare (holds loop inerts and unreformed lights)
     loopPressureDropBar: 3,
@@ -248,24 +252,30 @@
   }
   // Carbon split of converted CO by Anderson–Schulz–Flory chain growth (weight ≈ carbon fraction),
   // with methane above ASF and C₂₁+ wax hydrocracked to liquid at crackYield.
-  function ftSelectivity(alpha, methaneExcess, crackYield) {
+  // The liquids split into naphtha (C₅–C₉) and middle distillate sold as diesel (C₁₀–C₂₀); cracked wax
+  // goes crackDieselShare to distillate, the rest to naphtha.
+  function ftSelectivity(alpha, methaneExcess, crackYield, crackDieselShare = DEFAULTS.crackDieselShare) {
     const W = n => n * (1 - alpha) ** 2 * alpha ** (n - 1);
     let lights = 0;
-    let liquid = 0;
+    let naphtha = 0;
+    let distillate = 0;
     for (let n = 1; n <= 4; n += 1) lights += W(n);
-    for (let n = 5; n <= 20; n += 1) liquid += W(n);
-    const wax = Math.max(0, 1 - lights - liquid);
+    for (let n = 5; n <= 9; n += 1) naphtha += W(n);
+    for (let n = 10; n <= 20; n += 1) distillate += W(n);
+    const wax = Math.max(0, 1 - lights - naphtha - distillate);
     const scale = 1 - methaneExcess;
-    lights = lights * scale + methaneExcess;
     const waxC = wax * scale;
-    const product = liquid * scale + waxC * crackYield;
-    return { lights: 1 - product, product, wax: waxC, methane: W(1) * scale + methaneExcess, crackedToLights: waxC * (1 - crackYield) };
+    const cracked = waxC * crackYield;
+    const dieselC = distillate * scale + cracked * crackDieselShare;
+    const naphthaC = naphtha * scale + cracked * (1 - crackDieselShare);
+    const product = dieselC + naphthaC;
+    return { lights: 1 - product, product, diesel: dieselC, naphtha: naphthaC, dieselShare: dieselC / product, wax: waxC, methane: W(1) * scale + methaneExcess, crackedToLights: waxC * (1 - crackYield) };
   }
 
   // Steady-state loop per mol/s of fresh CO₂: recycle tail gas to RWGS; purge φ to flare; a fired furnace
   // burns tail gas (β) for the RWGS heat. Returns flows per mol fresh carbon and the carbon efficiency.
   function loop(p) {
-    const sel = ftSelectivity(p.asfAlpha, p.methaneExcess, p.crackYield);
+    const sel = ftSelectivity(p.asfAlpha, p.methaneExcess, p.crackYield, p.crackDieselShare);
     const X = p.coConversionPerPass;
     const rho = p.lightsReformed;
     const fired = p.rwgsHeating === 'fired';
@@ -329,16 +339,22 @@
     const L = loop(p);
     const ce = L.carbonEfficiency;
     // Per kg product: fresh carbon and hydrogen (H₂ in proportion to carbon, plus hydrocracking).
-    const freshCMolPerKg = C_PER_KG / ce;
-    const hydrocrackH2Kg = p.hydrocrackH2KgPerKgWax * L.sel.wax / L.sel.product;
-    const h2KgPerKg = C_PER_KG * H2_PER_C / ce * 2.016 / 1000 + hydrocrackH2Kg;
+    // The plant makes S kg/day of diesel (middle distillate) and, with it, naphtha: S / ds kg/day of liquids.
+    // Everything is per kg of diesel, the recipe's product; the naphtha is a co-product.
+    const ds = L.sel.dieselShare;
+    const liqPerDiesel = 1 / ds;
+    const naphthaKgPerKg = liqPerDiesel - 1;
+    const freshCMolPerKg = C_PER_KG / ce * liqPerDiesel;
+    const hydrocrackH2Kg = p.hydrocrackH2KgPerKgWax * L.sel.wax / L.sel.product * liqPerDiesel;
+    const h2KgPerKg = C_PER_KG * H2_PER_C / ce * 2.016 / 1000 * liqPerDiesel + hydrocrackH2Kg;
     const co2KgPerKg = freshCMolPerKg * 44.01 / 1000;
     const recipeH2 = C_PER_KG * H2_PER_C * 2.016 / 1000;
     const recipeCo2 = C_PER_KG * 44.01 / 1000;
     const inputFactors = { H2: h2KgPerKg / recipeH2, CO2: co2KgPerKg / recipeCo2 };
 
     // Plant rates at nameplate (24 h basis), mol/s.
-    const kgPerS = S / 86400;
+    const kgPerS = S / 86400; // diesel
+    const liqKgPerS = kgPerS * liqPerDiesel;
     const freshMolS = freshCMolPerKg * kgPerS; // fresh CO₂
     const per = x => x * freshMolS; // loop quantities are per mol fresh CO₂
     const kWh = W => W / 1000 / (kgPerS * 3600); // W at nameplate → kWh per kg
@@ -356,15 +372,15 @@
     const recKW = recycleMolS * recComp.jPerMol / 1000;
     const ftHeatW = per(L.converted) * FT_DH;
     const steamW = ftHeatW * p.steamRecovery;
-    const surplusSteamW = Math.max(0, steamW - p.productHeatKWhPerKg * kgPerS * 3.6e6);
+    const surplusSteamW = Math.max(0, steamW - p.productHeatKWhPerKg * liqKgPerS * 3.6e6);
     const turbineW = p.steamTurbine ? surplusSteamW * p.steamTurbineEfficiency : 0;
     const kWhParts = {
       rwgsHeat: kWh(heaterElecW),
       h2Compression: kWh(h2KW * 1000),
       co2Compression: kWh(co2KW * 1000),
       recycle: kWh(recKW * 1000),
-      other: p.otherKWhPerKg,
-      standby: flexible ? p.standbyWPerKgDay * p.offHoursPerDay / 1000 : 0,
+      other: p.otherKWhPerKg * liqPerDiesel,
+      standby: flexible ? p.standbyWPerKgDay * p.offHoursPerDay / 1000 * liqPerDiesel : 0,
       steamTurbine: -kWh(turbineW),
     };
     const kWhPerKg = Object.values(kWhParts).reduce((a, b) => a + b, 0);
@@ -401,7 +417,7 @@
     const rwgsCatKg = rwgsCatM3 * 1000;
     const rwgsCatUsdPerKg = 0.15 * price('nickel', p) + 0.85 * price('alumina', p);
     // FT reactor: catalyst for the productivity; tubes the larger of catalyst volume and heat-removal area.
-    const catKg = (S / 24) / p.catalystProductivity;
+    const catKg = (S * liqPerDiesel / 24) / p.catalystProductivity;
     const vCat = catKg / p.catalystBulkKgPerM3;
     const d = p.ftTubeIdMm / 1000;
     const t = wallM(p.pressureBar, d, p.steelAllowableMPa, 0.5, 1.5);
@@ -450,13 +466,13 @@
     const hxM2 = recupW / (p.hx.gasGasU * p.recuperatorApproachK) + coolerW / (p.hx.condenserU * 60) + condW / (p.hx.condenserU * p.hx.condenserLmtdK);
     add('Heat exchangers (recuperator, syngas cooler, condensers)', 'steel', hxM2 * p.hx.kgPerM2 * 0.8, mf.hx, `${(hxM2 / S * 1000).toFixed(1)} m² per t/day`);
     add('Recuperator hot end (stainless)', 'stainless-steel', hxM2 * p.hx.kgPerM2 * 0.2, mf.hx, '');
-    add('Separation, hydrocracker, product column, tanks', 'steel', p.separationSteelKgPerKgDay * S, mf.vessels, `${p.separationSteelKgPerKgDay} kg steel per kg/day (lumped)`);
-    add('Separation: alloy service', 'stainless-steel', p.separationStainlessKgPerKgDay * S, mf.vessels, '');
+    add('Separation, hydrocracker, product column, tanks', 'steel', p.separationSteelKgPerKgDay * S * liqPerDiesel, mf.vessels, `${p.separationSteelKgPerKgDay} kg steel per kg/day of liquids (lumped)`);
+    add('Separation: alloy service', 'stainless-steel', p.separationStainlessKgPerKgDay * S * liqPerDiesel, mf.vessels, '');
     add('Steam drum', 'steel', Math.max(500, ftHeatW / 1e6 * 400), mf.vessels, `${steamBar.toFixed(0)} bar`);
     if (p.steamTurbine && turbineW > 0) bought('Steam turbine generator', turbineW / 1000 * p.steamTurbineUsdPerKW, `${(turbineW / 1e6).toFixed(1)} MW on the surplus FT steam`);
     const equipSteel = parts.filter(x => x.material === 'steel' || x.material === 'stainless-steel').reduce((a, x) => a + x.kg * S, 0);
     add('Loop piping, valves, structure', 'steel', equipSteel * p.pipingSteelFraction, mf.vessels, `${p.pipingSteelFraction}× equipment steel`);
-    if (flexible) add('Hot-standby insulation', 'refractory', S * 0.05, mf.insulation, 'loop held at ~200 °C overnight');
+    if (flexible) add('Hot-standby insulation', 'refractory', S * liqPerDiesel * 0.05, mf.insulation, 'loop held at ~200 °C overnight');
     bought('Controls, analyzers, safety, engineering', trains * p.fixedUsdPerTrain * trainScale, `${trains} train(s) × $${(p.fixedUsdPerTrain * trainScale / 1e3).toFixed(0)}k`);
     bought('Assembly & commissioning labour', trains * p.trainHoursPerTrain * trainScale * p.labourUsdPerHour, `${(p.trainHoursPerTrain * trainScale).toFixed(0)} h per train`);
     const steelTotal = parts.filter(x => x.material === 'steel' || x.material === 'stainless-steel').reduce((a, x) => a + x.kg, 0);
@@ -481,18 +497,20 @@
       { label: 'Carbon efficiency', value: `${(ce * 100).toFixed(1)}% CO₂ → liquids`, sub: `purge ${(L.purgedC * 100).toFixed(1)}%${fired ? `, furnace fuel ${(L.burnedC * 100).toFixed(1)}%` : ''} of fresh carbon; recipe 100%` },
       { label: 'Energy', value: `${kWhPerKg.toFixed(2)} kWh/kg`, sub: `RWGS heat ${kWhParts.rwgsHeat.toFixed(2)}, compression ${(kWhParts.h2Compression + kWhParts.co2Compression + kWhParts.recycle).toFixed(2)}, turbine −${(-kWhParts.steamTurbine).toFixed(2)}; recipe 0.22` },
       { label: 'Loop', value: `${(L.eq.conversion * 100).toFixed(0)}% CO₂ per RWGS pass`, sub: `recycle ${L.recycleRatio.toFixed(1)} mol C per fresh mol; lights ${(L.sel.lights * 100).toFixed(1)}% of FT carbon (α ${p.asfAlpha})` },
-      { label: 'Feed per kg', value: `${h2KgPerKg.toFixed(3)} kg H₂, ${co2KgPerKg.toFixed(2)} kg CO₂`, sub: `recipe ${recipeH2.toFixed(3)} and ${recipeCo2.toFixed(2)} (stoichiometric)` },
+      { label: 'Per kg diesel', value: `${h2KgPerKg.toFixed(3)} kg H₂, ${co2KgPerKg.toFixed(2)} kg CO₂`, sub: `+ ${naphthaKgPerKg.toFixed(2)} kg naphtha at $${p.naphthaUsdPerKg}/kg; recipe ${recipeH2.toFixed(3)} H₂, ${recipeCo2.toFixed(2)} CO₂, no naphtha` },
       { label: 'Idiot index', value: `${(installedUsdPerKgDay / materialsUsdPerKgDay).toFixed(1)}×`, sub: `materials $${fmt(materialsUsdPerKgDay, 1)} per kg/day` },
     ];
     return {
       params: p,
       unit: 'ft-liquids',
       product: 'diesel',
-      basis: 'per kg C₅+ liquids/day (24 h nameplate)',
+      basis: 'per kg diesel/day (24 h nameplate; naphtha co-product with it)',
       scaleKgPerDay: S,
       flexible,
       loop: L,
       carbonEfficiency: ce,
+      dieselShare: ds,
+      naphthaKgPerKg,
       feed: { h2KgPerKg, co2KgPerKg, recipeH2KgPerKg: recipeH2, recipeCo2KgPerKg: recipeCo2, hydrocrackH2Kg },
       inputFactors,
       reactors: { rwgs: { tubes: rwgsTubes, areaM2: rwgsAreaM2, dutyMW: rwgsDutyW / 1e6, catalystM3: rwgsCatM3 }, ft: { nTubes, shells, heatLimited, catalystKg: catKg, steamBar } },
@@ -530,6 +548,9 @@
         // The loop's real carbon efficiency: more H₂ and CO₂ per kg than the recipe's stoichiometry. The
         // simulator scales each input's supply chain (bought feed, or the electrolyzer that makes it).
         inputFactors: { ...d.inputFactors },
+        // The loop's water grows with the liquids it makes; its naphtha is sold beside the diesel.
+        outputFactors: { H2O: 1 / d.dieselShare },
+        coproductOutputs: [{ id: 'naphtha', product: 'naphtha', label: 'FT naphtha', substance: 'C12H26', kgPerKg: d.naphthaKgPerKg, usdPerKg: d.params.naphthaUsdPerKg }],
       },
     };
   }

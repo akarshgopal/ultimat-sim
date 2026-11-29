@@ -161,12 +161,13 @@ test('stores carry a power rating; lines carry an indicative size, pressure and 
     assert.ok(st.openIntake || st.size, `stream ${st.no} sized`);
     if (st.size && /"$/.test(st.size)) assert.ok(st.lineNumber.startsWith(st.size + '-' + st.line.split('-')[0]));
   }
-  // The H₂ after the 150-bar compressor runs at loop pressure in a far smaller pipe than the ~1 bar H₂ before it.
+  // The H₂ after the 150-bar compressor runs at loop pressure in a smaller standard pipe than the 30 bar H₂
+  // before it (5× the density: √5 ≈ 2.2× less diameter at the same velocity, then standard sizes).
   const k = pkg.machines.find(m => m.host === pkg.equipment.find(e => e.unit === 'ammonia').tag && /H2/.test(m.service));
   const after = pkg.streams.find(x => x.no === k.stream);
   const before = pkg.streams.find(x => x.to === after.from && x.composition[0][0] === 'H2');
   assert.equal(after.pressureBar, 150);
-  assert.ok(after.innerDiameterM < before.innerDiameterM / 3);
+  assert.ok(after.innerDiameterM <= before.innerDiameterM / 2, `${after.size} after vs ${before.size} before`);
   // RO permeate and brine leave near ambient, not at the 55 bar feed pressure.
   const ro = pkg.equipment.find(e => e.unit === 'swro');
   assert.ok(pkg.streams.filter(x => x.from === ro.nodeId).every(x => x.pressureBar <= 1.5));

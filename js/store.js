@@ -32,10 +32,22 @@
   }
   // Designs that compress H₂ from its supply pressure, and the parameter that holds it.
   const H2_SUPPLY_PARAM = Object.freeze({ synthesis: 'h2SupplyBar', 'haber-bosch': 'feedH2Bar', 'dri-shaft': 'h2SupplyBarAbs', 'fischer-tropsch': 'h2SupplyBar' });
+  const CO2_SUPPLY_PARAM = Object.freeze({ synthesis: 'co2SupplyBar', 'fischer-tropsch': 'co2SupplyBar', urea: 'co2InletBar' });
   // config.designs.units for a scenario's active designs. The H₂ consumers' designs take the pressure
   // the H₂ actually arrives at (the electrolyzer design's outlet, else the recipe electrolyzer's), so a
   // pressurized stack is not compressed twice; a supply pressure the user set stays.
+  // Memoized on the design settings: the factors (and their supply-pressure ladders, a few dozen design
+  // runs) depend on nothing else, and the same object back keeps the engine's per-design-set caches warm.
+  const designUnitsCache = new Map();
   function designUnits(ds) {
+    const key = JSON.stringify(ds || {});
+    if (designUnitsCache.has(key)) return designUnitsCache.get(key);
+    const units = buildDesignUnits(ds);
+    if (designUnitsCache.size >= 32) designUnitsCache.delete(designUnitsCache.keys().next().value);
+    designUnitsCache.set(key, units);
+    return units;
+  }
+  function buildDesignUnits(ds) {
     const units = {};
     const entries = Object.entries(ds || {});
     const elec = entries.find(([id]) => id === 'electrolyzer');
@@ -47,8 +59,12 @@
       const params = designParams(id, entry);
       if (!params) continue;
       const key = H2_SUPPLY_PARAM[id];
-      if (key && !(key in (entry.overrides || {}))) params[key] = supplyBar;
-      Object.assign(units, DESIGNS[id].simulatorOverride(params));
+      const pinned = k => k in (entry.overrides || {});
+      if (key && !pinned(key)) params[key] = supplyBar;
+      // Factors across supply pressures, so each plant reads them at the pressure its H₂ and CO₂ really
+      // arrive at (bought, made in-house, on-site); a supply pressure the user set stays fixed.
+      const keys = { H2: key && !pinned(key) ? key : null, CO2: CO2_SUPPLY_PARAM[id] && !pinned(CO2_SUPPLY_PARAM[id]) ? CO2_SUPPLY_PARAM[id] : null };
+      Object.assign(units, Company.withSupplyCurves ? Company.withSupplyCurves(DESIGNS[id], params, keys) : DESIGNS[id].simulatorOverride(params));
     }
     return units;
   }

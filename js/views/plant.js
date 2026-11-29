@@ -937,7 +937,7 @@
   function streamTitle(UI, st) {
     const unit = st.kind === 'heat' ? 'kW' : 'kg/h';
     const comp = st.composition.map(([s, f]) => `${s} ${UI.pct(f, 0)}`).join(', ');
-    return `Stream ${st.no} (${st.lineNumber || st.line}${st.T_C != null ? ', ' + UI.num(st.T_C) + ' °C' : ''}${st.pressureBar != null ? ', ' + UI.num(st.pressureBar) + ' bar' : ''}) ${st.fromTag} → ${st.toTag}: ${UI.num(st.design)} ${unit} design, ${UI.num(st.average)} ${unit} average${comp ? ' · ' + comp : ''}${st.phase ? ' · ' + st.phase : ''}`;
+    return `Stream ${st.no} (${st.lineNumber || st.line}${st.T_C != null ? ', ' + UI.num(st.T_C) + ' °C' : ''}${st.pressureBar != null ? ', ' + UI.num(st.pressureBar) + ' bar' : ''}) ${st.fromTag} → ${st.toTag}: ${UI.num(st.design)} ${unit} design, ${UI.num(st.average)} ${unit} average${comp ? ' · ' + comp : ''}${st.phase ? ' · ' + st.phase : ''}${st.lengthM > 0 ? ` · ${UI.num(st.lengthM)} m run${st.dPBar != null ? `, ΔP ${UI.num(st.dPBar, 2)} bar` : ''}` : ''}`;
   }
   function streamTag(UI, st, x, y) {
     const { svg } = UI;
@@ -1136,6 +1136,11 @@
       u.thermal ? { tag: u.thermal.tag, item: 'Thermal energy store', size: `${UI.num(u.thermal.kWh / 1000)} MWh(th) / ${UI.num(u.thermal.kW / 1000)} MW(th) (${UI.num(u.thermal.hours, 2)} h)`, note: 'resistively charged; firms heat-dominated units' } : null,
       ...pkg.buffers.map(b => ({ tag: b.tag, item: `${b.substance} buffer`, size: `${UI.num(b.capacityKg / 1000)} t`, note: b.captive ? 'captive supply buffer' : `${b.inStream ? 'stream ' + b.inStream + ' in at the sun-following rate, ' + b.outStream + ' out steady' : ''}` })),
       ...pkg.captive.map(c => ({ tag: c.tag, item: `Captive ${c.product} supplier`, size: `${UI.num(c.kgPerDay / 1000)} t/day`, note: `${c.supplierId}: ${UI.usdKg(c.makeUsdPerKg)}/kg made vs ${UI.usdKg(c.buyUsdPerKg)} bought` })),
+      pkg.layout ? {
+        tag: 'PR-1', item: 'Pipe rack and interconnecting lines',
+        size: `${UI.num(pkg.layout.totalLineM)} m of lines on a ${UI.num(pkg.layout.rackM)} m rack · ${UI.num(pkg.layout.pads.reduce((t, x) => t + x.areaM2, 0) / 1e4, 2)} ha of process pads`,
+        note: pkg.piping ? `pressure drop: ${UI.num(pkg.piping.energyKWhPerYear / 1000)} MWh/yr (${UI.num(pkg.piping.kWhPerKg * 1000, 2)} Wh/kg), ${UI.usd(pkg.piping.energyUsdPerYear)}/yr` : 'pads from published land intensities, 15 m apart',
+      } : null,
     ].filter(Boolean);
     return UI.sortableTable([
       { key: 'tag', label: 'Tag', get: r => r.tag, render: r => UI.el('strong', { 'data-tag': r.tag, text: r.tag }) },
@@ -1152,6 +1157,7 @@
       { key: 't', label: '°C', num: true, title: 'Temperature as the stream leaves its unit (after that unit’s own cooler or condenser)', get: s => s.T_C ?? NaN, render: s => (s.T_C != null ? [UI.num(s.T_C), s.T_winter_C != null && s.T_summer_C - s.T_winter_C > 0.05 ? UI.el('span', { class: 'cell-sub', title: 'Coldest to hottest monthly mean', text: `${UI.num(s.T_winter_C)}–${UI.num(s.T_summer_C)}` }) : null, s.heatTrace ? UI.el('span', { class: 'cell-sub pl-warn', text: 'heat traced' }) : null] : '—') },
       { key: 'p', label: 'bar', num: true, title: 'Line pressure: the upstream unit’s typical outlet pressure, or the receiving unit’s after a compressor or pump', get: s => s.pressureBar ?? NaN, render: s => (s.pressureBar != null ? UI.num(s.pressureBar) : '—') },
       { key: 'from', label: 'From → to', get: s => s.fromTag + ' → ' + s.toTag },
+      { key: 'run', label: 'Run m', num: true, title: 'Run on the plot layout: from the source pad up to the pipe rack, along it, and down into the destination pad (pads sized from published land intensities, 15 m apart)', get: s => s.lengthM ?? NaN, render: s => (s.lengthM > 0 ? [UI.num(s.lengthM), s.dPBar != null ? UI.el('span', { class: 'cell-sub', title: 'Darcy–Weisbach drop over the run with fittings, at the design rate', text: `ΔP ${UI.num(s.dPBar, 2)} bar` }) : null, s.upsized ? UI.el('span', { class: 'cell-sub', text: 'upsized for ΔP' }) : null] : '—') },
       { key: 'phase', label: 'Phase', get: s => s.phase },
       { key: 'avg', label: 'Average', csvLabel: 'Average (kg/h; heat kW)', num: true, get: s => s.average, render: s => UI.num(s.average) + (s.kind === 'heat' ? ' kW' : ' kg/h') },
       { key: 'design', label: 'Design', csvLabel: 'Design (kg/h; heat kW)', num: true, title: 'At nameplate: sun-following units run above the average to make the day’s output in the sun hours', get: s => s.design, render: s => UI.num(s.design) + (s.kind === 'heat' ? ' kW' : ' kg/h') },

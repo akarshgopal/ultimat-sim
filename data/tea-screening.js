@@ -110,6 +110,8 @@ const SINOPEC_MTO_YOKOGAWA = 'https://www.yokogawa.com/library/resources/referen
 const IEA_H2_FUTURE = 'https://www.iea.org/reports/the-future-of-hydrogen';
 const IEA_H2_FUTURE_ANNEX = 'https://iea.blob.core.windows.net/assets/29b027e5-fefc-47df-aed0-456b1bb38844/IEA-The-Future-of-Hydrogen-Assumptions-Annex_CORR.pdf';
 const EIA_DIESEL = 'https://www.eia.gov/petroleum/gasdiesel/';
+const CME_NAPHTHA = 'https://www.cmegroup.com/markets/energy/refined-products/japan-cf-naphtha-platts-swap.html';
+const TE_NAPHTHA = 'https://tradingeconomics.com/commodity/naphtha';
 const IPCC_FUEL_NCV = 'https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf';
 const IEA_ELEC = 'https://www.iea.org/reports/electricity-2024';
 const IEA_ELEC_2026 = 'https://www.iea.org/reports/electricity-2026';
@@ -250,6 +252,14 @@ const prices = {
     [
       { label: 'EIA gasoline and diesel fuel update (ULSD wholesale family; screening mid $0.90/kg of ~$0.70–1.10/kg, not a contract)', url: EIA_DIESEL },
       { label: 'World Bank commodity markets / pink sheet (gasoil family context; screening mid, not a contract)', url: WB_PINK },
+    ]
+  ),
+  naphtha: row(
+    0.65, '$/kg', 'screening', 'petrochemical naphtha band',
+    'Screening mid of naphtha CFR Japan / China ~$520–700/t in 2024 (Platts Japan C&F naphtha family). Sold as steam-cracker feed; FT naphtha is paraffinic. Not a contract.',
+    [
+      { label: 'CME Japan C&F Naphtha (Platts) swap (price family; screening mid $0.65/kg, not a contract)', url: CME_NAPHTHA },
+      { label: 'Trading Economics naphtha (CFR Japan) price history (screening band, not a contract)', url: TE_NAPHTHA },
     ]
   ),
   urea: row(

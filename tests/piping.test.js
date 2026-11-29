@@ -1,0 +1,127 @@
+// Plot layout and interconnecting lines (engine/plant-design.js plantLayout, lineHydraulics): unit pads
+// from published land intensities along a pipe rack, each line's run, its size and pressure drop, and
+// what the simulator prices from them (heat tracing per traced metre, pressure-drop electricity).
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const Company = require('../engine/company.js');
+const PlantDesign = require('../engine/plant-design.js');
+const Footprint = require('../engine/footprint.js');
+const { companyData, close } = require('./helpers.js');
+
+const input = companyData();
+const byId = new Map(input.pathways.map(p => [p.id, p]));
+const size = id => 100 * byId.get(id).refOutputKgPerDay;
+const L = PlantDesign.LAYOUT;
+
+test('pads: sized from the unit’s land intensity at plant scale, in process order along the rack', () => {
+  const p = byId.get('green-ammonia');
+  const lay = PlantDesign.plantLayout(p, size('green-ammonia'));
+  assert.deepEqual(lay.pads.map(x => x.unit), ['swro', 'asu', 'electrolyzer', 'ammonia']);
+  // Electrolyzer: m² per kW allocated, at its 24 h load.
+  const el = lay.pads.find(x => x.unit === 'electrolyzer');
+  const node = p.flowsheet.nodes.find(n => n.id === el.nodeId);
+  close(el.areaM2, Math.max(Footprint.PROCESS_INTENSITIES.electrolyzer.floorM2, node.kWhPerKg * size('green-ammonia') / 24 * Footprint.PROCESS_INTENSITIES.electrolyzer.intensity), 1e-12);
+  // Ammonia loop: m² per t NH₃/day.
+  const nh3 = lay.pads.find(x => x.unit === 'ammonia');
+  close(nh3.areaM2, Math.max(18, 4.3 * size('green-ammonia') / 1000), 1e-9);
+  // Square pads, one gap apart, the rack one gap past the last.
+  for (let i = 1; i < lay.pads.length; i++) close(lay.pads[i].x0, lay.pads[i - 1].x0 + lay.pads[i - 1].sideM + L.padGapM, 1e-9);
+  close(lay.rackM, lay.pads.at(-1).x0 + lay.pads.at(-1).sideM + L.padGapM, 1e-9);
+  // A line: along the rack between pad centres, into each pad, up and down at both ends.
+  const i = p.flowsheet.edges.findIndex(e => e.from === 'electrolyzer' && e.to === 'ammonia');
+  close(lay.lineLengthM[i], Math.abs(nh3.centreM - el.centreM) + el.sideM / 2 + nh3.sideM / 2 + 2 * L.riserM, 1e-9);
+  // Feeds come in at the battery limit; products go to the tank farm past the rack.
+  const prod = p.flowsheet.edges.findIndex(e => e.from === 'ammonia' && e.to === 'ammonia-product');
+  close(lay.lineLengthM[prod], lay.tankFarmM - nh3.centreM + nh3.sideM / 2 + 2 * L.riserM, 1e-9);
+  // Bigger plant, bigger pads, longer lines.
+  assert.ok(PlantDesign.plantLayout(p, 10 * size('green-ammonia')).totalLineM > lay.totalLineM);
+});
+
+test('lines: sized for velocity and a pressure-drop budget; Darcy–Weisbach drop and its energy', () => {
+  const piping = PlantDesign.PIPING_DEFAULTS;
+  for (const id of ['green-ammonia', 'green-mto', 'abundance-salt']) {
+    const p = byId.get(id);
+    const h = PlantDesign.lineHydraulics(p, size(id));
+    const cond = PlantDesign.lineConditions(p, null);
+    let kWh = 0;
+    h.lines.forEach((l, i) => {
+      if (!l || l.dPBar == null) return;
+      const e = p.flowsheet.edges[i];
+      const kg = e.substances.reduce((t, [, v]) => t + v, 0);
+      const D = l.innerDiameterM;
+      const Q = kg * size(id) / 24 / 3600 / l.densityKgM3;
+      close(l.velocityMS, Q / (Math.PI * D * D / 4), 1e-9);
+      close(l.dPBar * 1e5, piping.frictionFactor * l.lengthM * (1 + piping.fittingsAllowance) / D * l.densityKgM3 * l.velocityMS ** 2 / 2, 1e-9);
+      // Within budget, unless already at the largest standard size.
+      // (at the line's own pressure: after the compressor or pump its unit needs)
+      const budget = (e.phase === 'gas' ? Math.min(piping.gasBarPer100m, piping.gasShareOfPPer100m * cond[i].pressureBar) : piping.liquidBarPer100m) * l.lengthM / 100;
+      assert.ok(l.dPBar <= budget * (1 + 1e-9) || l.size === '48"', `${id} ${e.from}→${e.to}: ${l.dPBar} bar over ${l.lengthM} m`);
+      kWh += kg * l.dPBar * 1e5 / l.densityKgM3 / piping.pumpEfficiency / 3.6e6;
+    });
+    close(h.kWhPerKg, kWh, 1e-9);
+    assert.ok(h.kWhPerKg > 0);
+  }
+  // A long small line is upsized rather than left at its velocity size (abundance-salt's caustic line).
+  const salt = PlantDesign.lineHydraulics(byId.get('abundance-salt'), size('abundance-salt'));
+  assert.ok(salt.lines.some(l => l?.upsized));
+});
+
+test('the simulator prices the pressure drop as energy, and heat tracing per traced metre of run', () => {
+  const site = 'chile-mejillones';
+  const ev = c => Company.evaluateAtYear({ ...input, config: c }, 'green-mto', site, size('green-mto'), 0);
+  const on = ev({});
+  const off = ev({ piping: { enabled: false } });
+  const P = on.piping;
+  assert.ok(P && P.kWhPerKg > 0);
+  close(P.energyKWhPerYear, P.kWhPerKg * on.annualKg, 1e-12);
+  assert.ok(on.lcopUsdPerKg > off.lcopUsdPerKg);
+  assert.ok(Math.abs(on.costBreakdownUsdPerKg.other - off.costBreakdownUsdPerKg.other) < 1e-9, 'energy, not other O&M');
+  const b = on.costBreakdownUsdPerKg;
+  close(b.energy + b.equipment + b.feedstock + b.other, on.grossCostUsdPerKg, 1e-9);
+  // The lines at their design rate, as the plant design draws them: a sun-following unit's lines carry its
+  // nameplate flow (bigger pipes at the same velocity, so less drop per kg), and a line through a buffer
+  // is two half-runs, in fast and out steady. The priced energy is the drawn lines' own.
+  assert.equal(on.utilization.strategy, 'sun-following');
+  const flat = PlantDesign.lineHydraulics(byId.get('green-mto'), size('green-mto'), Company.DEFAULTS.piping);
+  assert.notEqual(P.kWhPerKg, flat.kWhPerKg, 'the nameplate rates are used');
+  for (const id of ['green-ammonia', 'green-mto', 'green-ft', 'green-hydrogen']) {
+    const { ev: e, pkg } = PlantDesign.forPlant(Company, input, id, site, size(id));
+    const mass = st => pkg.flowsheet.edges[st.edgeIndex].substances.reduce((t, [, v]) => t + v, 0);
+    const drawn = pkg.streams.filter(st => st.kind === 'material' && st.kWhPerKgMoved > 0).reduce((t, st) => t + mass(st) * st.kWhPerKgMoved, 0);
+    close(e.piping.kWhPerKg, drawn, 1e-9);
+  }
+  // Tracing: a cold site, each traced water line at its run on the layout.
+  const cold = Company.evaluateAtYear(input, 'ft-liquids', 'us-great-salt-lake', size('ft-liquids'), 0);
+  const p = byId.get('ft-liquids');
+  const needs = PlantDesign.seasonalNeeds(p, require('../engine/feed-conditions.js').siteClimate(input.sites.find(s => s.id === 'us-great-salt-lake'), require('../data/site-climate.js').PLACES));
+  const runs = PlantDesign.plantLayout(p, size('ft-liquids')).lineLengthM;
+  const metres = needs.tracedEdges.reduce((t, i) => t + runs[i], 0);
+  assert.ok(needs.tracedEdges.length >= 1 && metres > 100, `${metres} m`);
+  close(cold.seasonal.tracedLengthM, metres, 1e-12);
+});
+
+test('line conditions: the same rules as the drawn streams, at the site', () => {
+  for (const [id, site] of [['green-ammonia', 'chile-mejillones'], ['ft-liquids', 'us-great-salt-lake'], ['green-mto', 'namibia-walvis-bay']]) {
+    const inp = id === 'green-mto' ? { ...input, config: { designs: { units: require('../engine/designs/electrolyzer.js').simulatorOverride(require('../engine/designs/electrolyzer.js').PRESETS.lean.params) } } } : input;
+    const { pkg } = PlantDesign.forPlant(Company, inp, id, site, size(id));
+    const cfg = Company.mergeConfig(inp.config);
+    const p = Company.asBuiltPathway(byId.get(id), cfg, [], byId);
+    const cond = PlantDesign.lineConditions(p, pkg.basis.climate, cfg.designs?.units);
+    for (const st of pkg.streams.filter(x => x.kind === 'material' && !x.buffer)) {
+      const c = cond[st.edgeIndex];
+      for (const k of ['T_C', 'T_summer_C', 'P_bar', 'pressureBar', 'sizingT_C']) assert.equal(c[k], st[k], `${id} stream ${st.no} ${k}`);
+    }
+  }
+});
+
+test('the plant design gives every line its run and drop, and itemizes the pressure-drop energy', () => {
+  const { ev, pkg } = PlantDesign.forPlant(Company, input, 'green-ammonia', 'chile-mejillones', size('green-ammonia'));
+  const lay = pkg.layout;
+  for (const st of pkg.streams.filter(s => s.kind === 'material' && !s.buffer)) close(st.lengthM, lay.lineLengthM[st.edgeIndex], 1e-12);
+  assert.ok(pkg.streams.some(s => s.dPBar > 0));
+  const line = pkg.tea.opexLines.find(l => /Line pressure drop/.test(l.label));
+  close(line.usd, ev.piping.energyUsdPerYear, 1e-12);
+  const sum = (xs, f) => xs.reduce((t, x) => t + f(x), 0);
+  close(sum(pkg.tea.opexLines, l => l.usd), ev.opex.total, 1e-9);
+  close(sum(pkg.tea.lcop, l => l.usdPerKg), ev.lcopUsdPerKg, 1e-9);
+});

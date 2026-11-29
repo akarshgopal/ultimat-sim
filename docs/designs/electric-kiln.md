@@ -1,0 +1,71 @@
+# Electric cement kiln
+
+`engine/designs/electric-kiln.js` replaces the `cement` unit (pathway `cement`): a preheater, a resistive electric calciner and a plasma-fired rotary kiln, run as baseload on a PV-charged heat store.
+
+## Requirements
+
+- Clinker at the regional prices cement actually sells for: ~$80/t in India and most of the world, ~$40/t bulk in China (`data/markets.js` cement ladder).
+- Heat from solar electricity, with no fuel. Refractory and clinker chemistry do not tolerate daily cold starts, so the kiln runs around the clock on stored heat.
+
+## Why electric helps
+
+A fuel-fired kiln heats and vents ~2.2 kg of combustion gas per kg of clinker. An electric kiln vents only the 0.52 kg of CO₂ that the limestone gives off, plus a little carrier gas. The exhaust loss shrinks, the CO₂ leaves nearly pure, and the coal mill and burner train go away.
+
+## Heat balance (MJ per kg clinker)
+
+| | Today (CemZero-style) | Lean |
+|---|---|---|
+| Theoretical heat of clinker formation | 1.75 | 1.75 |
+| Clinker heat the cooler does not return | 0.45 (70% recovery) | 0.30 (80%) |
+| Exhaust | 0.34 (1.0 kg at 350 °C) | 0.14 (0.6 kg at 250 °C) |
+| Shell | 0.40 | 0.30 |
+| **Heat** | **2.94** | **2.49** |
+| Heater efficiency (60% resistive calciner, 40% plasma) | 91% | 94% |
+| **Electricity for heat** | **3.23 GJe/t** | **2.64 GJe/t** |
+| Mills, fans, drives | 0.10 kWh/kg | 0.08 kWh/kg |
+| **Total** | **1.00 kWh/kg** (0.95× recipe) | **0.82 kWh/kg** (0.78× recipe) |
+
+The today preset reproduces CemZero (Cementa/Vattenfall 2018): 3.3 GJ of electricity per t of clinker in a non-optimized electrified flowsheet, against 3.0–3.3 GJ of fuel for the best conventional kilns, with plasma torches 85–90% efficient.
+
+## Cost
+
+The plant is the recipe's quarry-to-pack cement plant at the same size, adjusted:
+
+- the coal mill, fuel storage and burner train (~5% of the plant) are removed;
+- gas handling (~12%: preheater ducts, fans, bag filter) scales with exhaust gas, to no less than half;
+- heaters are added at 1.2× the mean duty: resistive elements $40–60/kW, plasma torches $120–150/kW.
+
+| | Today | Lean |
+|---|---|---|
+| Installed, per kg clinker/day (100 t/day plant) | $34.3 (1.09× recipe) | $30.8 (0.97× recipe) |
+
+CemZero found the electrified plant's equipment cost about the same as a conventional one (€144M against €145M).
+
+## In the company model
+
+| Clinker, best site, today's solar | Cost | vs India tier ($80/t) |
+|---|---|---|
+| Recipe kiln | $84/t | 1.05× (blocked) |
+| Today electric kiln | $83/t | 1.03× (blocked) |
+| Lean electric kiln | $70/t | 0.88× (feasible) |
+
+At today's solar prices the lean kiln alone makes the 1.8 Gt India-and-rest-of-world tier feasible: the scoreboard goes from 7% to 24% of world tonnage.
+
+## Build plan
+
+1. Electric calciner: resistive elements in a flash or fluidized-bed calciner at ~900 °C, with CO₂ as the carrier gas (the CO₂ is the product of a DAC-free carbon source).
+2. Plasma or resistive sintering zone at ~1,450 °C, verified at scale (CemZero's open question).
+3. Cooler recovery to ~80% with the recirculated CO₂ carrying the heat back to the calciner.
+4. Heat store sized for the night at ~60% turndown.
+
+## Risks
+
+- Plasma sintering at scale is unproven; resistive elements above ~1,300 °C (MoSi₂, SiC) are costly and short-lived.
+- Clinker quality with a CO₂-rich kiln atmosphere.
+- The plant shares are screening estimates, not a costed flowsheet.
+
+## Sources
+
+- [CemZero final report (Cementa/Vattenfall, 2018)](https://www.cement.heidelbergmaterials.se/sites/default/files/assets/document/65/de/final_cemzero_2018_public_version_2.0.pdf.pdf)
+- [ECRA Technology Papers 2022](https://api.ecra-online.org/fileadmin/files/tp/ECRA_Technology_Papers_2022.pdf)
+- [IEA Cement (archived)](https://web.archive.org/web/20230528230323/https://www.iea.org/reports/cement)

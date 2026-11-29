@@ -15,6 +15,8 @@ const GYPSUM_RECOVERY = 0.7;
 // Seawater lift into the ponds, 0.4 kWh/m³ (the screening intake-pump lift).
 const PUMP_KWH_PER_KG_SEAWATER = 0.4 / 1000;
 const REGION = 'Australia';
+// Pond area (concentrators + crystallizers): ~100 t salt per hectare a year (UNIDO range 10–250).
+const SALT_T_PER_HA_YEAR = 100;
 
 function createSeaSaltCase() {
   const naclGPerKg = assay.ions_g_per_kg['Na+'] * 58.44 / 22.99;
@@ -64,6 +66,8 @@ function createSeaSaltCase() {
       priorities: { 'power-bus': ['ponds'] },
     },
   };
+  // Ponds cover land the PV array does not: ha per kg/day of salt.
+  definition.landHaPerKgDay = 365 / (SALT_T_PER_HA_YEAR * 1000);
   const node = nodeFinder(definition);
   node('power').siteResource = 'electricity';
   node('seawater').siteResource = 'seawater';
@@ -121,7 +125,7 @@ function createSeaSaltCase() {
       { label: 'Ouma et al. 2025, Seawater evaporation salt production review — industrial 32–37 m³ seawater per tonne (theoretical 28.6)', url: SALT_REVIEW },
       { label: 'Mardie salt and potash project (Pilbara) DFS — A$779M total capex for 4.4 Mt/yr salt + 120 kt/yr SOP, port included', url: MARDIE },
     ],
-    notes: 'Solar sea salt: seawater pumped into concentrating ponds and crystallizers, evaporated by the sun; gypsum settles out first and is sold, bittern returns to sea. Pond, harvest, wash and port capex at the Mardie DFS (A$177 per t/yr, port and SOP plant included, so conservative). The ponds cover ~100 t salt/ha·yr of land (UNIDO range 10–250), which the site land ceiling does not yet count. Screening, not bankable.',
+    notes: 'Solar sea salt: seawater pumped into concentrating ponds and crystallizers, evaporated by the sun; gypsum settles out first and is sold, bittern returns to sea. Pond, harvest, wash and port capex at the Mardie DFS (A$177 per t/yr, port and SOP plant included, so conservative). The ponds cover ~100 t salt/ha·yr of land (UNIDO range 10–250), which counts against the land ceiling of the site and is bought at its land price. Screening, not bankable.',
   };
   return definition;
 }

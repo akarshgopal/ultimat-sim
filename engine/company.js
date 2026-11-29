@@ -880,7 +880,10 @@
     const outputFactor = design ? design.outputFactor : 1;
     const annualKg = sizeKgPerDay * 365 * outputFactor;
     let pvCapex = pvKWp * ctx.pvUsdPerKWp * siteMult;
-    let landHa = pvKWp * cfg.pv.landHaPerKWp;
+    // Land beyond the PV array that the process itself covers (evaporation ponds), bought at the
+    // site's land price and counted against the site's land ceiling with the array.
+    const processLandHa = (Number(pathway.landHaPerKgDay) || 0) * sizeKgPerDay;
+    let landHa = pvKWp * cfg.pv.landHaPerKWp + processLandHa;
     const landUsdPerHa = site.landUsdPerHa > 0 ? site.landUsdPerHa : cfg.defaultLandUsdPerHa;
     let landCapex = landHa * landUsdPerHa;
     let electricityKWhPerYear = kWhPerKg * annualKg;
@@ -1056,6 +1059,8 @@
       } : null,
       pvKWp,
       landHa,
+      // The plant's land in solar-array kWp equivalent: what it takes from the site's land ceiling.
+      landKWp: landHa / cfg.pv.landHaPerKWp,
       electricityKWhPerYear,
       opex: { total: opex, fixed: fixedOm, variable: variableOm },
       priceUsdPerKg: price,
@@ -1382,7 +1387,7 @@
             pathwayCache.set(key, entry);
           }
           const ev = entry.ev;
-          if (ev.pvKWp > pvRoomKWp) break;
+          if (ev.landKWp > pvRoomKWp) break;
           if (cfg.build.infiniteSourcesOnly && ev.purchasedIntermediates.length) break;
           if (!(ev.npv >= 0) || ev.profitabilityIndex < cfg.build.minProfitabilityIndex) continue;
           if (ev.capex.total * (1 - cfg.finance.debtFraction) > budgetUsd) continue;
@@ -1419,7 +1424,7 @@
         score = ev => {
           const use = (budgetUsd > 0 ? ev.capex.total * debtFree / budgetUsd : 0)
             + (Number.isFinite(capexRoomUsd) && capexRoomUsd > 0 ? ev.capex.total / capexRoomUsd : 0)
-            + (Number.isFinite(pvRoom) && pvRoom > 0 ? ev.pvKWp / pvRoom : 0);
+            + (Number.isFinite(pvRoom) && pvRoom > 0 ? ev.landKWp / pvRoom : 0);
           return use > 0 ? value(ev) / use : value(ev);
         };
       }
@@ -1523,7 +1528,7 @@
       let budget = Math.max(0, state.cash - cfg.finance.cashReserveUsd);
       const sitePvKWp = {};
       for (const plant of state.plants) {
-        if (year < plant.onlineYear + plant.lifeYears) sitePvKWp[plant.siteId] = (sitePvKWp[plant.siteId] || 0) + plant.eval.pvKWp;
+        if (year < plant.onlineYear + plant.lifeYears) sitePvKWp[plant.siteId] = (sitePvKWp[plant.siteId] || 0) + plant.eval.landKWp;
       }
       // Cost factors are fixed for the year (this year's learning lowers next year's costs);
       // prices read committedKg live, so only evaluations touching a built plant's markets go stale.
@@ -1567,7 +1572,7 @@
           // Its markets moved: cached costs stay valid for the year; prices are refreshed on next use.
           cache.stamps.set(other.pathway.id, (cache.stamps.get(other.pathway.id) || 0) + 1);
         }
-        sitePvKWp[plant.siteId] = (sitePvKWp[plant.siteId] || 0) + choice.pvKWp;
+        sitePvKWp[plant.siteId] = (sitePvKWp[plant.siteId] || 0) + choice.landKWp;
         for (const sale of choice.sales) addTo(committedKg, sale.product, sale.kgPerYear);
         built.push({
           plantId: plant.id,

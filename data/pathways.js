@@ -554,7 +554,7 @@
         "storage": 0
       },
       "fixedOmFracPerYear": 0.04,
-      "variableOmUsdPerKg": 0.03,
+      "variableOmUsdPerKg": 0.005,
       "assetLifeYears": 20,
       "infiniteSourceShare": 1,
       "quality": "screening",
@@ -565,7 +565,7 @@
           {"id":"clay-feed","unit":"material-source","kind":"source","label":"Clay feed","resource":"kiln-clay"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"cement","unit":"cement","kind":"converter","label":"Cement","kWhPerKg":1.05,"capexUsdPerKgDay":63,"variableOmUsdPerKg":0.03},
+          {"id":"cement","unit":"cement","kind":"converter","label":"Cement","kWhPerKg":1.05,"capexUsdPerKgDay":63,"variableOmUsdPerKg":0.005},
           {"id":"cement-product","unit":"material-sink","kind":"sink","label":"Cement product","disposition":"product"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"waste"}
         ],
@@ -2276,6 +2276,7 @@
       "variableOmUsdPerKg": 0.008993873,
       "assetLifeYears": 30,
       "infiniteSourceShare": 1,
+      "landHaPerKgDay": 0.00365,
       "quality": "screening",
       "notes": "Screening plant model.",
       "flowsheet": {
@@ -2636,7 +2637,7 @@
     }
   ],
   "GENERATED_FROM": {
-    "gitSha": "9982287",
+    "gitSha": "896a2a4",
     "caseCount": 30,
     "skipped": [
       {

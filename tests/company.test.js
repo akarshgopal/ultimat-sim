@@ -471,3 +471,14 @@ test('resource-weighted abundance favours solar-efficient plants when site solar
   }).summary.cumulativeMaterialT;
   assert.ok(runWith('resource-weighted') > runWith('absolute'));
 });
+
+test('land a process covers beyond its PV array is bought and counts against the site land ceiling', () => {
+  const rank = p => C.rankOpportunities({ pathways: [p], sites: SITES, markets: MARKETS, config: {} }, { sizeMultiple: 1 })[0];
+  const base = rank(good);
+  const ponds = rank({ ...good, landHaPerKgDay: 0.004 });
+  const extraHa = 0.004 * ponds.sizeKgPerDay;
+  close(ponds.landHa - base.landHa, extraHa, 1e-9);
+  close(ponds.landKWp - base.landKWp, extraHa / C.DEFAULTS.pv.landHaPerKWp, 1e-9);
+  close(ponds.capex.land - base.capex.land, extraHa * 1000, 1e-6);
+  close(base.landKWp, base.pvKWp, 1e-9);
+});

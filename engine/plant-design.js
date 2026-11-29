@@ -127,7 +127,6 @@
     const u = ev.utilization;
     const firmed = !u || u.strategy === 'firmed';
     const nameplate = u && !firmed ? u.flexNameplateFactor || 1 : 1;
-    const layout = plantLayout(pathway, size); // plot plan: unit pads along a pipe rack, line runs
     const outputFactor = u ? u.outputFactor : 1;
     const util = Utilization.mergeCfg(cfg.utilization || Utilization.DEFAULTS);
     const designUnits = cfg.designs?.units || {};
@@ -148,6 +147,8 @@
     };
     const rateFactor = new Map(); // node id → design rate ÷ (size / 24 h)
     for (const n of converters) rateFactor.set(n.id, modeOf(n) === 'sun-following' ? nameplate : 1);
+    // Plot plan: unit pads (at each unit's design rate) along a pipe rack, and the line runs.
+    const layout = plantLayout(pathway, size, id => rateFactor.get(id) ?? 1);
 
     // Topological order (longest path from the sources over material/heat edges, recycles ignored)
     // numbers the equipment upstream to downstream.
@@ -512,6 +513,7 @@
     };
 
     return {
+      layout,
       basis: {
         pathwayId: pathway.id, product: pathway.product, siteId: site?.id ?? ev.siteId,
         sizeKgPerDay: size, annualKg: ev.annualKg, outputFactor, strategy: u?.strategy ?? null,
@@ -594,18 +596,24 @@
     }
   }
   const layoutCache = new WeakMap();
-  function plantLayout(pathway, sizeKgPerDay) {
+  // rateOf(nodeId): the unit's design rate over its 24 h rate (a sun-following unit's nameplate factor):
+  // its pad holds the equipment it is built with.
+  function plantLayout(pathway, sizeKgPerDay, rateOf = null) {
     const fs = pathway?.flowsheet;
     if (!fs?.nodes?.length || !(sizeKgPerDay > 0)) return null;
     let bySize = layoutCache.get(pathway);
     if (!bySize) layoutCache.set(pathway, (bySize = new Map()));
-    if (bySize.has(sizeKgPerDay)) return bySize.get(sizeKgPerDay);
+    let rates = '';
+    if (rateOf) for (const n of fs.nodes) if (n.kind === 'converter') rates += `${rateOf(n.id) ?? 1},`;
+    const cacheKey = `${sizeKgPerDay}|${rates}`;
+    if (bySize.has(cacheKey)) return bySize.get(cacheKey);
     const order = topoOrder(fs.nodes, fs.edges).map(id => fs.nodes.find(n => n.id === id));
     const pads = new Map();
     let x = 0;
     for (const n of order.filter(m => m.kind === 'converter')) {
       const spec = Footprint?.PROCESS_INTENSITIES?.[n.unit] || LAYOUT.defaultIntensity;
-      const areaM2 = Math.max(Number(spec.floorM2) || 0, padDriver(spec, n, fs, sizeKgPerDay) * Number(spec.intensity));
+      const rate = Math.max(1, Number(rateOf?.(n.id)) || 1);
+      const areaM2 = Math.max(Number(spec.floorM2) || 0, padDriver(spec, n, fs, sizeKgPerDay) * rate * Number(spec.intensity));
       const side = Math.sqrt(areaM2);
       x += LAYOUT.padGapM;
       pads.set(n.id, { nodeId: n.id, unit: n.unit, areaM2, sideM: side, x0: x, centreM: x + side / 2, intensity: spec === LAYOUT.defaultIntensity ? null : spec.unitLabel });
@@ -627,7 +635,8 @@
       return Math.max(LAYOUT.minLineM, Math.abs(b.at - a.at) + a.half + b.half + 2 * LAYOUT.riserM);
     });
     const out = { pads: [...pads.values()], rackM, tankFarmM, lineLengthM: lines, totalLineM: lines.reduce((t, l) => t + (l || 0), 0) };
-    bySize.set(sizeKgPerDay, out);
+    if (bySize.size >= 256) bySize.delete(bySize.keys().next().value);
+    bySize.set(cacheKey, out);
     return out;
   }
 
@@ -720,7 +729,7 @@
   // downstream unit's, as the plant design draws it.
   // Not cached: the plant design calls it once per drawing. The simulator calls lineEnergy (below).
   function lineHydraulics(pathway, sizeKgPerDay, piping = PIPING_DEFAULTS, rateOf = null, splitAt = null, conditions = null) {
-    const layout = plantLayout(pathway, sizeKgPerDay);
+    const layout = plantLayout(pathway, sizeKgPerDay, rateOf);
     if (!layout) return null;
     const fs = pathway.flowsheet;
     const rate = e => Math.max(rateOf?.(e.from) ?? 1, rateOf?.(e.to) ?? 1);
@@ -1215,7 +1224,6 @@
     pkg.basis.climate = climate;
     pkg.flowsheet = pathway.flowsheet; // as designed (a purge a design added, scaled supply chains)
     // Plot plan and interconnecting lines: pads along the rack, the runs, and what their drop costs.
-    pkg.layout = plantLayout(pathway, sizeKgPerDay);
     pkg.piping = ev.piping || null;
     // What the seasonal fixes add: the same plant evaluated without them.
     if (ev.seasonal) {

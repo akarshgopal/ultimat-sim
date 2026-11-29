@@ -42,7 +42,18 @@ test('a skip link takes keyboard users past the header without changing the rout
 
 test('with the service worker on, the app reloads and works offline after one visit', VIEW_TEST, () => withApp(async ({ page, base, errors }) => {
   // The deployed build switches it on with a meta tag; here the same code path via the global.
-  await page.addInitScript(() => { globalThis.FOUNDRY_OFFLINE = 'sw.js'; });
+  await page.addInitScript(() => {
+    globalThis.FOUNDRY_OFFLINE = 'sw.js';
+    // Count simulation workers that fail to start: offline, a worker script missing from the cache sends
+    // the whole run to the main thread (slower, and it hid behind this test's timeout once).
+    const W = globalThis.Worker;
+    globalThis.workerErrors = 0;
+    globalThis.Worker = function Worker(...args) {
+      const w = new W(...args);
+      w.addEventListener('error', () => { globalThis.workerErrors += 1; });
+      return w;
+    };
+  });
   await page.goto(base + '#/markets');
   await simulationIdle(page);
   await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active, null, { timeout: 20000 });
@@ -52,6 +63,7 @@ test('with the service worker on, the app reloads and works offline after one vi
     await page.reload();
     await simulationIdle(page);
     assert.equal(await page.$$eval('#view .data-table tbody tr', r => r.length), Object.keys(require('../data/markets.js').MARKETS).length);
+    assert.equal(await page.evaluate(() => globalThis.workerErrors), 0, 'the simulation worker starts offline (its script was cached)');
   } finally {
     await page.context().setOffline(false);
   }

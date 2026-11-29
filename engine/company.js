@@ -435,13 +435,16 @@
     const units = cfg.designs?.units;
     const fs = pathway?.flowsheet;
     if (!units || !fs?.nodes?.length) return pathway;
-    const moves = d => Object.values(d?.inputFactors || {}).some(f => Number(f) > 0 && Math.abs(Number(f) - 1) > 1e-12)
-      || (d?.coproductOutputs || []).some(c => Number(c.kgPerKg) > 0);
-    const wanted = fs.nodes.filter(n => n.kind === 'converter' && moves(units[n.unit]));
-    if (!wanted.length) return pathway;
     let byUnits = designedPathwayCache.get(pathway);
     if (!byUnits) designedPathwayCache.set(pathway, byUnits = new WeakMap());
     if (byUnits.has(units)) return byUnits.get(units);
+    const moves = d => Object.values(d?.inputFactors || {}).some(f => Number(f) > 0 && Math.abs(Number(f) - 1) > 1e-12)
+      || (d?.coproductOutputs || []).some(c => Number(c.kgPerKg) > 0);
+    const wanted = fs.nodes.filter(n => n.kind === 'converter' && moves(units[n.unit]));
+    if (!wanted.length) {
+      byUnits.set(units, pathway);
+      return pathway;
+    }
 
     const nodes = fs.nodes.map(n => ({ ...n }));
     const edges = fs.edges.map(e => ({ ...e, substances: e.substances ? e.substances.map(([k, v]) => [k, v]) : e.substances }));
@@ -767,6 +770,34 @@
     return plan;
   }
 
+  // A plant's line pressure-drop energy and line lengths (engine/plant-design.js lineEnergy): each line at
+  // its design rate (a sun-following unit's lines at its nameplate factor), split at the design's buffers
+  // (sun-following in, steady out), at the site's conditions, as the plant design draws them. Memoized
+  // per operating profile (one per as-built pathway and design set) on what else the answer depends on:
+  // site, size, the solar design's nameplate factor and buffers, the electrolyzer's outlet, the piping basis.
+  const pipingMemo = new WeakMap();
+  const pipingBasisKey = new WeakMap();
+  function pipingEnergy(pathway, site, sizeKgPerDay, cfg, design, profile) {
+    const sunFollowing = design?.strategy === 'sun-following';
+    let buffers = '';
+    if (sunFollowing) (profile?.buffers || []).forEach((b, i) => { if (design.buffers?.[i]?.kg > 0) buffers += i + ','; });
+    if (!pipingBasisKey.has(cfg.piping)) pipingBasisKey.set(cfg.piping, JSON.stringify(cfg.piping));
+    const key = `${site.id}|${sizeKgPerDay}|${sunFollowing ? design.flexNameplateFactor : 1}|${buffers}|${cfg.designs?.units?.electrolyzer?.outletP_bar ?? ''}|${pipingBasisKey.get(cfg.piping)}`;
+    // On the operating profile (rebuilt whenever the design set changes which units follow the sun),
+    // which is itself per pathway; the pathway when there is none.
+    const owner = profile || pathway;
+    let memo = pipingMemo.get(owner);
+    if (!memo) pipingMemo.set(owner, (memo = new Map()));
+    if (memo.has(key)) return memo.get(key);
+    const rateOf = id => (sunFollowing && profile?.modes?.[id] === 'flex' ? design.flexNameplateFactor : 1);
+    const splitAt = sunFollowing ? new Set((profile?.buffers || []).filter((b, i) => design.buffers?.[i]?.kg > 0).map(b => b.from + '>' + b.to)) : null;
+    const conditions = PlantDesign.lineConditions ? PlantDesign.lineConditions(pathway, climateAt(site), cfg.designs?.units) : null;
+    const out = PlantDesign.lineEnergy(pathway, sizeKgPerDay, cfg.piping, rateOf, splitAt, conditions) || null;
+    if (memo.size >= 4096) memo.delete(memo.keys().next().value);
+    memo.set(key, out);
+    return out;
+  }
+
   // NPV at build: capex now, constant annual cash from first operation (after the lead time).
   // A site's climate (null when it has none: the recipe's annual-mean conditions stand) and the seasonal
   // fixes a recipe needs there.
@@ -962,11 +993,7 @@
         add('seasonal:ro:' + r.nodeId, Utilization.UNIT_TECH.swro || 'desal', usd, r.nodeId);
       }
       seasonal.tracedLines = needs.tracedLines;
-      // Traced metres: each traced line's run on the plot layout.
-      const runs = PlantDesign?.plantLayout ? PlantDesign.plantLayout(pathway, sizeKgPerDay)?.lineLengthM : null;
-      seasonal.tracedLengthM = (needs.tracedEdges || []).reduce((t, i) => t + (runs?.[i] || 0), 0);
-      seasonal.tracingUsd = seasonal.tracedLengthM * sc.tracingUsdPerM * f;
-      add('seasonal:tracing', 'process', seasonal.tracingUsd, null);
+      // Heat tracing is priced below, once the solar design sets each unit's pad (and so each run).
     }
     // Hydrogen compression a recipe consumer needs because its H₂ arrives below the recipes' basis.
     const comp = compressionNeeds(pathway, cfg, integration);
@@ -1040,6 +1067,23 @@
       }
     } else {
       pvKWp = site.pvKWhPerKWpDay > 0 ? (kWhPerKg * sizeKgPerDay) / site.pvKWhPerKWpDay : 0;
+    }
+    // Heat tracing: each traced line's run on the plot layout, with sun-following units' pads at their
+    // nameplate. Steady balance of plant, so it is added after the solar resize (as a steady item it would
+    // have passed through it unchanged).
+    if (needs?.tracedEdges?.length && PlantDesign?.plantLayout) {
+      const sunFollowing = design?.strategy === 'sun-following';
+      const runs = PlantDesign.plantLayout(pathway, sizeKgPerDay, id => (sunFollowing && profile?.modes?.[id] === 'flex' ? design.flexNameplateFactor : 1))?.lineLengthM;
+      seasonal.tracedLengthM = needs.tracedEdges.reduce((t, i) => t + (runs?.[i] || 0), 0);
+      const usd = seasonal.tracedLengthM * sc.tracingUsdPerM * (ctx.costFactors.process ?? 1) * siteMult;
+      seasonal.tracingUsd = usd;
+      if (usd > 0) {
+        unitCapex24['seasonal:tracing'] = usd;
+        unitCapexUsd['seasonal:tracing'] = usd;
+        processByTech.process += usd;
+        processCapex += usd;
+        refCapexByTech.process += usd / Math.max(ctx.costFactors.process ?? 1, 1e-9) / siteMult;
+      }
     }
     const outputFactor = design ? design.outputFactor : 1;
     const annualKg = sizeKgPerDay * 365 * outputFactor;
@@ -1166,12 +1210,7 @@
     // its nameplate factor, as the plant design draws them).
     let piping = null;
     if (cfg.piping?.enabled && PlantDesign?.lineEnergy && electricityKWhPerYear > 0) {
-      const sunFollowing = design?.strategy === 'sun-following';
-      const rateOf = id => (sunFollowing && profile?.modes?.[id] === 'flex' ? design.flexNameplateFactor : 1);
-      // Lines through the design's buffers (sun-following in, steady out).
-      const splitAt = sunFollowing ? new Set((profile?.buffers || []).filter((b, i) => design.buffers?.[i]?.kg > 0).map(b => b.from + '>' + b.to)) : null;
-      const conditions = PlantDesign.lineConditions ? PlantDesign.lineConditions(pathway, climateAt(site), cfg.designs?.units) : null;
-      const h = PlantDesign.lineEnergy(pathway, sizeKgPerDay, cfg.piping, rateOf, splitAt, conditions);
+      const h = pipingEnergy(pathway, site, sizeKgPerDay, cfg, design, profile);
       if (h) {
         piping = { lineM: h.lineM, rackM: h.rackM, kWhPerKg: h.kWhPerKg, energyKWhPerYear: h.kWhPerKg * annualKg, energyUsdPerYear: 0 };
         piping.energyUsdPerYear = piping.energyKWhPerYear * ownUsdPerKWh;

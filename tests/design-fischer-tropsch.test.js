@@ -62,8 +62,11 @@ test('presets: today lands near (above) the recipe, lean is cheaper, more effici
   close(o.inputFactors.CO2, 1 / l.carbonEfficiency / l.dieselShare, 1e-9);
   assert.ok(o.inputFactors.H2 >= o.inputFactors.CO2);
   close(l.feed.co2KgPerKg, 12 * 44.01 / 170.34 / l.carbonEfficiency / l.dieselShare, 1e-9);
-  // Naphtha (C₅–C₉ and a fifth of the cracked wax) is a quarter to a third of the liquids, sold at its own price.
-  assert.ok(l.dieselShare > 0.6 && l.dieselShare < 0.8, `${l.dieselShare}`);
+  // Naphtha (C₅–C₉ and a fifth of the cracked wax) is a quarter of what the loop makes; the lean design
+  // reforms 60% of it back to syngas and sells the rest at its own price.
+  assert.ok(l.dieselShare > 0.8 && l.dieselShare < 0.9, `${l.dieselShare}`);
+  const sell = D.design({ ...lean, naphthaRecycle: 0 });
+  assert.ok(sell.dieselShare > 0.65 && sell.dieselShare < 0.8, `${sell.dieselShare}`);
   close(o.coproductOutputs[0].kgPerKg, 1 / l.dieselShare - 1, 1e-12);
   assert.equal(o.coproductOutputs[0].usdPerKg, 0.65);
   close(o.outputFactors.H2O, 1 / l.dieselShare, 1e-12);
@@ -73,6 +76,20 @@ test('presets: today lands near (above) the recipe, lean is cheaper, more effici
   // Installed $ per kg/day falls with scale.
   const at = S => D.design({ ...lean, scaleKgPerDay: S }).installedUsdPerKgDay;
   assert.ok(at(5000) > at(50000) && at(50000) > at(500000));
+});
+
+test('naphtha recycle: reformed back to syngas, carbon kept, more diesel per kg CO₂, more heat', () => {
+  const at = r => D.design({ ...lean, naphthaRecycle: r });
+  const [a, b, c] = [at(0), at(0.6), at(1)];
+  for (const d of [a, b, c]) close(d.loop.product + d.loop.purgedC + d.loop.burnedC, 1, 1e-9);
+  assert.ok(c.dieselShare > 0.999 && c.naphthaKgPerKg < 1e-9, 'all of it recycled: diesel only');
+  assert.ok(a.dieselShare < b.dieselShare && b.dieselShare < c.dieselShare);
+  assert.ok(Math.abs(c.carbonEfficiency - a.carbonEfficiency) < 0.01, 'naphtha carbon is recycled, not lost');
+  // Per kg diesel: less feed (no naphtha made from it), more reforming heat.
+  assert.ok(c.feed.co2KgPerKg < a.feed.co2KgPerKg && c.feed.h2KgPerKg < a.feed.h2KgPerKg);
+  assert.ok(c.kWhParts.rwgsHeat > a.kWhParts.rwgsHeat);
+  // Diesel-only, the feed is the recipe's stoichiometry over the carbon efficiency (plus hydrocracking H₂).
+  close(c.feed.co2KgPerKg, 12 * 44.01 / 170.34 / c.carbonEfficiency, 1e-9);
 });
 
 test('inputFactors scale the supply chain: bought feeds, or the electrolyzer and the RO behind it', () => {

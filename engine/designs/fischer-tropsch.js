@@ -81,7 +81,7 @@
     coolantDeltaK: 12, // reactor minus boiling-water temperature
     crackYield: 0.92, // wax (C₂₁+) to liquid in the hydrocracker; the rest to lights
     crackDieselShare: 0.8, // of the cracked wax, to middle distillate (diesel/jet); the rest to naphtha
-    // Share of the naphtha sent back to a pre-reformer ahead of the shift (dry-reformed to syngas: more
+    // Share of the naphtha sent back to a pre-reformer ahead of the shift (steam-reformed to syngas: more
     // diesel per kg of CO₂, at the cost of reforming heat and a bigger loop) instead of being sold.
     naphthaRecycle: 0,
     // C₅–C₉ naphtha is sold as a co-product (steam-cracker feed): CFR Japan ≈ $630–700/t in 2024

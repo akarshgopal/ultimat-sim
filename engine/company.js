@@ -773,8 +773,8 @@
   // A plant's line pressure-drop energy and line lengths (engine/plant-design.js lineEnergy): each line at
   // its design rate (a sun-following unit's lines at its nameplate factor), split at the design's buffers
   // (sun-following in, steady out), at the site's conditions, as the plant design draws them. Memoized
-  // per (as-built, so stable) pathway on what the answer depends on: site, size, the solar design's
-  // nameplate factor and buffers, the electrolyzer's outlet and the piping basis.
+  // per operating profile (one per as-built pathway and design set) on what else the answer depends on:
+  // site, size, the solar design's nameplate factor and buffers, the electrolyzer's outlet, the piping basis.
   const pipingMemo = new WeakMap();
   const pipingBasisKey = new WeakMap();
   function pipingEnergy(pathway, site, sizeKgPerDay, cfg, design, profile) {
@@ -783,8 +783,11 @@
     if (sunFollowing) (profile?.buffers || []).forEach((b, i) => { if (design.buffers?.[i]?.kg > 0) buffers += i + ','; });
     if (!pipingBasisKey.has(cfg.piping)) pipingBasisKey.set(cfg.piping, JSON.stringify(cfg.piping));
     const key = `${site.id}|${sizeKgPerDay}|${sunFollowing ? design.flexNameplateFactor : 1}|${buffers}|${cfg.designs?.units?.electrolyzer?.outletP_bar ?? ''}|${pipingBasisKey.get(cfg.piping)}`;
-    let memo = pipingMemo.get(pathway);
-    if (!memo) pipingMemo.set(pathway, (memo = new Map()));
+    // On the operating profile (rebuilt whenever the design set changes which units follow the sun),
+    // which is itself per pathway; the pathway when there is none.
+    const owner = profile || pathway;
+    let memo = pipingMemo.get(owner);
+    if (!memo) pipingMemo.set(owner, (memo = new Map()));
     if (memo.has(key)) return memo.get(key);
     const rateOf = id => (sunFollowing && profile?.modes?.[id] === 'flex' ? design.flexNameplateFactor : 1);
     const splitAt = sunFollowing ? new Set((profile?.buffers || []).filter((b, i) => design.buffers?.[i]?.kg > 0).map(b => b.from + '>' + b.to)) : null;

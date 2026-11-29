@@ -234,8 +234,15 @@
     if (!workerOk) return null;
     try {
       const w = new Worker('js/sim-worker.js');
-      // If the worker cannot start or crashes, fall back to the main thread and re-run.
-      w.onerror = () => { workerOk = false; worker = null; runNow(); };
+      // If the worker cannot start or crashes, fall back to the main thread and re-run. A worker we have
+      // already replaced does not count: terminating it mid-load (a newer scenario superseded its run)
+      // aborts its importScripts with an error, which says nothing about workers in general.
+      w.onerror = () => {
+        if (w !== worker) return;
+        workerOk = false;
+        worker = null;
+        runNow();
+      };
       return w;
     } catch { workerOk = false; return null; } // no workers (e.g. file://): run on the main thread
   }

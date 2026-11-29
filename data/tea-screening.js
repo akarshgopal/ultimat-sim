@@ -365,8 +365,8 @@ const prices = {
     ]
   ),
   cement: row(
-    0.16, '$/kg', 'screening', 'USGS MCS 2026 cement mill unit value 2025e',
-    'USGS MCS 2026 cement average mill unit value 2025e $160/t → $0.16/kg. Portland, blended, and masonry mill value f.o.b. plant; 2021–24 prints $127 / $139 / $152 / $160. Screening grey cement sale, not a bagged retail quote and not a clinker export contract. Gypsum ~5% is omitted from the unit so this mill value is a CEM I / portland proxy on a clinker island.',
+    0.04, '$/kg', 'screening', 'bulk cement in China, the bottom of the cement price ladder',
+    'Bulk P.O 42.5 cement in China ~281 yuan/t ≈ $0.04/kg (NBS, Dec 2025): the bottom rung of the regional cement ladder in data/markets.js, where the US/EU/Japan (USGS mill value $160/t) and India/rest of world (~$80/t) pay more. For contrast, USGS MCS 2026 cement average mill unit value 2025e $160/t → $0.16/kg. Portland, blended, and masonry mill value f.o.b. plant; 2021–24 prints $127 / $139 / $152 / $160. Screening grey cement sale, not a bagged retail quote and not a clinker export contract. Gypsum ~5% is omitted from the unit so this mill value is a CEM I / portland proxy on a clinker island.',
     [
       { label: 'USGS MCS 2026 cement — average mill unit value 2025e $160/t; screening $0.16/kg, not a bagged retail quote', url: USGS_CEMENT },
     ]
@@ -853,7 +853,10 @@ const packs = {
   cement: pack({
     capexIntensity: 60, intensityUnit: '$/(kg cement/day)',
     capexIntensityBand: { low: 35, mid: 60, high: 90 },
-    fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
+    // Non-fuel, non-power, non-raw-material variable O&M (refractories, grinding media, explosives,
+    // wear parts): ~$5/t. LC3 India 2016 puts the whole cost of clinker at ₹1,100–1,600/t
+    // (~$16–24/t) including fuel, power and raw materials, which bounds it.
+    fixedOmPercent: 4, variableOm: 0.005, assetLifeYears: 20,
     quality: 'screening', source: 'dry-process grey cement / clinker plant TIC peer band',
     note: 'installedCapex = 60 × capacity. $/(kg/day) = 0.365 × TIC $M / Mtpa. Published dry-process grey integrated/clinker plants cluster ~$32–79: Dugongo Nacala $192M/2.2 Mtpa cement $32; Samarkand $313M/3 Mtpa $38; PPC Riebeeck $159M/1.5 Mtpa $39 (brownfield); Bamburi Matuga $250M/1.6 Mtpa clinker $57; Cemex Solid original $235M/1.5 Mtpa $57 (2nd line); Dugong Matutuíne $330M/1.8 Mtpa $67; Cemex Solid revised $323M/1.5 $79. Independent industry greenfield $120–250/t-y clinker → $44–91/(kg/day). Screening mid $60. India+40 MW CPP plants and EPC-only equipment contracts excluded. Linear small-plant intensity; 1000 kg/day is not a 5,000 tpd line. SEC is the unit param 1.05 kWh/kg (electricity-as-total-energy), not this pack. Not a quarry concession and not CCUS.',
     evidence: [

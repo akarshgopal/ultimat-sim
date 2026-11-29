@@ -17,6 +17,8 @@ const ROW_KEYS = [
   'heatKWhPerKg', 'feeds', 'coproducts', 'capexByTechUsdPerKgDay', 'fixedOmFracPerYear', 'variableOmUsdPerKg',
   'assetLifeYears', 'infiniteSourceShare', 'quality', 'notes', 'flowsheet',
 ];
+// Optional row keys: land a process covers beyond its PV array (evaporation ponds).
+const OPTIONAL_ROW_KEYS = ['landHaPerKgDay'];
 const NODE_KINDS = ['source', 'converter', 'sink', 'electricity', 'bus', 'heat'];
 const EDGE_KINDS = ['material', 'electricity', 'heat'];
 const FEED_KEYS = ['id', 'kgPerKg', 'usdPerKg', 'freightUsdPerKg', 'origin', 'purchased'];
@@ -51,7 +53,8 @@ test('pathway rows: ids, products, feeds, capex classes', () => {
 
   for (const row of PATHWAYS) {
     const at = `[${row.id}]`;
-    assert.deepEqual(Object.keys(row), ROW_KEYS, `${at} keys`);
+    assert.deepEqual(Object.keys(row).filter(k => !OPTIONAL_ROW_KEYS.includes(k)), ROW_KEYS, `${at} keys`);
+    if ('landHaPerKgDay' in row) assert.ok(row.landHaPerKgDay > 0 && row.landHaPerKgDay < 1, `${at} landHaPerKgDay`);
     assert.match(row.id, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${at} kebab id`);
     const stem = path.basename(row.case.file, '.js');
     assert.ok(row.id === stem || row.id === `${stem}-${row.product}`, `${at} id follows <stem>[-<product>]`);

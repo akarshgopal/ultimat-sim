@@ -990,11 +990,7 @@
         add('seasonal:ro:' + r.nodeId, Utilization.UNIT_TECH.swro || 'desal', usd, r.nodeId);
       }
       seasonal.tracedLines = needs.tracedLines;
-      // Traced metres: each traced line's run on the plot layout.
-      const runs = PlantDesign?.plantLayout ? PlantDesign.plantLayout(pathway, sizeKgPerDay)?.lineLengthM : null;
-      seasonal.tracedLengthM = (needs.tracedEdges || []).reduce((t, i) => t + (runs?.[i] || 0), 0);
-      seasonal.tracingUsd = seasonal.tracedLengthM * sc.tracingUsdPerM * f;
-      add('seasonal:tracing', 'process', seasonal.tracingUsd, null);
+      // Heat tracing is priced below, once the solar design sets each unit's pad (and so each run).
     }
     // Hydrogen compression a recipe consumer needs because its H₂ arrives below the recipes' basis.
     const comp = compressionNeeds(pathway, cfg, integration);
@@ -1068,6 +1064,23 @@
       }
     } else {
       pvKWp = site.pvKWhPerKWpDay > 0 ? (kWhPerKg * sizeKgPerDay) / site.pvKWhPerKWpDay : 0;
+    }
+    // Heat tracing: each traced line's run on the plot layout, with sun-following units' pads at their
+    // nameplate. Steady balance of plant, so it is added after the solar resize (as a steady item it would
+    // have passed through it unchanged).
+    if (needs?.tracedEdges?.length && PlantDesign?.plantLayout) {
+      const sunFollowing = design?.strategy === 'sun-following';
+      const runs = PlantDesign.plantLayout(pathway, sizeKgPerDay, id => (sunFollowing && profile?.modes?.[id] === 'flex' ? design.flexNameplateFactor : 1))?.lineLengthM;
+      seasonal.tracedLengthM = needs.tracedEdges.reduce((t, i) => t + (runs?.[i] || 0), 0);
+      const usd = seasonal.tracedLengthM * sc.tracingUsdPerM * (ctx.costFactors.process ?? 1) * siteMult;
+      seasonal.tracingUsd = usd;
+      if (usd > 0) {
+        unitCapex24['seasonal:tracing'] = usd;
+        unitCapexUsd['seasonal:tracing'] = usd;
+        processByTech.process += usd;
+        processCapex += usd;
+        refCapexByTech.process += usd / Math.max(ctx.costFactors.process ?? 1, 1e-9) / siteMult;
+      }
     }
     const outputFactor = design ? design.outputFactor : 1;
     const annualKg = sizeKgPerDay * 365 * outputFactor;

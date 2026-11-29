@@ -125,3 +125,31 @@ test('the plant design gives every line its run and drop, and itemizes the press
   close(sum(pkg.tea.opexLines, l => l.usd), ev.opex.total, 1e-9);
   close(sum(pkg.tea.lcop, l => l.usdPerKg), ev.lcopUsdPerKg, 1e-9);
 });
+
+test('a sun-following unit’s pad holds its nameplate equipment; tracing follows the longer runs', () => {
+  const F = require('../engine/designs/fischer-tropsch.js');
+  const E = require('../engine/designs/electrolyzer.js');
+  const config = { designs: { units: { ...E.simulatorOverride(E.PRESETS.lean.params), ...F.simulatorOverride(F.PRESETS.lean.params) } } };
+  const inp = { ...input, config };
+  const p = byId.get('ft-liquids');
+  const { ev, pkg } = PlantDesign.forPlant(Company, inp, 'ft-liquids', 'us-great-salt-lake', size('ft-liquids'));
+  assert.equal(ev.utilization.strategy, 'sun-following');
+  const nameplate = ev.utilization.flexNameplateFactor;
+  const built = Company.asBuiltPathway(p, Company.mergeConfig(config), ev.integration, byId);
+  const flat = PlantDesign.plantLayout(built, size('ft-liquids'));
+  // Each sun-following unit's pad is its 24 h pad × the nameplate factor (above the floor).
+  for (const pad of pkg.layout.pads) {
+    const base = flat.pads.find(x => x.nodeId === pad.nodeId);
+    const eq = pkg.equipment.find(e => e.nodeId === pad.nodeId);
+    const spec = require('../engine/footprint.js').PROCESS_INTENSITIES[pad.unit];
+    if (eq.mode === 'sun-following' && base.areaM2 > (spec?.floorM2 ?? 0) * 1.01) close(pad.areaM2, base.areaM2 * nameplate, 1e-9);
+  }
+  assert.ok(pkg.layout.totalLineM > flat.totalLineM);
+  // Tracing: the traced runs on that layout, priced after the solar design, and not resized again.
+  const needs = PlantDesign.seasonalNeeds(built, pkg.basis.climate);
+  const metres = needs.tracedEdges.reduce((t, i) => t + pkg.layout.lineLengthM[i], 0);
+  close(ev.seasonal.tracedLengthM, metres, 1e-12);
+  assert.ok(metres > needs.tracedEdges.reduce((t, i) => t + flat.lineLengthM[i], 0));
+  // $/m × metres × the site's capex multiplier (the process class's year-0 cost factor is 1).
+  close(ev.unitCapexUsd['seasonal:tracing'], metres * Company.DEFAULTS.seasonal.tracingUsdPerM * (input.sites.find(s => s.id === 'us-great-salt-lake').capexMultiplier || 1), 1e-6);
+});

@@ -19,9 +19,9 @@ It also makes ~152 kJ/mol of 210 °C steam in the FT reactor, which a turbine ca
   - 3.5 kWh;
   - 0.629 kg H₂ and 4.40 kg CO₂, against the recipe's 0.438 and 3.10.
 - **Today's design:** a fired furnace burns 15% of the carbon, for 82% carbon efficiency and 68% diesel; 2.5× the recipe's capex.
-- **Frontier diesel:** −1.4% on the abundance scoreboard ($0.288 → $0.284/kg). That is two large effects nearly cancelling:
+- **Frontier diesel:** −14.3% on the abundance scoreboard ($0.288 → $0.247/kg). Two large effects pull against each other:
   - the plant per kg of diesel is 39% bigger, since it makes naphtha too;
-  - the naphtha sells at $0.65/kg, but only up to what the world naphtha market (~203 Mt/yr) can absorb. Replacing all diesel would make ~530 Mt, so the scoreboard keeps 38% of the credit.
+  - the naphtha sells at $0.65/kg, but only up to what the world naphtha market (~293 Mt/yr, IEA) can absorb. Replacing all diesel would make ~530 Mt, so the scoreboard keeps 55% of the credit, and that wins.
 - **Sun-following still wins:** at today's PV it costs $1.98/kg against $2.07 for the same loop firmed by storage, and it wins at the frontier too.
 - Today's scoreboard does not change (designs are off there).
 
@@ -125,7 +125,7 @@ Knobs:
 - **`coproductOutputs`** adds the naphtha stream to a co-product sink, and a co-product sale.
 - **Purge:** whatever extra input is not water or naphtha leaves as a purge to flare, so every unit balances.
 
-The naphtha market (`data/markets.js`, ~203 Mt/yr in 2024 at $0.65/kg) is co-product-only. It is not a scoreboard row; it caps how much naphtha credit a diesel plant can claim at world scale. A captive H₂ or CO₂ supplier is sized from the scaled feed. The plant design and the drawing use the same designed flowsheet, so the naphtha and the purge are streams on the P&ID and the TEA reconciles exactly.
+The naphtha market (`data/markets.js`, 7.2 mb/d ≈ 293 Mt/yr in 2024 per the IEA Oil Market Report, at $0.65/kg) is co-product-only. It is not a scoreboard row; it caps how much naphtha credit a diesel plant can claim at world scale. A captive H₂ or CO₂ supplier is sized from the scaled feed. The plant design and the drawing use the same designed flowsheet, so the naphtha and the purge are streams on the P&ID and the TEA reconciles exactly.
 
 ## Build plan
 
@@ -142,7 +142,7 @@ The naphtha market (`data/markets.js`, ~203 Mt/yr in 2024 at $0.65/kg) is co-pro
 - **Chain growth under cycling.** If α drifts from 0.90 to 0.86, the plant per kg of diesel grows 15% and energy 25%.
 - **Metal dusting** of the RWGS tubes in CO-rich gas at 500–800 °C. The alloy share and the 12 MPa allowable may be optimistic.
 - **Lights reforming** at 80% per pass needs a catalyst that reforms CH₄ with CO₂ without coking. At 30%, carbon efficiency falls from 97.9% to 97.3%: the lights build up in the loop and leave with the purge.
-- **Naphtha market.** At world scale e-diesel makes 2.6× the naphtha the world uses. Everything past that is priced at zero; a steam cracker or a naphtha-to-jet route would recover it.
+- **Naphtha market.** At world scale e-diesel makes 1.8× the naphtha the world uses. Everything past that is priced at zero; a steam cracker or a naphtha-to-jet route would recover it. The diesel cost is sensitive to this: at the ~203 Mt trade-press figure for the market, the scoreboard would keep 38% of the credit and diesel would move −1.4% instead of −14.3%.
 
 ## Reproduce
 

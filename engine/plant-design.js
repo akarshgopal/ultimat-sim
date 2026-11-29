@@ -718,7 +718,7 @@
   // the energy per kg of product to move it (memoized per pathway, size, rates and piping basis). A line
   // through a buffer (splitAt: 'from>to' keys) is two half-runs: in at the upstream unit's rate, out at the
   // downstream unit's, as the plant design draws it.
-  const hydraulicsCache = new WeakMap();
+  // Not cached: the plant design calls it once per drawing. The simulator calls lineEnergy (below).
   function lineHydraulics(pathway, sizeKgPerDay, piping = PIPING_DEFAULTS, rateOf = null, splitAt = null, conditions = null) {
     const layout = plantLayout(pathway, sizeKgPerDay);
     if (!layout) return null;
@@ -726,10 +726,6 @@
     const rate = e => Math.max(rateOf?.(e.from) ?? 1, rateOf?.(e.to) ?? 1);
     const split = e => Boolean(splitAt?.has(e.from + '>' + e.to));
     const cond = conditions || lineConditions(pathway, null);
-    const key = `${sizeKgPerDay}|${JSON.stringify(piping)}|${fs.edges.map(e => rate(e) + (split(e) ? 's' : '')).join(',')}|${cond.map(c => (c ? `${c.sizingT_C},${c.pressureBar}` : '')).join(';')}`;
-    let byKey = hydraulicsCache.get(pathway);
-    if (!byKey) hydraulicsCache.set(pathway, (byKey = new Map()));
-    if (byKey.has(key)) return byKey.get(key);
     let kWhPerKg = 0;
     const lines = fs.edges.map((e, i) => {
       const L = layout.lineLengthM[i];
@@ -749,7 +745,33 @@
       if (h.kWhPerKgMoved > 0) kWhPerKg += total * h.kWhPerKgMoved;
       return h;
     });
-    const out = { layout, lines, kWhPerKg };
+    return { layout, lines, kWhPerKg };
+  }
+  // What the simulator needs from lineHydraulics, per plant evaluation: the energy per kg and the line and
+  // rack lengths. Cached per pathway and condition set (stable objects), then by size, piping basis and
+  // rates (which move with each site's and year's solar design), keeping the latest LINE_ENERGY_KEEP.
+  const energyCache = new WeakMap();
+  const pipingKeys = new WeakMap();
+  const LINE_ENERGY_KEEP = 512;
+  function lineEnergy(pathway, sizeKgPerDay, piping = PIPING_DEFAULTS, rateOf = null, splitAt = null, conditions = null) {
+    const fs = pathway?.flowsheet;
+    if (!fs?.edges?.length) return null;
+    const cond = conditions || lineConditions(pathway, null);
+    if (!pipingKeys.has(piping)) pipingKeys.set(piping, JSON.stringify(piping));
+    let rates = '';
+    for (const e of fs.edges) {
+      if (e.kind !== 'material') continue;
+      rates += `${Math.max(rateOf?.(e.from) ?? 1, rateOf?.(e.to) ?? 1)}${splitAt?.has(e.from + '>' + e.to) ? `s${rateOf?.(e.from) ?? 1}/${rateOf?.(e.to) ?? 1}` : ''},`;
+    }
+    const key = `${sizeKgPerDay}|${pipingKeys.get(piping)}|${rates}`;
+    let byCond = energyCache.get(pathway);
+    if (!byCond) energyCache.set(pathway, (byCond = new WeakMap()));
+    let byKey = byCond.get(cond);
+    if (!byKey) byCond.set(cond, (byKey = new Map()));
+    if (byKey.has(key)) return byKey.get(key);
+    const h = lineHydraulics(pathway, sizeKgPerDay, piping, rateOf, splitAt, cond);
+    const out = h ? { kWhPerKg: h.kWhPerKg, lineM: h.layout.totalLineM, rackM: h.layout.rackM } : null;
+    if (byKey.size >= LINE_ENERGY_KEEP) byKey.delete(byKey.keys().next().value);
     byKey.set(key, out);
     return out;
   }
@@ -1205,5 +1227,5 @@
     return { ev, pkg };
   }
 
-  return { forPlant, seasonalNeeds, plantLayout, lineHydraulics, lineConditions, hydraulicsOf, PIPING_DEFAULTS, LAYOUT, mediumOf, coolingStatus, PRICED_COOLING, sourceNodeFor, pressureRange, needsMachine, temperatureOf, sizeLine, UNIT_TYPES, typeOf, fluidCode, annuityFactor, irr, npvAt, designPackage, evaluateParts, sensitivity, LEVERS };
+  return { forPlant, seasonalNeeds, plantLayout, lineHydraulics, lineEnergy, lineConditions, hydraulicsOf, PIPING_DEFAULTS, LAYOUT, mediumOf, coolingStatus, PRICED_COOLING, sourceNodeFor, pressureRange, needsMachine, temperatureOf, sizeLine, UNIT_TYPES, typeOf, fluidCode, annuityFactor, irr, npvAt, designPackage, evaluateParts, sensitivity, LEVERS };
 });

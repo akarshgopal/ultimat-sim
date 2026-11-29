@@ -111,7 +111,7 @@ const IEA_H2_FUTURE = 'https://www.iea.org/reports/the-future-of-hydrogen';
 const IEA_H2_FUTURE_ANNEX = 'https://iea.blob.core.windows.net/assets/29b027e5-fefc-47df-aed0-456b1bb38844/IEA-The-Future-of-Hydrogen-Assumptions-Annex_CORR.pdf';
 const EIA_DIESEL = 'https://www.eia.gov/petroleum/gasdiesel/';
 const CME_NAPHTHA = 'https://www.cmegroup.com/markets/energy/refined-products/japan-cf-naphtha-platts-swap.html';
-const NAPHTHA_TREND_2024 = 'https://www.linkedin.com/pulse/naphtha-price-trend-analysis-forecast-demand-supply-global-kumar-76brc';
+const TE_NAPHTHA = 'https://tradingeconomics.com/commodity/naphtha';
 const IPCC_FUEL_NCV = 'https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/2_Volume2/V2_1_Ch1_Introduction.pdf';
 const IEA_ELEC = 'https://www.iea.org/reports/electricity-2024';
 const IEA_ELEC_2026 = 'https://www.iea.org/reports/electricity-2026';
@@ -259,7 +259,7 @@ const prices = {
     'Screening mid of naphtha CFR Japan / China ~$520–700/t in 2024 (Platts Japan C&F naphtha family). Sold as steam-cracker feed; FT naphtha is paraffinic. Not a contract.',
     [
       { label: 'CME Japan C&F Naphtha (Platts) swap (price family; screening mid $0.65/kg, not a contract)', url: CME_NAPHTHA },
-      { label: 'Naphtha price trend 2024: China ~$520/t in Q1 2024 (secondary; band low end)', url: NAPHTHA_TREND_2024 },
+      { label: 'Trading Economics naphtha (CFR Japan) price history (screening band, not a contract)', url: TE_NAPHTHA },
     ]
   ),
   urea: row(

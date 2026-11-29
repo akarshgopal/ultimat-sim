@@ -1165,15 +1165,15 @@
     // Line pressure drop, at the same price: each line at its design rate (a sun-following unit's lines at
     // its nameplate factor, as the plant design draws them).
     let piping = null;
-    if (cfg.piping?.enabled && PlantDesign?.lineHydraulics && electricityKWhPerYear > 0) {
+    if (cfg.piping?.enabled && PlantDesign?.lineEnergy && electricityKWhPerYear > 0) {
       const sunFollowing = design?.strategy === 'sun-following';
       const rateOf = id => (sunFollowing && profile?.modes?.[id] === 'flex' ? design.flexNameplateFactor : 1);
       // Lines through the design's buffers (sun-following in, steady out).
       const splitAt = sunFollowing ? new Set((profile?.buffers || []).filter((b, i) => design.buffers?.[i]?.kg > 0).map(b => b.from + '>' + b.to)) : null;
       const conditions = PlantDesign.lineConditions ? PlantDesign.lineConditions(pathway, climateAt(site), cfg.designs?.units) : null;
-      const h = PlantDesign.lineHydraulics(pathway, sizeKgPerDay, cfg.piping, rateOf, splitAt, conditions);
+      const h = PlantDesign.lineEnergy(pathway, sizeKgPerDay, cfg.piping, rateOf, splitAt, conditions);
       if (h) {
-        piping = { lineM: h.layout.totalLineM, rackM: h.layout.rackM, kWhPerKg: h.kWhPerKg, energyKWhPerYear: h.kWhPerKg * annualKg, energyUsdPerYear: 0 };
+        piping = { lineM: h.lineM, rackM: h.rackM, kWhPerKg: h.kWhPerKg, energyKWhPerYear: h.kWhPerKg * annualKg, energyUsdPerYear: 0 };
         piping.energyUsdPerYear = piping.energyKWhPerYear * ownUsdPerKWh;
         otherVariable += piping.energyUsdPerYear;
         electricityKWhPerYear += piping.energyKWhPerYear;

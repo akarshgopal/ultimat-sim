@@ -191,7 +191,10 @@
     const url = document.querySelector('meta[name="foundry-offline"]')?.content || globalThis.FOUNDRY_OFFLINE;
     if (!url || !('serviceWorker' in navigator)) return;
     navigator.serviceWorker.register(url).then(() => navigator.serviceWorker.ready).then(reg => {
-      const loaded = [location.href.split('#')[0], ...performance.getEntriesByType('resource').map(e => e.name)];
+      // The simulation worker too: its script is not always among the page's resource entries yet, and
+      // without it an offline reload falls back to running the whole simulation on the main thread.
+      const worker = new URL('js/sim-worker.js', location.href).href;
+      const loaded = [location.href.split('#')[0], worker, ...performance.getEntriesByType('resource').map(e => e.name)];
       reg.active?.postMessage({ cacheUrls: [...new Set(loaded)] });
     }).catch(() => { /* offline support is best effort */ });
   }

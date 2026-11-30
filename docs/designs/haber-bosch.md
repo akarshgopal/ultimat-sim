@@ -4,16 +4,16 @@ Status: concept design + build plan. Model: `engine/designs/haber-bosch.js` (tes
 
 ## Why this unit
 
-The recipe basis is $1,900 (loop) + $313 (ASU) per kg NH₃/day and 0.6 + 0.206 kWh/kg: a *small-plant* price in which almost nothing is steel. The engine scales it with a 0.85 exponent and a 0.4 floor, so a world-scale plant still pays $760/kg/day for the loop. At today's PV with the lean electrolyzer, green ammonia (200 Mt/yr) costs $1.07/kg against $0.45, and the `ammonia` unit is its largest item after energy ($0.39/kg). Recipe loops are also baseload, so a solar plant firms them with batteries and an H₂ buffer.
+The recipe basis is $1,900 (loop) + $313 (ASU) per kg NH₃/day and 0.6 + 0.206 kWh/kg: a *small-plant* price in which almost nothing is steel. The engine scales it with a 0.85 exponent and a 0.4 floor, so a world-scale plant still pays $760/kg/day for the loop. At today's PV with the lean electrolyzer, green ammonia (200 Mt/yr) costs $1.18/kg against $0.45, and the `ammonia` unit is its largest item after energy ($0.45/kg). Recipe loops are also baseload, so a solar plant firms them with batteries and an H₂ buffer.
 
 ## Requirements
 
 | Requirement | Target | Why |
 |---|---|---|
-| Operating profile | Follow PV: start each morning, ~7 full-load h/day, hold hot and pressurized overnight | With a cheap loop, ~3.5× oversizing costs less than a battery plus an H₂ buffer |
+| Operating profile | Follow PV: start each morning, ~7 full-load h/day, hold hot and pressurized overnight | With a cheap loop, ~3.6× oversizing costs less than a battery plus an H₂ buffer |
 | Turndown / ramp | Autothermal down to 20% of nameplate; ramp ≥ 5%/min | Sets the makeup-gas buffer at 7.6 min instead of hours of H₂ storage |
 | Installed cost | ≤ $160 per kg NH₃/day at 1 t/day; ≤ $30 at 100 t/day (loop + N₂) | Below this the loop is < $0.10/kg even when oversized |
-| Energy | ≤ 1.0 kWh/kg NH₃ including H₂ compression from 1 atm and N₂ | ~2% of the electrolyzer's 9.2 kWh/kg NH₃ |
+| Energy | ≤ 1.0 kWh/kg NH₃ including H₂ compression from 1 atm and N₂ | ~11% of the electrolyzer's 9.2 kWh/kg NH₃ |
 | H₂ yield | ≥ 99.5% (purge membrane, H₂ deoxo) | Each 1% of H₂ lost costs ~0.09 kWh/kg NH₃ of electrolysis |
 | N₂ supply | PSA, 99.5% + catalytic deoxo with loop H₂; starts in minutes | A cryogenic cold box cannot start and stop every day |
 | Catalyst | Abundant (fused iron); O₂/H₂O < 10 ppm | Ru at ~0.3 kg per t/day does not scale to 200 Mt/yr |
@@ -37,10 +37,10 @@ The recipe basis is $1,900 (loop) + $313 (ASU) per kg NH₃/day and 0.6 + 0.206 
 | Converter wall | 18.8 mm (Ø 0.28 m) | 18.7 mm |
 | H₂ lost (purge + deoxo) | 2.5 g/kg NH₃ | 1.0 g/kg |
 | Operation | baseload (turndown 50%, 1%/min) | **sun-following** (turndown 20%, 5%/min, 7.6 min buffer) |
-| Factors at 1 t/day (capex / energy / materials), `simulatorOverride(params, { sizeKgPerDay: 1000 })` | `ammonia` 0.865 / 0.981 / 0.0057; `asu` 0.679 / 1.59 / 0.0117 | `ammonia` 0.0749 / 1.43 / 0.0022; `asu` 0.0503 / 0.759 / 0.0031 |
-| `simulatorOverride` at the scoreboard plant, 100 t/day (capex / energy / materials factor; `refMultiple` 100, `scaleExponent`) | `ammonia` 0.200 / 0.981 / 0.0056, e 0.69; `asu` 0.252 / 1.59 / 0.0108, e 0.74 | `ammonia` 0.0259 / 1.42 / 0.0030, e 0.76; `asu` 0.0207 / 0.759 / 0.0032, e 0.78 |
+| Factors at 1 t/day (capex / energy / materials), `simulatorOverride(params, { sizeKgPerDay: 1000 })` | `ammonia` 0.865 / 0.768 / 0.0057; `asu` 0.679 / 1.59 / 0.0117 | `ammonia` 0.0749 / 1.34 / 0.0022; `asu` 0.0503 / 0.759 / 0.0031 |
+| `simulatorOverride` at the scoreboard plant, 100 t/day (capex / energy / materials factor; `refMultiple` 100, `scaleExponent`) | `ammonia` 0.200 / 0.768 / 0.0056, e 0.69; `asu` 0.252 / 1.59 / 0.0108, e 0.74 | `ammonia` 0.0259 / 1.34 / 0.0030, e 0.76; `asu` 0.0207 / 0.759 / 0.0032, e 0.78 |
 
-The lean loop uses *more* kWh per kg than the recipe because it compresses H₂ from 1.05 bar (0.57 kWh/kg) where today's pressurized stacks deliver it at 30 bar (0.29 kWh/kg). The energy moved from the electrolyzer to the loop; at frontier PV it is worth < $0.01/kg.
+The lean loop uses *more* kWh per kg than the recipe because it compresses H₂ from 1.05 bar (0.57 kWh/kg) where today's pressurized stacks deliver it at 30 bar (0.29 kWh/kg). The energy moved from the electrolyzer to the loop; at frontier PV it is worth $0.001/kg. Unlike the design's own kWh, the H₂ the loop loses (1.0 g/kg NH₃ lean, 2.5 g/kg today) is not in the override's energy factor: the simulator makes that H₂ (`inputFactors`), so the override's `ammonia` energy factors sit below the design's.
 
 Where today's $1,855 goes: instruments and safety systems $350, engineering $300, assembly labour $180, HP valves $90, makeup and PSA air compressors $82, piping $41, PSA controls $40. All fabricated process equipment (converter, separator, exchangers, air coolers, chiller) is ~$27. A 1 t/day loop is a control system with a small reactor attached. Cost-down path, in order of size: **standard design reused (no per-plant engineering) → mass-produced instruments/SIS → factory skid assembly (≈ 255 h, not 3,000) → mass-produced compressors (10×, not 40× steel) → 99.5% PSA + H₂ deoxo instead of 99.999% PSA.**
 
@@ -64,26 +64,25 @@ Fixed per-plant costs (instruments, engineering) make the model fall much faster
 | Ru | 62.5 · 1.15 · 22 | 47.1 · 1.06 · 15 | 37.4 · 1.03 · 10 | 32.8 · 1.01 · 7.6 | 29.9 · 0.94 · 6.0 | 29.3 · 0.94 · 5.2 | 29.5 · 0.94 · 4.7 |
 | Sorbent separation (Fe): $/kg/day · kWh/kg | 45.2 (30 bar) · 1.59 | 36.0 · 1.39 | 35.0 · 1.37 | 36.9 · 1.38 | 43.1 · 1.41 | | |
 
-- **Low pressure does not pay with condensation.** Below ~100 bar the equilibrium NH₃ approaches what the chilled separator leaves in the recycle, so recycle, refrigeration and catalyst volume blow up while makeup compression falls only with ln P. Above ~130 bar the optimum is flat (levelized loop cost at $0.046/kWh within ±4% from 150 to 250 bar).
-- **Ru helps only below ~70 bar.** It is ~3× as active per volume and runs 50 K cooler, raising outlet equilibrium; at 150 bar its metal ($4.35/kg/day, 0.29 kg Ru per t/day) cancels the savings.
+- **Low pressure does not pay with condensation.** Below ~100 bar the equilibrium NH₃ approaches what the chilled separator leaves in the recycle, so recycle, refrigeration and catalyst volume blow up while makeup compression falls only with ln P. Above ~130 bar the optimum is flat: from 150 to 250 bar installed cost varies by 1% and energy by 4%.
+- **Ru helps only at 40 bar.** It is ~3× as active per volume and runs 50 K cooler, raising outlet equilibrium; at 150 bar its metal ($4.29/kg/day, 0.29 kg Ru per t/day) cancels the savings.
 - **Sorbent separation** (supported metal halides) is the only route to a good loop at 50–70 bar but is not better on these numbers: regeneration heat beyond the recovered reaction heat is electric. Worth a bench test, not the baseline.
 - Vessel steel is nearly pressure-independent per kg of gas held (V ∝ 1/P, wall ∝ P). Pressure costs show up in compressors, valve class and piping.
 
 ### Sun-following vs baseload
 
-Green-ammonia $/kg at the best site, 100 t/day plants, with `flexible` set through the override. Today's PV uses the lean electrolyzer; the frontier (PV capex and floor ÷10, idiot-index target 1.5 with `Bom.floors()`) has every other design at its lean preset.
+Green-ammonia $/kg on the abundance scoreboard (best site, 100 t/day plants), with `flexible` set through the design's params. Today's PV uses the lean electrolyzer; the frontier (PV capex and floor ÷10, idiot-index target 1.5 with `Bom.floors()`) has every other design at its lean preset.
 
 | Design | Mode | Today's PV ($758/kWp) | Frontier |
 |---|---|---|---|
-| Recipe | baseload | $1.07 | $0.184 |
-| Today preset | **baseload** | **$1.01** | $0.161 |
-| Today preset | sun-following | $1.73 | $0.160 |
-| Lean preset | baseload | $0.68 | $0.160 |
-| Lean preset | **sun-following** | **$0.64** | **$0.148** |
-| Lean, factor at 100 t/day | baseload / **sun-following** | $0.66 / **$0.57** | $0.160 / **$0.149** |
+| Recipe | baseload | $1.18 | $0.104 |
+| Today preset | **baseload** | **$0.81** | $0.079 |
+| Today preset | sun-following | $0.98 | $0.077 |
+| Lean preset | baseload | $0.66 | $0.072 |
+| Lean preset | **sun-following** | **$0.57** | **$0.061** |
 
-- **Today's loop must be baseload at today's PV.** At $1,600+/kg/day, oversizing it ~3× costs far more than the 62 MWh battery and 12.7 t H₂ buffer ($29M of storage) that firm a 100 t/day plant.
-- **The lean loop wins sun-following in both scenarios.** Sun-following removes the battery (50 MWh) and H₂ buffer (10.3 t); the engine oversizes the loop and PSA ~3.4–3.5× on ~7 full-load h/day. The crossover is roughly loop + N₂ capex < (battery + buffer) ÷ (nameplate factor − 1), which the lean design clears and today's does not.
+- **Today's loop must be baseload at today's PV.** At $230/kg/day (100 t/day), oversizing it ~3.2× costs far more than the 77 MWh battery and 12.1 t H₂ buffer ($34M of storage) that firm a 100 t/day plant.
+- **The lean loop wins sun-following in both scenarios.** Sun-following removes the battery (60 MWh) and H₂ buffer (11.4 t); the engine oversizes the loop and PSA ~3.4–3.6× on ~7 full-load h/day. The crossover is roughly loop + N₂ capex < (battery + buffer) ÷ (nameplate factor − 1), which the lean design clears and today's does not.
 - At the frontier every designed loop is squeezed to 1.5× its own materials, so even today's preset gains from sun-following; the remaining difference is kWh/kg.
 - Sun-following hardware is cheap: a 5 kW/t·day hold-hot heater, VFDs and the 7.6-minute makeup-gas buffer add $2.4/kg/day (1.5%); hot standby costs 0.004 kWh/kg. The hard part is catalyst life under daily thermal cycling and ramp control, not capex.
 
@@ -93,17 +92,17 @@ Green-ammonia $/kg at the best site, 100 t/day plants, with `flexible` set throu
 
 | Scenario | Ammonia (200 Mt, $0.45) | Urea (213 Mt, $0.40) | Feasible share |
 |---|---|---|---|
-| Today, recipe | blocked $1.42 (energy 0.63, ammonia 0.55, electrolyzer 0.16) | blocked $0.70 (`urea`: bought NH₃ 0.30, urea unit 0.22) | 39.5% |
-| Today, lean loop only | blocked $0.98 (energy 0.54, electrolyzer 0.35, ammonia 0.09) | blocked $0.70 (unchanged) | 39.5% |
-| Today, lean electrolyzer | blocked $1.07 (energy 0.62, ammonia 0.39) | blocked $0.70 | 39.5% |
-| Today, lean electrolyzer + loop | blocked **$0.64** (energy 0.53, ammonia 0.10) | blocked $0.70 | 39.5% |
-| Frontier, recipes | abundant $0.195 (energy 0.16, other 0.07, ammonia 0.03) | feasible $0.265 | 60.6% |
-| Frontier, every lean design except this | abundant $0.184 (ammonia 0.03) | abundant $0.135 | 93.6% |
-| Frontier, every lean design | abundant **$0.148** (energy 0.15, other 0.07, ammonia 0.008) | abundant $0.116 | 93.6% |
+| Today, recipe | blocked $1.46 (energy 0.65, ammonia 0.57, electrolyzer 0.16) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.0% |
+| Today, lean loop only | blocked $0.88 (energy 0.50, electrolyzer 0.36, other 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.1% |
+| Today, lean electrolyzer | blocked $1.18 (energy 0.66, ammonia 0.45, asu 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.0% |
+| Today, lean electrolyzer + loop | blocked $0.57 (energy 0.51, other 0.07, ammonia 0.05) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.1% |
+| Frontier, recipes | abundant $0.106 (other 0.07, energy 0.07, ammonia 0.03) | feasible $0.207 (`green-urea`: co2-feed 0.10, other 0.07) | 65.6% |
+| Frontier, every lean design except this | abundant $0.104 (other 0.07, energy 0.07, ammonia 0.04) | abundant $0.083 (`green-urea`: energy 0.04, other 0.04) | 69.6% |
+| Frontier, every lean design | abundant $0.061 (other 0.07, energy 0.05, ammonia 0.01) | abundant $0.061 (`green-urea`: other 0.04, energy 0.03) | 69.6% |
 
-- **At today's PV no loop makes green ammonia feasible**: electricity alone is $0.53/kg against $0.45. The lean loop removes the equipment blocker ($0.39 → $0.10), so ammonia becomes purely an energy problem.
-- **At the frontier ammonia is abundant even on the recipe**, because the idiot-index squeeze already caps the recipe loop at its class floor. The lean loop takes it from $0.184 to $0.148/kg; what remains is energy and other O&M.
-- Urea's cost is set by its own pathway (see `docs/designs/urea.md`), not by ammonia.
+- **At today's PV no loop makes green ammonia feasible**: electricity alone is $0.51/kg against $0.45. The lean loop removes the equipment blocker ($0.45 → $0.05), so ammonia becomes purely an energy problem.
+- **At the frontier ammonia is abundant even on the recipe**, because the idiot-index squeeze already caps the recipe loop at its class floor. The lean loop takes it from $0.104 to $0.061/kg; what remains is energy and other O&M.
+- At today's PV urea is made from bought ammonia (`urea` pathway), so the loop does not move it; at the frontier `green-urea` makes its own ammonia, and the lean loop takes it from $0.083 to $0.061/kg (see `docs/designs/urea.md`).
 
 ## Architecture
 
@@ -141,10 +140,10 @@ Green-ammonia $/kg at the best site, 100 t/day plants, with `flexible` set throu
 | Fe catalyst charge (87 kg) | ammonia | — | — | 0.01 | — | 1.04 |
 | Drives (VFD) | ammonia | — | — | — | — | 1.03 |
 | Adsorber vessels + receivers | asu | steel | 0.393 | 0.26 | 4 | 1.02 |
-| Carbon molecular sieve (110 kg) | asu | activated carbon | 0.110 | 0.17 | 4 | 0.66 |
+| Carbon molecular sieve (110 kg) | asu | activated carbon | 0.110 | 0.16 | 4 | 0.66 |
 | Motors | ammonia | copper | 0.021 | 0.19 | 3 | 0.57 |
 | Converter shell (Cr-Mo) | ammonia | steel | 0.127 | 0.08 | 6 | 0.49 |
-| Skid / structure | asu | steel | 0.30 | 0.20 | 2.5 | 0.49 |
+| Skid / structure | asu | steel | 0.300 | 0.20 | 2.5 | 0.49 |
 | Feed–effluent exchanger | ammonia | stainless | 0.038 | 0.08 | 5 | 0.38 |
 | Converter internals | ammonia | stainless | 0.038 | 0.08 | 4 | 0.30 |
 | Recycle compressor, PSA motor/dryer, heater, separator, cold exchanger | — | — | — | — | — | 0.71 |
@@ -177,6 +176,6 @@ Instrument everything for model feedback: bed temperature profiles, NH₃ at con
 ## Engine and design changes recommended (open)
 
 1. **Pass `minTurndown`.** The engine takes a per-unit firmed turndown; this design's baseload variant should pass its own floor (0.2 lean, 0.5 today) so a firmed loop needs less battery.
-2. **Per-design scale law (done).** The engine now takes `refMultiple` and `scaleExponent` per unit; this design returns both at 100 t/day. Open: the law is a single exponent with no floor, while this design falls ~3× per decade from 1 to 10 t/day and only ~1.5× per decade past 100 t/day, so a size → factor table would track it better far from the reference.
+2. **Per-design scale law (done).** The engine now takes `refMultiple` and `scaleExponent` per unit; this design returns both at 100 t/day. Open: the law is a single exponent with no floor, while this design falls ~2.8× per decade from 1 to 10 t/day and only ~1.5× per decade past 100 t/day, so a size → factor table would track it better far from the reference.
 3. **Buffers only flow flexible → baseload.** If the loop were flexible and the ASU baseload (or the reverse), the N₂ buffer would be missing. This design sets both units' `flexible` together; the engine could warn when connected units are split.
-4. **Oversizing is linear.** `flexDesign` multiplies equipment capex by the nameplate factor (~3.5×); with economies of scale the flexible penalty is overstated by roughly 3.5^0.15 ≈ 20% for the loop.
+4. **Oversizing is linear.** `flexDesign` multiplies equipment capex by the nameplate factor (~3.6×); with economies of scale the flexible penalty is overstated by roughly 3.6^0.15 ≈ 21% for the loop.

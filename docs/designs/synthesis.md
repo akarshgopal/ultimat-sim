@@ -7,16 +7,16 @@ Status: concept design + build plan. Model: `engine/designs/synthesis.js` (teste
 The recipes treat synthesis loops as baseload. On solar alone, `engine/utilization.js` then firms their power with batteries through the night, and because the electrolyzer follows the sun, the H₂ feeding a baseload loop is buffered at ~$600/kg of compressed-gas storage. A reactor designed for wide turndown and a daily hot standby can follow the sun instead (`flexible: true`): no batteries and no H₂ buffer, but ~3.4× nameplate, so its installed $ per kg/day must be low.
 
 **Short answer:**
-- **Ethylene (green-mto):** a sun-following methanol + MTO train wins at today's and 10× cheaper PV. At today's PV green-mto drops from $3.68 to $2.75/kg; sun-following beats the lean baseload loop until methanol and MTO capex reach ~3.3× the lean design, about the recipe level. At the frontier it drops from $0.509 to $0.405/kg (cost ratio 0.64 → 0.51).
-- **E-methane and e-methanol:** with every other lean design at the frontier (DAC included) they are already feasible, and the whole chain follows the sun. The reactor design moves methane $0.679 → $0.655/kg and methanol $0.317 → $0.315/kg. At today's PV the methane plant is firmed and the design moves it ~1%. Their cost is energy and other O&M, not the reactor.
+- **Ethylene (green-mto):** a sun-following methanol + MTO train wins at today's and 10× cheaper PV. At today's PV green-mto drops from $3.58 to $2.68/kg; sun-following beats the lean baseload loop until methanol and MTO capex reach ~2.7× the lean design. On the abundance scoreboard at the frontier it drops from $0.330 to $0.249/kg (cost ratio 0.41 → 0.31).
+- **E-methane and e-methanol:** with every other lean design at the frontier (DAC included) the whole chain follows the sun. The reactor design moves methane $0.327 → $0.308/kg and methanol $0.184 → $0.174/kg. E-methanol is abundant; e-methane is not cheap enough for bulk gas, only for the LNG and higher price tiers. At today's PV the methane plant is firmed and the design moves it ~2%. Their cost is mostly energy, not the reactor.
 
 ## Requirements
 
 | Requirement | Target | Why |
 |---|---|---|
 | Operating profile | Follow the electrolyzer's H₂ 0 → 100% → 0 each day, ~7 full-load h/day; hot standby ~16 h | No battery firming and no H₂ buffer ($600/kg). The simulator oversizes it ~3.4× |
-| Turndown | Each module ≥ 30% (methanol, MTO fixed bed) / 20% (Sabatier); ≥ 4 modules switched with the sun | ≤ 0.2% of daily H₂ arrives below minimum load; a small trickle buffer covers it (costed) |
-| Installed cost (lean) | Methanol ≤ $35/kg/day at ~230 t/day; MTO ≤ $25/kg/day at 100 t/day; Sabatier ≤ $100/kg/day at 5 t/day, ~$62 at ≥ 50 t/day | At today's PV the break-even against baseload is ~3.3× higher; at the frontier the squeeze leaves only materials and kWh/kg |
+| Turndown | Each module ≥ 30% (methanol, MTO fixed bed) / 20% (Sabatier); ≥ 4 modules switched with the sun | ≤ 0.1% of daily H₂ arrives below minimum load; a small trickle buffer covers it (costed) |
+| Installed cost (lean) | Methanol ≤ $35/kg/day at ~230 t/day; MTO ≤ $25/kg/day at 100 t/day; Sabatier ≤ $100/kg/day at 5 t/day, ~$62 at ≥ 50 t/day | At today's PV the break-even against baseload is ~2.7× higher; at the frontier the squeeze leaves only materials and kWh/kg |
 | Night | Stay above ~200 °C with no heater, using stored reaction heat; no cold starts | Cu/ZnO avoids water condensation and redox cycling; Ni avoids carbonyl; MTO avoids a cold restart |
 | Catalyst | ≥ 3 years at daily cycling (the model assumes 0.75 × the baseload life) | Replacements are capitalized into the override |
 | Energy | Methanol ≤ 0.75 kWh/kg including H₂ compression from 1 bar; Sabatier ≤ 0.6 kWh/kg; MTO ≤ 1 kWh/kg | Compression is most of it; every 0.1 kWh/kg is < 1% of the chain's PV |
@@ -32,7 +32,7 @@ The recipes treat synthesis loops as baseload. On solar alone, `engine/utilizati
 - **Sun-following extras.** Insulation sized on reactor plus piping area. Night loss is compared with the thermal mass (steel, catalyst, coolant); if the overnight drop would exceed 40 K, a pressurized-water accumulator stores the day's reaction heat. A small H₂ buffer covers time below minimum load. At least 4 modules, VFDs, catalyst life × 0.75.
 - **Scale and fixed costs.** Controls, analyzers, safety, engineering and assembly are charged per train, scaling with train size^0.3; the install factor goes on top.
 - **Catalyst replacements** are capitalized as present value at 8% over 25 years and carried inside `capexFactor` (the simulator has no catalyst line).
-- **The override.** `capexFactor` = (installed + catalyst-replacement PV) ÷ the recipe at the same scale (the engine's 0.85 exponent), compared at the scoreboard plant (100 × the recipe reference): 228 t MeOH/day (green-mto basis), 100 t CH₄/day and 100 t C₂H₄/day. `energyFactor` = kWh/kg ÷ the recipe's. `materialsFactor` = raw materials ÷ the same recipe. `flexible` = `operation !== 'baseload'`. `refMultiple` = scaleKgPerDay ÷ the recipe reference (100 by default) and `scaleExponent` = the model's own scale law fitted from ref/10 to 10 × ref (lean methanol 0.89, sabatier 0.97, MTO 0.82; today 0.73, 0.68, 0.74).
+- **The override.** `capexFactor` = (installed + catalyst-replacement PV) ÷ the recipe at the same scale (the engine's 0.85 exponent), compared at the scoreboard plant (100 × the recipe reference): 228 t MeOH/day (green-mto basis), 100 t CH₄/day and 100 t C₂H₄/day. `energyFactor` = kWh/kg ÷ the recipe's. `materialsFactor` = raw materials ÷ the same recipe. `flexible` = `operation !== 'baseload'`. `inputFactors` pass the loop's losses on as extra feed, which the simulator supplies: the inert purge loses 2% of the carbon, and Sabatier's polish returns 90% of the unconverted CO₂ and H₂. `refMultiple` = scaleKgPerDay ÷ the recipe reference (100 by default) and `scaleExponent` = the model's own scale law fitted from ref/10 to 10 × ref (lean methanol 0.89, sabatier 0.97, MTO 0.82; today 0.73, 0.68, 0.73).
 
 ## Model results (scoreboard scale)
 
@@ -50,55 +50,55 @@ The recipes treat synthesis loops as baseload. On solar alone, `engine/utilizati
 | Raw materials $/kg/day | 4.81 | 4.26 | 5.19 | 8.16 | 6.55 | 3.77 |
 | Idiot index | 23.5× | 7.2× | 26.7× | 7.6× | 24.0× | 6.3× |
 | Single pass / conversion | 19.5% (eq. 22.9%), recycle 4.1× | 15.9% (eq. 18.7%), recycle 5.3× | 99.6%, CH₄ 97.9% dry | 99.6%, CH₄ 98.0% dry | — | — |
-| Hot standby | — | 0.6% of daily exotherm, coasts 12 K overnight (no heater) | — | 0.2% of exotherm, coasts 28 K (no heater) | — | 3.6% of exotherm, 118 K drop → 10 t water accumulator |
+| Hot standby | — | 0.6% of daily exotherm, coasts 12 K overnight (no heater) | — | 0.2% of exotherm, coasts 28 K (no heater) | — | 3.6% of exotherm, 118 K drop → 21 m³ hot-water accumulator |
 
 - **The reactor is not the cost.** In lean methanol, tubes, shells and tubesheets are $0.7 of $30.6 per kg/day. The H₂ feed compressor (1 → 60 bar) is $6.5, install $7.1, controls $2.6, piping $2.4. Today's cost is mostly the 2.4× install factor and compressors at 70× their steel price.
 - **H₂ compression is the price of the atmospheric lean electrolyzer.** It adds 0.43 kWh/kg MeOH, which is why lean `energyFactor` is above 1 (today's is higher still, from distillation heat with no heat pump). Feeding 30 bar H₂ cuts lean methanol to $21.9/kg/day and 0.35 kWh/kg; that needs to be settled with the electrolyzer design.
 - **The optimal methanol pressure is shallow.** Lean methanol costs $42.4 at 30 bar, $32.2 at 50, $30.6 at 60, $29.8 at 70 and $28.5/kg/day at 100 bar. kWh/kg bottoms out at ~0.71 near 50–60 bar (recycle compression falls with pressure, feed compression rises). Per-pass yield is 6.9% / 13.2% / 15.9% / 20.6% at 30/50/60/80 bar, with recycle falling from 13.4× to 3.9×. Higher temperature lowers the yield: 16.4% at 230 °C, 12.7% at 270 °C.
 - **Sabatier should run at low pressure.** Conversion stays ≥ 99.4% from 2 to 20 bar, while energy rises from 0.29 kWh/kg at 2 bar to 1.10 at 20 bar because all 5 mol of feed are compressed. Compress the 1 mol of CH₄ product afterwards instead. At 100 t/day the Ru charge ($13.3) and its replacements ($30.4 PV) are the largest items; Ni is the cost-down option once its cycling is proven.
 - **The sun-following premium on the unit is small.** Lean methanol run baseload is $28.7/kg/day against $30.6 sun-following (VFDs, more modules, thicker insulation, trickle buffer); catalyst life × 0.75 adds ~$1.6 of replacement PV.
-- **Installed cost vs scale (lean / today, $/kg/day):** methanol 289 / 2,385 at 500 kg/day; 94 / 587 at 5 t/day; 42 / 189 at 50 t/day; 30.6 / 113 at 228 t/day; 29.9 / 73.7 at 2,000 t/day. Sabatier 296 / 2,353 at 500 kg/day; 100 / 566 at 5 t/day; 62 / 180 at 50 t/day. MTO 71 / 587 at 5 t/day; 20 / 126 at 228 t/day.
+- **Installed cost vs scale (lean / today, $/kg/day):** methanol 289 / 2,385 at 500 kg/day; 94.1 / 587 at 5 t/day; 42.3 / 189 at 50 t/day; 30.6 / 113 at 228 t/day; 29.9 / 73.7 at 2,000 t/day. Sabatier 295 / 2,353 at 500 kg/day; 100 / 566 at 5 t/day; 62.4 / 180 at 50 t/day. MTO 71.1 / 587 at 5 t/day; 20.0 / 126 at 228 t/day.
 
 ## Flexible vs baseload in the company simulator
 
-$/kg of product at the best site, scoreboard size (100 × reference). Frontier = PV capex and floor ÷10, idiot-index target 1.5 with `Bom.floors()`, every other design at its lean preset. At the frontier, recipe units are squeezed to their cost class's floor and designed units to their own materials × 1.5 (`materialsFactor`); a designed unit without `materialsFactor` is not squeezed.
+$/kg of product at the best site, scoreboard size (100 × reference), from `rankOpportunities`: the plant's own cost with its full O₂ credit (the scoreboard below caps that credit at world oxygen demand). Frontier = PV capex and floor ÷10, idiot-index target 1.5 with `Bom.floors()`, every other design at its lean preset. At the frontier, recipe units are squeezed to their cost class's floor and designed units to their own materials × 1.5 (`materialsFactor`); a designed unit without `materialsFactor` is not squeezed.
 
 | Pathway | Scenario | Recipe (baseload) | Today preset (baseload) | Lean, forced baseload | **Lean, sun-following** | Recipe capex, sun-following |
 |---|---|---|---|---|---|---|
-| green-mto (ethylene) | today PV | 3.683 | 3.885 | 3.120 | **2.753** | 3.217 |
-| green-mto (ethylene) | frontier | 0.509 | 0.533 | 0.438 | **0.405** | 0.914 (not squeezed) |
-| mto (purchased MeOH) | today PV | 1.539 | 1.583 | 1.071 | **1.028** | 1.267 |
-| mto (purchased MeOH) | frontier | 0.859 | 0.882 | 0.790 | **0.761** | 1.088 (not squeezed) |
-| sabatier (methane) | today PV | 7.885 | 7.783 | 7.797 | 7.801 | 7.885 |
-| sabatier (methane) | frontier | 0.679 | 0.653 | 0.662 | **0.655** | 0.860 (not squeezed) |
-| methanol | today PV | 3.556 | 3.619 | 3.560 | 3.562 | 3.556 |
-| methanol | frontier | 0.317 | 0.328 | 0.323 | **0.315** | 0.444 (not squeezed) |
+| green-mto (ethylene) | today PV | 3.581 | 3.784 | 2.903 | **2.677** | 3.180 |
+| green-mto (ethylene) | frontier | 0.266 | 0.286 | 0.204 | **0.182** | 0.616 (not squeezed) |
+| mto (purchased MeOH) | today PV | 1.575 | 1.611 | 1.079 | **1.029** | 1.262 |
+| mto (purchased MeOH) | frontier | 0.513 | 0.537 | 0.460 | **0.436** | 0.768 (not squeezed) |
+| sabatier (methane) | today PV | 7.818 | 7.718 | **7.660** | 7.664 | 7.818 |
+| sabatier (methane) | frontier | 0.327 | 0.330 | 0.321 | **0.308** | 0.487 (not squeezed) |
+| methanol | today PV | **3.530** | 3.654 | 3.538 | 3.539 | 3.530 |
+| methanol | frontier | 0.184 | 0.194 | 0.184 | **0.174** | 0.287 (not squeezed) |
 
-The green-mto plant (100 t C₂H₄/day, Walvis Bay) at the frontier:
-- **Lean, baseload:** 123 MWh of battery plus a $2.44M H₂ buffer (24.7 t H₂), $7.5M of firming storage next to $33.0M of PV, output factor 0.80 (winter months cannot hold the turndown floor).
-- **Lean, sun-following:** no battery or buffer, 3.4× nameplate on 7.0 full-load h/day, output factor 1.00, PV $40.0M.
+The green-mto plant (100 t C₂H₄/day) at the frontier:
+- **Lean, baseload** (Walvis Bay): 164 MWh of battery plus a $2.95M H₂ buffer (29.9 t H₂), $9.7M of firming storage next to $41.0M of PV, output factor 0.96.
+- **Lean, sun-following** (Lüderitz): no battery or buffer, 3.4× nameplate on 7.1 full-load h/day, output factor 1.00, PV $41.4M.
 
-**Break-even capex.** At today's PV, sun-following beats the lean baseload loop until methanol and MTO capex reach ~3.3× the lean `capexFactor` (~$100 per kg MeOH/day and ~$80 per kg C₂H₄/day), about the recipe level. The trade is won mainly by deleting storage. At the frontier there is no break-even: designed units are capped at ~1.5× materials, so 3.4× nameplate is nearly free.
+**Break-even capex.** At today's PV, sun-following beats the lean baseload loop until methanol and MTO capex reach ~2.7× the lean `capexFactor` (~$75 per kg MeOH/day and ~$91 per kg C₂H₄/day). The trade is won mainly by deleting storage. At the frontier there is no break-even: designed units are capped at ~1.5× materials, so 3.4× nameplate is nearly free.
 
-**Methane and methanol.** The utilization model compares two plants: every flexible unit sun-following (with buffers to firmed units), or everything firmed on PV + battery. At today's PV the methane plant is firmed either way, so a flexible reactor just joins a firmed plant. At the frontier, with the lean DAC, the sun-following plant wins by a wide margin and the reactor follows it. Either way, the synthesis unit is ≤ $0.03/kg of methane or methanol; at today's prices Sabatier's lower kWh/kg is what moves the cost.
+**Methane and methanol.** The utilization model compares two plants: every flexible unit sun-following (with buffers to firmed units), or everything firmed on PV + battery. At today's PV the methane plant is firmed either way, so a flexible reactor just joins a firmed plant. At the frontier, with the lean DAC, the sun-following plant wins by a wide margin and the reactor follows it. Either way, the synthesis unit is ≤ $0.05/kg of methane or methanol; at today's prices Sabatier's lower kWh/kg is what moves the cost.
 
 ## Abundance scoreboard
 
 Today = default config. Frontier as above. Cell: status, cost ÷ price, $/kg, top items.
 
-| | e-methanol (106 Mt, $0.40) | e-methane (3.2 Gt, $1.00) | ethylene (157 Mt, $0.80) |
+| | e-methanol (106 Mt, $0.40) | methane, bulk tier (3.0 Gt, $0.16) | ethylene (157 Mt, $0.80) |
 |---|---|---|---|
-| Today, recipe | blocked 8.89× ($3.56: energy 2.34, gas-blower 0.60) | blocked 7.89× ($7.89: energy 5.51, gas-blower 1.13) | blocked 1.92× (mto, $1.54: methanol-feed 0.91, energy 0.55) |
-| Today, lean synthesis only | blocked 8.91× ($3.56) | blocked 7.80× ($7.80) | blocked **1.29×** (mto, $1.03: methanol-feed 0.91) |
-| Frontier, every lean design except synthesis | feasible 0.79× ($0.317) | feasible 0.68× ($0.679) | feasible 0.64× (green-mto, $0.509: energy 0.49) |
-| Frontier, every lean design | feasible 0.79× ($0.315: energy 0.19, other 0.10, methanol 0.01) | feasible 0.66× ($0.655: energy 0.44, other 0.15, sabatier 0.03) | feasible **0.51×** (green-mto, $0.405: energy 0.38, other 0.08) |
+| Today, recipe | blocked 8.83× ($3.530: energy 2.36, gas-blower 0.60) | blocked 49.54× ($7.818: energy 5.54, gas-blower 1.14) | blocked 1.97× (mto, $1.575: methanol-feed 0.91, energy 0.59) |
+| Today, lean synthesis only | blocked 8.85× ($3.539: energy 2.37, gas-blower 0.61) | blocked 48.56× ($7.664: energy 5.41, gas-blower 1.14) | blocked 1.29× (mto, $1.029: methanol-feed 0.91, mto 0.04) |
+| Frontier, every lean design except synthesis | abundant 0.46× ($0.184: energy 0.08, other 0.05) | blocked 2.07× ($0.327: energy 0.20, sabatier 0.05) | abundant 0.41× (green-mto, $0.330: energy 0.23, other 0.08) |
+| Frontier, every lean design | abundant 0.44× ($0.174: energy 0.07, other 0.05) | blocked 1.95× ($0.308: energy 0.17, sabatier 0.05) | abundant 0.31× (green-mto, $0.249: energy 0.14, other 0.07) |
 
-The synthesis design does not change the frontier feasible share (93.6%); its effect is ethylene's energy line ($0.488 → $0.378/kg), because batteries and the H₂ buffer disappear. Ethylene sits just above the "abundant" line (ratio ≤ 0.5).
+The synthesis design does not change the frontier feasible share (69.6%); its effect is ethylene's energy line ($0.262 → $0.171/kg), because batteries and the H₂ buffer disappear. Ethylene is abundant either way; its scoreboard cost carries $0.067/kg of O₂ credit the world oxygen market cannot absorb. Methane's bulk tier (92% of the tonnage) stays blocked; the Asian LNG tier ($1.00/kg) is abundant at 0.31×.
 
 ## Architecture
 
-1. **Methanol module** (~45 t/day at the 228 t/day scale, 5 modules).
-   - Boiling-water tubular reactors: 7,258 tubes in all, 25 mm ID × 6 m, 1.5 mm carbon-steel walls at 60 bar, in six Ø1.4 m shells; steam at 240 °C / 34 bar; tubesheets ~80 mm.
+1. **Methanol module** (~46 t/day at the 228 t/day scale, 5 modules).
+   - Boiling-water tubular reactors: 7,258 tubes in all, 25 mm ID × 6 m, 1.5 mm carbon-steel walls at 60 bar, in 6 Ø1.4 m shells; steam at 240 °C / 34 bar; tubesheets ~79 mm.
    - Cu/ZnO/Al₂O₃ catalyst (~4.3 m³ per module).
    - Feed/effluent interchanger, condenser, HP flash.
    - VFD-driven recip compressors for H₂ (4 stages from 1 bar) and CO₂, and a recycle circulator.
@@ -134,7 +134,7 @@ The synthesis design does not change the frontier feasible share (93.6%); its ef
 | **Total installed** | | | **4.26** | | **30.6** |
 | Catalyst replacements (PV) | | | | | +5.6 → 36.2 in the override |
 
-Where today's $113 goes instead: install at 2.4× equipment ($66), one stick-built train's controls and engineering ($11), compressors at 70× their steel ($14.5), piping at 1× equipment steel and heavy foundations ($11.6).
+Where today's $113 goes instead: install at 2.4× equipment ($66), one stick-built train's controls and engineering ($11), compressors at 70× their steel ($14.6), piping at 1× equipment steel and heavy foundations ($11.6).
 
 Cost-down path, in order of size:
 1. Shop-built modules with a 1.3× install factor.
@@ -157,7 +157,7 @@ Instrumentation throughout: tube-wall thermocouples (hot spot), inlet/outlet gas
 
 ## Risks and open questions
 
-- **Catalyst life under daily cycling** is the largest unknown. Cu sintering and ZnO redox under changing H₂O/H₂, Ru loss, and SAPO-34 coking and dealumination are all assumed (× 0.75 life); Phase 0 measures them. The Ru charge and its replacements are almost half of lean Sabatier's override ($43.7 of $92.6 per kg/day), so Ru life matters most. At today's PV, lean methanol has ~3× headroom before sun-following stops paying; at the frontier, replacements sit inside the materials × 1.5 cap.
+- **Catalyst life under daily cycling** is the largest unknown. Cu sintering and ZnO redox under changing H₂O/H₂, Ru loss, and SAPO-34 coking and dealumination are all assumed (× 0.75 life); Phase 0 measures them. The Ru charge and its replacements are almost half of lean Sabatier's override ($43.7 of $92.6 per kg/day), so Ru life matters most. At today's PV, lean methanol has ~2.7× headroom before sun-following stops paying; at the frontier, replacements sit inside the materials × 1.5 cap.
 - **The MTO cold section** (brazed aluminium, ethylene/ethane splitter) dislikes thermal cycling. Fallbacks: keep it cold on stored refrigeration, or buffer crude olefins.
 - **H₂ supply pressure** is a cross-design decision: the atmospheric lean electrolyzer costs the methanol loop 0.43 kWh/kg and $6.5/kg/day of compression; a 30 bar stack removes both but costs electrolyzer BoP steel.
 - **MTO energy:** the recipe's 4 kWh/kg is a total-energy proxy. The lean bottom-up 0.84 kWh/kg leans on feed/effluent heat recovery and a modest refrigeration duty; the today preset needs 3 kWh/kg of unexplained "other utilities" to match the recipe. Treat `energyFactor` 0.21 as optimistic until measured.
@@ -178,7 +178,6 @@ const D = require('./engine/designs/synthesis.js');
 D.design({ ...D.PRESETS.lean.params, reactor: 'methanol' });          // tables above (also 'sabatier', 'mto')
 D.sweep({ ...D.PRESETS.lean.params, reactor: 'methanol' }, 'pressureBar', [30, 50, 60, 80, 100]);
 const units = D.simulatorOverride(D.PRESETS.lean.params);             // { methanol, sabatier, mto }
-// Frontier: config = { pv: { capexUsdPerKWp: 75.8, floorUsdPerKWp: C.DEFAULTS.pv.floorUsdPerKWp / 10 },
-//   idiotIndex: { target: 1.5, floors: Bom.floors() }, designs: { units: { ...every design's lean override } } }
+// Frontier: Store.FRONTIER on Store.defaults() (js/store.js); docs/designs/synthesis.facts.js computes every number here.
 // Baseload variant: simulatorOverride({ ...D.PRESETS.lean.params, operation: 'baseload' }).
 ```

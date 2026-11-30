@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/dri-shaft.js` (teste
 
 ## Why this unit
 
-DRI/HBI ("steel" in the scoreboard) is a 158 Mt/yr market at $0.40/kg. At today's PV it is blocked at 1.64× price; after the DR-grade concentrate ($0.207/kg Fe) the `hydrogen-dri` unit's equipment is the largest item ($0.165/kg), ahead of energy ($0.118, mostly batteries firming a baseload shaft). The recipe's shaft is a screening placeholder: $840 per kg Fe/day at the 1 t/day reference (about $2,300 per annual tonne) and $421 per kg/day after the engine's scale factor at 100 t/day, 5–10× what large DRI plants cost per tonne.
+DRI/HBI ("steel" in the scoreboard) is a 158 Mt/yr market at $0.40/kg. At today's PV it is blocked at 1.64× price; after the DR-grade concentrate ($0.207/kg Fe) the `hydrogen-dri` unit's equipment is the largest item ($0.166/kg), ahead of energy ($0.119, mostly batteries firming a baseload shaft). The recipe's shaft is a screening placeholder: $840 per kg Fe/day at the 1 t/day reference (about $2,300 per annual tonne) and $421 per kg/day after the engine's scale factor at 100 t/day, 5–10× what large DRI plants cost per tonne.
 
 ## Requirements
 
@@ -15,7 +15,7 @@ DRI/HBI ("steel" in the scoreboard) is a 158 Mt/yr market at $0.40/kg. At today'
 | Installed cost | ≤ $50 per kg Fe/day at 100 t/day; ≤ $15 at ≥ 1,000 t/day | Makes the unit < 5% of the $0.40/kg price |
 | Energy (shaft only, H₂ excluded) | ≤ 0.6 kWh/kg Fe; ΔH = 0.246 kWh/kg is the floor | At $0.03/kWh effective, every 0.1 kWh/kg costs $0.003/kg |
 | Operation on sunlight | 24 h burden movement; night heat from a PV-charged heat store, not a battery | See "Sun-following vs baseload" |
-| Water | Condensate (~0.47 kg/kg Fe) goes back to the electrolyzer | Desert site with no cooling water: air-cooled knock-out |
+| Water | Condensate (~0.46 kg/kg Fe) goes back to the electrolyzer | Desert site with no cooling water: air-cooled knock-out |
 
 ## Model results (100 t Fe/day)
 
@@ -50,7 +50,7 @@ DRI/HBI ("steel" in the scoreboard) is a 158 Mt/yr market at $0.40/kg. At today'
 | Today-style, $ per kg/day | 1,487 | **401** | 195 | 105 | 86 ($235/t-yr ≈ large DRI plants) |
 | Recipe in the engine at that size | 518 | 421 | 357 | 336 | 336 |
 
-At 1,000 t/day, lean plants cost $21.4 per kg/day with 20 × 50 t/day shafts, $10.2 with 4 × 250 t/day and $7.9 with one 2.75 m shaft; built today-style, $283, $105 and $70. The answer is **standard shop-built ~250 t/day shafts** (≤ 2.3 m bore, truckable shell) repeated with one engineering package; the last 25% of scale economy is not worth giving up factory production. The engine's 0.4 scale floor keeps the recipe at $336 per kg/day at any size, while a today-style build-up reaches large-plant cost at ~$86.
+At 1,000 t/day, lean plants cost $21.4 per kg/day with 20 × 50 t/day shafts, $10.2 with 4 × 250 t/day and $7.9 with one 2.75 m shaft; built today-style, $283, $105 and $70. The answer is **standard shop-built ~250 t/day shafts** (≤ 1.4 m bore, truckable shell) repeated with one engineering package; the last 23% of scale economy is not worth giving up factory production. The engine's 0.4 scale floor keeps the recipe at $336 per kg/day at any size, while a today-style build-up reaches large-plant cost at ~$86.
 
 ### Sun-following vs baseload
 
@@ -68,31 +68,31 @@ So the shaft is marked `thermal: true`, not `flexible`.
 
 | Scenario | Shaft | Status | Best pathway | Cost ÷ price | Top cost items ($/kg Fe) |
 |---|---|---|---|---|---|
-| Today | recipe | blocked | h2-dri | 1.64× | concentrate 0.207, unit 0.165, energy 0.118, H₂ 0.113 |
-| Today | today design | blocked | h2-dri | 1.66× | concentrate 0.207, unit 0.159, energy 0.133, H₂ 0.113 |
-| Today | lean, battery-firmed | blocked | h2-dri | 1.21× | concentrate 0.207, H₂ 0.113, energy 0.097, unit 0.016 |
-| Today | lean, sun-following | blocked | h2-dri | 1.17× | concentrate 0.207, H₂ 0.113, energy 0.048, unit 0.033 |
-| Today | **lean, heat store** | blocked | h2-dri | **1.09×** | concentrate 0.207, H₂ 0.113, energy 0.046, unit 0.016 |
-| Frontier | recipe | feasible | green-h2-dri | 0.75× | concentrate 0.207, energy 0.062, other 0.038, unit 0.014 |
-| Frontier | today design | feasible | green-h2-dri | 0.74× | |
-| Frontier | lean, battery-firmed | feasible | green-h2-dri | 0.72× | |
-| Frontier | lean, sun-following | feasible | green-h2-dri | 0.71× | |
-| Frontier | **lean, heat store** | feasible | green-h2-dri | **0.70×** | concentrate 0.207, energy 0.053, other 0.038, unit 0.003 |
+| Today | recipe | blocked | h2-dri | 1.64× | concentrate 0.207, unit 0.166, energy 0.119, H₂ 0.113 |
+| Today | today design | blocked | h2-dri | 1.65× | concentrate 0.207, unit 0.157, energy 0.131, H₂ 0.113 |
+| Today | lean, battery-firmed | blocked | h2-dri | 1.20× | concentrate 0.207, H₂ 0.113, energy 0.092, unit 0.016 |
+| Today | lean, sun-following | blocked | h2-dri | 1.17× | concentrate 0.207, H₂ 0.113, energy 0.047, unit 0.034 |
+| Today | **lean, heat store** | blocked | h2-dri | **1.08×** | concentrate 0.207, H₂ 0.113, energy 0.044, other 0.039, unit 0.016 |
+| Frontier | recipe | feasible | green-h2-dri | 0.67× | concentrate 0.207, other 0.038, energy 0.029, unit 0.015 |
+| Frontier | today design | feasible | green-h2-dri | 0.66× | |
+| Frontier | lean, battery-firmed | feasible | green-h2-dri | 0.64× | |
+| Frontier | lean, sun-following | feasible | green-h2-dri | 0.63× | |
+| Frontier | **lean, heat store** | feasible | green-h2-dri | **0.63×** | concentrate 0.207, other 0.038, energy 0.021, unit 0.004 |
 
-With recipes only, the frontier steel row is feasible at 0.77×. The design does not change the feasible share of world tonnage (39.5% today, 93.6% at the frontier): at the frontier the idiot-index squeeze already caps the recipe shaft, and today steel stays blocked by its feeds.
+With recipes only, the frontier steel row is feasible at 0.69×. The design does not change the feasible share of world tonnage (7.0% today, 69.6% at the frontier): at the frontier the idiot-index squeeze already caps the recipe shaft, and today steel stays blocked by its feeds.
 
 ### What blocks steel after the shaft
 
-With the lean shaft the unit falls from the second-largest item ($0.165/kg) to ~$0.016/kg, about 4% of price. Steel is then gated by its feeds:
+With the lean shaft the unit falls from the second-largest item ($0.166/kg) to ~$0.016/kg, about 4% of price. Steel is then gated by its feeds:
 
-- **Ore is the largest item everywhere:** 1.48 kg of DR-grade concentrate at $0.13/kg + $0.01 freight = **$0.207/kg Fe**, 48% of the lean cost today and 74% at the frontier. Ore grade and price are the next lever: cheaper concentrate, or reducing lower-grade ore with more gangue (`pelletFeFraction`; at 65% Fe kWh/kg rises from 0.569 to 0.580, and the cost lands in EAF slag, outside this unit).
+- **Ore is the largest item everywhere:** 1.48 kg of DR-grade concentrate at $0.13/kg + $0.01 freight = **$0.207/kg Fe**, 48% of the lean cost today and 83% at the frontier. Ore grade and price are the next lever: cheaper concentrate, or reducing lower-grade ore with more gangue (`pelletFeFraction`; at 65% Fe kWh/kg rises from 0.569 to 0.580, and the cost lands in EAF slag, outside this unit).
 - **H₂** is next today: $0.113/kg as purchased $2/kg H₂. At the frontier the plant makes its own (`green-h2-dri`) and electrolysis is inside energy.
-- **Energy for the shaft itself** is small once it is stored as heat (~$0.05/kg).
+- **Energy for the shaft itself** is small once it is stored as heat (~$0.04/kg).
 
 ## Architecture
 
 1. **Shaft** — vertical moving-bed reactor with counter-current gas.
-   - Lean standard module: 0.87 m bore at 100 t/day, up to ~2.3 m at 250 t/day. About 29 m tall: a 23 m reduction zone (4.5 h at 5.2 m/h burden descent), a top seal leg and distributor, and a discharge cone.
+   - Lean standard module: 0.87 m bore at 100 t/day, up to ~1.4 m at 250 t/day. About 29 m tall: a 23 m reduction zone (4.5 h at 5.2 m/h burden descent), a top seal leg and distributor, and a discharge cone.
    - 10 mm SA-516 shell, shop-welded in truckable sections.
    - 0.30 m lining: dense high-alumina hot face plus insulating castable. The shell stays at ~150 °C, so carbon steel never sees hot hydrogen.
    - 2.5 bar abs at the top; Ergun bed pressure drop ~1.1 bar.
@@ -136,10 +136,10 @@ With the lean shaft the unit falls from the second-largest item ($0.165/kg) to ~
 | Compressor motors | copper | 0.003 | 0.028 | 5 | 0.14 |
 | Gas heater elements (sized for heat-store charging) | stainless (proxy for FeCrAl) | 0.021 | 0.042 | 3 | 0.13 |
 | Recuperator | stainless | 0.018 | 0.036 | 3 | 0.11 |
-| Heater shell, lining; duct lining; condenser; fins; cabling | steel, refractory, aluminium, copper | — | 0.16 | 1.5–3 | 0.39 |
+| Heater shell, lining; duct lining; condenser; fins; cabling | steel, refractory, aluminium, copper | — | 0.16 | 1.5–3 | 0.40 |
 | **Total installed** | | | **2.39** | | **39.1** |
 
-Where today's $401 goes instead: installation at 2.6× equipment ($173), engineering at $12M per plant ($120), instruments and safety at $7M ($70), hardware fabricated at 4–14× materials (~$36). **At 100 t/day the hardware is under 10% of the cost.** Cost-down path, in order of size:
+Where today's $401 goes instead: installation at 2.6× equipment ($173), engineering at $12M per plant ($120), instruments and safety at $7M ($70), hardware fabricated at 4–14× materials (~$38). **At 100 t/day the hardware is under 10% of the cost.** Cost-down path, in order of size:
 
 1. **One standard design, built many times.** Engineering drops from $12M to $1.5M per plant, instruments and safety from $7M to $1.1M (a standard analyser/SIS/control package).
 2. **Skid and module erection:** install factor 2.6 → 1.35.
@@ -172,6 +172,6 @@ Instrumentation throughout: burden temperature probes at three heights, bustle a
 
 ## Engine and design changes recommended (open)
 
-1. **Size-dependent design factors (partly done).** `capexFactor` is computed at 100 t/day against the recipe at that size (`recipeAtSize`: the engine's `(size/ref)^-0.15`, floored at 0.4), and the override now passes `refMultiple` 100 and the model's `scaleExponent` (today 0.23, lean 0.24, fitted from 10 to 1,000 t/day). The curve is not a power law (lean: $346 → $39 → $10 → $8 per kg/day at 10 / 100 / 1,000 / 5,000 t/day; it flattens once shafts reach their 250 t/day maximum), so the single exponent is too steep far above the reference (the engine would price a 5,000 t/day plant at ~$2); a size → factor table would fix it.
+1. **Size-dependent design factors (partly done).** `capexFactor` is computed at 100 t/day against the recipe at that size (`recipeAtSize`: the engine's `(size/ref)^-0.15`, floored at 0.4), and the override now passes `refMultiple` 100 and the model's `scaleExponent` (today 0.23, lean 0.23, fitted from 10 to 1,000 t/day). The curve is not a power law (lean: $346 → $39 → $10 → $8 per kg/day at 10 / 100 / 1,000 / 5,000 t/day; it flattens once shafts reach their 250 t/day maximum), so the single exponent is too steep far above the reference (the engine would price a 5,000 t/day plant at ~$2); a size → factor table would fix it.
 2. **Partial thermal firming.** The unit is ~82% heat and ~18% electricity (compressors, press), but `thermal` puts all of it on the heat store.
 3. **Pass `minTurndown`.** The override does not yet pass the design's turndown to the firmed block.

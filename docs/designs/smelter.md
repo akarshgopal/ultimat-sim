@@ -97,7 +97,7 @@ Shell heat exchangers buy roughly **−27% / +32% around nominal** on a daily cy
 | *Recipe / today preset* | *947 / 963* | *14.0 / 14.15* | | *0.7 / 0.86* | *3.71 / 3.74* | *1.158 / 1.229* |
 
 - **At today's PV, kWh/kg is the lever, not capex.** Once the unit is lean, 1 kWh/kg is $0.11/kg. Current density moves toward 0.6–0.7 A/cm² (more, longer pots at lower voltage) until the insulation wall stops it; below ~0.65 ACD is set by heat, not stability, and the band closes (0.85 floor at 0.60).
-- **Boost lowers capex but not $/kg.** At 1.3× the line is 13% cheaper per kg/day, but the extra heat is dumped at 14 K superheat, so peak kWh/kg rises.
+- **Boost lowers capex, but not $/kg at today's PV.** At 1.3× the line is 13% cheaper per kg/day, but the extra heat is dumped at 14 K superheat, so peak kWh/kg rises.
 - **Amperage:** 400–500 kA is flat. Fewer, bigger pots save pot-tending machines, controllers and superstructure; busbar per kA grows with MHD compensation. Pot length is capped at a 24 m cavity, so at 0.7 A/cm² a pot carries at most ~520 kA.
 - **Drained cathodes** are the biggest single kWh lever: −0.94 kWh/kg, mostly from running at 2.2 cm ACD by day with no metal-pad waves, plus +1 point CE. Their night floor matches the flat cell's, since nights are still ACD- and insulation-limited.
 - **Inert anodes** need +1.0 V of reversible voltage and +2.9 kWh/kg of reaction enthalpy, and ~18 t of Cu–Ni–Fe anode per pot replaced every 3 years costs ~$430 per kg/day (initial charge + PV of replacements). At today's PV they do not pay. At the frontier they are the cheapest option, because `feedFactors` removes the purchased carbon anode ($0.177/kg Al: 0.334 kg at $0.53) and energy is cheap; they also remove 1.22 kg CO₂/kg.
@@ -110,11 +110,12 @@ Forcing the lean override's `minTurndown` over the range the engine allows:
 | Engine t | 0.86 | 0.75 | **0.71 (lean)** | 0.6 | 0.5 | 0.4 | 0.3 | 0.2 |
 |---|---|---|---|---|---|---|---|---|
 | $/kg today | 3.34 | 3.33 | **3.33** | 3.33 | 3.34 | 3.39 | 3.55 | 3.73 |
-| Output factor | 0.96 | 0.85 | 0.80 | 0.70 | 0.60 | 0.50 | 0.42 | 0.33 |
-| Battery (GWh per 1,000 t/day) | 8.5 | 7.2 | 6.4 | 4.9 | 3.5 | 2.2 | 1.4 | 0.3 |
+| Output factor today | 0.96 | 0.85 | **0.80** | 0.70 | 0.60 | 0.50 | 0.42 | 0.33 |
+| Battery today (GWh per 1,000 t/day) | 8.5 | 7.2 | **6.4** | 4.9 | 3.5 | 2.2 | 1.4 | 0.3 |
 | $/kg frontier | 1.177 | 1.183 | **1.190** | 1.208 | 1.234 | 1.267 | 1.337 | 1.341 |
+| Output factor frontier | 0.96 | 0.85 | **0.80** | 0.70 | 0.60 | 0.50 | 0.42 | 0.33 |
 
-The engine trades storage against idle plant: every GWh of battery saved is paid for by running the whole plant (PV, Bayer, potline, the remaining store) below its rating at night. At today's PV the two cost about the same, so the curve is flat from t = 0.86 to 0.5. At the frontier, where the battery is squeezed to its materials, idle plant costs more than the battery it saves, so a shallower floor is slightly cheaper. **Deeper modulation is worth nothing in either scenario.** The lean design stops at EnPot-type shells (the deep shell costs ~$11 per kg/day more and returns nothing); the money is in kWh/kg and capex.
+`minTurndown` is only a floor: the engine picks each month's steady rate itself, trading storage against idle plant (every GWh of battery saved is paid for by running the whole plant, PV, Bayer, potline and the remaining store, below its rating at night). It runs the lean line at an output factor of 0.80 today and 0.80 at the frontier, well above its 0.71 floor, so any floor below that changes nothing. A floor above it costs a little today and nothing at the frontier. **Deeper modulation is worth nothing in either scenario.** The lean design stops at EnPot-type shells (the deep shell costs ~$11 per kg/day more and returns nothing); the money is in kWh/kg and capex.
 
 ### Abundance scoreboard
 
@@ -127,10 +128,10 @@ The engine trades storage against idle plant: every GWh of battery saved is paid
 | Today | **lean** | blocked | **1.16×** | 3.33 | 19.6 | energy 2.25, bauxite 0.27, Bayer 0.24, smelter 0.21 |
 | Today | lean + drained | blocked | 1.12× | 3.20 | 18.6 | energy 2.12, bauxite 0.27, Bayer 0.24, smelter 0.22 |
 | Today | inert + drained | blocked | 1.27× | 3.64 | 21.2 | energy 2.57, smelter 0.42, bauxite 0.27 |
-| Frontier | recipe | abundant | 0.40× | 1.158 | 20.6 | energy 0.48, bauxite 0.27, carbon anode 0.18, other 0.11, smelter 0.03 |
+| Frontier | recipe | abundant | 0.40× | 1.158 | 20.6 | energy 0.48, bauxite 0.27, carbon anode 0.18, other 0.11, caustic 0.08, smelter 0.03 |
 | Frontier | today design | abundant | 0.43× | 1.229 | 20.8 | energy 0.49, smelter 0.07 |
 | Frontier | lean | abundant | 0.41× | 1.190 | 19.6 | energy 0.46, bauxite 0.27, carbon anode 0.18, other 0.11 |
-| Frontier | lean + drained | abundant | 0.41× | 1.169 | 18.6 | energy 0.43, bauxite 0.27, carbon anode 0.18 |
+| Frontier | lean + drained | abundant | 0.41× | 1.169 | 18.6 | bauxite 0.27, energy 0.43, carbon anode 0.18 |
 | Frontier | **inert + drained** | abundant | **0.39×** | 1.126 | 21.2 | energy 0.50, bauxite 0.27, smelter 0.12, other 0.11 |
 
 With recipes only the frontier row is the same as "Frontier, recipe" (abundant 0.40×). The design does not change the feasible share of world tonnage (39.5% today, 93.6% at the frontier).

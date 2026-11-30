@@ -1,5 +1,5 @@
 {
-  "inputsHash": "7f31401cc87212c3163f31186b0842c785dfcda9128b36ddf6a86d162e9abb6d",
+  "inputsHash": "1753872d51123dd8259eb2cbcc0ad91bc8518ecc87012c56abb26293717f5b31",
   "docs": {
     "README.md": [
       "Of ~11 Gt/yr of tracked world material demand",
@@ -17,7 +17,7 @@
       "at today's solar prices (7% → 24% of world tonnage with that one design)",
       "The default 25-year run makes ~5.4 Gt today and ~10.6 Gt at the frontier, where it ends with ~$2.2 trillion unspent.",
       "(World Bank/ESMAP; default 2%), and salt ponds (~100 t/ha·yr)",
-      "With 100% market share the frontier company reaches 2.2 Gt/yr by 2051 at 2% land use and 6.3 Gt/yr at 10%.",
+      "With 100% market share the frontier company reaches 2.3 Gt/yr by 2051 at 2% land use, 6.3 Gt/yr at 10% and 7.1 Gt/yr at 25%.",
       "packaged gas $495/MMBtu, off-grid $45, western-US RNG $35, Asian and European LNG $16–19, and bulk pipeline gas at Henry Hub $3 (≈ $0.158/kg), which is 92% of the 3.1 Gt.",
       "costs $0.297/kg (~$5.6/MMBtu): abundant in every premium tier (~260 Mt) but 1.88× bulk gas.",
       "its 22.8 kWh/kg cost $0.132/kg at frontier solar (0.58¢/kWh), and its other costs alone are $0.164/kg, above the $0.158 price",

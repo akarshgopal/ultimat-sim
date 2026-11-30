@@ -104,6 +104,13 @@ function facts({ board, fmt }) {
 
   const today = board('today');
   const frontier = board('frontier');
+  // A co-product market made beside another material at world scale: [made Mt, market Mt].
+  const coproductMade = (market, pathwayId) => {
+    const made = frontier.rows.find(r => r.key === `${market}:coproduct` || (r.key === market && r.madeAsCoproduct));
+    if (!made || !made.coproductOf.includes(pathwayId)) throw new Error(`${market} is no longer made as a co-product of ${pathwayId}`);
+    const all = frontier.rows.filter(r => r.key === market || r.key === `${market}:coproduct`).reduce((t, r) => t + r.worldDemandT, 0);
+    return [fmt(made.worldDemandT / 1e6, 0), fmt(all / 1e6, 0)];
+  };
   const key = (name, k) => {
     const r = board(name).rows.find(x => (x.key || x.product) === k);
     if (!r) throw new Error(`${name}: no row ${k}`);
@@ -250,6 +257,7 @@ function facts({ board, fmt }) {
     ['steel (bought iron ore is ${} of its ${}/kg)', fmt(ore.usdPerKg, 2), fmt(steel.lcopUsdPerKg, 2)],
     ['costs ~${}/t today against a ${}/t price. Oxygen by air separation ({} kWh/kg)', perT(key('today', 'salt')), fmt(key('today', 'salt').priceUsdPerKg * 1000, 0), fmt(P('oxygen-asu').electricityKWhPerKg, 2)],
     ['(NdPr alone would bring ~{} kt/yr of Dy/Tb oxides to a {} kt/yr market)', fmt(MARKETS['ndpr-oxide'].worldDemandTPerYear * dyTbPerKg / 1000, 0), fmt(MARKETS['dytb-oxide'].worldDemandTPerYear / 1000, 0)],
+    ['at the frontier, caustic soda plants yield {} Mt of the {} Mt chlorine market, and sea-salt ponds {} Mt of the {} Mt gypsum market.', ...coproductMade('chlorine', 'chlor-alkali'), ...coproductMade('gypsum', 'sea-salt')],
     ['Hydrogen stays abundant, but at ${}/kg rather than ${}, because only {} Mt/yr of its {} Mt/yr of oxygen can be sold.', fmt(h2.lcopUsdPerKg, 2), fmt(h2.lcopUsdPerKg - h2.unsellableCoproductUsdPerKg, 2), fmt(MARKETS.oxygen.worldDemandTPerYear / 1e6, 0), fmt.sig(MARKETS.hydrogen.worldDemandTPerYear * o2PerKgH2 / 1e6, 2)],
 
     ['(${}M in year one, growing up to {}% a year over actual capex)', fmt(D.build.initialBuildUsdPerYear / 1e6, 0), fmt.pct(D.build.buildGrowthPerYear, 0)],

@@ -89,3 +89,26 @@ test('standalone oxygen and solar sea salt cover markets that were coproduct-onl
   const frontier = board({ pv: cheapPv() });
   assert.ok(frontier.rows.find(r => r.product === 'oxygen').costRatio < oxygen.costRatio);
 });
+
+test('a co-product-only market counts as made up to what the plants making other materials yield at world scale', () => {
+  const s = board({});
+  const P = new Map(companyData().pathways.map(p => [p.id, p]));
+  const ok = r => r.status === 'feasible' || r.status === 'abundant';
+  for (const made of s.rows.filter(r => r.madeAsCoproduct)) {
+    const market = made.key.replace(/:coproduct$/, '');
+    // Its supply: each feasible row's best plant, built to that row's whole demand, times its co-product yield.
+    const supply = s.rows.filter(r => ok(r) && !r.madeAsCoproduct && r.pathwayId)
+      .reduce((t, r) => t + (P.get(r.pathwayId).coproducts || []).filter(c => c.product === market).reduce((a, c) => a + c.kgPerKg, 0) * r.worldDemandT, 0);
+    close(made.coproductSupplyT, supply, 1e-9);
+    const rest = s.rows.find(r => r.key === market);
+    const demand = made.worldDemandT + (rest && rest.status === 'coproduct' ? rest.worldDemandT : 0);
+    close(made.worldDemandT, Math.min(demand, supply), 1e-9);
+    assert.equal(made.status, 'feasible');
+    assert.ok(made.coproductOf.length && made.coproductOf.every(id => P.has(id)));
+  }
+  // Today, sea-salt ponds (abundant salt) yield part of the gypsum market.
+  const gypsum = s.rows.find(r => r.key === 'gypsum:coproduct');
+  assert.ok(gypsum && gypsum.coproductOf.includes('sea-salt'));
+  const t = s.totals;
+  assert.ok(Math.abs(t.feasibleT + t.blockedT + t.uncoveredT - t.worldDemandT) < 1);
+});

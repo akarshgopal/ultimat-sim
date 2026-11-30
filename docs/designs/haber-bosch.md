@@ -92,13 +92,13 @@ Green-ammonia $/kg on the abundance scoreboard (best site, 100 t/day plants), wi
 
 | Scenario | Ammonia (200 Mt, $0.45) | Urea (213 Mt, $0.40) | Feasible share |
 |---|---|---|---|
-| Today, recipe | blocked $1.46 (energy 0.65, ammonia 0.57, electrolyzer 0.16) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.0% |
-| Today, lean loop only | blocked $0.88 (energy 0.50, electrolyzer 0.36, other 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.1% |
-| Today, lean electrolyzer | blocked $1.18 (energy 0.66, ammonia 0.45, asu 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.0% |
-| Today, lean electrolyzer + loop | blocked $0.57 (energy 0.51, other 0.07, ammonia 0.05) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.1% |
-| Frontier, recipes | abundant $0.106 (other 0.07, energy 0.07, ammonia 0.03) | feasible $0.207 (`green-urea`: co2-feed 0.10, other 0.07) | 65.6% |
-| Frontier, every lean design except this | abundant $0.104 (other 0.07, energy 0.07, ammonia 0.04) | abundant $0.083 (`green-urea`: energy 0.04, other 0.04) | 69.6% |
-| Frontier, every lean design | abundant $0.061 (other 0.07, energy 0.05, ammonia 0.01) | abundant $0.061 (`green-urea`: other 0.04, energy 0.03) | 69.6% |
+| Today, recipe | blocked $1.46 (energy 0.65, ammonia 0.57, electrolyzer 0.16) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.1% |
+| Today, lean loop only | blocked $0.88 (energy 0.50, electrolyzer 0.36, other 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.2% |
+| Today, lean electrolyzer | blocked $1.18 (energy 0.66, ammonia 0.45, asu 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.1% |
+| Today, lean electrolyzer + loop | blocked $0.57 (energy 0.51, other 0.07, ammonia 0.05) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.2% |
+| Frontier, recipes | abundant $0.106 (other 0.07, energy 0.07, ammonia 0.03) | feasible $0.207 (`green-urea`: co2-feed 0.10, other 0.07) | 66.4% |
+| Frontier, every lean design except this | abundant $0.104 (other 0.07, energy 0.07, ammonia 0.04) | abundant $0.083 (`green-urea`: energy 0.04, other 0.04) | 70.5% |
+| Frontier, every lean design | abundant $0.061 (other 0.07, energy 0.05, ammonia 0.01) | abundant $0.061 (`green-urea`: other 0.04, energy 0.03) | 70.5% |
 
 - **At today's PV no loop makes green ammonia feasible**: electricity alone is $0.51/kg against $0.45. The lean loop removes the equipment blocker ($0.45 → $0.05), so ammonia becomes purely an energy problem.
 - **At the frontier ammonia is abundant even on the recipe**, because the idiot-index squeeze already caps the recipe loop at its class floor. The lean loop takes it from $0.104 to $0.061/kg; what remains is energy and other O&M.

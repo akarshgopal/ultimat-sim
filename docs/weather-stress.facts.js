@@ -28,7 +28,7 @@ function shares(s, totalT) {
 function facts({ board, fmt }) {
   const { today, frontier } = stressResults();
   const totalT = board('frontier').totals.worldDemandT;
-  const all = [...today.rows, ...frontier.rows].filter(r => r.weather);
+  const all = [...today.rows, ...frontier.rows].filter(r => r.weather && !r.madeAsCoproduct);
   const steady = all.filter(r => r.weather.firming);
   const free = all.filter(r => !r.weather.firming);
   const loss = r => (1 - r.weather.realOutputFactor / r.weather.designOutputFactor) * 100;

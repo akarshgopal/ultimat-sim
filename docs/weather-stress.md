@@ -19,8 +19,8 @@ npm run weather:fetch    # re-fetch the hourly data (PVGIS, ~2 MB)
 | | Feasible share of world tonnage | | |
 |---|---|---|---|
 | | Typical days | Real weather, accepting trips | Real weather, firmed to ≤ 1 trip day a year |
-| Today | 7.0% | 7.0% | **2.5%** |
-| Frontier | 69.6% | 69.6% | **69.6%** |
+| Today | 7.1% | 7.0% | **2.5%** |
+| Frontier | 70.5% | 69.6% | **69.6%** |
 
 - **Output barely moves.** Real weather costs plants with steady units 0.7–3.3% of annual output. Sun-following plants without them (electrolysis, DAC, methane, methanol) lose at most 1.3%: they never promised a night.
 - **Trips do.** Steady units trip on 1.5–6.9% of days at the sunbelt coasts and on 12.3% at Ashkelon, where winter brings cloudy runs.

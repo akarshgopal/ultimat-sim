@@ -102,7 +102,7 @@ All three units are `flexible: true`, `refMultiple: 1` and `scaleExponent: 1`: c
 | Frontier, today's DAC | blocked 1.37× (consumables 0.35) | blocked 6.56× / blocked 1.04× (consumables 0.69) | blocked 1.13× ($0.056) |
 | Frontier, every lean design | **abundant 0.39×** ($0.154: energy 0.07, other 0.03, methanol 0.02, dac-solid 0.01) | blocked 1.60× / **abundant 0.25×** ($0.252: energy 0.13, sabatier 0.04, soec 0.04, consumables 0.02) | **abundant 0.37×** ($0.019) |
 
-Frontier feasible share: 66.3% without the lean DAC, 69.6% with it (today 7.0%). Bulk pipeline gas stays blocked either way: e-methane costs 1.60× its price even with every lean design. The gain is methanol, CO₂ and the European gas tier of methane. Through make-vs-buy, `dac-co2` also cuts the CO₂ line of urea ($0.095 → $0.014/kg), MTO ethylene ($0.160 → $0.059) and FT diesel ($0.509 → $0.072).
+Frontier feasible share: 67.1% without the lean DAC, 70.5% with it (today 7.1%). Bulk pipeline gas stays blocked either way: e-methane costs 1.60× its price even with every lean design. The gain is methanol, CO₂ and the European gas tier of methane. Through make-vs-buy, `dac-co2` also cuts the CO₂ line of urea ($0.095 → $0.014/kg), MTO ethylene ($0.160 → $0.059) and FT diesel ($0.509 → $0.072).
 
 - **The lean DAC removes DAC as a blocker.** With it, the DAC unit and fans cost $0.012/kg of methanol and $0.019/kg of methane; energy (mostly H₂) is most of what remains.
 - **Today's DAC design does not help at the frontier** (1.37× and 1.04× LNG): its sorbent makeup alone is $0.35/kg methanol and $0.69/kg methane. Sorbent life and price matter more than hardware.

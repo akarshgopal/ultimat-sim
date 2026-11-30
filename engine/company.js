@@ -2153,7 +2153,9 @@
   //   status  'abundant'   best pathway's cost ≤ abundantCostRatio × today's price (default ½)
   //           'feasible'   NPV ≥ 0 at today's price
   //           'blocked'    a pathway exists but does not pay back its capital
-  //           'coproduct'  only made as another plant's coproduct (volume follows the main product)
+  //           'coproduct'  only made as another plant's coproduct (volume follows the main product); the
+  //                        part of its demand those plants yield at world scale is a 'feasible' row of its
+  //                        own (madeAsCoproduct, coproductOf: the pathways that yield it)
   //           'no-pathway' nothing in the library makes it
   //   costItems: the best pathway's cost per kg split into single items, largest first: each
   //   flowsheet unit's equipment (by its capex share, after designs.units), each purchased feed,
@@ -2331,9 +2333,37 @@
       row.key = key;
       rows.push(row);
     }
+    const ok = r => r.status === 'feasible' || r.status === 'abundant';
+    // Markets nothing makes as a main product (status 'coproduct'): the plants that make other materials
+    // at world scale already yield them. Each feasible or abundant row's best plant, built to that row's
+    // whole world demand, makes its co-products in proportion (chlorine beside caustic soda, gypsum from
+    // sea-salt ponds); a co-product market counts as made up to that supply, and the rest stays uncovered.
+    const coSupplyT = new Map(); // market → { t, from: Set(pathway ids) }
+    for (const r of rows) {
+      if (!ok(r) || !r.pathwayId) continue;
+      for (const co of pathwayById.get(r.pathwayId)?.coproducts || []) {
+        const g = groupOf(co.product);
+        if (!g || g === groupOf(r.product) || !(Number(co.kgPerKg) > 0)) continue;
+        const e = coSupplyT.get(g) || { t: 0, from: new Set() };
+        e.t += Number(co.kgPerKg) * r.worldDemandT;
+        e.from.add(r.pathwayId);
+        coSupplyT.set(g, e);
+      }
+    }
+    for (const row of rows.slice()) {
+      const supply = row.status === 'coproduct' ? coSupplyT.get(row.key) : null;
+      if (!supply || !(supply.t > 0) || !(row.worldDemandT > 0)) continue;
+      const madeT = Math.min(row.worldDemandT, supply.t);
+      const made = { ...row, key: `${row.key}:coproduct`, name: `${row.name} — made as a co-product`, worldDemandT: madeT,
+        status: 'feasible', madeAsCoproduct: true, coproductSupplyT: supply.t, coproductOf: [...supply.from], pathwayId: [...supply.from][0], siteId: null };
+      if (madeT >= row.worldDemandT) rows[rows.indexOf(row)] = { ...made, key: row.key };
+      else {
+        row.worldDemandT -= madeT;
+        rows.push(made);
+      }
+    }
     rows.sort((a, b) => b.worldDemandT - a.worldDemandT);
     const sumT = pred => rows.filter(pred).reduce((t, r) => t + r.worldDemandT, 0);
-    const ok = r => r.status === 'feasible' || r.status === 'abundant';
     const totalT = sumT(() => true);
     const feasibleT = sumT(ok);
     const abundantT = sumT(r => r.status === 'abundant');

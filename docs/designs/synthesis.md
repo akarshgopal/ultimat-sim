@@ -88,8 +88,8 @@ Today = default config. Frontier as above. Cell: status, cost ÷ price, $/kg, to
 
 | | e-methanol (106 Mt, $0.40) | methane, bulk tier (3.0 Gt, $0.16) | ethylene (157 Mt, $0.80) |
 |---|---|---|---|
-| Today, recipe | blocked 8.83× ($3.530: energy 2.36, gas-blower 0.60) | blocked 44.17× ($6.970: energy 4.55, gas-blower 1.16) | blocked 1.97× (mto, $1.575: methanol-feed 0.91, energy 0.59) |
-| Today, lean synthesis only | blocked 8.85× ($3.539: energy 2.37, gas-blower 0.61) | blocked 43.60× ($6.881: energy 4.48, gas-blower 1.16) | blocked 1.29× (mto, $1.029: methanol-feed 0.91, mto 0.04) |
+| Today, recipe | blocked 8.83× ($3.530: energy 2.36, gas-blower 0.60) | blocked 44.17× ($6.971: energy 4.55, gas-blower 1.16) | blocked 1.97× (mto, $1.575: methanol-feed 0.91, energy 0.59) |
+| Today, lean synthesis only | blocked 8.85× ($3.539: energy 2.37, gas-blower 0.61) | blocked 43.61× ($6.882: energy 4.48, gas-blower 1.16) | blocked 1.29× (mto, $1.029: methanol-feed 0.91, mto 0.04) |
 | Frontier, every lean design except synthesis | abundant 0.46× ($0.184: energy 0.08, other 0.05) | blocked 2.00× ($0.316: energy 0.16, sabatier 0.05) | abundant 0.41× (green-mto, $0.330: energy 0.23, other 0.08) |
 | Frontier, every lean design | abundant 0.44× ($0.174: energy 0.07, other 0.05) | blocked 1.88× ($0.297: energy 0.13, other 0.05) | abundant 0.31× (green-mto, $0.249: energy 0.14, other 0.07) |
 

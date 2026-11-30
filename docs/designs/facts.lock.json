@@ -1,5 +1,5 @@
 {
-  "inputsHash": "f29ac2686de633e3c4e7200359a7de7dea3cc09d33f32c4cf9e98d8b2c894071",
+  "inputsHash": "55eb2091418bdad92febee3d7e09c327e287f8af245820d3eebeebcd495a83a8",
   "docs": {
     "README.md": [
       "Of ~11 Gt/yr of tracked world material demand",
@@ -993,8 +993,8 @@
       "fitted from 10 to 1,000 t/day (lean 0.65, today 0.61)"
     ],
     "docs/weather-stress.md": [
-      "| Today | 7.1% | 7.0% | **2.5%** |",
-      "| Frontier | 70.5% | 69.6% | **69.6%** |",
+      "| Today | 7.1% | 7.1% | **2.6%** |",
+      "| Frontier | 70.5% | 70.5% | **70.5%** |",
       "Real weather costs plants with steady units 0.7–3.3% of annual output. Sun-following plants without them (electrolysis, DAC, methane, methanol) lose at most 1.3%:",
       "Steady units trip on 1.5–6.9% of days at the sunbelt coasts and on 12.3% at Ashkelon,",
       "makes the 4.5–13× larger stores",
@@ -1002,7 +1002,7 @@
       "The 70% feasible headline holds; abundance falls from 68% to 52% of world tonnage, mostly because firmed clinker (0.57× the Chinese price)",
       "At $350/kWh batteries",
       "(clinker 0.53 → 2.1× the US price at Taltal, PV modules 0.68 → 1.01×, silicon 0.76 → 1.44× at Walvis Bay)",
-      "Only solar sea salt (2.5% of tonnage) and two tiny markets, mixed rare earths and packaged methane, survive firming.",
+      "Only solar sea salt (2.5% of tonnage), the gypsum its ponds yield (0.1%), and two tiny markets, mixed rare earths and packaged methane, survive firming.",
       "checking the 70% floor only on the day's total",
       "Firmed plants now plan ~97% output"
     ]

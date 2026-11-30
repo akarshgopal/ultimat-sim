@@ -102,7 +102,11 @@ active designs live in the URL as `ds={"<id>":{"preset":"lean","overrides":{}}}`
 view's frontier puts every registered design at its lean preset.
 
 Every design ships with a doc (`docs/designs/<id>.md`: requirements, model results, architecture,
-BOM, build plan, risks) whose numbers regenerate from the module, and a behavioral test
+BOM, build plan, risks) whose numbers are checked facts: `docs/designs/<doc>.facts.js` gives each
+model number as a phrase of the doc and the code that computes it (from the module, or from an abundance
+scoreboard run through the app's store), `npm run docs:facts` rewrites them in the doc, and
+`tests/doc-facts.test.js` fails when the code behind them changed or a doc no longer says them
+(`scripts/doc-facts.cjs`). It also ships a behavioral test
 (`tests/design-<id>.test.js`): the today preset lands near the recipe, the lean preset beats it, the
 override moves the right pathways in `rankOpportunities` / `abundanceScoreboard` and leaves the rest
 alone. `electrolyzer.js` is the worked example.

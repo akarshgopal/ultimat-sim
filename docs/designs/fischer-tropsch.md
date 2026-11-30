@@ -1,6 +1,6 @@
 # Design: CO₂-to-liquids Fischer–Tropsch island
 
-Status: concept design + build plan. Model: `engine/designs/fischer-tropsch.js` (tested in `tests/design-fischer-tropsch.test.js`). It covers one flowsheet unit, `ft-liquids`, in the `ft-liquids` (bought H₂ and CO₂) and `green-ft` (on-site PEM H₂) recipes. Costs are screening estimates: a bill of materials at 2024–25 commodity prices (`data/bom.js`, plus cobalt and alumina in `DEFAULTS.extraCommodities`) times explicit manufacturing factors. Everything is per kg of diesel, the recipes' product; the naphtha sold with it is a co-product. Every number below regenerates from the module and the company simulator (see "Reproduce").
+Status: concept design + build plan. Model: `engine/designs/fischer-tropsch.js` (tested in `tests/design-fischer-tropsch.test.js`). It covers one flowsheet unit, `ft-liquids`, in the `ft-liquids` (bought H₂ and CO₂) and `green-ft` (on-site PEM H₂) recipes. Costs are screening estimates: a bill of materials at 2024–25 commodity prices (`data/bom.js`, plus cobalt and alumina in `DEFAULTS.extraCommodities`) times explicit manufacturing factors. Everything is per kg of diesel, the recipes' product; the naphtha sold with it is a co-product. Every model number below is a checked fact: `fischer-tropsch.facts.js` computes it from the module and the company simulator, and `npm run docs:facts` rewrites it when the code changes.
 
 ## Why this unit
 
@@ -171,6 +171,6 @@ D.design(D.PRESETS.lean.params);                                   // tables abo
 D.design({ ...D.PRESETS.lean.params, naphthaRecycle: 0.4 });       // the naphtha table's rows
 D.sweep(D.PRESETS.lean.params, 'asfAlpha', [0.86, 0.9, 0.93]);
 D.simulatorOverride(D.PRESETS.lean.params);                        // { 'ft-liquids': { …, inputFactors, outputFactors, coproductOutputs } }
-// Scoreboard: the Abundance view's frontier puts every design at its lean preset; the naphtha table
-// reruns it with data/markets.js naphtha.worldDemandTPerYear at 293e6 and 203e6.
+// Scoreboard numbers: the scenarios in docs/designs/fischer-tropsch.facts.js (the Abundance view's
+// frontier, with the naphtha share pinned and the naphtha market at each estimate for the table).
 ```

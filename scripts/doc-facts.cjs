@@ -1,6 +1,7 @@
-// Checked facts for the design docs (docs/designs/*.md).
+// Checked facts for the docs: the design docs (docs/designs/*.md), docs/*.md and the README.
 //
-// Each doc's numbers come from a facts file beside it, docs/designs/<doc>.facts.js:
+// Each doc's numbers come from a facts file beside it, docs/designs/<doc>.facts.js or docs/<doc>.facts.js
+// (a facts file for a doc elsewhere names it: `doc: 'README.md'`, relative to the repository root):
 //
 //   module.exports = {
 //     scenarios: { frontier: { base: 'frontier' }, recipe: { base: 'frontier', ds: { urea: null } } },
@@ -56,7 +57,15 @@ function inputFiles() {
   ].map(p => path.relative(ROOT, p).split(path.sep).join('/')).filter((p, i, all) => all.indexOf(p) === i).sort();
 }
 function factFiles() {
-  return fs.readdirSync(DOCS).filter(f => f.endsWith('.facts.js')).sort().map(f => path.join(DOCS, f));
+  return [DOCS, path.join(ROOT, 'docs')].flatMap(dir => fs.readdirSync(dir).filter(f => f.endsWith('.facts.js')).sort().map(f => path.join(dir, f)));
+}
+// Each facts file and the doc it checks (repository-relative, as the lock keys them).
+function factDocs() {
+  return factFiles().map(file => {
+    const named = require(file).doc;
+    const doc = named ? path.join(ROOT, named) : file.replace(/\.facts\.js$/, '.md');
+    return { file, doc: path.relative(ROOT, doc).split(path.sep).join('/') };
+  });
 }
 function inputsHash() {
   const h = crypto.createHash('sha256');
@@ -175,9 +184,11 @@ async function main() {
   const write = process.argv.includes('--write');
   const onlyArg = process.argv[process.argv.indexOf('--only') + 1];
   if (process.argv.includes('--only') && (!onlyArg || onlyArg.startsWith('--'))) throw new Error('usage: --only <doc>[,<doc>…]');
+  // --only takes doc names (urea, urea.md) or repository paths (docs/designs/urea.md, README.md).
   const only = process.argv.includes('--only') ? new Set(onlyArg.split(',').map(d => (d.endsWith('.md') ? d : `${d}.md`))) : null;
-  const all = factFiles().map(file => ({ file, doc: path.basename(file).replace(/\.facts\.js$/, '.md') }));
-  const defs = all.filter(d => !only || only.has(d.doc)).map(d => ({ ...d, def: require(d.file) }));
+  const picked = doc => !only || only.has(doc) || only.has(path.basename(doc));
+  const all = factDocs();
+  const defs = all.filter(d => picked(d.doc)).map(d => ({ ...d, def: require(d.file) }));
   const specs = {};
   for (const d of defs) for (const spec of Object.values(d.def.scenarios || {})) specs[canonical(spec)] = spec;
   const t0 = Date.now();
@@ -187,11 +198,11 @@ async function main() {
   // With --only, the other docs keep what the lock already has for them.
   const prev = fs.existsSync(LOCK) ? JSON.parse(fs.readFileSync(LOCK, 'utf8')).docs : {};
   const lock = { inputsHash: inputsHash(), docs: {} };
-  for (const { doc } of all) if (only && !only.has(doc) && prev[doc]) lock.docs[doc] = prev[doc];
+  for (const { doc } of all) if (!picked(doc) && prev[doc]) lock.docs[doc] = prev[doc];
   let changed = 0;
   let missing = 0;
   for (const { doc, def } of defs) {
-    const docPath = path.join(DOCS, doc);
+    const docPath = path.join(ROOT, doc);
     let text = fs.readFileSync(docPath, 'utf8');
     const board = name => withRow(boards[canonical(def.scenarios?.[name] || {})], name);
     const facts = def.facts({ board, fmt, require });
@@ -221,5 +232,5 @@ async function main() {
   if (missing || (!write && changed)) process.exitCode = 1;
 }
 
-module.exports = { inputsHash, inputFiles, phraseRegex, render, fmt, LOCK, DOCS };
+module.exports = { inputsHash, inputFiles, factDocs, phraseRegex, render, fmt, LOCK, DOCS, ROOT };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

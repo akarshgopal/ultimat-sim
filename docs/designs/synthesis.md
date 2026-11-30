@@ -8,7 +8,7 @@ The recipes treat synthesis loops as baseload. On solar alone, `engine/utilizati
 
 **Short answer:**
 - **Ethylene (green-mto):** a sun-following methanol + MTO train wins at today's and 10× cheaper PV. At today's PV green-mto drops from $3.58 to $2.68/kg; sun-following beats the lean baseload loop until methanol and MTO capex reach ~2.7× the lean design. On the abundance scoreboard at the frontier it drops from $0.330 to $0.249/kg (cost ratio 0.41 → 0.31).
-- **E-methane and e-methanol:** with every other lean design at the frontier (DAC included) the whole chain follows the sun. The reactor design moves methane $0.327 → $0.308/kg and methanol $0.184 → $0.174/kg. E-methanol is abundant; e-methane is not cheap enough for bulk gas, only for the LNG and higher price tiers. At today's PV the methane plant is firmed and the design moves it ~2%. Their cost is mostly energy, not the reactor.
+- **E-methane and e-methanol:** with every other lean design at the frontier (DAC included) the whole chain follows the sun. The reactor design moves methane $0.316 → $0.297/kg and methanol $0.184 → $0.174/kg. E-methanol is abundant; e-methane is not cheap enough for bulk gas, only for the LNG and higher price tiers. At today's PV the methane plant is firmed and the design moves it ~1%. Their cost is mostly energy, not the reactor.
 
 ## Requirements
 
@@ -80,7 +80,7 @@ The green-mto plant (100 t C₂H₄/day) at the frontier:
 
 **Break-even capex.** At today's PV, sun-following beats the lean baseload loop until methanol and MTO capex reach ~2.7× the lean `capexFactor` (~$75 per kg MeOH/day and ~$91 per kg C₂H₄/day). The trade is won mainly by deleting storage. At the frontier there is no break-even: designed units are capped at ~1.5× materials, so 3.4× nameplate is nearly free.
 
-**Methane and methanol.** The utilization model compares two plants: every flexible unit sun-following (with buffers to firmed units), or everything firmed on PV + battery. At today's PV the methane plant is firmed either way, so a flexible reactor just joins a firmed plant. At the frontier, with the lean DAC, the sun-following plant wins by a wide margin and the reactor follows it. Either way, the synthesis unit is ≤ $0.05/kg of methane or methanol; at today's prices Sabatier's lower kWh/kg is what moves the cost.
+**Methane and methanol.** The utilization model compares two plants: every flexible unit sun-following (with buffers to firmed units), or everything firmed on PV + battery. At today's PV the methane plant is firmed either way, so a flexible reactor just joins a firmed plant. At the frontier, with the lean DAC, the sun-following plant wins by a wide margin and the reactor follows it. Either way, the synthesis unit is ≤ $0.04/kg of methane or methanol; at today's prices Sabatier's lower kWh/kg is what moves the cost.
 
 ## Abundance scoreboard
 
@@ -88,12 +88,12 @@ Today = default config. Frontier as above. Cell: status, cost ÷ price, $/kg, to
 
 | | e-methanol (106 Mt, $0.40) | methane, bulk tier (3.0 Gt, $0.16) | ethylene (157 Mt, $0.80) |
 |---|---|---|---|
-| Today, recipe | blocked 8.83× ($3.530: energy 2.36, gas-blower 0.60) | blocked 49.54× ($7.818: energy 5.54, gas-blower 1.14) | blocked 1.97× (mto, $1.575: methanol-feed 0.91, energy 0.59) |
-| Today, lean synthesis only | blocked 8.85× ($3.539: energy 2.37, gas-blower 0.61) | blocked 48.56× ($7.664: energy 5.41, gas-blower 1.14) | blocked 1.29× (mto, $1.029: methanol-feed 0.91, mto 0.04) |
-| Frontier, every lean design except synthesis | abundant 0.46× ($0.184: energy 0.08, other 0.05) | blocked 2.07× ($0.327: energy 0.20, sabatier 0.05) | abundant 0.41× (green-mto, $0.330: energy 0.23, other 0.08) |
-| Frontier, every lean design | abundant 0.44× ($0.174: energy 0.07, other 0.05) | blocked 1.95× ($0.308: energy 0.17, sabatier 0.05) | abundant 0.31× (green-mto, $0.249: energy 0.14, other 0.07) |
+| Today, recipe | blocked 8.83× ($3.530: energy 2.36, gas-blower 0.60) | blocked 44.17× ($6.970: energy 4.55, gas-blower 1.16) | blocked 1.97× (mto, $1.575: methanol-feed 0.91, energy 0.59) |
+| Today, lean synthesis only | blocked 8.85× ($3.539: energy 2.37, gas-blower 0.61) | blocked 43.60× ($6.881: energy 4.48, gas-blower 1.16) | blocked 1.29× (mto, $1.029: methanol-feed 0.91, mto 0.04) |
+| Frontier, every lean design except synthesis | abundant 0.46× ($0.184: energy 0.08, other 0.05) | blocked 2.00× ($0.316: energy 0.16, sabatier 0.05) | abundant 0.41× (green-mto, $0.330: energy 0.23, other 0.08) |
+| Frontier, every lean design | abundant 0.44× ($0.174: energy 0.07, other 0.05) | blocked 1.88× ($0.297: energy 0.13, other 0.05) | abundant 0.31× (green-mto, $0.249: energy 0.14, other 0.07) |
 
-The synthesis design does not change the frontier feasible share (69.6%); its effect is ethylene's energy line ($0.262 → $0.171/kg), because batteries and the H₂ buffer disappear. Ethylene is abundant either way; its scoreboard cost carries $0.067/kg of O₂ credit the world oxygen market cannot absorb. Methane's bulk tier (92% of the tonnage) stays blocked; the Asian LNG tier ($1.00/kg) is abundant at 0.31×.
+The synthesis design does not change the frontier feasible share (69.6%); its effect is ethylene's energy line ($0.262 → $0.171/kg), because batteries and the H₂ buffer disappear. Ethylene is abundant either way; its scoreboard cost carries $0.067/kg of O₂ credit the world oxygen market cannot absorb. Methane's bulk tier (92% of the tonnage) stays blocked; the Asian LNG tier ($1.00/kg) is abundant at 0.30×.
 
 ## Architecture
 

@@ -94,7 +94,7 @@
 
   // ------------------------------------------------------------------ pathway operating profile
   const UNIT_TECH = Object.freeze({
-    electrolyzer: 'electrolyzer', 'chlor-alkali': 'electrolyzer',
+    electrolyzer: 'electrolyzer', 'chlor-alkali': 'electrolyzer', soec: 'electrolyzer',
     dac: 'dac', 'dac-solid': 'dac', 'gas-blower': 'dac',
     swro: 'desal', 'intake-pump': 'desal',
   });

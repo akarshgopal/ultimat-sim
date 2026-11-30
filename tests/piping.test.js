@@ -169,3 +169,28 @@ test('the plant’s plot is land it buys, beside its PV field', () => {
     close(ev.landHa, pvHa + lay.plotHa + (Number(p.landHaPerKgDay) || 0) * size(id), 1e-9);
   }
 });
+
+test('lines too big for one pipe still have a drop; interconnects and rack are priced capex', () => {
+  // The aluminium smelter's off-gas at a sun-following rate is a round duct: a Darcy drop on its diameter.
+  const al = byId.get('aluminium');
+  const h = PlantDesign.lineHydraulics(al, size('aluminium'), PlantDesign.PIPING_DEFAULTS, () => 3.3);
+  const duct = h.lines.find(l => /^duct/.test(l?.size || ''));
+  assert.ok(duct && duct.dPBar > 0 && duct.steelKg > 0, 'duct priced and dropped');
+  // Gas to waste goes to a stack beside its unit, not along the rack.
+  const i = h.lines.indexOf(duct);
+  const pad = h.layout.pads.find(x => x.nodeId === al.flowsheet.edges[i].from);
+  close(duct.lengthM, Math.max(L.minLineM, pad.sideM / 2 + L.stackRunM + 2 * L.riserM), 1e-9);
+  // Water and brine near ambient run in HDPE, the rest in steel.
+  const salt = PlantDesign.lineHydraulics(byId.get('sea-salt'), size('sea-salt'));
+  assert.ok(salt.lines.filter(l => l?.material).every(l => l.material === 'HDPE'));
+  // Capex: steel × $/kg + HDPE × $/kg + a rack only where there are steel lines, at the site and year factors.
+  const P = Company.DEFAULTS.piping;
+  for (const [id, site] of [['green-ammonia', 'chile-mejillones'], ['sea-salt', null]]) {
+    const p = byId.get(id);
+    const ev = Company.evaluateAtYear(input, id, site || p.refSiteId || 'chile-mejillones', size(id), 0);
+    const mult = input.sites.find(s => s.id === ev.siteId).capexMultiplier || 1;
+    const rack = ev.piping.steelKg > 0 ? ev.piping.rackM * P.rackKgPerM * P.rackUsdPerKg : 0;
+    close(ev.unitCapexUsd['piping:interconnect'], (ev.piping.steelKg * P.pipeUsdPerKg + ev.piping.hdpeKg * P.hdpeUsdPerKg + rack) * mult, 1e-9);
+    close(ev.piping.capexUsd, ev.unitCapexUsd['piping:interconnect'], 1e-12);
+  }
+});

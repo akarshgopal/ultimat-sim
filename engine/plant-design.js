@@ -238,6 +238,7 @@
         capexItems.push({ group: 'seasonal', tag: tagOf.get(host) || '', label: `Chilled water for ${byId.get(host)?.label || host}'s coolers${kw ? `, ${fmtNum(kw)} kW` : ''}`, usd });
       }
       if (id === 'seasonal:tracing') capexItems.push({ group: 'seasonal', tag: '', label: `Heat tracing, ${ev.seasonal?.tracedLines} line${ev.seasonal?.tracedLines === 1 ? '' : 's'}, ${Math.round(ev.seasonal?.tracedLengthM || 0).toLocaleString('en-US')} m (winter)`, usd });
+      if (id === 'piping:interconnect') capexItems.push({ group: 'equipment', tag: 'PR-1', label: `Interconnecting lines and pipe rack (${Math.round(ev.piping?.lineM || 0).toLocaleString('en-US')} m of lines: ${Math.round((ev.piping?.steelKg || 0) / 1000).toLocaleString('en-US')} t steel, ${Math.round((ev.piping?.hdpeKg || 0) / 1000).toLocaleString('en-US')} t HDPE; ${Math.round(ev.piping?.rackM || 0)} m rack)`, usd });
       if (id.startsWith('seasonal:ro:')) capexItems.push({ group: 'seasonal', tag: tagOf.get(id.slice(12)) || '', label: 'RO membrane margin for the coldest feed', usd });
       // H₂ compression the simulator priced (config.compression): tagged once its machine is known.
       if (id.startsWith('compression:')) {
@@ -573,6 +574,7 @@
     riserM: 6, // up to the rack and down again, each end
     tankFarmGapM: 30,
     rackCorridorM: 10, // the pipe rack and its access road, alongside the pads
+    stackRunM: 30, // from a unit's pad edge to its vent stack or flare
     tankFarmDepthM: 30,
     minLineM: 10,
     defaultIntensity: Object.freeze({ basis: 'kgPerHour', intensity: 4, floorM2: 40 }), // units without a published intensity
@@ -633,6 +635,11 @@
     const lines = fs.edges.map(e => {
       if (e.kind !== 'material') return null;
       const a = placeOf(e.from);
+      // Gas to waste (vent, stack, flare) goes to a stack beside its unit, not along the rack.
+      const to = fs.nodes.find(m => m.id === e.to);
+      if (to?.kind === 'sink' && to.disposition === 'waste' && phaseOf(e) === 'gas' && pads.has(e.from)) {
+        return Math.max(LAYOUT.minLineM, a.half + LAYOUT.stackRunM + 2 * LAYOUT.riserM);
+      }
       const b = placeOf(e.to);
       return Math.max(LAYOUT.minLineM, Math.abs(b.at - a.at) + a.half + b.half + 2 * LAYOUT.riserM);
     });
@@ -652,11 +659,33 @@
   // next standard size up until it fits. The drop is made up by the unit packages' own pumps and
   // compressors: its energy is ΔP / (ρ·η) per kg moved, whatever the hours.
   const PIPING_DEFAULTS = Object.freeze({ frictionFactor: 0.018, fittingsAllowance: 0.5, pumpEfficiency: 0.7, liquidBarPer100m: 0.5, gasBarPer100m: 0.25, gasShareOfPPer100m: 0.02 });
+  // Steel per metre of pipe: Sch 40 to 10", standard wall above (ASME B36.10 order), by nominal size.
+  const PIPE_WALL_MM = { 0.5: 2.77, 0.75: 2.87, 1: 3.38, 1.5: 3.68, 2: 3.91, 3: 5.49, 4: 6.02, 6: 7.11, 8: 8.18, 10: 9.27, 12: 9.53, 14: 9.53, 16: 9.53, 18: 9.53, 20: 9.53, 24: 9.53, 30: 9.53, 36: 9.53, 42: 9.53, 48: 9.53 };
+  const PIPE_OD_MM = { 0.5: 21.3, 0.75: 26.7, 1: 33.4, 1.5: 48.3, 2: 60.3, 3: 88.9, 4: 114.3, 6: 168.3, 8: 219.1, 10: 273.1, 12: 323.9, 14: 355.6, 16: 406.4, 18: 457, 20: 508, 24: 610, 30: 762, 36: 914, 42: 1067, 48: 1219 };
+  const STEEL_KG_M3 = 7850;
+  const pipeKgPerM = nps => { const od = PIPE_OD_MM[nps] / 1000; const t = PIPE_WALL_MM[nps] / 1000; return Math.PI * (od - t) * t * STEEL_KG_M3; };
+  const DUCT_WALL_M = 0.006; // rolled plate for a round duct
+  // Water, seawater and brine at near-ambient temperature and low pressure run in HDPE (SDR 17), as intake
+  // and brine lines do; everything else in carbon steel.
+  const HDPE_KG_M3 = 950;
+  const hdpeKgPerM = nps => { const od = PIPE_OD_MM[nps] / 1000; const t = od / 17; return Math.PI * (od - t) * t * HDPE_KG_M3; };
+  const isPlasticService = st => st.phase === 'liquid' && st.composition?.[0]?.[0] === 'H2O' && (st.T_C ?? 25) < 60 && (st.pressureBar ?? 1) <= 10;
   function hydraulicsOf(st, lengthM, fromOutside, piping = PIPING_DEFAULTS) {
     const sized = sizeLine(st, fromOutside);
-    if (!(lengthM > 0) || !sized.size || sized.openIntake || !(sized.densityKgM3 > 0) || !/"$/.test(sized.size)) return { ...sized, lengthM };
+    if (!(lengthM > 0) || !sized.size || sized.openIntake || !(sized.densityKgM3 > 0)) return { ...sized, lengthM };
     const rho = sized.densityKgM3;
     const Q = (st.design / 3600) / rho;
+    // Too big for one standard pipe: a round duct (gas) at its velocity diameter, or N × 48" in parallel (liquid).
+    const parallel = /^(\d+)×48"$/.exec(sized.size);
+    if (/^duct/.test(sized.size) || parallel) {
+      const n = parallel ? Number(parallel[1]) : 1;
+      const D = parallel ? 48 * 0.0254 : sized.innerDiameterM;
+      const v = Q / n / (Math.PI * D * D / 4);
+      const dPPa = piping.frictionFactor * (lengthM * (1 + piping.fittingsAllowance) / D) * rho * v * v / 2;
+      const plastic = parallel && isPlasticService(st);
+      const kg = (parallel ? n * (plastic ? hdpeKgPerM(48) : pipeKgPerM(48)) : Math.PI * D * DUCT_WALL_M * STEEL_KG_M3) * lengthM;
+      return { ...sized, velocityMS: v, lengthM, dPBar: dPPa / 1e5, kWhPerKgMoved: dPPa / rho / piping.pumpEfficiency / 3.6e6, steelKg: plastic ? 0 : kg, hdpeKg: plastic ? kg : 0, material: plastic ? 'HDPE' : 'steel' };
+    }
     const budgetPa = (st.phase === 'gas' ? Math.min(piping.gasBarPer100m, piping.gasShareOfPPer100m * st.pressureBar) : piping.liquidBarPer100m) * 1e5 * lengthM / 100;
     const dropAt = D => {
       const v = Q / (Math.PI * D * D / 4);
@@ -668,6 +697,9 @@
     return {
       ...sized, size: `${NPS[i]}"`, innerDiameterM: NPS[i] * 0.0254, velocityMS: h.v, lengthM,
       upsized: NPS[i] > parseFloat(sized.size), dPBar: h.dPPa / 1e5, kWhPerKgMoved: h.dPPa / rho / piping.pumpEfficiency / 3.6e6,
+      ...(isPlasticService(st)
+        ? { steelKg: 0, hdpeKg: hdpeKgPerM(NPS[i]) * lengthM, material: 'HDPE' }
+        : { steelKg: pipeKgPerM(NPS[i]) * lengthM, hdpeKg: 0, material: 'steel' }),
     };
   }
   // Each material line's conditions at a site, by the same rules the stream table uses (designPackage):
@@ -760,7 +792,9 @@
       if (h.kWhPerKgMoved > 0) kWhPerKg += total * h.kWhPerKgMoved;
       return h;
     });
-    return { layout, lines, kWhPerKg };
+    // Steel in the interconnecting lines (both halves of a buffered line).
+    const sumOf = k => lines.reduce((t, l) => t + (l?.halves ? l.halves.reduce((u, h) => u + (h[k] || 0), 0) : l?.[k] || 0), 0);
+    return { layout, lines, kWhPerKg, steelKg: sumOf('steelKg'), hdpeKg: sumOf('hdpeKg') };
   }
   // What the simulator needs from lineHydraulics, per plant evaluation: the energy per kg and the line and
   // rack lengths. Cached per pathway and condition set (stable objects), then by size, piping basis and
@@ -785,7 +819,7 @@
     if (!byKey) byCond.set(cond, (byKey = new Map()));
     if (byKey.has(key)) return byKey.get(key);
     const h = lineHydraulics(pathway, sizeKgPerDay, piping, rateOf, splitAt, cond);
-    const out = h ? { kWhPerKg: h.kWhPerKg, lineM: h.layout.totalLineM, rackM: h.layout.rackM } : null;
+    const out = h ? { kWhPerKg: h.kWhPerKg, lineM: h.layout.totalLineM, rackM: h.layout.rackM, steelKg: h.steelKg, hdpeKg: h.hdpeKg } : null;
     if (byKey.size >= LINE_ENERGY_KEEP) byKey.delete(byKey.keys().next().value);
     byKey.set(key, out);
     return out;

@@ -172,7 +172,16 @@
     // plantLayout: unit pads from published land intensities along a pipe rack), sized for velocity and a
     // pressure-drop budget, and the electricity to make its Darcy–Weisbach drop up (ΔP / (ρ·η) per kg
     // moved), priced at the plant's own levelized $/kWh and reported as energy.
-    piping: Object.freeze({ enabled: true, frictionFactor: 0.018, fittingsAllowance: 0.5, pumpEfficiency: 0.7, liquidBarPer100m: 0.5, gasBarPer100m: 0.25, gasShareOfPPer100m: 0.02 }),
+    // The lines and the rack are also priced as outside-battery-limits capex (each unit's installed price
+    // covers its own piping, not the runs between units): line steel (Sch 40 / standard wall, ducts in
+    // 6 mm plate) fabricated and erected, and the rack's structure.
+    piping: Object.freeze({
+      enabled: true, frictionFactor: 0.018, fittingsAllowance: 0.5, pumpEfficiency: 0.7, liquidBarPer100m: 0.5, gasBarPer100m: 0.25, gasShareOfPPer100m: 0.02,
+      pipeUsdPerKg: 10, // carbon-steel process piping, fabricated, erected, tested, insulated where needed (~$8–15/kg)
+      hdpeUsdPerKg: 6, // HDPE water and brine lines, butt-fused and laid (~$4–8/kg installed)
+      rackKgPerM: 200, // single-level pipe rack structure per metre (~150–300 kg/m)
+      rackUsdPerKg: 5, // structural steel, fabricated and erected
+    }),
     // Hydrogen compression. Recipe units that take H₂ (FT, and synthesis loops without an engineered
     // design) assume it arrives at h2BasisBar, as from a pressurized PEM stack or a pipeline; their energy
     // covers compression from there. When the electrolyzer delivers lower (the lean atmospheric design:
@@ -1104,6 +1113,25 @@
         refCapexByTech.process += usd / Math.max(ctx.costFactors.process ?? 1, 1e-9) / siteMult;
       }
     }
+    // Interconnecting lines and the pipe rack (outside battery limits), sized at the design rate like the
+    // lines' pressure drop: steady balance of plant, added after the solar resize.
+    let pipingCapex = 0;
+    if (cfg.piping?.enabled && PlantDesign?.lineEnergy) {
+      const lines = pipingEnergy(pathway, site, sizeKgPerDay, cfg, design, profile);
+      if (lines) {
+        const f = (ctx.costFactors.process ?? 1) * siteMult;
+        // A rack carries the steel lines; HDPE water and brine lines are laid at grade.
+        const rackM = lines.steelKg > 0 ? lines.rackM : 0;
+        pipingCapex = ((lines.steelKg || 0) * cfg.piping.pipeUsdPerKg + (lines.hdpeKg || 0) * cfg.piping.hdpeUsdPerKg + rackM * cfg.piping.rackKgPerM * cfg.piping.rackUsdPerKg) * f;
+        if (pipingCapex > 0) {
+          unitCapex24['piping:interconnect'] = pipingCapex;
+          unitCapexUsd['piping:interconnect'] = pipingCapex;
+          processByTech.process += pipingCapex;
+          processCapex += pipingCapex;
+          refCapexByTech.process += pipingCapex / Math.max(ctx.costFactors.process ?? 1, 1e-9) / siteMult;
+        }
+      }
+    }
     const outputFactor = design ? design.outputFactor : 1;
     const annualKg = sizeKgPerDay * 365 * outputFactor;
     let pvCapex = pvKWp * ctx.pvUsdPerKWp * siteMult;
@@ -1234,7 +1262,7 @@
     if (cfg.piping?.enabled && PlantDesign?.lineEnergy && electricityKWhPerYear > 0) {
       const h = pipingEnergy(pathway, site, sizeKgPerDay, cfg, design, profile);
       if (h) {
-        piping = { lineM: h.lineM, rackM: h.rackM, kWhPerKg: h.kWhPerKg, energyKWhPerYear: h.kWhPerKg * annualKg, energyUsdPerYear: 0 };
+        piping = { lineM: h.lineM, rackM: h.rackM, steelKg: h.steelKg, hdpeKg: h.hdpeKg, capexUsd: pipingCapex, kWhPerKg: h.kWhPerKg, energyKWhPerYear: h.kWhPerKg * annualKg, energyUsdPerYear: 0 };
         piping.energyUsdPerYear = piping.energyKWhPerYear * ownUsdPerKWh;
         otherVariable += piping.energyUsdPerYear;
         electricityKWhPerYear += piping.energyKWhPerYear;

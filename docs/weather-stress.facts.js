@@ -60,9 +60,9 @@ function facts({ board, fmt }) {
   // Abundance lost to firming: the largest tonnage is Chinese-tier clinker.
   const lost = frontier.rows.filter(r => r.status === 'abundant' && r.weather && r.weather.firmedCostRatio > 0.5).sort((a, b) => b.worldDemandT - a.worldDemandT);
   if (lost[0]?.key !== 'cement:china') throw new Error(`firming now costs most abundance in ${lost[0]?.key}`);
-  // Today, what stays feasible once firmed: solar sea salt (no weather replay: its ponds have no night) and two tiny markets.
+  // Today, what stays feasible once firmed: solar sea salt (no weather replay: its ponds have no night), the gypsum its ponds yield, and two tiny markets.
   const survivors = today.rows.filter(r => ok(r) && (!r.weather || r.weather.firmedCostRatio <= 1)).map(r => r.key || r.product).sort();
-  if (survivors.join() !== 'methane:packaged,other-reo,salt') throw new Error(`today's firmed survivors: ${survivors}`);
+  if (survivors.join() !== 'gypsum:coproduct,methane:packaged,other-reo,salt') throw new Error(`today's firmed survivors: ${survivors}`);
   const salt = today.rows.find(r => r.product === 'salt');
   const firmedPlans = steady.filter(r => r.weather.strategy === 'firmed');
   const planned = firmedPlans.reduce((t, r) => t + r.weather.designOutputFactor, 0) / firmedPlans.length;
@@ -77,7 +77,7 @@ function facts({ board, fmt }) {
     ['The {}% feasible headline holds; abundance falls from {}% to {}% of world tonnage, mostly because firmed clinker ({}× the Chinese price)', fmt.pct(frontier.weatherFeasibleFirmedShare, 0), fmt.pct(fs.abundant, 0), fmt.pct(fs.abundantFirmed, 0), fmt(clinker.weather.firmedCostRatio, 2)],
     ['At ${}/kWh batteries', fmt.int(U.DEFAULTS.battery.usdPerKWh)],
     ['(clinker {} → {}× the US price at Taltal, PV modules {} → {}×, silicon {} → {}× at Walvis Bay)', ...ratio(at(today, 'cement:high-income', 'chile-taltal'), 1), ...ratio(at(today, 'pv-module', 'namibia-walvis-bay')), ...ratio(at(today, 'silicon', 'namibia-walvis-bay'))],
-    ['Only solar sea salt ({}% of tonnage) and two tiny markets, mixed rare earths and packaged methane, survive firming.', fmt.pct(salt.worldDemandT / totalT)],
+    ['Only solar sea salt ({}% of tonnage), the gypsum its ponds yield ({}%), and two tiny markets, mixed rare earths and packaged methane, survive firming.', fmt.pct(salt.worldDemandT / totalT), fmt.pct(today.rows.find(r => r.key === 'gypsum:coproduct').worldDemandT / totalT)],
     ['checking the {}% floor only on the day\'s total', fmt.pct(U.DEFAULTS.baseloadMinTurndown, 0)],
     ['Firmed plants now plan ~{}% output', fmt.pct(planned, 0)],
   ];

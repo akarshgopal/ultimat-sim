@@ -21,7 +21,7 @@ It also makes ~152 kJ/mol of 210 °C steam in the FT reactor, which a turbine ca
 - **Today's design:** a fired furnace burns 15% of the carbon, for 82% carbon efficiency; all its naphtha is sold; 2.5× the recipe's capex.
 - **Frontier diesel:** $0.215/kg on the abundance scoreboard, −23.1% against the same frontier with the recipe's FT unit ($0.279).
 - **The scoreboard picks the recycle share.** How much naphtha to reform rather than sell depends on how much the world naphtha market absorbs, which only the world-scale scoreboard sees. So the design declares the share as a scoreboard choice (`SCOREBOARD_CHOICE`: 0, 20, 40, 60, 80 or 100%), and the scoreboard ranks the diesel recipes at each and keeps the cheapest. At the IEA's 293 Mt market it picks 40%; at the 203 Mt trade-press figure, 60%. The preset (60%) is what the company's own plants are built with, and what the scoreboard uses when the user sets the share.
-- **Sun-following still wins** over the same loop firmed by storage, at today's PV and at the frontier.
+- **Sun-following still wins** over the same loop firmed by storage, at today's PV and at the frontier: frontier diesel $0.215/kg sun-following against $0.267 firmed by storage; at today's PV $1.77 against $1.94.
 - Today's scoreboard does not change (designs are off there).
 
 ## Requirements
@@ -118,13 +118,12 @@ Frontier diesel ($/kg on the scoreboard) against the share of naphtha recycled, 
 
 | Recycled | IEA 293 Mt/yr | Trade press 203 Mt/yr |
 |---|---|---|
-| 0% (sell it all) | 0.247 | 0.292 |
-| 25% | 0.225 | 0.271 |
-| 40% | 0.213 | 0.258 |
-| 50% | 0.224 | 0.249 |
-| **60% (lean preset)** | **0.240** | **0.240** |
-| 75% | 0.266 | 0.266 |
-| 100% (diesel only) | 0.307 | 0.307 |
+| 0% (sell it all) | 0.249 | 0.294 |
+| 20% | 0.232 | 0.277 |
+| 40% | 0.215 | 0.259 |
+| **60% (lean preset)** | **0.242** | **0.242** |
+| 80% | 0.276 | 0.276 |
+| 100% (diesel only) | 0.309 | 0.309 |
 
 - **Too little recycle:** naphtha the market cannot take earns nothing, and the cost depends on how big that market is.
 - **Too much:** reformer heat and a bigger loop cost more than the naphtha was worth.
@@ -158,11 +157,11 @@ The naphtha market (`data/markets.js`, 7.2 mb/d ≈ 293 Mt/yr in 2024 per the IE
 
 ## Risks
 
-- **Catalyst life under daily cycling.** Replacements are already 32% of the lean capex; halving the life adds $72 per kg/day.
+- **Catalyst life under daily cycling.** Replacements are already 32% of the lean capex; halving the life adds $71 per kg/day.
 - **Chain growth under cycling.** If α drifts from 0.90 to 0.86, installed cost per kg of diesel rises 19% and energy 31%.
 - **Metal dusting** of the RWGS tubes in CO-rich gas at 500–800 °C. The alloy share and the 12 MPa allowable may be optimistic.
 - **Lights reforming** at 80% per pass needs a catalyst that reforms CH₄ with CO₂ without coking. At 30%, carbon efficiency falls from 97.6% to 96.8%: the lights build up in the loop and leave with the purge.
-- **Naphtha market.** The preset sells ~210 Mt of naphtha at world diesel scale, about what the world uses. If the market is the IEA's 293 Mt, 40% recycle would be cheaper; a naphtha-to-jet route would make the question moot.
+- **Naphtha market.** The preset sells ~212 Mt of naphtha at world diesel scale, about what the world uses. If the market is the IEA's 293 Mt, 40% recycle would be cheaper; a naphtha-to-jet route would make the question moot.
 
 ## Reproduce
 

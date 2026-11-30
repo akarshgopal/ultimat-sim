@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/electrolyzer.js` (te
 
 ## Why this unit
 
-The electrolyzer feeds the largest material markets reachable from sunlight and water: H₂, ammonia/urea, DRI steel, FT fuels, methanol and olefins. At today's PV, green H₂ costs $5.68/kg against $2.00, and the recipe electrolyzer ($1,500/kW) is $2.47/kg of it. That price is ~31× the class's raw materials, the highest idiot index of any equipment class after desalination. The design target is a stack that is cheap and runs well for 6–8 sun-hours a day.
+The electrolyzer feeds the largest material markets reachable from sunlight and water: H₂, ammonia/urea, DRI steel, FT fuels, methanol and olefins. At today's PV, green H₂ costs $5.82/kg against $2.00, and the recipe electrolyzer ($1,500/kW) is $2.46/kg of it. That price is ~31× the class's raw materials, the highest idiot index of any equipment class after desalination. The design target is a stack that is cheap and runs well for 6–8 sun-hours a day.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ The electrolyzer feeds the largest material markets reachable from sunlight and 
 | Installed cost | ≤ $50–100/kW (stack + BoP + install), ≤ $100–200 per kg H₂/day | Below this the stack is a small share of $/kg; PV dominates |
 | Energy | ≤ 53 kWh/kg at the chosen current density | Every kWh/kg is ~2% more PV |
 | Stack life | ≥ 25 yr at solar duty (≥ 65,000 operating h) | At ~2,500 h/yr an 80,000 h stack outlives the plant: no stack replacement |
-| Output | Atmospheric H₂, ≥ 99.5% after drying | Compression belongs to the consumer (Haber loop, DRI, storage), sized to its own duty |
+| Output | Atmospheric H₂, ≥ 99.5% after drying | Compression belongs to the consumer (Haber loop, DRI, storage), sized to its own duty; the simulator prices it from the 1.05 bar outlet |
 
 ## Model results (Mejillones, Chile: 5.27 kWh/kWp·day)
 
@@ -33,6 +33,7 @@ The electrolyzer feeds the largest material markets reachable from sunlight and 
 | PV per kg H₂/day (PV $758 → $76) | 9.8 → 12.5 kWp | 10.0 → 10.2 kWp |
 | `simulatorOverride` capex / energy / materials factor | 0.284 / 0.980 / 0.0263 | **0.0307 / 1.016 / 0.0087** |
 | `refMultiple` / `scaleExponent` | 1 / 1 (priced per kW: no plant-size term) | 1 / 1 |
+| `outletP_bar` (H₂ delivery pressure) | 30 bar | 1.05 bar |
 
 `lcoh()` sizes PV and stack together with the utilization model's sun-following block (8%, plant life). Read it as two coupled programs:
 
@@ -46,13 +47,13 @@ The electrolyzer feeds the largest material markets reachable from sunlight and 
 
 | Scenario | Hydrogen (106 Mt, $2.00) | Ammonia (200 Mt, $0.45) | Ethylene (157 Mt, $0.80) | Diesel (1.36 Gt, $0.90) |
 |---|---|---|---|---|
-| Today, recipe | blocked 2.84× ($5.68: energy 3.56, electrolyzer 2.47) | blocked 3.15× ($1.42) | blocked 1.92× ($1.54) | blocked 1.63× ($1.47) |
-| Today, lean electrolyzer only | blocked 1.62× ($3.25: energy 3.52, electrolyzer 0.08) | blocked 2.37× ($1.07) | blocked 1.92× | blocked 1.63× |
-| Frontier, every lean design except this | abundant 0.30× ($0.590; electrolyzer 0.124) | abundant 0.36× ($0.160) | feasible 0.55× ($0.443) | abundant 0.40× ($0.360) |
-| Frontier, today's electrolyzer design | abundant 0.28× ($0.552) | abundant 0.34× ($0.153) | feasible 0.53× ($0.424) | abundant 0.38× ($0.341) |
-| Frontier, every lean design | abundant **0.25×** ($0.509) | abundant **0.33×** ($0.148) | feasible **0.51×** ($0.405) | abundant **0.35×** ($0.318) |
+| Today, recipe | blocked 2.91× ($5.82: energy 3.48, electrolyzer 2.46) | blocked 3.25× ($1.46) | blocked 1.97× ($1.58) | blocked 1.63× ($1.47) |
+| Today, lean electrolyzer only | blocked 1.74× ($3.48: energy 3.43, electrolyzer 0.16) | blocked 2.61× ($1.18) | blocked 1.97× | blocked 1.63× |
+| Frontier, every lean design except this | abundant 0.18× ($0.357; electrolyzer 0.124) | abundant 0.15× ($0.065) | abundant 0.33× ($0.262) | abundant 0.27× ($0.246) |
+| Frontier, today's electrolyzer design | abundant 0.21× ($0.428) | abundant 0.17× ($0.076) | abundant 0.37× ($0.293) | abundant 0.31× ($0.283) |
+| Frontier, every lean design | abundant **0.15×** ($0.306) | abundant **0.14×** ($0.061) | abundant **0.31×** ($0.249) | abundant **0.24×** ($0.215) |
 
-At today's PV the lean stack removes the electrolyzer as a cost item, but every H₂ product stays blocked by energy: the PV price is the remaining problem. At the frontier H₂-based products are feasible or abundant whichever electrolyzer is used, because the idiot-index squeeze already caps the recipe stack; the lean design still takes 7–14% off their cost. The other equipment that blocked H₂ products after the electrolyzer (Haber-Bosch loop and ASU, DRI shaft, pellet plant, DAC, synthesis reactors, urea) has its own design under `docs/designs/`.
+At today's PV the lean stack removes the electrolyzer as a cost item, but every H₂ product stays blocked by energy: the PV price is the remaining problem. At the frontier every H₂ product is abundant whichever electrolyzer is used, because the idiot-index squeeze already caps the recipe stack; the lean design still takes 5–14% off their cost. Today's design costs more than the recipe there: squeezed, both sit near their materials, and the recipe stack also gets the engine's 0.85 scale law at the 100× plant, while a design is priced flat per kW. The other equipment that blocked H₂ products after the electrolyzer (Haber-Bosch loop and ASU, DRI shaft, pellet plant, DAC, synthesis reactors, urea) has its own design under `docs/designs/`.
 
 ## Architecture
 
@@ -71,16 +72,16 @@ At today's PV the lean stack removes the electrolyzer as a cost item, but every 
 
 | Part | Material | kg/kW | Materials $/kW | Mfg × | $/kW |
 |---|---|---|---|---|---|
-| Separator (purchased) | — | — | — | — | 10.9 |
+| Separator (purchased) | — | — | — | — | 10.95 |
 | BoP vessels, piping, skid | steel | 4.0 | 2.60 | 3 | 7.80 |
 | Install (×1.15) | — | — | — | — | 6.23 |
 | BoP stainless (lye/gas) | stainless steel | 0.80 | 1.60 | 3 | 4.80 |
 | DC bus / coupling copper | copper | 0.30 | 2.74 | 1.5 | 4.11 |
 | Electrodes (Ni mesh) | nickel | 0.095 | 1.59 | 2.5 | 3.98 |
 | Foundations | concrete | 15 | 1.50 | 1.5 | 2.25 |
-| Bipolar plates | steel | 1.43 | 0.93 | 2 | 1.86 |
+| Bipolar plates | steel | 1.4 | 0.93 | 2 | 1.86 |
 | Plate Ni plating | nickel | 0.049 | 0.82 | 2 | 1.64 |
-| BoP pumps, instruments (Cu) | copper | 0.05 | 0.46 | 3 | 1.37 |
+| BoP pumps, instruments (Cu) | copper | 0.050 | 0.46 | 3 | 1.37 |
 | BoP polymer | polymer | 0.30 | 0.33 | 3 | 0.99 |
 | End plates + tie rods | steel | 0.66 | 0.43 | 2 | 0.86 |
 | Assembly labour | — | — | — | — | 0.69 |

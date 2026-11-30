@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/dac.js` (tested in `
 
 ## Why this unit
 
-At the frontier (PV capex and floor ÷10, idiot-index target 1.5 with `Bom.floors()`, every other design at its lean preset), DAC is what still blocks the e-fuels: e-methanol costs $0.67/kg against $0.40 (1.67×) and e-methane $1.35/kg against $1.00 (1.35×). The DAC lines are the blower ($0.13/kg methanol, $0.25/kg methane), sorbent makeup ($0.06, $0.11) and the DAC unit ($0.05, $0.10), plus the pack's $0.05/kg CO₂ variable O&M inside "other". The recipes also charge 3.34 kWh per kg CO₂: 0.50 kWh_e for the unit, 1.50 kWh_th of regeneration heat and 1.34 kWh_e for a generic 3.6 kPa process blower. Purchased CO₂ ($0.05/kg) also feeds urea, FT diesel and MTO ethylene; a cheap DAC supplies them through the `dac-co2` recipe.
+At the frontier (PV capex and floor ÷10, idiot-index target 1.5 with `Bom.floors()`, every other design at its lean preset), DAC is what still blocks the e-fuels: e-methanol costs $0.47/kg against $0.40 (1.18×), and e-methane $0.88/kg, 1.05× European gas ($0.84) and 5.60× bulk pipeline gas ($0.16). The DAC lines are the blower ($0.13/kg methanol, $0.26/kg methane), sorbent makeup ($0.05, $0.11) and the DAC unit ($0.05, $0.10), plus the pack's $0.05/kg CO₂ variable O&M inside "other". The recipes also charge 3.34 kWh per kg CO₂: 0.50 kWh_e for the unit, 1.50 kWh_th of regeneration heat and 1.34 kWh_e for a generic 3.6 kPa process blower. Purchased CO₂ ($0.05/kg) also feeds urea, FT diesel and MTO ethylene; a cheap DAC supplies them through the `dac-co2` recipe.
 
 ## What the recipe assumes (per kg CO₂)
 
@@ -64,7 +64,7 @@ The lean sensible-heat terms are before 30% bed-to-bed recovery. Today's preset 
 | `dac`, `dac-solid` | 0.889 / 0.306 / 0.0288 | **0.0366 / 0.138 / 0.0081** | heatFactor 0.576, consumablesFactor 0.189, variableOmFactor 0 (today: 1.45, 6.31, 0) |
 | `gas-blower` | 0.00126 / 0.120 / 0.000131 | **0.000375 / 0.0722 / 0.000104** | — |
 
-All three units are `flexible: true`, `refMultiple: 1` and `scaleExponent: 1`: contactor modules and fans are priced per kg CO₂/day with no plant-size term (numbered up), so their $ per kg/day is the same at every plant size rather than falling with the engine's 0.85 law. Before this was passed, the engine halved them at the 100 t/day scoreboard plant; priced flat, lean DAC on 10× cheaper PV alone is ~$0.054/kg CO₂ and needs the idiot-index target to beat bought CO₂ ($0.029/kg at the frontier), and frontier numbers below that predate the change are slightly optimistic. The blower factors are tiny because the recipe's blower is a generic process pad at $1.5/(Nm³/day) and 3.6 kPa, while a contactor moves ~1,600 m³ of air per kg CO₂ against 130–180 Pa with large axial fans costing ~$0.4–2.5 per kg CO₂/day. `variableOmFactor` 0: the pack's variable O&M is covered by sorbent makeup and fixed O&M.
+All three units are `flexible: true`, `refMultiple: 1` and `scaleExponent: 1`: contactor modules and fans are priced per kg CO₂/day with no plant-size term (numbered up), so their $ per kg/day is the same at every plant size rather than falling with the engine's 0.85 law. Before this was passed, the engine halved them at the 100 t/day scoreboard plant; priced flat, lean DAC on 10× cheaper PV alone delivers CO₂ at $0.044/kg against $0.05 bought, and the idiot-index target takes it to $0.019. The blower factors are tiny because the recipe's blower is a generic process pad at $1.5/(Nm³/day) and 3.6 kPa, while a contactor moves ~1,600 m³ of air per kg CO₂ against 130–180 Pa with large axial fans costing ~$0.4–2.5 per kg CO₂/day. `variableOmFactor` 0: the pack's variable O&M is covered by sorbent makeup and fixed O&M.
 
 ### Design choices (lean otherwise; installed $/kg·d, PV kWh/kg, idiot index, $/kg CO₂ at PV $758 → $76)
 
@@ -94,18 +94,18 @@ All three units are `flexible: true`, `refMultiple: 1` and `scaleExponent: 1`: c
 
 `abundanceScoreboard` (sizeMultiple 100, best site). Today = default config. Frontier = PV capex and floor ÷10, idiot-index target 1.5 with `Bom.floors()`, `designs.units` = every design's lean override. Each cell: status, cost ÷ price, $/kg and top cost items.
 
-| | e-methanol (106 Mt) | e-methane (3.2 Gt) | CO₂ (259 Mt) |
+| | e-methanol (106 Mt, $0.40) | e-methane: bulk gas (2,976 Mt, $0.16) / Asian LNG (125 Mt, $1.00) | CO₂ (259 Mt, $0.05) |
 |---|---|---|---|
-| Today, recipe | blocked 8.89× ($3.56: energy 2.34, gas-blower 0.60, dac-solid 0.23) | blocked 7.89× ($7.89: energy 5.51, gas-blower 1.13, dac 0.46) | blocked 23.3× ($1.17: energy 0.50, gas-blower 0.41, dac-solid 0.16) |
-| Today, lean DAC only | blocked 3.34× ($1.34: energy 0.75, electrolyzer 0.34, methanol 0.11) | blocked 3.21× ($3.21: energy 1.85, electrolyzer 0.97, sabatier 0.18) | blocked 1.50× ($0.075) |
-| Frontier, every lean design except DAC | blocked 1.67× ($0.67: energy 0.27, other 0.17, gas-blower 0.13, consumables 0.06) | blocked 1.35× ($1.35: energy 0.60, other 0.28, gas-blower 0.25, consumables 0.11) | blocked 4.42× ($0.22) |
-| Frontier, today's DAC | blocked 1.77× (consumables 0.35) | blocked 1.43× (consumables 0.69) | blocked 1.21× ($0.061) |
-| Frontier, every lean design | **feasible 0.79×** ($0.315: energy 0.19, other 0.10, methanol 0.01, consumables 0.01) | **feasible 0.66×** ($0.655: energy 0.44, other 0.15, sabatier 0.03, consumables 0.02) | **abundant 0.44×** ($0.022) |
+| Today, recipe | blocked 8.83× ($3.53: energy 2.36, gas-blower 0.60, dac-solid 0.23) | blocked 49.5× / blocked 7.82× ($7.82: energy 5.54, gas-blower 1.14, dac 0.46) | blocked 23.4× ($1.17: energy 0.51, gas-blower 0.41, dac-solid 0.16) |
+| Today, lean DAC only | blocked 3.38× ($1.35: energy 0.76, electrolyzer 0.38, methanol 0.12) | blocked 20.5× / blocked 3.23× ($3.23: energy 1.85, electrolyzer 1.07, sabatier 0.20) | blocked 1.96× ($0.098) |
+| Frontier, every lean design except DAC | blocked 1.18× ($0.47: gas-blower 0.13, other 0.12, energy 0.10, consumables 0.05) | blocked 5.60× / feasible 0.88× ($0.88: gas-blower 0.26, energy 0.23, other 0.17, consumables 0.11) | blocked 3.76× ($0.19) |
+| Frontier, today's DAC | blocked 1.42× (consumables 0.35) | blocked 6.92× / blocked 1.09× (consumables 0.69) | blocked 1.13× ($0.056) |
+| Frontier, every lean design | **abundant 0.44×** ($0.174: energy 0.07, other 0.05, methanol 0.02, dac-solid 0.01) | blocked 1.95× / **abundant 0.31×** ($0.308: energy 0.17, sabatier 0.05, other 0.04, consumables 0.02) | **abundant 0.37×** ($0.019) |
 
-Frontier feasible share: 60.6% without the lean DAC, 93.6% with it (today 39.5%); e-methane's 3.2 Gt is most of the gain. Through make-vs-buy, `dac-co2` also cuts the CO₂ line of urea ($0.095 → $0.016/kg), MTO ethylene ($0.157 → $0.066) and FT diesel ($0.403 → $0.065).
+Frontier feasible share: 65.6% without the lean DAC, 69.6% with it (today 7.0%). Bulk pipeline gas stays blocked either way: e-methane costs 1.95× its price even with every lean design. The gain is methanol, CO₂ and the European gas tier of methane. Through make-vs-buy, `dac-co2` also cuts the CO₂ line of urea ($0.095 → $0.014/kg), MTO ethylene ($0.160 → $0.059) and FT diesel ($0.509 → $0.072).
 
-- **The lean DAC removes DAC as a blocker.** With it, DAC lines are ≤ $0.03/kg of either fuel; energy (mostly H₂) and other O&M are what remains.
-- **Today's DAC design does not help at the frontier** (1.77× and 1.43×): its sorbent makeup alone is $0.35/kg methanol and $0.69/kg methane. Sorbent life and price matter more than hardware.
+- **The lean DAC removes DAC as a blocker.** With it, the DAC unit and fans cost $0.012/kg of methanol and $0.021/kg of methane; energy (mostly H₂) and other O&M are what remains.
+- **Today's DAC design does not help at the frontier** (1.42× and 1.09× LNG): its sorbent makeup alone is $0.35/kg methanol and $0.69/kg methane. Sorbent life and price matter more than hardware.
 
 ## Architecture
 
@@ -140,7 +140,7 @@ Frontier feasible share: 60.6% without the lean DAC, 93.6% with it (today 39.5%)
 | In-bed heat exchanger | aluminium | 0.098 | 0.24 | 3 | 0.71 |
 | Structure / racking | steel | 0.37 | 0.24 | 2 | 0.48 |
 | Fans + housings | steel | 0.22 | 0.14 | 3 | 0.42 |
-| Foundations | concrete | 2.2 | 0.22 | 1.5 | 0.33 |
+| Foundations | concrete | 2.22 | 0.22 | 1.5 | 0.33 |
 | Internal insulation liner | polymer | 0.098 | 0.11 | 2.5 | 0.27 |
 | Process piping | stainless steel | 0.044 | 0.089 | 3 | 0.27 |
 | Fan motors | copper + steel | 0.026 | 0.068 | 3 | 0.21 |
@@ -175,7 +175,7 @@ Instrumentation throughout: inlet/outlet CO₂ (NDIR) and humidity per bed, bed 
 - **Kinetics and capacity utilization are lumped.** `uptakeCoeffMPerS` and `adsorbUtilization` are assumptions; real capture falls during each adsorption step as the front moves. Phase 1 breakthrough curves calibrate both.
 - **Vacuum doors and seals** at 12 cycles/day (~4,500 cycles/yr). Fatigue governs (σ_allow = 100 MPa assumed). Steam stripping at ~1 atm removes the problem and is the fallback, at +0.3 kWh/kg.
 - **Heat pump at 105 °C** is commercially available but young; COP ½ Carnot (2.1) is assumed. At frontier PV resistive heat costs about the same per kg, so this is a hedge, not a dependency.
-- **Purge-steam recovery (50%)** is assumed. Without it the lean design needs ~0.5 kWh_th/kg more.
+- **Purge-steam recovery (50%)** is assumed. Without it the lean design needs ~0.6 kWh_th/kg more.
 - **Screening-grade model.** Manufacturing factors, install factor and sorbent prices are estimates with no vendor quotes. The today preset is calibrated only to the $800 pack, not to a disclosed plant cost.
 
 ## Engine changes

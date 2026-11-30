@@ -133,7 +133,8 @@ function facts({ board, fmt }) {
   const premium = frontier.rows.filter(r => r.product === 'methane' && r.tier !== 'bulk');
   if (!premium.every(r => r.status === 'abundant')) throw new Error('a premium methane tier is not abundant');
   const gasNonEnergy = bulk.lcopUsdPerKg - bulk.costBreakdownUsdPerKg.energy;
-  if (!(gasNonEnergy > bulk.priceUsdPerKg)) throw new Error('bulk gas non-energy costs no longer exceed its price');
+  if (!(gasNonEnergy < bulk.priceUsdPerKg)) throw new Error('bulk gas non-energy costs exceed its price again: rewrite the bulk gas bullet');
+  const gasBreakeven = (bulk.priceUsdPerKg - gasNonEnergy) / bulk.energyKWhPerKg;
   // Steel, hydrogen, NdPr.
   const steel = key('frontier', 'steel');
   const ore = steel.costItems.find(i => i.id === 'iron-ore');
@@ -244,7 +245,7 @@ function facts({ board, fmt }) {
 
     ['packaged gas ${}/MMBtu, off-grid ${}, western-US RNG ${}, Asian and European LNG ${}–{}, and bulk pipeline gas at Henry Hub ${} (≈ ${}/kg), which is {}% of the {} Gt.', mmbtu('packaged'), mmbtu('off-grid'), mmbtu('rng'), mmbtu('lng-europe'), mmbtu('lng-asia'), mmbtu('bulk'), fmt(gas.bulk.usdPerKg, 3), fmt.pct(gas.bulk.share, 0), fmt(MARKETS.methane.worldDemandTPerYear / 1e9, 1)],
     ['costs ${}/kg (~${}/MMBtu): abundant in every premium tier (~{} Mt) but {}× bulk gas.', fmt(bulk.lcopUsdPerKg, 3), fmt(bulk.lcopUsdPerKg * KG_PER_MMBTU, 1), fmt.sig(premium.reduce((t, r) => t + r.worldDemandT, 0) / 1e6, 2), fmt(bulk.costRatio, 2)],
-    ['its {} kWh/kg cost ${}/kg at frontier solar ({}¢/kWh), and its other costs alone are ${}/kg, above the ${} price', fmt(bulk.energyKWhPerKg, 1), fmt(bulk.costBreakdownUsdPerKg.energy, 3), fmt(bulk.effectiveEnergyUsdPerKWh * 100, 2), fmt(gasNonEnergy, 3), fmt(bulk.priceUsdPerKg, 3)],
+    ['What keeps bulk gas out is now electricity alone: its other costs are ${}/kg, under the ${} price, so its {} kWh/kg would have to cost at most ${}/kg, solar at {}¢/kWh against the frontier\'s {}¢.', fmt(gasNonEnergy, 3), fmt(bulk.priceUsdPerKg, 3), fmt(bulk.energyKWhPerKg, 1), fmt(bulk.priceUsdPerKg - gasNonEnergy, 3), fmt(gasBreakeven * 100, 2), fmt(bulk.effectiveEnergyUsdPerKWh * 100, 2)],
     ['Frontier clinker (${}/t) is abundant even against Chinese cement, but firming it against cloudy weeks costs it that tier ({}× its price).', perT(key('frontier', 'cement:china')), fmt(firmedClinker, 2)],
     ['steel (bought iron ore is ${} of its ${}/kg)', fmt(ore.usdPerKg, 2), fmt(steel.lcopUsdPerKg, 2)],
     ['costs ~${}/t today against a ${}/t price. Oxygen by air separation ({} kWh/kg)', perT(key('today', 'salt')), fmt(key('today', 'salt').priceUsdPerKg * 1000, 0), fmt(P('oxygen-asu').electricityKWhPerKg, 2)],

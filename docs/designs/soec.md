@@ -10,7 +10,7 @@ Bulk pipeline gas is the largest market the scoreboard cannot reach: 2,976 Mt a 
 - **The recipe already wins today.** The heat-integrated recipe needs 25.6 kWh/kg of methane against the PEM route's 32.2, and at today's PV it makes methane at $6.97/kg against $7.82. Bulk gas sells at $0.16, so neither is near it.
 - **Lean design:** $230 per kW installed (the recipe pack is $2,500), 38.6 kWh per kg H₂, following the sun on hot standby. Per kg/day of H₂ that is ×0.08 the recipe's capex.
 - **At the frontier it is the cheapest e-methane:** $0.297/kg against $0.308 on the PEM route (−3.7%). Without the design the solid-oxide recipe is $0.497: its stacks run baseload and the simulator firms them with batteries.
-- **Bulk gas stays blocked** at 1.88× its price. Even with free electricity it would be: the frontier plant's costs other than energy are $0.164/kg against a $0.158 price. At the frontier's power price the non-energy costs (Sabatier and stack equipment, O&M, DAC sorbent) would have to fall to $0.025/kg, cut by 85%.
+- **Bulk gas stays blocked** at 0× its price, and what keeps it out is electricity alone: the frontier plant's costs other than energy are $0/kg, under the $0 price, so its 0 kWh/kg would have to cost at most $0/kg, power at 0¢/kWh against the frontier's 0¢ (0× cheaper).
 - **Liquefied-gas markets stay abundant**, slightly cheaper.
 
 ## Requirements
@@ -81,7 +81,7 @@ The cells themselves are a few dollars per kW; the hot box and the high-temperat
 | Lean solid-oxide, baseload | 0.477 | 3.02 |
 | **Lean solid-oxide, sun-following** | **0.297** | **1.88** |
 
-The frontier plant's cost items ($/kg): energy 0.132, other O&M 0.045, Sabatier 0.041, solid-oxide stack 0.039, DAC sorbent 0.021, DAC 0.018.
+The frontier plant's cost items ($/kg): energy 0, Sabatier 0, solid-oxide stack 0, DAC sorbent 0, DAC 0. The recipe's flat variable O&M is gone: the designs price what it stood for (catalyst and stack replacements, sorbent makeup).
 
 ## Build plan
 
@@ -95,7 +95,7 @@ The frontier plant's cost items ($/kg): energy 0.132, other O&M 0.045, Sabatier 
 - **Degradation under daily ramps.** Today's stacks are rated baseload. At 1% per 1,000 h the lean stacks last 10,000 h and replacements add $21 per kW.
 - **Hot standby heat.** At 30 W/kW the lean electricity rises to 39.8 kWh per kg H₂.
 - **Steam utilization.** At 75% the stack reboils 2.82 kWh/kg H₂ of steam electrically.
-- **Bulk gas needs more than this unit.** The scoreboard's own numbers say so: see the short answer.
+- **Bulk gas needs cheaper power than the frontier's.** See the short answer for the price.
 
 ## Reproduce
 

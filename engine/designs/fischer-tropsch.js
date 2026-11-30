@@ -572,6 +572,9 @@
         inputFactors: { ...d.inputFactors },
         // The loop's water grows with the liquids it makes; its naphtha is sold beside the diesel.
         outputFactors: { H2O: 1 / d.dieselShare },
+        // The recipe's variable O&M is catalyst and chemicals; the design capitalizes the FT and RWGS
+        // catalyst replacements, so the recipe's line would count them twice.
+        variableOmFactor: 0,
         coproductOutputs: [{ id: 'naphtha', product: 'naphtha', label: 'FT naphtha', substance: 'C12H26', kgPerKg: d.naphthaKgPerKg, usdPerKg: d.params.naphthaUsdPerKg }],
       },
     };

@@ -262,6 +262,8 @@
     return { soec: {
       capexFactor: d.vsRecipe.capexFactor, energyFactor: d.vsRecipe.energyFactor, materialsFactor: d.vsRecipe.materialsFactor,
       flexible: d.flexible, refMultiple: 1, scaleExponent: 1,
+      // The recipe pack's variable O&M is its stack replacements, which the design capitalizes.
+      variableOmFactor: 0,
     } };
   }
 

@@ -841,6 +841,9 @@
         energyFactor: d.vsRecipe.energyFactor,
         materialsFactor: d.vsRecipe.materialsFactor,
         flexible: d.flexible,
+        // The recipe's variable O&M is its catalyst and consumables; the design capitalizes the catalyst
+        // charges and makeup (replacementPv), so the recipe's line would count them twice.
+        variableOmFactor: 0,
       };
     }
     return out;

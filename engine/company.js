@@ -772,6 +772,24 @@
     return plan;
   }
 
+  // The plant's plot layout (engine/plant-design.js plantLayout) with sun-following units' pads at their
+  // nameplate: memoized per operating profile (one per as-built pathway and design set) on size and the
+  // solar design's nameplate factor, so the many evaluations of one plant share it.
+  const layoutMemo = new WeakMap();
+  function layoutFor(pathway, sizeKgPerDay, design, profile) {
+    if (!PlantDesign?.plantLayout) return null;
+    const sunFollowing = design?.strategy === 'sun-following';
+    const owner = profile || pathway;
+    let memo = layoutMemo.get(owner);
+    if (!memo) layoutMemo.set(owner, (memo = new Map()));
+    const key = `${sizeKgPerDay}|${sunFollowing ? design.flexNameplateFactor : 1}`;
+    if (memo.has(key)) return memo.get(key);
+    const out = PlantDesign.plantLayout(pathway, sizeKgPerDay, id => (sunFollowing && profile?.modes?.[id] === 'flex' ? design.flexNameplateFactor : 1));
+    if (memo.size >= 4096) memo.delete(memo.keys().next().value);
+    memo.set(key, out);
+    return out;
+  }
+
   // A plant's line pressure-drop energy and line lengths (engine/plant-design.js lineEnergy): each line at
   // its design rate (a sun-following unit's lines at its nameplate factor), split at the design's buffers
   // (sun-following in, steady out), at the site's conditions, as the plant design draws them. Memoized
@@ -1074,8 +1092,7 @@
     // nameplate. Steady balance of plant, so it is added after the solar resize (as a steady item it would
     // have passed through it unchanged).
     if (needs?.tracedEdges?.length && PlantDesign?.plantLayout) {
-      const sunFollowing = design?.strategy === 'sun-following';
-      const runs = PlantDesign.plantLayout(pathway, sizeKgPerDay, id => (sunFollowing && profile?.modes?.[id] === 'flex' ? design.flexNameplateFactor : 1))?.lineLengthM;
+      const runs = layoutFor(pathway, sizeKgPerDay, design, profile)?.lineLengthM;
       seasonal.tracedLengthM = needs.tracedEdges.reduce((t, i) => t + (runs?.[i] || 0), 0);
       const usd = seasonal.tracedLengthM * sc.tracingUsdPerM * (ctx.costFactors.process ?? 1) * siteMult;
       seasonal.tracingUsd = usd;
@@ -1090,9 +1107,12 @@
     const outputFactor = design ? design.outputFactor : 1;
     const annualKg = sizeKgPerDay * 365 * outputFactor;
     let pvCapex = pvKWp * ctx.pvUsdPerKWp * siteMult;
-    // Land beyond the PV array that the process itself covers (evaporation ponds), bought at the
-    // site's land price and counted against the site's land ceiling with the array.
-    const processLandHa = (Number(pathway.landHaPerKgDay) || 0) * sizeKgPerDay;
+    // Land beyond the PV array that the process itself covers, bought at the site's land price and
+    // counted against the site's land ceiling with the array: the plant's plot on its layout (unit pads
+    // at their design rate along the pipe rack, gaps and tank farm included), and any process area the
+    // recipe carries besides (evaporation ponds).
+    const plotHa = layoutFor(pathway, sizeKgPerDay, design, profile)?.plotHa || 0;
+    const processLandHa = (Number(pathway.landHaPerKgDay) || 0) * sizeKgPerDay + plotHa;
     let landHa = pvKWp * cfg.pv.landHaPerKWp + processLandHa;
     const landUsdPerHa = site.landUsdPerHa > 0 ? site.landUsdPerHa : cfg.defaultLandUsdPerHa;
     let landCapex = landHa * landUsdPerHa;

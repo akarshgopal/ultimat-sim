@@ -572,6 +572,8 @@
     padGapM: 15, // between process pads (CCPS / GAP 2.5.2 order for process units)
     riserM: 6, // up to the rack and down again, each end
     tankFarmGapM: 30,
+    rackCorridorM: 10, // the pipe rack and its access road, alongside the pads
+    tankFarmDepthM: 30,
     minLineM: 10,
     defaultIntensity: Object.freeze({ basis: 'kgPerHour', intensity: 4, floorM2: 40 }), // units without a published intensity
   });
@@ -634,7 +636,11 @@
       const b = placeOf(e.to);
       return Math.max(LAYOUT.minLineM, Math.abs(b.at - a.at) + a.half + b.half + 2 * LAYOUT.riserM);
     });
-    const out = { pads: [...pads.values()], rackM, tankFarmM, lineLengthM: lines, totalLineM: lines.reduce((t, l) => t + (l || 0), 0) };
+    // The plot: the rack's length to the far side of the tank farm, by the widest pad plus the rack
+    // corridor; it includes the fire-spacing gaps, which is what a plant buys.
+    const widest = Math.max(0, ...[...pads.values()].map(x => x.sideM));
+    const plotM2 = (tankFarmM + LAYOUT.tankFarmDepthM) * (widest + LAYOUT.rackCorridorM);
+    const out = { pads: [...pads.values()], rackM, tankFarmM, plotM2, plotHa: plotM2 / 1e4, lineLengthM: lines, totalLineM: lines.reduce((t, l) => t + (l || 0), 0) };
     if (bySize.size >= 256) bySize.delete(bySize.keys().next().value);
     bySize.set(cacheKey, out);
     return out;

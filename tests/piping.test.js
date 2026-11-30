@@ -153,3 +153,19 @@ test('a sun-following unit’s pad holds its nameplate equipment; tracing follow
   // $/m × metres × the site's capex multiplier (the process class's year-0 cost factor is 1).
   close(ev.unitCapexUsd['seasonal:tracing'], metres * Company.DEFAULTS.seasonal.tracingUsdPerM * (input.sites.find(s => s.id === 'us-great-salt-lake').capexMultiplier || 1), 1e-6);
 });
+
+test('the plant’s plot is land it buys, beside its PV field', () => {
+  for (const id of ['green-ammonia', 'cement', 'sea-salt']) {
+    const p = byId.get(id);
+    const site = p.refSiteId || 'chile-mejillones';
+    const { ev, pkg } = PlantDesign.forPlant(Company, input, id, site, size(id));
+    const lay = pkg.layout;
+    // The plot plan's bounding box: rack and tank farm by the widest pad plus the rack corridor.
+    const widest = Math.max(...lay.pads.map(x => x.sideM));
+    close(lay.plotM2, (lay.tankFarmM + L.tankFarmDepthM) * (widest + L.rackCorridorM), 1e-9);
+    assert.ok(lay.plotM2 > lay.pads.reduce((t, x) => t + x.areaM2, 0), 'gaps and rack included');
+    // Land = PV field + plot + any process area the recipe carries (sea-salt's evaporation ponds).
+    const pvHa = ev.pvKWp * Company.DEFAULTS.pv.landHaPerKWp;
+    close(ev.landHa, pvHa + lay.plotHa + (Number(p.landHaPerKgDay) || 0) * size(id), 1e-9);
+  }
+});

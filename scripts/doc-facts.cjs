@@ -49,10 +49,11 @@ function walk(dir) {
 function inputFiles() {
   return [
     ...walk(path.join(ROOT, 'engine')), ...walk(path.join(ROOT, 'data')),
-    path.join(ROOT, 'js', 'store.js'), path.join(ROOT, 'index.html'),
+    // Every app script the runner loads (the store reads js/ui/kit.js, among others), and the page that lists them.
+    ...require('./lib/node-app.cjs').appScripts().map(s => path.join(ROOT, s)), path.join(ROOT, 'index.html'),
     path.join(ROOT, 'scripts', 'lib', 'node-app.cjs'), __filename,
     ...factFiles(),
-  ].map(p => path.relative(ROOT, p).split(path.sep).join('/')).sort();
+  ].map(p => path.relative(ROOT, p).split(path.sep).join('/')).filter((p, i, all) => all.indexOf(p) === i).sort();
 }
 function factFiles() {
   return fs.readdirSync(DOCS).filter(f => f.endsWith('.facts.js')).sort().map(f => path.join(DOCS, f));
@@ -173,6 +174,7 @@ function withRow(board, name) {
 async function main() {
   const write = process.argv.includes('--write');
   const onlyArg = process.argv[process.argv.indexOf('--only') + 1];
+  if (process.argv.includes('--only') && (!onlyArg || onlyArg.startsWith('--'))) throw new Error('usage: --only <doc>[,<doc>…]');
   const only = process.argv.includes('--only') ? new Set(onlyArg.split(',').map(d => (d.endsWith('.md') ? d : `${d}.md`))) : null;
   const all = factFiles().map(file => ({ file, doc: path.basename(file).replace(/\.facts\.js$/, '.md') }));
   const defs = all.filter(d => !only || only.has(d.doc)).map(d => ({ ...d, def: require(d.file) }));

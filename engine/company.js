@@ -1259,10 +1259,13 @@
     // Line pressure drop, at the same price: each line at its design rate (a sun-following unit's lines at
     // its nameplate factor, as the plant design draws them).
     let piping = null;
-    if (cfg.piping?.enabled && PlantDesign?.lineEnergy && electricityKWhPerYear > 0) {
+    // The lines are reported (and their capex itemized) whenever there are any; their energy is priced
+    // where the plant uses electricity at all.
+    if (cfg.piping?.enabled && PlantDesign?.lineEnergy) {
       const h = pipingEnergy(pathway, site, sizeKgPerDay, cfg, design, profile);
       if (h) {
-        piping = { lineM: h.lineM, rackM: h.rackM, steelKg: h.steelKg, hdpeKg: h.hdpeKg, capexUsd: pipingCapex, kWhPerKg: h.kWhPerKg, energyKWhPerYear: h.kWhPerKg * annualKg, energyUsdPerYear: 0 };
+        const priced = electricityKWhPerYear > 0;
+        piping = { lineM: h.lineM, rackM: h.rackM, steelKg: h.steelKg, hdpeKg: h.hdpeKg, capexUsd: pipingCapex, kWhPerKg: priced ? h.kWhPerKg : 0, energyKWhPerYear: priced ? h.kWhPerKg * annualKg : 0, energyUsdPerYear: 0 };
         piping.energyUsdPerYear = piping.energyKWhPerYear * ownUsdPerKWh;
         otherVariable += piping.energyUsdPerYear;
         electricityKWhPerYear += piping.energyKWhPerYear;
@@ -2165,6 +2168,7 @@
     for (const [unit, d] of Object.entries(baseUnits)) {
       const ids = pathways.filter(p => p.flowsheet?.nodes?.some(n => n.unit === unit)).map(p => p.id);
       if (!ids.length || !d?.variants?.length) continue;
+      // One design declares a choice today; a second in the same recipe would need the combinations.
       for (const r of ranked) if (ids.includes(r.pathwayId) && d.choice) r.designChoice = { unit, ...d.choice };
       for (const v of d.variants) {
         const config = { ...(input.config || {}), designs: { ...(input.config?.designs || {}), units: { ...baseUnits, [unit]: v.override } } };

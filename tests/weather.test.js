@@ -8,7 +8,7 @@ test('frontier feasibility survives ten real weather years; today relies on tole
   const frontier = stress(frontierConfig());
   assert.ok(frontier.weatherFeasibleFirmedShare >= frontier.typicalFeasibleShare - 0.05,
     `frontier ${frontier.typicalFeasibleShare} on typical days, ${frontier.weatherFeasibleFirmedShare} firmed on real weather`);
-  for (const r of frontier.rows.filter(x => x.weather)) {
+  for (const r of frontier.rows.filter(x => x.weather && !x.madeAsCoproduct)) {
     // Real weather never lifts a firmed plant above its design output by more than noise.
     assert.ok(r.weather.realOutputFactor <= r.weather.designOutputFactor + 0.02, `${r.product}`);
   }

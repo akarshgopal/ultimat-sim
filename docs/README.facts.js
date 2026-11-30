@@ -42,6 +42,7 @@ const COMPANY_RUNS = {
   frontier: { base: 'frontier' },
   share100land2: { base: 'frontier', scenario: { share: 100, land: 2 } },
   share100land10: { base: 'frontier', scenario: { share: 100, land: 10 } },
+  share100land25: { base: 'frontier', scenario: { share: 100, land: 25 } },
 };
 function companyRun(spec) {
   const A = app();
@@ -150,7 +151,7 @@ function facts({ board, fmt }) {
 
   // Land.
   const salt = P('sea-salt');
-  const [r2, r10] = [runs.share100land2, runs.share100land10];
+  const [r2, r10, r25] = [runs.share100land2, runs.share100land10, runs.share100land25];
 
   // Sites, markets, recipes.
   const coasts = SITES.filter(s => s.coastal).length;
@@ -239,7 +240,7 @@ function facts({ board, fmt }) {
 
     ['The default {}-year run makes ~{} Gt today and ~{} Gt at the frontier, where it ends with ~${} trillion unspent.', fmt(runs.today.years, 0), fmt(runs.today.cumulativeT / 1e9, 1), fmt(runs.frontier.cumulativeT / 1e9, 1), fmt(runs.frontier.cashUsd / 1e12, 1)],
     ['(World Bank/ESMAP; default {}%), and salt ponds (~{} t/ha·yr)', fmt.pct(D.build.landUseShare, 0), fmt(1 / salt.landHaPerKgDay * 365 / 1000, 0)],
-    ['With 100% market share the frontier company reaches {} Gt/yr by {} at {}% land use and {} Gt/yr at 10%.', fmt(r2.finalTPerYear / 1e9, 1), fmt(r2.lastYear, 0), fmt.pct(D.build.landUseShare, 0), fmt(r10.finalTPerYear / 1e9, 1)],
+    ['With 100% market share the frontier company reaches {} Gt/yr by {} at {}% land use, {} Gt/yr at 10% and {} Gt/yr at 25%.', fmt(r2.finalTPerYear / 1e9, 1), fmt(r2.lastYear, 0), fmt.pct(D.build.landUseShare, 0), fmt(r10.finalTPerYear / 1e9, 1), fmt(r25.finalTPerYear / 1e9, 1)],
 
     ['packaged gas ${}/MMBtu, off-grid ${}, western-US RNG ${}, Asian and European LNG ${}–{}, and bulk pipeline gas at Henry Hub ${} (≈ ${}/kg), which is {}% of the {} Gt.', mmbtu('packaged'), mmbtu('off-grid'), mmbtu('rng'), mmbtu('lng-europe'), mmbtu('lng-asia'), mmbtu('bulk'), fmt(gas.bulk.usdPerKg, 3), fmt.pct(gas.bulk.share, 0), fmt(MARKETS.methane.worldDemandTPerYear / 1e9, 1)],
     ['costs ${}/kg (~${}/MMBtu): abundant in every premium tier (~{} Mt) but {}× bulk gas.', fmt(bulk.lcopUsdPerKg, 3), fmt(bulk.lcopUsdPerKg * KG_PER_MMBTU, 1), fmt.sig(premium.reduce((t, r) => t + r.worldDemandT, 0) / 1e6, 2), fmt(bulk.costRatio, 2)],

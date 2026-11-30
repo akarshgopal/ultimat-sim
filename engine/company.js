@@ -1708,24 +1708,30 @@
         };
       }
     }
-    // Best-scoring option that also fits every market it sells into. Linear argmax with
-    // rejection (salesFit rarely fails), instead of sorting every option on every pick.
+    // Best-scoring option that also fits every market it sells into. Options are ranked once; the
+    // pick is the top score, near-ties to it going to the larger plant: with size-independent costs
+    // every size scores within a fraction of a percent (a plant's own output nudges its price), and a
+    // myopic pick would otherwise build thousands of the smallest. An option that does not fit its
+    // markets is dropped and the next is taken. (Late in a run, as markets fill, hundreds are dropped
+    // per pick, so rescanning every option after each one made runs quadratic.)
     const scores = feasible.map(score);
+    const order = scores.map((_, i) => i).filter(i => scores[i] > -Infinity).sort((a, b) => scores[b] - scores[a] || a - b);
+    const dropped = new Uint8Array(feasible.length);
+    let head = 0;
     for (;;) {
+      while (head < order.length && dropped[order[head]]) head += 1;
+      if (head >= order.length) return null;
+      const top = scores[order[head]];
+      const tol = 1e-3 * Math.abs(top);
       let bestIndex = -1;
-      for (let i = 0; i < feasible.length; i += 1) {
-        if (!(scores[i] > -Infinity)) continue;
-        if (bestIndex < 0) { bestIndex = i; continue; }
-        const d = scores[i] - scores[bestIndex];
-        // Near-ties go to the larger plant: with size-independent costs every size scores within a
-        // fraction of a percent (a plant's own output nudges its price), and a myopic pick would
-        // otherwise build thousands of the smallest.
-        const tie = Math.abs(d) <= 1e-3 * Math.max(Math.abs(scores[i]), Math.abs(scores[bestIndex]));
-        if (tie ? feasible[i].sizeKgPerDay > feasible[bestIndex].sizeKgPerDay : d > 0) bestIndex = i;
+      for (let k = head; k < order.length; k += 1) {
+        const i = order[k];
+        if (dropped[i]) continue;
+        if (top - scores[i] > tol) break;
+        if (bestIndex < 0 || feasible[i].sizeKgPerDay > feasible[bestIndex].sizeKgPerDay) bestIndex = i;
       }
-      if (bestIndex < 0) return null;
       if (salesFit(cfg, ctx, feasible[bestIndex], committedKg)) return feasible[bestIndex];
-      scores[bestIndex] = -Infinity;
+      dropped[bestIndex] = 1;
     }
   }
 

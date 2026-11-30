@@ -1,0 +1,129 @@
+// Checked numbers in solar-electrolyzer.md (scripts/doc-facts.cjs).
+const D = require('../../engine/designs/electrolyzer.js');
+const Bom = require('../../data/bom.js');
+
+const E = 'electrolyzer';
+const SITE = require('../../data/sites.js').SITES.find(s => s.id === 'chile-mejillones');
+const scenarios = {
+  today: { base: 'today' },
+  todayLean: { base: 'today', ds: { [E]: { preset: 'lean', overrides: {} } } },
+  frontierRecipe: { base: 'frontier', ds: { [E]: null } },
+  frontierToday: { base: 'frontier', ds: { [E]: { preset: 'today', overrides: {} } } },
+  frontier: { base: 'frontier' },
+};
+const PRODUCTS = ['hydrogen', 'ammonia', 'ethylene', 'diesel'];
+
+function facts({ board, fmt }) {
+  const T = D.design(D.PRESETS.today.params);
+  const L = D.design(D.PRESETS.lean.params);
+  const lc = (d, pv) => D.lcoh(d.params, SITE, { pvUsdPerKWp: pv });
+  const best = (d, pv) => D.optimizeCurrentDensity(d.params, SITE, { pvUsdPerKWp: pv }).best.j;
+  const [T758, T250, T76] = [758, 250, 76].map(pv => lc(T, pv));
+  const [L758, L250, L76] = [758, 250, 76].map(pv => lc(L, pv));
+  const oT = D.simulatorOverride(D.PRESETS.today.params).electrolyzer;
+  const oL = D.simulatorOverride(D.PRESETS.lean.params).electrolyzer;
+  const row = (name, product) => board(name).row(product);
+  const item = (r, id) => {
+    const c = r.costItems.find(x => x.id === id);
+    if (!c) throw new Error(`${r.key}: no cost item ${id}`);
+    return c.usdPerKg;
+  };
+  const part = (d, name) => {
+    const p = d.bom.find(x => x.part === name);
+    if (!p) throw new Error(`no part ${name}`);
+    return p;
+  };
+  const mfg = x => (Number.isInteger(x) ? fmt(x, 0) : fmt(x, 1));
+  const bomRow = (label, name, material) => {
+    const p = part(L, name);
+    return [`| ${label} | ${material} | {} | {} | {} | {} |`, fmt.sig(p.kg, 2), fmt(p.usdMaterials, 2), mfg(p.manufacturing), fmt(p.usd, 2)];
+  };
+  const bought = (label, name) => [`| ${label} | — | — | — | — | {} |`, fmt(part(L, name).usd, 2)];
+
+  // Scoreboard cells.
+  const h = PRODUCTS.map(p => row('today', p));
+  const head = p => {
+    const r = row('today', p);
+    return r.worldDemandT >= 1e9 ? [`{} Gt, $`, fmt(r.worldDemandT / 1e9, 2)] : [`{} Mt, $`, fmt(r.worldDemandT / 1e6, 0)];
+  };
+  const cell = (name, p, { cost = true, digits = 2, items = 0, bold = false, sep = ': ' } = {}) => {
+    const r = row(name, p);
+    const ratio = bold ? '**{}×**' : '{}×';
+    if (!cost) return [`${r.status} ${ratio}`, [fmt(r.costRatio, 2)]];
+    const top = r.costItems.slice(0, items);
+    const tail = items ? sep + top.map(c => `${c.id} {}`).join(', ') : '';
+    return [`${r.status} ${ratio} ($` + `{}${tail})`, [fmt(r.costRatio, 2), fmt(r.lcopUsdPerKg, digits), ...top.map(c => fmt(c.usdPerKg, digits === 2 ? 2 : 3))]];
+  };
+  const tableRow = (label, cells) => [`| ${label} | ${cells.map(c => c[0]).join(' | ')} |`, ...cells.flatMap(c => c[1])];
+  const frontierCut = PRODUCTS.map(p => 1 - row('frontier', p).lcopUsdPerKg / row('frontierRecipe', p).lcopUsdPerKg);
+  const elyItem = r => {
+    const c = r.costItems.find(x => x.id === 'electrolyzer');
+    return c ? c.usdPerKg : 0;
+  };
+
+  return [
+    ['At today\'s PV, green H₂ costs ${}/kg against ${}, and the recipe electrolyzer (${}/kW) is ${}/kg of it. That price is ~{}× the class\'s raw materials',
+      fmt(h[0].lcopUsdPerKg, 2), fmt(h[0].priceUsdPerKg, 2), fmt.int(D.RECIPE.electrolyzer.usdPerKgDay / (D.RECIPE.electrolyzer.kWhPerKg / 24)), fmt(item(h[0], 'electrolyzer'), 2), fmt(1 / Bom.floors().electrolyzer.floorFraction, 0)],
+    ['| Energy | ≤ 53 kWh/kg at the chosen current density | Every kWh/kg is ~{}% more PV |', fmt.pct(1 / L.kWhPerKg, 0)],
+    ['sized to its own duty; the simulator prices it from the {} bar outlet |', fmt(oL.outletP_bar, 2)],
+
+    ['## Model results (Mejillones, Chile: {} kWh/kWp·day)', fmt(SITE.pvKWhPerKWpDay, 2)],
+    ['| Installed | **${}/kW** (${} per kg/day) | **${}/kW** (${} per kg/day) |', fmt(T.installedUsdPerKW, 0), fmt(T.installedUsdPerKgDay, 0), fmt(L.installedUsdPerKW, 0), fmt(L.installedUsdPerKgDay, 0)],
+    ['| Raw materials | ${}/kW | ${}/kW |', fmt(T.materialsUsdPerKW, 0), fmt(L.materialsUsdPerKW, 1)],
+    ['| Idiot index | {}× | {}× |', fmt(T.idiotIndex, 1), fmt(L.idiotIndex, 1)],
+    ['| Energy | {} kWh/kg ({} A/cm², {} V) | {} kWh/kg ({} A/cm², {} V) |', fmt(T.kWhPerKg, 1), fmt(T.params.currentDensityAPerCm2, 1), fmt(T.cellVoltage, 2), fmt(L.kWhPerKg, 1), fmt(L.params.currentDensityAPerCm2, 1), fmt(L.cellVoltage, 2)],
+    ['| H₂ on sunlight, PV $758/kWp (today) | ${}/kg (stack ${}, PV ${}) | ${}/kg (stack ${}, PV ${}) |', fmt(T758.usdPerKg, 2), fmt(T758.parts.stack, 2), fmt(T758.parts.pv, 2), fmt(L758.usdPerKg, 2), fmt(L758.parts.stack, 2), fmt(L758.parts.pv, 2)],
+    ['| H₂, PV $250/kWp (3×) | ${}/kg | ${}/kg |', fmt(T250.usdPerKg, 2), fmt(L250.usdPerKg, 2)],
+    ['| H₂, PV $76/kWp (10×) | ${}/kg (stack ${}) | **${}/kg** |', fmt(T76.usdPerKg, 2), fmt(T76.parts.stack, 2), fmt(L76.usdPerKg, 2)],
+    ['| Best current density at 10× PV | {} A/cm² | {} A/cm² |', fmt(best(T, 76), 2), fmt(best(L, 76), 2)],
+    ['| Best current density at today\'s PV | {} A/cm² | {} A/cm² |', fmt(best(T, 758), 2), fmt(best(L, 758), 2)],
+    ['| Full-load h/day, stack oversizing (PV $758 → $76) | {} → {} h, {}× → {}× | {} → {} h, {}× → {}× |',
+      fmt(T758.fullLoadHoursPerDay, 1), fmt(T76.fullLoadHoursPerDay, 1), fmt(T758.nameplateFactor, 2), fmt(T76.nameplateFactor, 2),
+      fmt(L758.fullLoadHoursPerDay, 1), fmt(L76.fullLoadHoursPerDay, 1), fmt(L758.nameplateFactor, 2), fmt(L76.nameplateFactor, 2)],
+    ['| PV per kg H₂/day (PV $758 → $76) | {} → {} kWp | {} → {} kWp |', fmt(T758.pvKWpPerKgDay, 1), fmt(T76.pvKWpPerKgDay, 1), fmt(L758.pvKWpPerKgDay, 1), fmt(L76.pvKWpPerKgDay, 1)],
+    ['| `simulatorOverride` capex / energy / materials factor | {} / {} / {} | **{} / {} / {}** |', fmt.sig(oT.capexFactor, 3), fmt.sig(oT.energyFactor, 3), fmt.sig(oT.materialsFactor, 3), fmt.sig(oL.capexFactor, 3), fmt.sig(oL.energyFactor, 4), fmt.sig(oL.materialsFactor, 2)],
+    ['| `refMultiple` / `scaleExponent` | {} / {} (priced per kW: no plant-size term) | {} / {} |', fmt(oT.refMultiple, 0), fmt(oT.scaleExponent, 0), fmt(oL.refMultiple, 0), fmt(oL.scaleExponent, 0)],
+    ['| `outletP_bar` (H₂ delivery pressure) | {} bar | {} bar |', fmt(oT.outletP_bar, 0), fmt(oL.outletP_bar, 2)],
+    ['- **With a lean stack, PV is ~{}% of $/kg at today\'s PV.**', fmt.pct(L758.parts.pv / L758.usdPerKg, 0)],
+    ['- **With cheap PV, today\'s stacks become the cost** (${} of ${}). The lean design takes $/kg from ${} to ${} at 10× cheaper PV.', fmt(T76.parts.stack, 2), fmt(T76.usdPerKg, 2), fmt(T76.usdPerKg, 2), fmt(L76.usdPerKg, 2)],
+    ['Run low ({} A/cm²) when PV is dear', fmt(best(L, 758), 2)],
+
+    [`| Scenario | Hydrogen (${head('hydrogen')[0]}{}) | Ammonia (${head('ammonia')[0]}{}) | Ethylene (${head('ethylene')[0]}{}) | Diesel (${head('diesel')[0]}{}) |`,
+      ...PRODUCTS.flatMap(p => [head(p)[1], fmt(row('today', p).priceUsdPerKg, 2)])],
+    tableRow('Today, recipe', [cell('today', 'hydrogen', { items: 2 }), cell('today', 'ammonia'), cell('today', 'ethylene'), cell('today', 'diesel')]),
+    tableRow('Today, lean electrolyzer only', [cell('todayLean', 'hydrogen', { items: 2 }), cell('todayLean', 'ammonia'), cell('todayLean', 'ethylene', { cost: false }), cell('todayLean', 'diesel', { cost: false })]),
+    tableRow('Frontier, every lean design except this', [
+      [`${row('frontierRecipe', 'hydrogen').status} {}× ($` + '{}; electrolyzer {})', [fmt(row('frontierRecipe', 'hydrogen').costRatio, 2), fmt(row('frontierRecipe', 'hydrogen').lcopUsdPerKg, 3), fmt(elyItem(row('frontierRecipe', 'hydrogen')), 3)]],
+      cell('frontierRecipe', 'ammonia', { digits: 3 }), cell('frontierRecipe', 'ethylene', { digits: 3 }), cell('frontierRecipe', 'diesel', { digits: 3 })]),
+    tableRow('Frontier, today\'s electrolyzer design', PRODUCTS.map(p => cell('frontierToday', p, { digits: 3 }))),
+    tableRow('Frontier, every lean design', PRODUCTS.map(p => cell('frontier', p, { digits: 3, bold: true }))),
+    ['the lean design still takes {}–{}% off their cost', fmt.pct(Math.min(...frontierCut), 0), fmt.pct(Math.max(...frontierCut), 0)],
+
+    ['bipolar filter-press, ~{} cells × {} m² active (~{} MW at {} A/cm²)', fmt(L.params.cellsPerStack, 0), fmt(L.params.cellAreaM2, 1), fmt(L.stackKW / 1000, 1), fmt(L.params.currentDensityAPerCm2, 1)],
+    ['Separator: Zirfon-type (PPS mesh + ZrO₂) at ~${}/m² baseline; plain PPS felt (~${}/m², +{} Ω·cm²)', fmt(L.params.separators.zirfon.usdPerM2, 0), fmt(L.params.separators.pps.usdPerM2, 0), fmt(L.params.separators.pps.extraOhmCm2, 2)],
+
+    bought('Separator (purchased)', 'Separator (purchased)'),
+    bomRow('BoP vessels, piping, skid', 'BoP vessels, piping, skid', 'steel'),
+    bought('Install (×1.15)', 'Install (× factor)'),
+    bomRow('BoP stainless (lye/gas)', 'BoP stainless (lye/gas)', 'stainless steel'),
+    bomRow('DC bus / coupling copper', 'DC bus / coupling copper', 'copper'),
+    bomRow('Electrodes (Ni mesh)', 'Electrodes (Ni mesh)', 'nickel'),
+    bomRow('Foundations', 'Foundations', 'concrete'),
+    bomRow('Bipolar plates', 'Bipolar plates', 'steel'),
+    bomRow('Plate Ni plating', 'Plate Ni plating', 'nickel'),
+    bomRow('BoP pumps, instruments (Cu)', 'BoP pumps, instruments (Cu)', 'copper'),
+    bomRow('BoP polymer', 'BoP polymer', 'polymer'),
+    bomRow('End plates + tie rods', 'End plates + tie rods', 'steel'),
+    bought('Assembly labour', 'Assembly labour'),
+    bomRow('Gaskets / frames', 'Gaskets / frames', 'polymer'),
+    ['| **Total installed** | | | **{} (materials incl. separator)** | | **{}** |', fmt(L.materialsUsdPerKW, 1), fmt(L.installedUsdPerKW, 1)],
+    ['Where today\'s ${}/kW goes instead: rectifier (${}), pressurized BoP fabricated at {}× materials (${}), thick electrodes at {}× (${}), {} mm plates at {}× (${}), assembly ~{} h/stack (${}), install {}×.',
+      fmt(T.installedUsdPerKW, 0), fmt(part(T, 'Power electronics').usd, 0), mfg(T.params.manufacturing.bop),
+      fmt(['BoP vessels, piping, skid', 'BoP stainless (lye/gas)', 'BoP pumps, instruments (Cu)', 'BoP polymer'].reduce((s, n) => s + part(T, n).usd, 0), 0),
+      mfg(T.params.manufacturing.electrodes), fmt(part(T, 'Electrodes (Ni mesh)').usd, 0),
+      fmt(T.params.plateThicknessMm, 0), mfg(T.params.manufacturing.plates), fmt(part(T, 'Bipolar plates').usd, 0),
+      fmt(T.params.assemblyHoursPerStack, 0), fmt(part(T, 'Assembly labour').usd, 0), fmt(T.params.installFactor, 1)],
+  ];
+}
+
+module.exports = { scenarios, facts };

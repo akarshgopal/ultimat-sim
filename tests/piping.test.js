@@ -153,3 +153,44 @@ test('a sun-following unit’s pad holds its nameplate equipment; tracing follow
   // $/m × metres × the site's capex multiplier (the process class's year-0 cost factor is 1).
   close(ev.unitCapexUsd['seasonal:tracing'], metres * Company.DEFAULTS.seasonal.tracingUsdPerM * (input.sites.find(s => s.id === 'us-great-salt-lake').capexMultiplier || 1), 1e-6);
 });
+
+test('the plant’s plot is land it buys, beside its PV field', () => {
+  for (const id of ['green-ammonia', 'cement', 'sea-salt']) {
+    const p = byId.get(id);
+    const site = p.refSiteId || 'chile-mejillones';
+    const { ev, pkg } = PlantDesign.forPlant(Company, input, id, site, size(id));
+    const lay = pkg.layout;
+    // The plot plan's bounding box: rack and tank farm by the widest pad plus the rack corridor.
+    const widest = Math.max(...lay.pads.map(x => x.sideM));
+    close(lay.plotM2, (lay.tankFarmM + L.tankFarmDepthM) * (widest + L.rackCorridorM), 1e-9);
+    assert.ok(lay.plotM2 > lay.pads.reduce((t, x) => t + x.areaM2, 0), 'gaps and rack included');
+    // Land = PV field + plot + any process area the recipe carries (sea-salt's evaporation ponds).
+    const pvHa = ev.pvKWp * Company.DEFAULTS.pv.landHaPerKWp;
+    close(ev.landHa, pvHa + lay.plotHa + (Number(p.landHaPerKgDay) || 0) * size(id), 1e-9);
+  }
+});
+
+test('lines too big for one pipe still have a drop; interconnects and rack are priced capex', () => {
+  // The aluminium smelter's off-gas at a sun-following rate is a round duct: a Darcy drop on its diameter.
+  const al = byId.get('aluminium');
+  const h = PlantDesign.lineHydraulics(al, size('aluminium'), PlantDesign.PIPING_DEFAULTS, () => 3.3);
+  const duct = h.lines.find(l => /^duct/.test(l?.size || ''));
+  assert.ok(duct && duct.dPBar > 0 && duct.steelKg > 0, 'duct priced and dropped');
+  // Gas to waste goes to a stack beside its unit, not along the rack.
+  const i = h.lines.indexOf(duct);
+  const pad = h.layout.pads.find(x => x.nodeId === al.flowsheet.edges[i].from);
+  close(duct.lengthM, Math.max(L.minLineM, pad.sideM / 2 + L.stackRunM + 2 * L.riserM), 1e-9);
+  // Water and brine near ambient run in HDPE, the rest in steel.
+  const salt = PlantDesign.lineHydraulics(byId.get('sea-salt'), size('sea-salt'));
+  assert.ok(salt.lines.filter(l => l?.material).every(l => l.material === 'HDPE'));
+  // Capex: steel × $/kg + HDPE × $/kg + a rack only where there are steel lines, at the site and year factors.
+  const P = Company.DEFAULTS.piping;
+  for (const [id, site] of [['green-ammonia', 'chile-mejillones'], ['sea-salt', null]]) {
+    const p = byId.get(id);
+    const ev = Company.evaluateAtYear(input, id, site || p.refSiteId || 'chile-mejillones', size(id), 0);
+    const mult = input.sites.find(s => s.id === ev.siteId).capexMultiplier || 1;
+    const rack = ev.piping.steelKg > 0 ? ev.piping.rackM * P.rackKgPerM * P.rackUsdPerKg : 0;
+    close(ev.unitCapexUsd['piping:interconnect'], (ev.piping.steelKg * P.pipeUsdPerKg + ev.piping.hdpeKg * P.hdpeUsdPerKg + rack) * mult, 1e-9);
+    close(ev.piping.capexUsd, ev.unitCapexUsd['piping:interconnect'], 1e-12);
+  }
+});

@@ -23,7 +23,7 @@ A fuel-fired kiln heats and vents ~2.2 kg of combustion gas per kg of clinker. A
 | Heater efficiency (60% resistive calciner, 40% plasma) | 91% | 94% |
 | **Electricity for heat** | **3.23 GJe/t** | **2.64 GJe/t** |
 | Mills, fans, drives | 0.10 kWh/kg | 0.08 kWh/kg |
-| **Total** | **1.00 kWh/kg** (0.95× recipe) | **0.82 kWh/kg** (0.78× recipe) |
+| **Total** | **1.00 kWh/kg** (0.95× recipe) | **0.81 kWh/kg** (0.78× recipe) |
 
 The today preset reproduces CemZero (Cementa/Vattenfall 2018): 3.3 GJ of electricity per t of clinker in a non-optimized electrified flowsheet, against 3.0–3.3 GJ of fuel for the best conventional kilns, with plasma torches 85–90% efficient.
 
@@ -37,7 +37,7 @@ The plant is the recipe's quarry-to-pack cement plant at the same size, adjusted
 
 | | Today | Lean |
 |---|---|---|
-| Installed, per kg clinker/day (100 t/day plant) | $34.3 (1.09× recipe) | $30.8 (0.97× recipe) |
+| Installed, per kg clinker/day (100 t/day plant) | $34.3 (1.09× recipe) | $30.7 (0.97× recipe) |
 
 CemZero found the electrified plant's equipment cost about the same as a conventional one (€144M against €145M).
 
@@ -45,9 +45,9 @@ CemZero found the electrified plant's equipment cost about the same as a convent
 
 | Clinker, best site, today's solar | Cost | vs India tier ($80/t) |
 |---|---|---|
-| Recipe kiln | $84/t | 1.05× (blocked) |
-| Today electric kiln | $83/t | 1.03× (blocked) |
-| Lean electric kiln | $70/t | 0.88× (feasible) |
+| Recipe kiln | $85/t | 1.07× (blocked) |
+| Today electric kiln | $84/t | 1.04× (blocked) |
+| Lean electric kiln | $71/t | 0.89× (feasible) |
 
 At today's solar prices the lean kiln alone makes the 1.8 Gt India-and-rest-of-world tier feasible: the scoreboard goes from 7% to 24% of world tonnage.
 

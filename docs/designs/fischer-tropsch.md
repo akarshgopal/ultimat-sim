@@ -1,6 +1,6 @@
 # Design: CO₂-to-liquids Fischer–Tropsch island
 
-Status: concept design + build plan. Model: `engine/designs/fischer-tropsch.js` (tested in `tests/design-fischer-tropsch.test.js`). It covers one flowsheet unit, `ft-liquids`, in the `ft-liquids` (bought H₂ and CO₂) and `green-ft` (on-site PEM H₂) recipes. Costs are screening estimates: a bill of materials at 2024–25 commodity prices (`data/bom.js`, plus cobalt and alumina in `DEFAULTS.extraCommodities`) times explicit manufacturing factors. Everything is per kg of diesel, the recipes' product; the naphtha sold with it is a co-product. Every number below regenerates from the module and the company simulator (see "Reproduce").
+Status: concept design + build plan. Model: `engine/designs/fischer-tropsch.js` (tested in `tests/design-fischer-tropsch.test.js`). It covers one flowsheet unit, `ft-liquids`, in the `ft-liquids` (bought H₂ and CO₂) and `green-ft` (on-site PEM H₂) recipes. Costs are screening estimates: a bill of materials at 2024–25 commodity prices (`data/bom.js`, plus cobalt and alumina in `DEFAULTS.extraCommodities`) times explicit manufacturing factors. Everything is per kg of diesel, the recipes' product; the naphtha sold with it is a co-product. Every model number below is a checked fact: `fischer-tropsch.facts.js` computes it from the module and the company simulator, and `npm run docs:facts` rewrites it when the code changes.
 
 ## Why this unit
 
@@ -19,9 +19,9 @@ It also makes ~152 kJ/mol of 210 °C steam in the FT reactor, which a turbine ca
   - 4.0 kWh;
   - 0.525 kg H₂ and 3.67 kg CO₂, against the recipe's 0.438 and 3.10.
 - **Today's design:** a fired furnace burns 15% of the carbon, for 82% carbon efficiency; all its naphtha is sold; 2.5× the recipe's capex.
-- **Frontier diesel:** $0.240/kg on the abundance scoreboard, −16.5% against the recipe ($0.288).
-- **Why recycle 60%:** the naphtha left over (0.16 kg per kg of diesel, ~210 Mt at world diesel scale) fits the world naphtha market at either estimate of its size, the IEA's 293 Mt or a 203 Mt trade-press figure. So the diesel cost is the same under both. Selling more naphtha is cheaper only if the larger market holds: 40% recycle gives $0.213/kg at 293 Mt but $0.258 at 203 Mt (table below).
-- **Sun-following still wins** over the same loop firmed by storage, at today's PV and at the frontier.
+- **Frontier diesel:** $0.215/kg on the abundance scoreboard, −23.1% against the same frontier with the recipe's FT unit ($0.279).
+- **The scoreboard picks the recycle share.** How much naphtha to reform rather than sell depends on how much the world naphtha market absorbs, which only the world-scale scoreboard sees. So the design declares the share as a scoreboard choice (`SCOREBOARD_CHOICE`: 0, 20, 40, 60, 80 or 100%), and the scoreboard ranks the diesel recipes at each and keeps the cheapest. At the IEA's 293 Mt market it picks 40%; at the 203 Mt trade-press figure, 60%. The preset (60%) is what the company's own plants are built with, and what the scoreboard uses when the user sets the share.
+- **Sun-following still wins** over the same loop firmed by storage, at today's PV and at the frontier: frontier diesel $0.215/kg sun-following against $0.267 firmed by storage; at today's PV $1.77 against $1.94.
 - Today's scoreboard does not change (designs are off there).
 
 ## Requirements
@@ -118,17 +118,16 @@ Frontier diesel ($/kg on the scoreboard) against the share of naphtha recycled, 
 
 | Recycled | IEA 293 Mt/yr | Trade press 203 Mt/yr |
 |---|---|---|
-| 0% (sell it all) | 0.247 | 0.292 |
-| 25% | 0.225 | 0.271 |
-| 40% | 0.213 | 0.258 |
-| 50% | 0.224 | 0.249 |
-| **60% (lean preset)** | **0.240** | **0.240** |
-| 75% | 0.266 | 0.266 |
-| 100% (diesel only) | 0.307 | 0.307 |
+| 0% (sell it all) | 0.249 | 0.294 |
+| 20% | 0.232 | 0.277 |
+| 40% | 0.215 | 0.259 |
+| **60% (lean preset)** | **0.242** | **0.242** |
+| 80% | 0.276 | 0.276 |
+| 100% (diesel only) | 0.309 | 0.309 |
 
 - **Too little recycle:** naphtha the market cannot take earns nothing, and the cost depends on how big that market is.
 - **Too much:** reformer heat and a bigger loop cost more than the naphtha was worth.
-- **The preset:** 60% is the most recycle that still sells all the naphtha it makes at either market estimate, so it is the robust choice. 40% is $0.027/kg cheaper if the IEA's larger figure holds, and $0.017/kg dearer if it does not.
+- **The choice:** the scoreboard takes the cheapest row of this table for the market size in `data/markets.js` (the IEA's, so 40%). The preset, 60%, is the most recycle that still sells all the naphtha it makes at either estimate: the robust share for a plant that cannot see the world market.
 
 Knobs:
 - **Chain growth is the big lever.** α 0.86 → 0.90 → 0.93 moves installed cost $158 → $133 → $124 per kg/day and energy 5.2 → 4.0 → 3.5 kWh/kg.
@@ -158,11 +157,11 @@ The naphtha market (`data/markets.js`, 7.2 mb/d ≈ 293 Mt/yr in 2024 per the IE
 
 ## Risks
 
-- **Catalyst life under daily cycling.** Replacements are already 32% of the lean capex; halving the life adds $72 per kg/day.
+- **Catalyst life under daily cycling.** Replacements are already 32% of the lean capex; halving the life adds $71 per kg/day.
 - **Chain growth under cycling.** If α drifts from 0.90 to 0.86, installed cost per kg of diesel rises 19% and energy 31%.
 - **Metal dusting** of the RWGS tubes in CO-rich gas at 500–800 °C. The alloy share and the 12 MPa allowable may be optimistic.
 - **Lights reforming** at 80% per pass needs a catalyst that reforms CH₄ with CO₂ without coking. At 30%, carbon efficiency falls from 97.6% to 96.8%: the lights build up in the loop and leave with the purge.
-- **Naphtha market.** The preset sells ~210 Mt of naphtha at world diesel scale, about what the world uses. If the market is the IEA's 293 Mt, 40% recycle would be cheaper; a naphtha-to-jet route would make the question moot.
+- **Naphtha market.** The preset sells ~212 Mt of naphtha at world diesel scale, about what the world uses. If the market is the IEA's 293 Mt, 40% recycle would be cheaper; a naphtha-to-jet route would make the question moot.
 
 ## Reproduce
 
@@ -172,6 +171,6 @@ D.design(D.PRESETS.lean.params);                                   // tables abo
 D.design({ ...D.PRESETS.lean.params, naphthaRecycle: 0.4 });       // the naphtha table's rows
 D.sweep(D.PRESETS.lean.params, 'asfAlpha', [0.86, 0.9, 0.93]);
 D.simulatorOverride(D.PRESETS.lean.params);                        // { 'ft-liquids': { …, inputFactors, outputFactors, coproductOutputs } }
-// Scoreboard: the Abundance view's frontier puts every design at its lean preset; the naphtha table
-// reruns it with data/markets.js naphtha.worldDemandTPerYear at 293e6 and 203e6.
+// Scoreboard numbers: the scenarios in docs/designs/fischer-tropsch.facts.js (the Abundance view's
+// frontier, with the naphtha share pinned and the naphtha market at each estimate for the table).
 ```

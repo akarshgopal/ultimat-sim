@@ -1138,7 +1138,7 @@
       ...pkg.captive.map(c => ({ tag: c.tag, item: `Captive ${c.product} supplier`, size: `${UI.num(c.kgPerDay / 1000)} t/day`, note: `${c.supplierId}: ${UI.usdKg(c.makeUsdPerKg)}/kg made vs ${UI.usdKg(c.buyUsdPerKg)} bought` })),
       pkg.layout ? {
         tag: 'PR-1', item: 'Pipe rack and interconnecting lines',
-        size: `${UI.num(pkg.layout.totalLineM)} m of lines on a ${UI.num(pkg.layout.rackM)} m rack · ${UI.num(pkg.layout.pads.reduce((t, x) => t + x.areaM2, 0) / 1e4, 2)} ha of process pads`,
+        size: `${UI.num(pkg.layout.totalLineM)} m of lines on a ${UI.num(pkg.layout.rackM)} m rack · ${UI.num(pkg.layout.plotHa, 2)} ha plot (${UI.num(pkg.layout.pads.reduce((t, x) => t + x.areaM2, 0) / 1e4, 2)} ha of process pads)`,
         note: pkg.piping ? `pressure drop: ${UI.num(pkg.piping.energyKWhPerYear / 1000)} MWh/yr (${UI.num(pkg.piping.kWhPerKg * 1000, 2)} Wh/kg), ${UI.usd(pkg.piping.energyUsdPerYear)}/yr` : 'pads from published land intensities, 15 m apart',
       } : null,
     ].filter(Boolean);

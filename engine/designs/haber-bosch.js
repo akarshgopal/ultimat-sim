@@ -607,14 +607,20 @@
     const hi = at(sizeKgPerDay * 10);
     const sf = recipeScale(sizeKgPerDay);
     const out = {};
+    // The H₂ the loop loses (purge after membrane recovery, deoxo) is more H₂ to make, not electricity:
+    // the simulator scales the electrolyzer and its water behind the loop (inputFactors), so the design's
+    // electricity proxy for it (purgeAndDeoxoH2) leaves the energy factor.
+    const lossKWh = d.energyKWhPerKg.purgeAndDeoxoH2 || 0;
+    const h2Stoich = 1.5 * MOL_NH3_PER_KG * M_H2 / 1000; // kg H₂ per kg NH₃
     for (const unit of ['ammonia', 'asu']) {
       out[unit] = {
         capexFactor: d.byUnit[unit].installedUsdPerKgDay / (RECIPE[unit].usdPerKgDay * sf),
-        energyFactor: d.byUnit[unit].kWhPerKg / RECIPE[unit].kWhPerKg,
+        energyFactor: (d.byUnit[unit].kWhPerKg - (unit === 'ammonia' ? lossKWh : 0)) / RECIPE[unit].kWhPerKg,
         materialsFactor: d.byUnit[unit].materialsUsdPerKgDay / (RECIPE[unit].usdPerKgDay * sf),
         flexible: d.flexible,
         refMultiple: sizeKgPerDay / RECIPE.ammonia.refKgPerDay,
         scaleExponent: fitScaleExponent(lo.byUnit[unit].installedUsdPerKgDay, hi.byUnit[unit].installedUsdPerKgDay),
+        ...(unit === 'ammonia' ? { inputFactors: { H2: 1 + (d.loop.h2LossKgPerKgNH3 || 0) / h2Stoich } } : {}),
       };
     }
     return out;

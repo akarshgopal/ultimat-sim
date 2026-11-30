@@ -75,9 +75,10 @@ test('override lowers methanol/Sabatier/MTO costs in rankOpportunities and leave
   for (const id of ['sabatier', 'coastal', 'green-mto', 'mto']) {
     assert.ok(lcop(designed, id) < lcop(base, id), `${id}: ${lcop(designed, id)} vs ${lcop(base, id)}`);
   }
-  // e-methanol: the reactor is a small share at 1 t/day; the lean loop compresses H₂ from 1 bar,
-  // so it is a wash (within 1%) until the electrolyzer is lean too.
-  assert.ok(lcop(designed, 'methanol') < lcop(base, 'methanol') * 1.01);
+  // e-methanol: the reactor is a small share at 1 t/day; the lean loop compresses H₂ from 1 bar and loses
+  // 2% of its carbon (and the H₂ with it) to the purge, which the recipe's stoichiometry does not, so it
+  // costs ~2% more until the electrolyzer is lean too.
+  assert.ok(lcop(designed, 'methanol') < lcop(base, 'methanol') * 1.03);
   for (const id of ['green-hydrogen', 'abundance-salt']) close(lcop(designed, id), lcop(base, id), 1e-9);
 });
 
@@ -102,4 +103,22 @@ test('lean sun-following beats today baseload, and flexibility removes batteries
     assert.ok(firm.batteryKWh > 0 && firm.buffers.some(b => b.substance === 'H2'));
     assert.ok(flex.flexNameplateFactor > 2.5 && flex.flexNameplateFactor < 4.5);
   }
+});
+
+test('the loops’ carbon losses are more feed: methanol’s purge, Sabatier’s unrecovered slip', () => {
+  const o = D.simulatorOverride(D.PRESETS.lean.params);
+  const m = D.design({ ...D.PRESETS.lean.params, reactor: 'methanol' });
+  close(o.methanol.inputFactors.CO2, 1 / (1 - m.model.b.purgeCarbonLoss), 1e-12);
+  close(o.methanol.inputFactors.H2, o.methanol.inputFactors.CO2, 1e-12);
+  const s = D.design({ ...D.PRESETS.lean.params, reactor: 'sabatier' });
+  close(o.sabatier.inputFactors.CO2, 1 / (1 - (1 - s.model.conversion) * (1 - s.model.b.polishRecovery)), 1e-12);
+  assert.equal(o.mto.inputFactors, undefined, 'MTO takes methanol, not H₂ or CO₂');
+  // The engine supplies it: green-mto's electrolyzer and CO₂ grow with the methanol loop's need.
+  const Company = require('../engine/company.js');
+  const { companyData } = require('./helpers.js');
+  const p = companyData().pathways.find(x => x.id === 'green-mto');
+  const d = Company.designedPathway(p, Company.mergeConfig({ designs: { units: o } }));
+  const node = (q, id) => q.flowsheet.nodes.find(n => n.id === id);
+  close(node(d, 'electrolyzer').capexUsdPerKgDay, node(p, 'electrolyzer').capexUsdPerKgDay * o.methanol.inputFactors.H2, 1e-9);
+  assert.ok(d.flowsheet.edges.some(e => e.to === 'methanol-purge'), 'the lost carbon leaves as a purge to flare');
 });

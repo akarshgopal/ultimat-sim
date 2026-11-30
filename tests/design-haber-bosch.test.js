@@ -72,3 +72,17 @@ test('sun-following: wins for the lean loop at 10× cheaper PV, loses for today�
   // Flexible means no battery and no H₂ buffer for the loop; baseload keeps both.
   assert.equal(nh3(H.simulatorOverride(H.PRESETS.lean.params)).utilization.bufferUsd, 0);
 });
+
+test('the H₂ the loop loses is H₂ to make (inputFactors), not an electricity proxy', () => {
+  const D = require('../engine/designs/haber-bosch.js');
+  for (const name of ['today', 'lean']) {
+    // At the plant the override prices (the scoreboard's, 100 × the recipe reference).
+    const d = D.design({ ...D.PRESETS[name].params, plantKgPerDay: 100 * D.RECIPE.ammonia.refKgPerDay });
+    const o = D.simulatorOverride(D.PRESETS[name].params).ammonia;
+    const stoich = 1.5 * 2.01588 / 17.031; // kg H₂ per kg NH₃ (the module's molar masses)
+    assert.ok(Math.abs(o.inputFactors.H2 - (1 + d.loop.h2LossKgPerKgNH3 / stoich)) < 1e-9, name);
+    assert.ok(o.inputFactors.H2 > 1 && o.inputFactors.H2 < 1.03, `${name} ${o.inputFactors.H2}`);
+    // Its energy factor leaves out the proxy (the electrolyzer making that H₂ is priced instead).
+    assert.ok(Math.abs(o.energyFactor * D.RECIPE.ammonia.kWhPerKg - (d.byUnit.ammonia.kWhPerKg - d.energyKWhPerKg.purgeAndDeoxoH2)) < 1e-9, name);
+  }
+});

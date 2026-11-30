@@ -550,7 +550,9 @@
       const purge = extraIn.filter(([, kg]) => kg > 0).map(([sub, kg]) => [sub, kg * purgeKg / inKg]);
       const id = `${n.id}-purge`;
       nodes.push({ id, unit: 'material-sink', kind: 'sink', label: `${n.label || n.unit} purge to flare`, disposition: 'waste' });
-      edges.push({ from: n.id, to: id, kind: 'material', kgPerKg: purgeKg, substances: purge, phase: 'gas', T_C: 40, P_bar: 1.05 });
+      // Straight to the flare at the unit's temperature: nothing cools a purge.
+      const unitT = PlantDesign?.temperatureOf && PlantDesign?.typeOf ? PlantDesign.temperatureOf(PlantDesign.typeOf(n.unit).T) : null;
+      edges.push({ from: n.id, to: id, kind: 'material', kgPerKg: purgeKg, substances: purge, phase: 'gas', T_C: unitT ?? 40, P_bar: 1.05 });
     }
     const out = {
       ...pathway,

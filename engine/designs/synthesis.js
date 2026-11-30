@@ -172,6 +172,7 @@
       ruReclaim: 0.9, // Ru recovered at end of life
       gasCpJPerMolK: 32,
       upgradeKWhPerKg: 0.05, // drying + membrane polish to grid spec
+      polishRecovery: 0.9, // of the unconverted H₂ and CO₂, what the polish membrane returns to the reactor
       moduleKgPerDay: 5000,
       minTurndown: 0.2,
     }),
@@ -828,7 +829,12 @@
       const lo = design({ ...unitParams, scaleKgPerDay: S / 10 }).capexUsdPerKgDay;
       const hi = design({ ...unitParams, scaleKgPerDay: S * 10 }).capexUsdPerKgDay;
       const e = 1 + Math.log10(hi / lo) / 2;
+      // Carbon (and the H₂ with it) the loop loses: methanol's inert purge; Sabatier's unconverted CO₂ and H₂
+      // the polish does not return. More feed per kg of product, which the simulator supplies (inputFactors).
+      const lost = unit === 'methanol' ? d.model.b.purgeCarbonLoss
+        : unit === 'sabatier' ? (1 - d.model.conversion) * (1 - d.model.b.polishRecovery) : 0;
       out[unit] = {
+        ...(lost > 0 ? { inputFactors: { CO2: 1 / (1 - lost), H2: 1 / (1 - lost) } } : {}),
         capexFactor: d.vsRecipe.capexFactor,
         refMultiple: S / RECIPE[unit].refKgPerDay,
         scaleExponent: Number.isFinite(e) ? Math.min(1, Math.max(0.2, e)) : undefined,

@@ -68,3 +68,18 @@ test('plant view draws the heat-integrated plant, drawing check clean', VIEW_TES
   assert.ok(r.soec, 'the stack is drawn and tagged');
   assert.deepEqual(errors, []);
 }));
+
+test('designs that capitalize catalyst or stack replacements drop the recipe\'s flat variable O&M', () => {
+  const S = require('../engine/designs/synthesis.js');
+  const F = require('../engine/designs/fischer-tropsch.js');
+  const overrides = [D.simulatorOverride(D.PRESETS.lean.params), S.simulatorOverride(S.PRESETS.lean.params), F.simulatorOverride(F.PRESETS.lean.params)];
+  for (const units of overrides) for (const [unit, o] of Object.entries(units)) assert.equal(o.variableOmFactor, 0, unit);
+  // The recipe's soec line is its stack replacements: the design's capex carries them instead.
+  const pathways = require('../data/pathways.js').PATHWAYS.filter(p => p.id === 'soec-sabatier');
+  const node = pathways[0].flowsheet.nodes.find(n => n.unit === 'soec');
+  assert.ok(node.variableOmUsdPerKg > 0);
+  const lcop = units => rank({ designs: { units } }, { pathways })[0].lcopUsdPerKg;
+  const soec = D.simulatorOverride(D.PRESETS.lean.params);
+  const kept = lcop({ soec: { ...soec.soec, variableOmFactor: 1 } });
+  assert.ok(kept - lcop(soec) > 0.9 * node.variableOmUsdPerKg, `${kept} vs ${lcop(soec)}`);
+});

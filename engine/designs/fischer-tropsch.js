@@ -584,8 +584,14 @@
     });
   }
 
+  // A knob the abundance scoreboard chooses per scenario (the app builds an override at each value): how
+  // much naphtha to reform rather than sell depends on how much the world naphtha market absorbs, which
+  // only the world-scale scoreboard sees.
+  const SCOREBOARD_CHOICE = Object.freeze({ key: 'naphthaRecycle', values: Object.freeze([0, 0.2, 0.4, 0.6, 0.8, 1]) });
+
   return {
     id: 'fischer-tropsch',
+    SCOREBOARD_CHOICE,
     name: 'CO₂-to-liquids Fischer–Tropsch island',
     summary: 'Electric reverse water-gas shift and cobalt Fischer–Tropsch with tail-gas recycle and lights reforming, priced from its loop carbon balance, heat and compression, and bill of materials; its real carbon efficiency sets the H₂ and CO₂ it needs.',
     units: ['ft-liquids'],

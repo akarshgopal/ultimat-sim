@@ -64,7 +64,19 @@
       // Factors across supply pressures, so each plant reads them at the pressure its H₂ and CO₂ really
       // arrive at (bought, made in-house, on-site); a supply pressure the user set stays fixed.
       const keys = { H2: key && !pinned(key) ? key : null, CO2: CO2_SUPPLY_PARAM[id] && !pinned(CO2_SUPPLY_PARAM[id]) ? CO2_SUPPLY_PARAM[id] : null };
-      Object.assign(units, Company.withSupplyCurves ? Company.withSupplyCurves(DESIGNS[id], params, keys) : DESIGNS[id].simulatorOverride(params));
+      const build = q => (Company.withSupplyCurves ? Company.withSupplyCurves(DESIGNS[id], q, keys) : DESIGNS[id].simulatorOverride(q));
+      const base = build(params);
+      // A knob the scoreboard chooses per scenario (SCOREBOARD_CHOICE), unless the user set it: the override
+      // at each other value, for the unit(s) it moves.
+      const choice = DESIGNS[id].SCOREBOARD_CHOICE;
+      if (choice && !pinned(choice.key)) {
+        const at = params[choice.key] ?? DESIGNS[id].DEFAULTS[choice.key];
+        for (const unit of Object.keys(base)) {
+          base[unit].choice = { [choice.key]: at };
+          base[unit].variants = choice.values.filter(v => v !== at).map(v => ({ choice: { [choice.key]: v }, override: build({ ...params, [choice.key]: v })[unit] }));
+        }
+      }
+      Object.assign(units, base);
     }
     return units;
   }

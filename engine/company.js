@@ -2010,7 +2010,9 @@
     });
     const multiple = Number(opts.sizeMultiple) || 1;
     const rows = [];
+    const only = opts.pathwayIds ? new Set(opts.pathwayIds) : null;
     for (const pathway of pathways) {
+      if (only && !only.has(pathway.id)) continue;
       const size = Math.min(cfg.build.maxPlantKgPerDay, pathway.refOutputKgPerDay * multiple);
       const best = bestSite(pathway, sites, size, ctx, (a, b) => a.lcopUsdPerKg < b.lcopUsdPerKg);
       if (!best) continue;
@@ -2148,10 +2150,32 @@
   // company market share.
   function abundanceScoreboard(input = {}, opts = {}) {
     const cfg = mergeConfig(input.config);
+    const baseCfg = cfg;
     const markets = input.markets || {};
     const pathways = input.pathways || [];
     const abundantRatio = opts.abundantCostRatio ?? 0.5;
     const ranked = rankOpportunities(input, { sizeMultiple: opts.sizeMultiple || 100 });
+    // Design choices the scoreboard makes (designs.units.<unit>.variants: [{ choice, override }], built by
+    // the app from a design's SCOREBOARD_CHOICE, e.g. how much FT naphtha to reform rather than sell). The
+    // scoreboard asks whether a material's whole world demand can be made, which a single plant's
+    // economics cannot see (a co-product market saturates only at world scale), so each recipe with such
+    // a unit is also ranked under each variant and the row keeps the cheapest at world scale.
+    const cfgOf = new Map(); // ranked row → the config it was evaluated with (when not the base)
+    const baseUnits = cfg.designs?.units || {};
+    for (const [unit, d] of Object.entries(baseUnits)) {
+      const ids = pathways.filter(p => p.flowsheet?.nodes?.some(n => n.unit === unit)).map(p => p.id);
+      if (!ids.length || !d?.variants?.length) continue;
+      for (const r of ranked) if (ids.includes(r.pathwayId) && d.choice) r.designChoice = { unit, ...d.choice };
+      for (const v of d.variants) {
+        const config = { ...(input.config || {}), designs: { ...(input.config?.designs || {}), units: { ...baseUnits, [unit]: v.override } } };
+        const merged = mergeConfig(config);
+        for (const r of rankOpportunities({ ...input, config }, { sizeMultiple: opts.sizeMultiple || 100, pathwayIds: ids })) {
+          r.designChoice = { unit, ...v.choice };
+          cfgOf.set(r, merged);
+          ranked.push(r);
+        }
+      }
+    }
     const groupOf = product => marketGroupOf(cfg, product);
     const coproductOf = new Map();
     for (const p of pathways) {
@@ -2160,8 +2184,8 @@
         if (g && !coproductOf.has(g)) coproductOf.set(g, p.id);
       }
     }
-    const units = cfg.designs?.units || {};
-    const costItems = (pathway, ev) => {
+    const costItems = (pathway, ev, cfg = cfgOf.get(ev) || baseCfg) => {
+      const units = cfg.designs?.units || {};
       const b = ev.costBreakdownUsdPerKg;
       const items = [];
       // 'hydrogen-feed' → 'hydrogen', 'pls-copper' → 'pls copper'.
@@ -2235,7 +2259,11 @@
     for (const [key, market] of Object.entries(markets)) {
       // A co-product-only market (naphtha beside FT diesel) caps credit (worldScale) but is not a row.
       if (groupOf(key) !== key || !(market.worldDemandTPerYear > 0) || market.coproductOnly) continue;
-      const options = ranked.filter(r => groupOf(r.product) === key && r.priceUsdPerKg > 0).map(worldScale);
+      const options = ranked.filter(r => groupOf(r.product) === key && r.priceUsdPerKg > 0).map(r => {
+        const w = worldScale(r);
+        if (cfgOf.has(r)) cfgOf.set(w, cfgOf.get(r));
+        return w;
+      });
       const best = options.reduce((a, r) => (!a || r.lcopUsdPerKg / r.priceUsdPerKg < a.lcopUsdPerKg / a.priceUsdPerKg ? r : a), null);
       const row = {
         product: key,
@@ -2244,11 +2272,12 @@
         priceUsdPerKg: Number(market.priceUsdPerKg) || null,
         status: best ? 'blocked' : coproductOf.has(key) ? 'coproduct' : 'no-pathway',
         pathwayId: best?.pathwayId ?? coproductOf.get(key) ?? null,
-        pathwayCount: options.length,
+        pathwayCount: new Set(options.map(r => r.pathwayId)).size,
       };
       if (best) {
         const b = best.costBreakdownUsdPerKg;
-        const items = costItems(asBuiltPathway(pathwayById.get(best.pathwayId), cfg, best.integration, supplierLookup(captiveSuppliers(cfg, pathways))), best);
+        const usedCfg = cfgOf.get(best) || cfg;
+        const items = costItems(asBuiltPathway(pathwayById.get(best.pathwayId), usedCfg, best.integration, supplierLookup(captiveSuppliers(usedCfg, pathways))), best, usedCfg);
         Object.assign(row, {
           siteId: best.siteId,
           lcopUsdPerKg: best.lcopUsdPerKg,
@@ -2263,6 +2292,8 @@
           nonEnergyUsdPerKg: best.lcopUsdPerKg - b.energy,
           costItems: items,
           blocker: items[0] || null,
+          // The design choice the scoreboard made for this material, if any (e.g. { unit: 'ft-liquids', naphthaRecycle: 0.4 }).
+          designChoice: best.designChoice || null,
         });
         if (best.npv >= 0) row.status = row.costRatio <= abundantRatio ? 'abundant' : 'feasible';
       }

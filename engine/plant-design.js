@@ -245,7 +245,7 @@
       if (id.startsWith('compression:')) {
         const consumer = id.slice(12);
         const toBar = ev.compression?.consumers.find(c => c.consumer === consumer)?.toBar;
-        capexItems.push({ group: 'equipment', tag: '', compressionFor: consumer, label: `H₂ compressor to ${byId.get(consumer)?.label || consumer}, ${Number(ev.compression?.supplyBar?.toPrecision(3))} → ${Number(toBar?.toPrecision(3))} bar`, usd });
+        capexItems.push({ group: 'equipment', tag: '', compressionFor: consumer, label: `H₂ compressor to ${byId.get(consumer)?.label || consumer}, ${Number((ev.compression?.consumers?.find(c => c.consumer === consumer)?.fromBar ?? ev.compression?.supplyBar)?.toPrecision(3))} → ${Number(toBar?.toPrecision(3))} bar`, usd });
       }
     }
     for (const e of equipment) capexItems.push({ group: 'equipment', tag: e.tag, label: e.service, usd: e.capexUsd });
@@ -412,7 +412,7 @@
         // Priced by the simulator when a recipe consumer takes H₂ below the recipes' basis pressure.
         const priced = ev.unitCapexUsd?.['compression:' + toN.id];
         if (priced > 0 && st.composition[0]?.[0] === 'H2') {
-          machines[machines.length - 1].priced = { usd: priced, fromBar: ev.compression.supplyBar, toBar: ev.compression.consumers.find(c => c.consumer === toN.id)?.toBar };
+          machines[machines.length - 1].priced = { usd: priced, fromBar: ev.compression.consumers.find(c => c.consumer === toN.id)?.fromBar ?? ev.compression.supplyBar, toBar: ev.compression.consumers.find(c => c.consumer === toN.id)?.toBar };
           for (const item of capexItems) if (item.compressionFor === toN.id) item.tag = tag;
         }
       }

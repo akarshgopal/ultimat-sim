@@ -53,6 +53,8 @@ function inputFiles() {
     // Every app script the runner loads (the store reads js/ui/kit.js, among others), and the page that lists them.
     ...require('./lib/node-app.cjs').appScripts().map(s => path.join(ROOT, s)), path.join(ROOT, 'index.html'),
     path.join(ROOT, 'scripts', 'lib', 'node-app.cjs'), __filename,
+    // Scripts the facts files reuse (the weather stress test behind docs/weather-stress.md and the README).
+    path.join(ROOT, 'scripts', 'weather-stress.mjs'),
     ...factFiles(),
   ].map(p => path.relative(ROOT, p).split(path.sep).join('/')).filter((p, i, all) => all.indexOf(p) === i).sort();
 }

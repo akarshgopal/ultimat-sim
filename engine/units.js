@@ -230,14 +230,21 @@ function soec({ inlets, requestedActivity, capacity, params = {} }) {
 
   const availableWaterKg = water.mol.H2O * SUBSTANCES.H2O.molarMassG / 1000;
   const planned = Math.min(requested, installed);
+  // Steam the heat port cannot raise (too little heat, or too cold) is raised electrically, so a short
+  // methanator never starves the stack: electricity(a) = a·sec + max(0, a·steam − heat).
+  const heatKWh = steamKWh > 0 && heat.T_C >= minSteamT_C ? heat.kWh : 0;
+  const coveredKg = steamKWh > 0 ? heatKWh / steamKWh : Infinity; // kg H₂ the port's heat covers
+  const electricityLimit = sec + steamKWh === 0 ? Infinity
+    : electricity.kWh <= coveredKg * sec ? electricity.kWh / Math.max(sec, 1e-12)
+      : (electricity.kWh + heatKWh) / (sec + steamKWh);
   const limits = {
     capacity: installed,
     water: availableWaterKg / waterKgPerKgH2,
-    electricity: sec === 0 ? Infinity : electricity.kWh / sec,
-    heat: steamKWh === 0 ? Infinity : heat.kWh / steamKWh,
-    heatTemperature: steamKWh === 0 || heat.T_C >= minSteamT_C ? Infinity : 0,
+    electricity: electricityLimit,
   };
   const activity = Math.min(planned, ...Object.values(limits));
+  const heatUsed = Math.min(heatKWh, activity * steamKWh);
+  const electricKWh = activity * sec + (activity * steamKWh - heatUsed);
   const h2Mol = activity * 1000 / SUBSTANCES.H2.molarMassG;
   const rejectMol = { ...water.mol, H2O: water.mol.H2O - h2Mol };
   const limitedBy = limitingNames(activity, requested, limits);
@@ -251,8 +258,8 @@ function soec({ inlets, requestedActivity, capacity, params = {} }) {
     },
     consumed: {
       water: cloneStream(water),
-      electricity: { kind: 'electricity', kWh: activity * sec },
-      heat: { kind: 'heat', kWh: activity * steamKWh, T_C: heat.T_C },
+      electricity: { kind: 'electricity', kWh: electricKWh },
+      heat: { kind: 'heat', kWh: heatUsed, T_C: heat.T_C },
     },
     outlets: {
       hydrogen: { kind: 'material', mol: { H2: h2Mol }, phase: 'gas', T_C: water.T_C, P_bar: water.P_bar },

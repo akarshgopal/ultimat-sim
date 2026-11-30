@@ -1140,8 +1140,10 @@ function validateGraph(nodes, edges) {
     if (!to || to.direction !== 'in') throw new Error(`Invalid input port: ${edge.to.node}.${edge.to.port}`);
     if (from.kind !== to.kind) throw new Error(`Incompatible stream kinds on ${edge.from.node} -> ${edge.to.node}`);
     if (edge.recycle) {
-      if (from.kind !== 'material') throw new Error('Only material recycle edges are supported');
-      validateStream(edge.initialStream, 'material');
+      // Material, or heat a downstream reactor returns to an upstream unit (methanator heat raising an
+      // electrolyzer's steam).
+      if (from.kind !== 'material' && from.kind !== 'heat') throw new Error('Only material and heat recycle edges are supported');
+      validateStream(edge.initialStream, from.kind);
     }
     if (edge.capacity != null && edge.capacity !== '') {
       const capacity = Number(edge.capacity);

@@ -71,6 +71,7 @@ const NAMES = {
   'ree-sx.js': 'Separated NdPr oxide by solvent extraction (purchased REO concentrate)',
   'ree.js': 'Mixed REO + NdPr from ionic-clay heap leach (Minacu)',
   'sabatier.js': 'Reference e-methane (DAC + SWRO + PEM + Sabatier) on grid power',
+  'soec-sabatier.js': 'Heat-integrated e-methane (DAC + SWRO + solid-oxide electrolysis on Sabatier steam)',
   'silicon-metal.js': 'Silicon metal (MG-Si) from quartz in a submerged-arc furnace',
   'polysilicon.js': 'Solar-grade polysilicon from quartz (MG-Si + Siemens)',
   'silicon.js': 'PV modules from quartz + bauxite chain (MG-Si, polysilicon, Al)',
@@ -101,7 +102,7 @@ const ON_SITE_ORIGINS = new Set(['ocean', 'brine', 'air']);
 
 function techClass(unit = '') {
   const u = String(unit).toLowerCase();
-  if (/electroly|chlor-alkali|pem|alkaline/.test(u)) return 'electrolyzer';
+  if (/electroly|chlor-alkali|pem|alkaline|^soec/.test(u)) return 'electrolyzer';
   if (/^dac|gas-blower/.test(u)) return 'dac';
   if (/swro|^med|^msf|intake-pump|desal/.test(u)) return 'desal';
   if (/battery|tank|buffer|storage/.test(u)) return 'storage';
@@ -216,7 +217,7 @@ const roundFlow = v => (Math.abs(v) < 1e-12 ? 0 : Number(Number(v).toPrecision(F
 // Readable names for flowsheet boxes whose ids are abbreviations (the Pathways diagram shows these;
 // boxes fit ~19 characters, and hovering a box shows its unit). Anything not listed is humanized.
 const NODE_LABELS = {
-  chrom: 'Chromatography', sx: 'Solvent extraction', ndpr: 'NdPr oxide', dytb: 'Dy/Tb oxides',
+  soec: 'Solid-oxide electrolyzer', chrom: 'Chromatography', sx: 'Solvent extraction', ndpr: 'NdPr oxide', dytb: 'Dy/Tb oxides',
   'mg-si': 'Silicon smelting', eva: 'EVA encapsulant', kroll: 'Kroll reduction',
   'iac-leach': 'Ionic-clay leach', liquor: 'Leach liquor', module: 'PV module', 'poly-product': 'Polysilicon',
   gluconic: 'Gluconic acid', mto: 'Methanol→olefins', 'mto-water': 'MTO water',
@@ -282,8 +283,12 @@ function flowsheetFor(definition, solved, nodeCapex, primarySinks, saleSinks, kg
     for (const [sub, m] of topSubstances(stream) || []) edge.subs.set(sub, (edge.subs.get(sub) || 0) + m / kg);
     edgesByKey.set(key, edge);
   }
+  // The case's recycle edges (closed by the solver's iteration) stay marked, so drawings order the units
+  // along the forward flow and draw the recycle back.
+  const recycles = new Set(definition.graph.edges.filter(e => e.recycle).map(e => `${e.from.node}>${e.to.node}`));
   const edges = [...edgesByKey.values()].map(e => {
     const out = { from: e.from, to: e.to, kind: e.kind };
+    if (recycles.has(`${e.from}>${e.to}`)) out.recycle = true;
     if (e.followsFeed && e.kind === 'material') out.followsFeed = true;
     if (e.kind === 'material') {
       out.kgPerKg = roundFlow(e.amount);

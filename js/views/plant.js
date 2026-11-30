@@ -133,10 +133,12 @@
     const out = new Map(ids.map(id => [id, []]));
     for (const e of edges) out.get(e.from).push(e);
     const state = new Map();
-    const back = new Set();
+    // Marked recycles (the recipe's own: methanator heat back to the electrolyzer) loop back under the drawing.
+    const back = new Set(edges.filter(e => e.stream?.recycle));
     const visit = id => {
       state.set(id, 1);
       for (const e of out.get(id)) {
+        if (back.has(e)) continue;
         const s = state.get(e.to);
         if (s === 1) back.add(e);
         else if (!s) visit(e.to);
@@ -770,13 +772,16 @@
       const y2 = yIn.get(backRef.get(e)) ?? (b.sy + b.sh / 2);
       const x2 = b.ol.left(y2);
       const yb = L.bodyBottom + 14 + i * 12;
-      const d = `M${x1},${y1} L${x1 + 14},${y1} L${x1 + 14},${yb} L${x2 - 14},${yb} L${x2 - 14},${y2} L${x2},${y2}`;
+      // Risers in the column gaps, clear of the sinks and feeds stacked in the units' own columns.
+      const xa = Math.max(x1 + 14, a.x + G.colW + 6 + i * 6);
+      const xb = Math.min(x2 - 14, b.x - 6 - i * 6);
+      const d = `M${x1},${y1} L${xa},${y1} L${xa},${yb} L${xb},${yb} L${xb},${y2} L${x2},${y2}`;
       const path = svg('path', { d, class: 'pid-line is-recycle is-' + e.stream.kind, 'marker-end': 'url(#pidArrow)', 'data-stream': e.stream.no });
       const t = svg('title');
       t.textContent = streamTitle(UI, e.stream) + ' (recycle)';
       path.append(t);
       lines.append(path);
-      placeTag(e.stream, [[x1 + 14, yb], [x2 - 14, yb]]);
+      placeTag(e.stream, [[xa, yb], [xb, yb]]);
     });
 
     // ---- equipment, connectors, tanks, packages.

@@ -102,6 +102,9 @@ const EIA_HH = 'https://www.eia.gov/dnav/ng/hist/rngwhhdm.htm';
 const GHAFFOUR_2013 = 'https://doi.org/10.1016/j.desal.2013.08.011';
 const VOUTCHKOV_2018 = 'https://doi.org/10.1016/j.desal.2017.10.033';
 const THEMA_2019 = 'https://doi.org/10.1016/j.rser.2019.06.030';
+const SOEC_REVIEW = 'https://arxiv.org/pdf/2512.16488';
+const TOPSOE_SOEC_DEMO = 'https://www.topsoe.com/blog/breakthrough-in-green-hydrogen-topsoes-soec-demo-reveals-strong-results';
+const IEA_GHR_2025 = 'https://www.iea.org/reports/global-hydrogen-review-2025/executive-summary';
 const IRENA_MEOH = 'https://www.irena.org/publications/2021/Jan/Innovation-Outlook-Renewable-Methanol';
 const CHEN_MTO_2022 = 'https://doi.org/10.1016/j.jtice.2021.07.039';
 const ARGUS_ETHYLENE = 'https://www.argusmedia.com/-/media/project/argusmedia/mainsite/english/documents-and-files/sample-reports/argus-ethylene-and-derivatives.pdf';
@@ -738,6 +741,17 @@ const packs = {
     evidence: [
       { label: 'NREL PEM electrolyzer manufacturing cost (FY24; installed ~$1,300–1,700/kW family)', url: NREL_PEM },
       { label: 'DOE hydrogen production: electrolysis (family cite)', url: DOE_H2 },
+    ],
+  }),
+  soec: pack({
+    capexIntensity: 4060, intensityUnit: '$/(kg H2/day)',
+    fixedOmPercent: 4, variableOm: 0.05, assetLifeYears: 10,
+    quality: 'screening', source: 'SOEC system $/kW literature band',
+    note: 'installedCapex = 4060 $/ (kg H₂/day) × capacity (scale exponent omitted). ~$2,500/kW installed × 39 kWh/kg / 24 h. SOEC system capex is most often reported at 2,000–2,500 €/kW (mostly ~2020 figures); a first-of-a-kind system ~1,450 €/kW and Bloom ~1,000–1,200 €/kW (2023), per the SOEC process-systems review (arXiv 2512.16488); installed (incl. EPC) is higher, as for non-Chinese electrolysers generally at $2,000–2,600/kW in 2024 (IEA Global Hydrogen Review 2025). Electricity 39 kWh/kg H₂ AC with external steam (Topsoe demo: core < 36 kWh/kg; plus power electronics and balance of plant). Stack replacements (~5-year life) are in the variable O&M. Not a vendor quote.',
+    evidence: [
+      { label: 'SOEC review: system capex 2,000–2,500 €/kW (2020), FOAK ~1,450 €/kW, Bloom 1,000–1,200 €/kW (2023)', url: SOEC_REVIEW },
+      { label: 'Topsoe SOEC demo: core electricity < 36 kWh/kg H₂ (~93% LHV)', url: TOPSOE_SOEC_DEMO },
+      { label: 'IEA Global Hydrogen Review 2025: installed electrolysers $2,000–2,600/kW outside China (2024)', url: IEA_GHR_2025 },
     ],
   }),
   dac: pack({

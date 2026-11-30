@@ -207,6 +207,69 @@ function electrolyzer({ inlets, requestedActivity, capacity, params = {} }) {
   };
 }
 
+// Solid-oxide steam electrolysis (SOEC) at ~750–850 °C. Near the thermoneutral voltage (1.29 V for
+// steam) the cell needs no net heat, so its electricity is ~35 kWh/kg H₂ against ~52 for alkaline or PEM
+// water electrolysis; the rest of the splitting energy comes in as steam. Steam raising (evaporating
+// ~8.9 kg of water per kg H₂, ~5.6 kWh) takes heat at ≥ 150 °C, here from a heat port (a methanation
+// reactor's reaction heat in the integrated e-methane case); superheating to stack temperature is
+// recuperated from the hot outlet gases. Water is drawn as liquid; H₂ leaves dried, near atmospheric.
+// Topsoe / Sunfire / FuelCell Energy system figures: 37–40 kWh/kg H₂ AC with external steam.
+function soec({ inlets, requestedActivity, capacity, params = {} }) {
+  const water = validateStream(inlets.water, 'material');
+  const electricity = validateStream(inlets.electricity, 'electricity');
+  const heat = validateStream(inlets.heat, 'heat');
+  const requested = nonnegative(requestedActivity, 'requestedActivity');
+  const installed = nonnegative(capacity, 'capacity');
+  const sec = nonnegative(Number(params.secKWhPerKgH2 ?? 39), 'secKWhPerKgH2');
+  const steamKWh = nonnegative(Number(params.steamHeatKWhPerKgH2 ?? 5.69), 'steamHeatKWhPerKgH2');
+  const minSteamT_C = Number(params.minSteamHeatT_C ?? 150);
+  const waterKgPerKgH2 = SUBSTANCES.H2O.molarMassG / SUBSTANCES.H2.molarMassG;
+
+  if (water.phase !== 'liquid') throw new Error('SOEC water must be liquid');
+  if (!Object.hasOwn(water.mol, 'H2O')) throw new Error('SOEC water stream must contain H2O');
+
+  const availableWaterKg = water.mol.H2O * SUBSTANCES.H2O.molarMassG / 1000;
+  const planned = Math.min(requested, installed);
+  // Steam the heat port cannot raise (too little heat, or too cold) is raised electrically, so a short
+  // methanator never starves the stack: electricity(a) = a·sec + max(0, a·steam − heat).
+  const heatKWh = steamKWh > 0 && heat.T_C >= minSteamT_C ? heat.kWh : 0;
+  const coveredKg = steamKWh > 0 ? heatKWh / steamKWh : Infinity; // kg H₂ the port's heat covers
+  const electricityLimit = sec + steamKWh === 0 ? Infinity
+    : electricity.kWh <= coveredKg * sec ? electricity.kWh / Math.max(sec, 1e-12)
+      : (electricity.kWh + heatKWh) / (sec + steamKWh);
+  const limits = {
+    capacity: installed,
+    water: availableWaterKg / waterKgPerKgH2,
+    electricity: electricityLimit,
+  };
+  const activity = Math.min(planned, ...Object.values(limits));
+  const heatUsed = Math.min(heatKWh, activity * steamKWh);
+  const electricKWh = activity * sec + (activity * steamKWh - heatUsed);
+  const h2Mol = activity * 1000 / SUBSTANCES.H2.molarMassG;
+  const rejectMol = { ...water.mol, H2O: water.mol.H2O - h2Mol };
+  const limitedBy = limitingNames(activity, requested, limits);
+
+  return {
+    activity,
+    requestedInputs: {
+      water: { ...cloneStream(water), mol: { H2O: planned * waterKgPerKgH2 * 1000 / SUBSTANCES.H2O.molarMassG } },
+      electricity: { kind: 'electricity', kWh: planned * sec },
+      heat: { kind: 'heat', kWh: planned * steamKWh, T_C: heat.T_C },
+    },
+    consumed: {
+      water: cloneStream(water),
+      electricity: { kind: 'electricity', kWh: electricKWh },
+      heat: { kind: 'heat', kWh: heatUsed, T_C: heat.T_C },
+    },
+    outlets: {
+      hydrogen: { kind: 'material', mol: { H2: h2Mol }, phase: 'gas', T_C: water.T_C, P_bar: water.P_bar },
+      oxygen: { kind: 'material', mol: { O2: h2Mol / 2 }, phase: 'gas', T_C: water.T_C, P_bar: water.P_bar },
+      waterReject: { ...cloneStream(water), mol: rejectMol },
+    },
+    limitedBy,
+  };
+}
+
 function dac({ inlets, requestedActivity, capacity, params = {} }) {
   const air = validateStream(inlets.air, 'material');
   const electricity = validateStream(inlets.electricity, 'electricity');
@@ -1450,6 +1513,8 @@ const OUTLET_CONDITIONS = Object.freeze({
   msf: { product: { T_C: 40, P_bar: 1 }, brine: { T_C: 40, P_bar: 1 } },
   // PEM / pressurized alkaline systems deliver dried H₂ at ~30 bar; O₂ at the low-pressure side.
   electrolyzer: { hydrogen: { T_C: 40, P_bar: 30 }, oxygen: { T_C: 40, P_bar: 1.2 }, waterReject: { T_C: 60, P_bar: 1 } },
+  // Solid-oxide stacks run near atmospheric; H₂ is cooled, the unreacted steam condensed off, and dried.
+  soec: { hydrogen: { T_C: 40, P_bar: 1.2 }, oxygen: { T_C: 40, P_bar: 1.1 }, waterReject: { T_C: 40, P_bar: 1 } },
   // Sorbent DAC: CO₂ desorbed under vacuum/steam, condensed and delivered ~1 bar; air leaves at ambient.
   dac: { capturedCo2: { T_C: 40, P_bar: 1 }, depletedAir: { T_C: FEED, P_bar: 1 } },
   'dac-solid': { capturedCo2: { T_C: 40, P_bar: 1 }, depletedAir: { T_C: FEED, P_bar: 1 } },
@@ -1656,6 +1721,18 @@ const UNIT_DEFS = {
       waterReject: { direction: 'out', kind: 'material', required: true },
     },
     evaluate: electrolyzer,
+  },
+  soec: {
+    kind: 'converter',
+    ports: {
+      water: { direction: 'in', kind: 'material', required: true },
+      electricity: { direction: 'in', kind: 'electricity', required: true },
+      heat: { direction: 'in', kind: 'heat', required: true },
+      hydrogen: { direction: 'out', kind: 'material', required: true },
+      oxygen: { direction: 'out', kind: 'material', required: true },
+      waterReject: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: soec,
   },
   dac: {
     kind: 'converter',

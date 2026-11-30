@@ -854,13 +854,16 @@
   // H₂ flows into recipe consumers that arrive below the pressure they need, per kg of product. A consumer
   // needs its unit type's lowest operating pressure, capped at the recipes' basis (above it the recipe's own
   // energy covers the rest): a shaft furnace or Sabatier reactor near 1 bar needs none.
-  // { supplyBar, basisBar, kWhPerKgH2 (mean per kg H₂), consumers: [{ consumer, host, kgH2PerKg, toBar, kWhPerKgH2 }] } or null.
+  // { supplyBar, basisBar, kWhPerKgH2 (mean per kg H₂), consumers: [{ consumer, host, kgH2PerKg, fromBar, toBar, kWhPerKgH2 }] } or null.
   function compressionNeeds(pathway, cfg, integration) {
     const c = cfg.compression;
     if (!c?.enabled || !pathway.flowsheet?.nodes?.length) return null;
     const designs = cfg.designs?.units || {};
     const supplyBar = Number(designs.electrolyzer?.outletP_bar) || c.h2SupplyBar;
-    if (!(supplyBar < c.h2BasisBar)) return null;
+    // A solid-oxide stack delivers at its own outlet pressure (its H₂ edge), whatever the electrolyzer design.
+    const fromBarOf = (from, e) => (from?.unit === 'soec' ? Number(e.P_bar) || 1.2 : supplyBar);
+    const hasSoec = pathway.flowsheet.nodes.some(n => n.unit === 'soec');
+    if (!(supplyBar < c.h2BasisBar) && !hasSoec) return null;
     const byId = new Map(pathway.flowsheet.nodes.map(n => [n.id, n]));
     const recipeConsumer = n => n?.kind === 'converter' && !(H2_DESIGNED_CONSUMERS.has(n.unit) && designs[n.unit]);
     const h2Of = e => (e.substances || []).find(([sub]) => sub === 'H2')?.[1] ?? 0;
@@ -870,9 +873,9 @@
       if (e.kind !== 'material') continue;
       const from = byId.get(e.from);
       const to = byId.get(e.to);
-      if (from?.unit !== 'electrolyzer' || !recipeConsumer(to)) continue;
+      if ((from?.unit !== 'electrolyzer' && from?.unit !== 'soec') || !recipeConsumer(to)) continue;
       const kg = h2Of(e);
-      if (kg > 0) consumers.push({ consumer: to.id, unit: to.unit, host: from.id, kgH2PerKg: kg });
+      if (kg > 0) consumers.push({ consumer: to.id, unit: to.unit, host: from.id, kgH2PerKg: kg, fromBar: fromBarOf(from, e) });
     }
     // …and H₂ made in-house by a captive electrolysis supplier for a bought-H₂ feed.
     for (const item of integration || []) {
@@ -882,7 +885,7 @@
         const to = byId.get(e.to);
         if (!recipeConsumer(to)) continue;
         const kg = h2Of(e);
-        if (kg > 0) consumers.push({ consumer: to.id, unit: to.unit, host: to.id, kgH2PerKg: kg });
+        if (kg > 0) consumers.push({ consumer: to.id, unit: to.unit, host: to.id, kgH2PerKg: kg, fromBar: supplyBar });
       }
     }
     const RT_OVER_M = 8.314 * (c.suctionC + 273.15) / 2.016; // kJ per kg H₂ per unit ln(P2/P1)
@@ -891,8 +894,9 @@
       const lo = PlantDesign?.pressureRange ? PlantDesign.pressureRange(PlantDesign.typeOf(unit).P)?.lo : null;
       const toBar = Math.min(c.h2BasisBar, lo ?? c.h2BasisBar);
       // The same rule the plant design draws a compressor by: a small step is blower duty in the unit.
-      if (PlantDesign?.needsMachine ? !PlantDesign.needsMachine(supplyBar, toBar) : !(toBar > supplyBar)) continue;
-      needed.push({ ...x, toBar, kWhPerKgH2: RT_OVER_M * Math.log(toBar / supplyBar) / c.isothermalEfficiency / 3600 });
+      const fromBar = x.fromBar;
+      if (PlantDesign?.needsMachine ? !PlantDesign.needsMachine(fromBar, toBar) : !(toBar > fromBar)) continue;
+      needed.push({ ...x, toBar, kWhPerKgH2: RT_OVER_M * Math.log(toBar / fromBar) / c.isothermalEfficiency / 3600 });
     }
     if (!needed.length) return null;
     const kgH2 = needed.reduce((t, x) => t + x.kgH2PerKg, 0);

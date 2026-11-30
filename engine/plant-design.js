@@ -41,6 +41,7 @@
     'gas-blower': { symbol: 'compressor', prefix: 'K', type: 'Blower', T: 'ambient', P: '~1.05 bar', loops: [['FIC', 'air flow, VFD speed'], ['PI', 'discharge pressure']] },
     swro: { symbol: 'membrane', prefix: 'M', type: 'Reverse-osmosis train', T: 'ambient', P: '55–70 bar feed', loops: [['FIC', 'feed flow'], ['PIC', 'HP feed pressure'], ['AIT', 'permeate conductivity']] },
     electrolyzer: { symbol: 'electrolyzer', prefix: 'EL', type: 'Water electrolyzer stack', T: '50–80 °C', P: '1–30 bar', loops: [['JIC', 'stack power, tracks available PV'], ['TIC', 'stack temperature'], ['PIC', 'H₂ outlet pressure'], ['AIT', 'H₂ in O₂ (safety)']] },
+    soec: { symbol: 'electrolyzer', prefix: 'EL', type: 'Solid-oxide steam electrolyzer', T: '750–850 °C', P: '1–3 bar', loops: [['JIC', 'stack current'], ['TIC', 'stack temperature'], ['FIC', 'steam to stack'], ['AIT', 'H₂ in O₂ (safety)']] },
     'chlor-alkali': { symbol: 'electrolyzer', prefix: 'EL', type: 'Membrane chlor-alkali cells', T: '85–90 °C', P: 'atmospheric', loops: [['JIC', 'cell current'], ['TIC', 'cell temperature'], ['AIT', 'caustic strength']] },
     'copper-ew': { symbol: 'electrolyzer', prefix: 'EL', type: 'Electrowinning tankhouse', T: '40–50 °C', P: 'atmospheric', loops: [['JIC', 'cell current'], ['TIC', 'electrolyte temperature'], ['LIC', 'cell level']] },
     'aluminium-smelter': { symbol: 'electrolyzer', prefix: 'EL', type: 'Hall–Héroult potline', T: '940–980 °C', P: 'atmospheric', loops: [['JIC', 'line current'], ['TIC', 'bath temperature'], ['AIC', 'alumina feed (resistance)']] },
@@ -244,7 +245,7 @@
       if (id.startsWith('compression:')) {
         const consumer = id.slice(12);
         const toBar = ev.compression?.consumers.find(c => c.consumer === consumer)?.toBar;
-        capexItems.push({ group: 'equipment', tag: '', compressionFor: consumer, label: `H₂ compressor to ${byId.get(consumer)?.label || consumer}, ${Number(ev.compression?.supplyBar?.toPrecision(3))} → ${Number(toBar?.toPrecision(3))} bar`, usd });
+        capexItems.push({ group: 'equipment', tag: '', compressionFor: consumer, label: `H₂ compressor to ${byId.get(consumer)?.label || consumer}, ${Number((ev.compression?.consumers?.find(c => c.consumer === consumer)?.fromBar ?? ev.compression?.supplyBar)?.toPrecision(3))} → ${Number(toBar?.toPrecision(3))} bar`, usd });
       }
     }
     for (const e of equipment) capexItems.push({ group: 'equipment', tag: e.tag, label: e.service, usd: e.capexUsd });
@@ -304,6 +305,7 @@
         perYear: per * ev.annualKg, // kg/yr (heat: kWh/yr)
         composition: (edge.substances || []).map(([s, m]) => [s, m / total]),
         edgeIndex: fs.edges.indexOf(edge.source || edge),
+        ...((edge.source || edge).recycle ? { recycle: true } : {}),
         ...extra,
       });
       return streams[streams.length - 1];
@@ -410,7 +412,7 @@
         // Priced by the simulator when a recipe consumer takes H₂ below the recipes' basis pressure.
         const priced = ev.unitCapexUsd?.['compression:' + toN.id];
         if (priced > 0 && st.composition[0]?.[0] === 'H2') {
-          machines[machines.length - 1].priced = { usd: priced, fromBar: ev.compression.supplyBar, toBar: ev.compression.consumers.find(c => c.consumer === toN.id)?.toBar };
+          machines[machines.length - 1].priced = { usd: priced, fromBar: ev.compression.consumers.find(c => c.consumer === toN.id)?.fromBar ?? ev.compression.supplyBar, toBar: ev.compression.consumers.find(c => c.consumer === toN.id)?.toBar };
           for (const item of capexItems) if (item.compressionFor === toN.id) item.tag = tag;
         }
       }
@@ -1042,10 +1044,12 @@
     const out = new Map(ids.map(id => [id, []]));
     for (const e of edges) out.get(e.from)?.push(e.to);
     const state = new Map();
-    const back = new Set();
+    // A recipe's marked recycles (methanator heat back to the electrolyzer's steam) are back edges.
+    const back = new Set(edges.filter(e => e.recycle).map(e => e.from + '>' + e.to));
     const visit = id => {
       state.set(id, 1);
       for (const to of out.get(id) || []) {
+        if (back.has(id + '>' + to)) continue;
         if (state.get(to) === 1) back.add(id + '>' + to);
         else if (!state.get(to)) visit(to);
       }

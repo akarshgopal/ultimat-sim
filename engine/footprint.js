@@ -43,6 +43,7 @@ const MOUNTING = Object.freeze({
 
 const PROCESS_LABELS = Object.freeze({
   electrolyzer: 'Electrolyzer',
+  soec: 'Solid-oxide electrolyzer',
   dac: 'DAC',
   'dac-solid': 'Solid-sorbent DAC',
   'dac-liquid': 'Liquid-solvent DAC',
@@ -805,6 +806,8 @@ function installedSolarKWp(site, graph) {
 }
 
 function intensitySpec(unit) {
+  // A solid-oxide plant's pad by the same electrolysis-plant intensity per kW (PtX Hub band).
+  if (unit === 'soec') return PROCESS_INTENSITIES.electrolyzer;
   return PROCESS_INTENSITIES[unit] || null;
 }
 
@@ -860,6 +863,7 @@ const PER_HOUR_UNITS = [
 
 const PROCESS_PADS = Object.freeze({
   electrolyzer: padElectrolyzer,
+  soec: padElectrolyzer,
   dac: padDac,
   'dac-solid': padDac,
   'dac-liquid': padDac,

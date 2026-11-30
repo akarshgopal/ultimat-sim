@@ -108,7 +108,9 @@ function runScenario(app, spec) {
     else ds[id] = entry;
   }
   Object.assign(s, spec.scenario || {}, { ds });
-  const config = Store.toConfig(s);
+  // A copy: the store hands back the same memoized design units each time, and a patch must not leak
+  // into the next scenario run in this worker.
+  const config = structuredClone(Store.toConfig(s));
   config.build.allowPathways = null;
   deepMerge(config, spec.config);
   const markets = { ...app.FoundryMarkets.MARKETS };

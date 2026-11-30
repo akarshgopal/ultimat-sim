@@ -105,7 +105,7 @@ npm test
 
 Runs every check: engine, designs, data staleness, and Playwright tests of each view.
 
-The design docs' numbers are checked facts (`docs/designs/<doc>.facts.js`). After a change to the engine, the data or a design, `npm run docs:facts` recomputes them (about a minute: the scoreboards behind them run in parallel) and rewrites them in the docs; `tests/doc-facts.test.js` fails until it has, without running anything itself.
+The design docs' numbers are checked facts (`docs/designs/<doc>.facts.js`). After a change to the engine, the data or a design, `npm run docs:facts` recomputes them (about two minutes; the scoreboards behind them run in parallel) and rewrites them in the docs; `tests/doc-facts.test.js` fails until it has, without running anything itself.
 
 ## Adding a material
 

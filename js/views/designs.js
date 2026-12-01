@@ -50,11 +50,14 @@
       const sites = Store.SITES.filter(s => s.coastal).sort((a, b) => b.pvKWhPerKWpDay - a.pvKWhPerKWpDay);
       let siteId = sites.find(s => s.id === 'chile-mejillones')?.id || sites[0]?.id;
       const isElectrolyzer = id === 'electrolyzer' && typeof D.lcoh === 'function';
+      // An energy design (the solar array) re-prices the plant's solar supply, not a flowsheet unit.
+      const isEnergy = D.kind === 'energy';
+      const energyOwner = ids.find(k => Store.DESIGNS[k].kind === 'energy');
 
       // ---------------------------------------------------------------- controls
       const presetSeg = el('div', { class: 'segmented', role: 'group', 'aria-label': 'Starting design' });
       for (const [key, p] of Object.entries(D.PRESETS)) {
-        presetSeg.append(el('button', { type: 'button', 'data-preset': key, text: key === 'today' ? 'Today' : key === 'lean' ? 'Lean target' : key, title: p.label,
+        presetSeg.append(el('button', { type: 'button', 'data-preset': key, text: key === 'today' ? 'Today' : key === 'lean' ? 'Lean target' : (p.label || key).split(':')[0], title: p.label,
           onclick: () => { preset = key; overrides = {}; syncControls(); draw(); } }));
       }
       const controls = (D.CONTROLS || []).map(c => {
@@ -82,7 +85,7 @@
       };
       const useBtn = el('button', { type: 'button', class: 'button primary', text: 'Use this design in the company simulation',
         onclick: () => setActive({ preset, overrides: { ...overrides } }) });
-      const clearBtn = el('button', { type: 'button', class: 'button', text: 'Back to the recipe unit', onclick: () => setActive(null) });
+      const clearBtn = el('button', { type: 'button', class: 'button', text: isEnergy ? 'Back to the scenario’s solar price' : 'Back to the recipe unit', onclick: () => setActive(null) });
       const useNote = el('p', { class: 'muted' });
 
       function syncControls() {
@@ -110,10 +113,14 @@
       const chartHost = el('div');
       const bomHost = el('div');
       const nextHost = el('div');
+      const mountHost = el('div');
+      const lossHost = el('div');
       const bomCard = UI.card('Bill of materials', 'what the unit is made of. Mfg × = cost to make the part ÷ its raw materials; BoP = balance of plant, everything around the core unit.', bomHost);
       const main = el('div', { class: 'stack' }, [
         kpis,
         isElectrolyzer ? UI.card('Cost of hydrogen vs current density', 'solar-only $/kg at the selected site; stack + PV sized together by the utilization model; dot = this design', chartHost) : null,
+        isEnergy ? UI.card('Mountings compared', 'this array on each mounting at the reference site (24° latitude, 2,000 kWh/kWp·yr on a fixed 20° mounting); hours = how long a load sized at half the array’s rating runs at full power', mountHost) : null,
+        isEnergy ? UI.card('Losses', 'from the modules’ rating to the plant’s bus; the frozen site yields carry PVGIS’s flat 14% instead', lossHost) : null,
         bomCard,
         UI.card('What still blocks world tonnage', 'markets that do not pay back in the current scenario, by their largest cost per kg; equipment that has a design here is marked', nextHost),
       ]);
@@ -127,7 +134,7 @@
       function draw() {
         const d = D.design(params());
         const p = d.params;
-        const o = D.simulatorOverride(p);
+        const o = isEnergy ? {} : D.simulatorOverride(p);
         const factors = Object.entries(o).map(([u, f]) => `${u} capex ×${UI.num(f.capexFactor, 2)}, energy ×${UI.num(f.energyFactor, 2)}${f.flexible === true ? ', sun-following' : f.flexible === false ? ', firmed' : ''}`).join(' · ');
         // A single-unit design compares with its recipe unit; multi-unit designs show per-unit factors.
         const recipes = Object.values(D.RECIPE || {});
@@ -135,13 +142,29 @@
         const product = UI.productName(D.product);
         // Generic tiles, unless the design reports the same quantity itself (with more detail).
         const own = new Set((d.kpis || []).map(k => k.label));
-        const base = [
+        const base = isEnergy ? [] : [
           !own.has('Installed') && UI.kpi('Installed', UI.usd(d.installedUsdPerKgDay), `per kg/day of ${product}` + (recipe ? ` · recipe ${UI.usd(recipe.usdPerKgDay)}` : '')),
           !own.has('Idiot index') && UI.kpi('Raw materials', UI.usd(d.materialsUsdPerKgDay), `per kg/day · idiot index ${UI.num(d.idiotIndex, 2)}×`),
           !own.has('Energy') && UI.kpi('Energy', UI.num(d.kWhPerKg, 3) + ' kWh/kg', recipe ? `recipe ${UI.num(recipe.kWhPerKg, 3)} kWh/kg` : ''),
         ].filter(Boolean);
         const extra = [...(d.kpis || []).map(k => UI.kpi(k.label, k.value, k.sub)),
-          UI.kpi('Effect if used', 'capex ×' + UI.num(Object.values(o)[0]?.capexFactor, 2), 'vs the recipe unit: ' + factors)];
+          isEnergy
+            ? UI.kpi('Effect if used', 'solar ×' + UI.num(d.vsRecipe.energyPriceFactor, 2), `vs the simulator’s default $/kWh: capex ×${UI.num(d.vsRecipe.capexFactor, 2)}, yield ×${UI.num(d.vsRecipe.yieldFactor, 2)}; replaces the scenario’s solar price`)
+            : UI.kpi('Effect if used', 'capex ×' + UI.num(Object.values(o)[0]?.capexFactor, 2), 'vs the recipe unit: ' + factors)];
+        if (isEnergy) {
+          mountHost.replaceChildren(UI.sortableTable([
+            { key: 'label', label: 'Mounting', get: r => r.label, render: r => (r.mount === p.mount ? el('strong', { text: r.label }) : r.label) },
+            { key: 'usd', label: '$/kWp', num: true, get: r => r.installedUsdPerKWp, render: r => UI.usd(r.installedUsdPerKWp, 0) },
+            { key: 'yield', label: 'kWh/kWp·yr', num: true, get: r => r.yieldKWhPerKWpYear, render: r => UI.num(r.yieldKWhPerKWpYear, 0) },
+            { key: 'kwh', label: '¢/kWh', num: true, get: r => r.usdPerKWh, render: r => UI.num(r.usdPerKWh * 100, 2) },
+            { key: 'land', label: 'ha/MWp', num: true, get: r => r.landHaPerKWp, render: r => UI.num(r.landHaPerKWp * 1000, 2) },
+            { key: 'hours', label: 'h/day at half rating', num: true, get: r => r.halfLoadHours, render: r => UI.num(r.halfLoadHours, 1) },
+          ], D.compareMounts(p), { sortKey: 'kwh', sortDir: 'asc', compact: true, csv: 'solar-array-mountings' }));
+          lossHost.replaceChildren(UI.sortableTable([
+            { key: 'label', label: 'Loss', get: r => r.label, render: r => [r.label, el('span', { class: 'cell-sub', text: r.note || '' })] },
+            { key: 'loss', label: '%', num: true, get: r => r.loss, render: r => UI.num(r.loss * 100, 2) },
+          ], [...d.losses.items, { label: 'All losses', loss: d.losses.systemLoss, note: 'product of the items' }], { compact: true, csv: 'solar-array-losses' }));
+        }
         if (isElectrolyzer) {
           const site = Store.siteById.get(siteId);
           const pv = pvPrice();
@@ -190,10 +213,10 @@
         clearBtn.disabled = !active;
         useNote.classList.toggle('is-pending', !applied);
         useNote.textContent = applied
-          ? `In use: the company simulation runs this design (${UI.usd(D.design(Store.designParams(id, active)).installedUsdPerKgDay)} per kg/day).`
+          ? (isEnergy ? `In use: every plant in the simulation runs on this array (${UI.usd(D.design(Store.designParams(id, active)).installedUsdPerKWp, 0)} per kWp); the scenario’s solar price is not used.` : `In use: the company simulation runs this design (${UI.usd(D.design(Store.designParams(id, active)).installedUsdPerKgDay)} per kg/day).`)
           : active
             ? `Not applied yet: the simulation still runs an earlier version (${active.preset}${Object.keys(active.overrides || {}).length ? ' + edits' : ''}). Press “Use this design” to apply these knobs.`
-            : `Not applied: the simulation still uses the recipe ${D.units.join(', ')}. Press “Use this design” to apply it.`;
+            : isEnergy ? 'Not applied: the simulation still uses the scenario’s solar price. Press “Use this design” to apply it.' : `Not applied: the simulation still uses the recipe ${D.units.join(', ')}. Press “Use this design” to apply it.`;
         drawNext();
       }
 
@@ -211,7 +234,7 @@
           { key: 'blocker', label: 'Largest cost item', get: r => r.blocker?.label, render: r => {
             const b = r.blocker;
             if (!b) return '—';
-            const owner = b.kind === 'unit' ? unitOwner.get(b.id) : null;
+            const owner = b.kind === 'unit' ? unitOwner.get(b.id) : b.kind === 'energy' ? energyOwner : null;
             return [`${b.label} ${UI.usdKg(b.usdPerKg)}/kg`, el('span', { class: 'cell-sub' }, owner
               ? el('a', { href: href('designs', owner), text: (Store.scenario.ds?.[owner] ? 'designed: ' : 'design available: ') + Store.DESIGNS[owner].name })
               : b.kind === 'unit' ? 'no design yet' : b.kind)];

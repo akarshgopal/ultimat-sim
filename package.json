@@ -15,6 +15,7 @@
     "pathways": "node scripts/build-pathways.mjs",
     "sites": "node scripts/build-sites.mjs",
     "climate": "node scripts/build-site-climate.mjs",
+    "pvgis:mounts": "node scripts/build-pvgis-mounts.mjs",
     "weather": "node scripts/weather-stress.mjs",
     "weather:fetch": "node scripts/build-weather.mjs",
     "docs:facts": "node scripts/doc-facts.cjs --write"

@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/dac.js` (tested in `
 
 ## Why this unit
 
-At the frontier (PV capex and floor ÷10, idiot-index target 1.5 with `Bom.floors()`, every other design at its lean preset), DAC is what still blocks the e-fuels: e-methanol costs $0.47/kg against $0.40 (1.18×), and e-methane $0.88/kg, 1.05× European gas ($0.84) and 5.60× bulk pipeline gas ($0.16). The DAC lines are the blower ($0.13/kg methanol, $0.26/kg methane), sorbent makeup ($0.05, $0.11) and the DAC unit ($0.05, $0.10), plus the pack's $0.05/kg CO₂ variable O&M inside "other". The recipes also charge 3.34 kWh per kg CO₂: 0.50 kWh_e for the unit, 1.50 kWh_th of regeneration heat and 1.34 kWh_e for a generic 3.6 kPa process blower. Purchased CO₂ ($0.05/kg) also feeds urea, FT diesel and MTO ethylene; a cheap DAC supplies them through the `dac-co2` recipe.
+At the frontier (PV capex and floor ÷10, idiot-index target 1.5 with `Bom.floors()`, every other design at its lean preset), DAC is what still blocks the e-fuels: e-methanol costs $0.48/kg against $0.40 (1.19×), and e-methane $0.89/kg, 1.06× European gas ($0.84) and 5.66× bulk pipeline gas ($0.16). The DAC lines are the blower ($0.13/kg methanol, $0.25/kg methane), sorbent makeup ($0.05, $0.11) and the DAC unit ($0.05, $0.10), plus the pack's $0.05/kg CO₂ variable O&M inside "other". The recipes also charge 3.34 kWh per kg CO₂: 0.50 kWh_e for the unit, 1.50 kWh_th of regeneration heat and 1.34 kWh_e for a generic 3.6 kPa process blower. Purchased CO₂ ($0.05/kg) also feeds urea, FT diesel and MTO ethylene; a cheap DAC supplies them through the `dac-co2` recipe.
 
 ## What the recipe assumes (per kg CO₂)
 
@@ -96,16 +96,16 @@ All three units are `flexible: true`, `refMultiple: 1` and `scaleExponent: 1`: c
 
 | | e-methanol (106 Mt, $0.40) | e-methane: bulk gas (2,976 Mt, $0.16) / Asian LNG (125 Mt, $1.00) | CO₂ (259 Mt, $0.05) |
 |---|---|---|---|
-| Today, recipe | blocked 8.83× ($3.53: energy 2.36, gas-blower 0.60, dac-solid 0.23) | blocked 49.5× / blocked 7.82× ($7.82: energy 5.54, gas-blower 1.14, dac 0.46) | blocked 23.4× ($1.17: energy 0.51, gas-blower 0.41, dac-solid 0.16) |
+| Today, recipe | blocked 8.83× ($3.53: energy 2.36, gas-blower 0.60, dac-solid 0.23) | blocked 49.5× / blocked 7.82× ($7.82: energy 5.54, gas-blower 1.14, dac 0.46) | blocked 23.1× ($1.16: energy 0.49, gas-blower 0.40, dac-solid 0.16) |
 | Today, lean DAC only | blocked 3.38× ($1.35: energy 0.76, electrolyzer 0.38, methanol 0.12) | blocked 20.5× / blocked 3.23× ($3.23: energy 1.85, electrolyzer 1.07, sabatier 0.20) | blocked 1.96× ($0.098) |
-| Frontier, every lean design except DAC | blocked 1.18× ($0.47: gas-blower 0.13, other 0.12, energy 0.10, consumables 0.05) | blocked 5.60× / feasible 0.88× ($0.88: gas-blower 0.26, energy 0.23, other 0.17, consumables 0.11) | blocked 3.76× ($0.19) |
-| Frontier, today's DAC | blocked 1.42× (consumables 0.35) | blocked 6.92× / blocked 1.09× (consumables 0.69) | blocked 1.13× ($0.056) |
-| Frontier, every lean design | **abundant 0.44×** ($0.174: energy 0.07, other 0.05, methanol 0.02, dac-solid 0.01) | blocked 1.95× / **abundant 0.31×** ($0.308: energy 0.17, sabatier 0.05, other 0.04, consumables 0.02) | **abundant 0.37×** ($0.019) |
+| Frontier, every lean design except DAC | blocked 1.19× ($0.48: gas-blower 0.13, other 0.12, energy 0.11, consumables 0.05) | blocked 5.66× / feasible 0.89× ($0.89: energy 0.25, gas-blower 0.25, other 0.17, consumables 0.11) | blocked 3.79× ($0.19) |
+| Frontier, today's DAC | blocked 1.43× (consumables 0.35) | blocked 7.02× / blocked 1.11× (consumables 0.69) | blocked 1.13× ($0.057) |
+| Frontier, every lean design | **abundant 0.45×** ($0.180: energy 0.08, other 0.05, methanol 0.02, dac-solid 0.01) | blocked 2.04× / **abundant 0.32×** ($0.322: energy 0.18, sabatier 0.05, other 0.04, consumables 0.02) | **abundant 0.37×** ($0.019) |
 
-Frontier feasible share: 65.6% without the lean DAC, 69.6% with it (today 7.0%). Bulk pipeline gas stays blocked either way: e-methane costs 1.95× its price even with every lean design. The gain is methanol, CO₂ and the European gas tier of methane. Through make-vs-buy, `dac-co2` also cuts the CO₂ line of urea ($0.095 → $0.014/kg), MTO ethylene ($0.160 → $0.059) and FT diesel ($0.509 → $0.072).
+Frontier feasible share: 65.6% without the lean DAC, 69.6% with it (today 7.0%). Bulk pipeline gas stays blocked either way: e-methane costs 2.04× its price even with every lean design. The gain is methanol, CO₂ and the European gas tier of methane. Through make-vs-buy, `dac-co2` also cuts the CO₂ line of urea ($0.095 → $0.014/kg), MTO ethylene ($0.160 → $0.060) and FT diesel ($0.478 → $0.073).
 
 - **The lean DAC removes DAC as a blocker.** With it, the DAC unit and fans cost $0.012/kg of methanol and $0.021/kg of methane; energy (mostly H₂) and other O&M are what remains.
-- **Today's DAC design does not help at the frontier** (1.42× and 1.09× LNG): its sorbent makeup alone is $0.35/kg methanol and $0.69/kg methane. Sorbent life and price matter more than hardware.
+- **Today's DAC design does not help at the frontier** (1.43× and 1.11× LNG): its sorbent makeup alone is $0.35/kg methanol and $0.69/kg methane. Sorbent life and price matter more than hardware.
 
 ## Architecture
 

@@ -95,22 +95,22 @@ Fixed costs dominate small plants: the lean plant's hardware is ~$5 per kg Fe/da
 | Today, lean shaft | today design | blocked | h2-dri | 1.17× | pellet plant 0.046 |
 | Today, lean shaft | **lean** | blocked | h2-dri | **1.05×** | concentrate 0.207, H₂ 0.113, energy 0.038, other 0.036, shaft 0.016, pellet plant 0.009 |
 | Frontier, recipes only | recipe | feasible | green-h2-dri | 0.69× | concentrate 0.207, other 0.041, energy 0.030 |
-| Frontier | recipe | feasible | green-h2-dri | 0.64× | concentrate 0.207, other 0.041, energy 0.022, pellet plant 0.003 |
-| Frontier | today design | feasible | green-h2-dri | 0.64× | pellet plant 0.006 |
-| Frontier | **lean** | feasible | green-h2-dri | **0.63×** | concentrate 0.207, other 0.038, energy 0.021, pellet plant 0.002 |
+| Frontier | recipe | feasible | green-h2-dri | 0.64× | concentrate 0.207, other 0.041, energy 0.025, pellet plant 0.003 |
+| Frontier | today design | feasible | green-h2-dri | 0.65× | pellet plant 0.006 |
+| Frontier | **lean** | feasible | green-h2-dri | **0.64×** | concentrate 0.207, other 0.038, energy 0.024, pellet plant 0.002 |
 
 The pellet plant does not change the feasible share of world tonnage (7.0% today, 69.6% at the frontier).
 
 **The lean pellet plant is worth ~0.035× of price today** (1.08× → 1.05×) and 0.01× at the frontier. It halves the plant's energy and cuts capex 5.5× below today-built, but the recipe plant is only ~$0.013/kg Fe of equipment plus its energy. **It does not unblock DRI today.**
 
-**Where the blocker is: concentrate.** Concentrate is $0.207 of a $0.419/kg cost (today, all lean). Sensitivity with every design lean:
+**Where the blocker is: concentrate.** Concentrate is $0.207 of a $0.309/kg cost (today, all lean). Sensitivity with every design lean:
 
 | Concentrate (plant-gate, + $0.01 freight) | $0.13 (DR-grade, PFS basis) | $0.12 | **$0.11** | $0.10 (62% fines index) | $0.08 | $0.06 |
 |---|---|---|---|---|---|---|
-| Today | 1.05× blocked | 1.01× blocked | **0.97× feasible** | 0.94× | 0.86× | 0.79× |
-| Frontier | 0.63× | 0.59× | 0.55× | 0.52× | 0.44× abundant | 0.37× abundant |
+| Today | 0.77× blocked | 0.74× blocked | **0.70× feasible** | 0.66× | 0.59× | 0.51× |
+| Frontier | 0.64× | 0.60× | 0.56× | 0.52× | 0.45× abundant | 0.38× abundant |
 
-DRI at today's PV needs concentrate at ≤ ~$127/t delivered, a ~$13/t discount to today's DR-grade price. That means buying at the 62% index plus a small premium, upgrading 62–65% concentrate ourselves (fine grinding + magnetic separation / reverse flotation, ~10–20 kWh/t), or siting next to a magnetite mine and pelletizing its concentrate before it pays a DR premium.
+DRI at today's PV needs concentrate at ≤ ~$201/t delivered, a ~$−61/t discount to today's DR-grade price. That means buying at the 62% index plus a small premium, upgrading 62–65% concentrate ourselves (fine grinding + magnetic separation / reverse flotation, ~10–20 kWh/t), or siting next to a magnetite mine and pelletizing its concentrate before it pays a DR premium.
 
 ## Architecture
 
@@ -169,11 +169,11 @@ Where today's $114 goes instead: installation at 2.0× equipment ($37), engineer
 | 1. Pilot grate on PV | 0.5 m × 4 m mini straight grate with 2-stage cooler recuperation. Electric air heater in a 1 MWh_th firebrick store on ~0.4 MWp PV | ~5 t pellets/day | 9 months | ~$2M | Net firing heat ≤ 0.25 GJ/t. 30 days continuous on the store. Pellet quality as Phase 0. Measured recuperation ≥ 80% |
 | 2. Standard module, first unit | 4 m² grate beside the first 100 t/day DRI shaft, drying on its condenser heat | 148 t pellets/day | 15 months | ~$4M (2× lean target) | ≤ 0.12 kWh/kg Fe. ≥ 90% availability. Built cost ≤ $40 per kg Fe/day |
 | 3. Repeat module | Second identical plant from the same drawings, skid-erected | 148 t/day | 6 months | ~$2.1M | Installed ≤ $21 per kg Fe/day. Engineering ≤ $0.8M |
-| 4. Product | 41 m² standard grate for 4-shaft (1,000 t Fe/day) sites, at a magnetite mine or port | 1.5 kt pellets/day | — | — | ≤ $8 per kg Fe/day. Concentrate ≤ $127/t delivered |
+| 4. Product | 41 m² standard grate for 4-shaft (1,000 t Fe/day) sites, at a magnetite mine or port | 1.5 kt pellets/day | — | — | ≤ $8 per kg Fe/day. Concentrate ≤ $201/t delivered |
 
 ## Risks and open questions
 
-- **Concentrate price and access are the real risk, not the plant.** DR-grade concentrate is a thin market (a few Mt/yr of merchant supply: Canada, Sweden, Brazil, Chile). At the PFS basis ($140/t delivered) DRI is blocked at today's PV; it pays at ≤ ~$127/t, which means a mine-mouth site or our own upgrading of 65% concentrate. The model has no upgrading step; that is a separate design (regrind + magnetic separation / flotation, ~10–20 kWh/t).
+- **Concentrate price and access are the real risk, not the plant.** DR-grade concentrate is a thin market (a few Mt/yr of merchant supply: Canada, Sweden, Brazil, Chile). At the PFS basis ($140/t delivered) DRI is blocked at today's PV; it pays at ≤ ~$201/t, which means a mine-mouth site or our own upgrading of 65% concentrate. The model has no upgrading step; that is a separate design (regrind + magnetic separation / flotation, ~10–20 kWh/t).
 - **Mini straight grate.** No straight grate has been built below ~1 Mt/yr; pot grates and small grate-kilns have. Edge effects (side-wall leakage, hearth layer) are larger on a 1.5 m grate, and recuperation could be well under 85%; today's 78% costs +0.036 kWh/kg Fe.
 - **Electric firing.** Firing at 1,300 °C needs ~1,350–1,400 °C air, at the limit of FeCrAl elements (≈ 1,400 °C) and firebrick-store outlet temperatures. A last-stage SiC/MoSi₂ or plasma top-up may be needed; burning a little H₂ in the firing hood is the fallback, at ~1.6× the resistive heat in electrolyzer kWh.
 - **Low-temperature drying on shaft waste heat** at ~90 °C dries slowly: more of the grate goes to drying, or the share falls below 50% (without it, +0.051 kWh/kg Fe).

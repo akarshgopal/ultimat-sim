@@ -25,6 +25,7 @@
   // Unit designs registered by engine/designs/*.js (engine/designs/README.md). A scenario's `ds` holds
   // the active ones: { <design id>: { preset, overrides } }.
   const DESIGNS = globalThis.FoundryDesigns || {};
+  const SOLAR_ARRAY = 'solar-array';
   function designParams(id, entry) {
     const api = DESIGNS[id];
     if (!entry || !api) return null;
@@ -130,7 +131,7 @@
     { group: 'build', key: 'buildGrowth', label: 'Construction ramp', unit: '%/yr', min: 0, max: 300, step: 5, def: pct(D.build.buildGrowthPerYear),
       hint: 'How fast construction capacity can grow over last year’s actual build.' },
     { group: 'energy', key: 'kwh', label: 'Solar electricity, start year', unit: '$/kWh', min: 0.0001, max: 0.3, step: 0.0005, def: KWH_TODAY,
-      hint: 'At 2,000 kWh/kWp·yr; sunnier sites pay less. Moves PV capex and O&M together.' },
+      hint: 'At 2,000 kWh/kWp·yr; sunnier sites pay less. Moves PV capex and O&M together. Not used while the Solar array design is in use: its own cost applies.' },
     { group: 'energy', key: 'kwhDecline', label: 'Solar price decline', unit: '%/yr', min: 0, max: 30, step: 0.5, def: pct(D.pv.exogenousDeclinePerYear) },
     { group: 'energy', key: 'kwhFloor', label: 'Solar price floor', unit: '$/kWh', min: 0, max: 0.3, step: 0.0005, def: KWH_FLOOR },
     { group: 'energy', key: 'battery', label: 'Battery', unit: '$/kWh', min: 1, max: 2000, step: 5, def: D.utilization.battery.usdPerKWh,
@@ -204,7 +205,25 @@
     return (pathway.feeds || []).every(feed => origins.has(feed.origin));
   }
 
+  // The solar array design in use (ds['solar-array']), as the engine's pv fields; null without one.
+  // Its installed cost replaces the scenario's $/kWh lever, and its own bill of materials is the floor
+  // the idiot-index target squeezes it to.
+  const pvCache = new Map();
+  function designedPv(ds) {
+    const entry = ds?.[SOLAR_ARRAY];
+    if (!entry || !DESIGNS[SOLAR_ARRAY]) return null;
+    const key = JSON.stringify(entry);
+    if (!pvCache.has(key)) pvCache.set(key, Object.freeze(DESIGNS[SOLAR_ARRAY].pvOverride(designParams(SOLAR_ARRAY, entry))));
+    return pvCache.get(key);
+  }
+
   function toConfig(s) {
+    const array = designedPv(s.ds);
+    const scenarioFloor = Company.pvCapexFromLcoe(s.kwhFloor, D.pv, { discountRate: s.rate / 100 });
+    const floors = array ? { ...BOM_FLOORS, pv: { materialsUsdPerUnit: array.materialsUsdPerKWp } } : BOM_FLOORS;
+    const bomLive = array && BOM_LIVE
+      ? { ...BOM_LIVE, classes: { ...BOM_LIVE.classes, pv: { lines: array.lines, todayUsdPerUnit: array.capexUsdPerKWp, absolute: true } } }
+      : BOM_LIVE;
     return {
       objective: s.objective,
       years: Math.round(s.years),
@@ -219,13 +238,23 @@
         infiniteSourcesOnly: s.infinite,
       },
       integration: { enabled: s.make || s.infinite },
-      pv: {
+      pv: array ? {
+        capexUsdPerKWp: array.capexUsdPerKWp,
+        // Exogenous decline stops at the scenario's floor, never below the array's own raw materials.
+        floorUsdPerKWp: Math.min(array.capexUsdPerKWp, Math.max(array.materialsUsdPerKWp, scenarioFloor)),
+        exogenousDeclinePerYear: s.kwhDecline / 100,
+        fixedOmFracPerYear: array.fixedOmFracPerYear,
+        landHaPerKWp: array.landHaPerKWp,
+        lifeYears: array.lifeYears,
+        lcoeRefYieldKWhPerKWpYear: array.lcoeRefYieldKWhPerKWpYear,
+        array: array.array,
+      } : {
         capexUsdPerKWp: Company.pvCapexFromLcoe(s.kwh, D.pv, { discountRate: s.rate / 100 }),
-        floorUsdPerKWp: Company.pvCapexFromLcoe(s.kwhFloor, D.pv, { discountRate: s.rate / 100 }),
+        floorUsdPerKWp: scenarioFloor,
         exogenousDeclinePerYear: s.kwhDecline / 100,
       },
       equipmentCostMultiplier: s.equip,
-      idiotIndex: { target: s.ii > 0 ? s.ii : null, floors: BOM_FLOORS, bom: s.loop ? BOM_LIVE : null },
+      idiotIndex: { target: s.ii > 0 ? s.ii : null, floors, bom: s.loop ? bomLive : null },
       designs: { units: designUnits(s.ds) },
       utilization: { battery: { usdPerKWh: s.battery } },
       tech: {
@@ -437,8 +466,10 @@
     });
   }
 
-  // The frontier: what the program aims at. 10× cheaper solar, every cost squeezed to 1.5× its raw
-  // materials, every registered design at its lean preset. Applied on top of the current scenario.
+  // The frontier: what the program aims at. Every cost squeezed to 1.5× its raw materials, every
+  // registered design at its lean preset. That includes the solar array, whose price is then 1.5× its own
+  // bill of materials (close to the tenth of today's price `kwh` holds, which applies only without the
+  // array design). Applied on top of the current scenario.
   const FRONTIER = Object.freeze({
     kwh: ENERGY_PRESETS[2].kwh, kwhFloor: ENERGY_PRESETS[2].floor, ii: 1.5,
     ds: Object.fromEntries(Object.keys(DESIGNS).filter(id => DESIGNS[id].PRESETS.lean).map(id => [id, { preset: 'lean', overrides: {} }])),

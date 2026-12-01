@@ -1,0 +1,106 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const D = require('../engine/designs/solar-array.js');
+const C = require('../engine/company.js');
+const Bom = require('../data/bom.js');
+const { close, within, companyData } = require('./helpers.js');
+
+const DATA = companyData();
+const design = (preset, overrides = {}) => D.design({ ...D.PRESETS[preset].params, ...overrides });
+// The engine config a design gives (as js/store.js toConfig builds it).
+const configFor = (params, extra = {}) => {
+  const o = D.pvOverride(params);
+  return { ...extra, pv: { capexUsdPerKWp: o.capexUsdPerKWp, floorUsdPerKWp: o.materialsUsdPerKWp, fixedOmFracPerYear: o.fixedOmFracPerYear, landHaPerKWp: o.landHaPerKWp, lifeYears: o.lifeYears, lcoeRefYieldKWhPerKWpYear: o.lcoeRefYieldKWhPerKWpYear, array: o.array } };
+};
+
+test('the recipe basis is the simulator\'s own solar input', () => {
+  const pv = C.DEFAULTS.pv;
+  assert.equal(D.RECIPE.usdPerKWp, pv.capexUsdPerKWp);
+  close(D.RECIPE.fixedOmUsdPerKWpYear / D.RECIPE.usdPerKWp, pv.fixedOmFracPerYear, 1e-12);
+  assert.equal(D.RECIPE.landHaPerKWp, pv.landHaPerKWp);
+  assert.equal(D.RECIPE.lifeYears, pv.lifeYears);
+  assert.equal(D.RECIPE.refYieldKWhPerKWpYear, pv.lcoeRefYieldKWhPerKWpYear);
+});
+
+test('today lands on the simulator\'s solar: cost, upkeep, land, losses and yield', () => {
+  const d = design('today');
+  within(d.installedUsdPerKWp, 758, 0.03, 'installed');
+  within(d.omUsdPerKWpYear, 20, 0.05, 'upkeep');
+  within(d.landHaPerKWp, 0.0016, 0.1, 'land');
+  within(d.losses.systemLoss, 0.14, 0.05, 'system loss');
+  within(d.yieldKWhPerKWpYear, 2000, 0.01, 'yield');
+  within(d.usdPerKWh, d.recipeUsdPerKWh, 0.03, '$/kWh');
+  // Its raw materials are those of the bill of materials the simulator already carried for PV.
+  within(d.materialsUsdPerKWp, Bom.materialsUsdPerUnit('pv'), 0.1, 'materials');
+});
+
+test('the buildable-now module lands on the 2026 TOPCon spot price; lean beats today throughout', () => {
+  within(design('lean-2026').moduleUsdPerKWp, 106, 0.06, 'module $/kWp');
+  const today = design('today');
+  const lean = design('lean');
+  assert.ok(lean.installedUsdPerKWp < 0.25 * today.installedUsdPerKWp);
+  assert.ok(lean.usdPerKWh < 0.25 * today.usdPerKWh);
+  assert.ok(lean.landHaPerKWp < 0.4 * today.landHaPerKWp);
+  assert.ok(lean.materialsUsdPerKWp < today.materialsUsdPerKWp && lean.idiotIndex < today.idiotIndex);
+  // East-west tents give up yield against a fixed 20° mounting, and the loss stack is itemized.
+  assert.ok(lean.geometryFactor > 0.88 && lean.geometryFactor < 0.97);
+  close(lean.losses.items.reduce((t, i) => t * (1 - i.loss), 1), 1 - lean.losses.systemLoss, 1e-12);
+});
+
+test('physics of the knobs', () => {
+  const base = design('lean');
+  // Efficiency carries every per-m² item: glass, steel, labour.
+  const kg = (d, part) => d.bom.find(r => r.part === part).kg;
+  close(kg(design('lean', { efficiency: 0.2 }), 'Front glass') / kg(base, 'Front glass'), 0.245 / 0.2, 1e-9);
+  // Structure steel ∝ V^(4/3).
+  close(kg(design('lean', { designWindMs: 60 }), 'Structure and piles') / kg(base, 'Structure and piles'), 1.5 ** (4 / 3), 1e-9);
+  // The feeder is sized at its economic loss: any other loss costs more per kWh.
+  for (const f of [0.5, 2]) assert.ok(design('lean', { ohmicLossAtPeak: base.feeder.optimalLoss * f }).usdPerKWh > base.usdPerKWh);
+  // A bigger block means a longer low-voltage run: more loss and more cable; higher voltage undoes it.
+  const big = design('lean', { blockMWp: 200 });
+  assert.ok(big.feeder.lossAtPeak > base.feeder.lossAtPeak && big.feeder.kgPerKWp > base.feeder.kgPerKWp);
+  assert.ok(design('lean', { blockMWp: 200, systemVoltage: 2000 }).feeder.kgPerKWp < big.feeder.kgPerKWp);
+  // Soiling: rarer cleaning loses more; flat glass soils faster than tilted.
+  const soil = d => d.losses.items.find(i => i.label === 'Soiling').loss;
+  assert.ok(soil(design('lean', { cleaningIntervalDays: 30 })) > 5 * soil(base));
+  assert.ok(soil(design('lean', { mount: 'flat' })) > soil(base) && soil(base) > soil(design('lean', { mount: 'fixed' })));
+  // Silver at 10 mg/W costs what its mass says, plus soft costs (and a slightly heavier feeder: a dearer array is worth less loss).
+  within(design('lean', { silverMgPerW: 10 }).installedUsdPerKWp - design('lean', { silverMgPerW: 0 }).installedUsdPerKWp, 0.01 * Bom.COMMODITIES.silver.usdPerKg * 1.1, 0.02, 'silver');
+});
+
+test('mountings: trackers yield most and run the plant longest, tents and flat arrays take the least land', () => {
+  const m = Object.fromEntries(D.compareMounts(D.PRESETS.lean.params).map(r => [r.mount, r]));
+  assert.ok(m.tracker.yieldKWhPerKWpYear > 1.2 * m.fixed.yieldKWhPerKWpYear);
+  assert.ok(m.tracker.halfLoadHours > m.fixed.halfLoadHours + 1);
+  assert.ok(m.tracker.installedUsdPerKWp > m.fixed.installedUsdPerKWp && m.fixed.installedUsdPerKWp > m['east-west'].installedUsdPerKWp && m['east-west'].installedUsdPerKWp > m.flat.installedUsdPerKWp);
+  assert.ok(m['east-west'].landHaPerKWp < 0.55 * m.fixed.landHaPerKWp && m.tracker.landHaPerKWp > m.fixed.landHaPerKWp);
+  assert.ok(m.flat.yieldKWhPerKWpYear < m['east-west'].yieldKWhPerKWpYear);
+});
+
+test('in the simulator: today\'s array leaves the scoreboard where it was; the buildable one moves energy-bound materials', () => {
+  const board = config => C.abundanceScoreboard({ ...DATA, config });
+  const cost = (b, key) => b.rows.find(r => r.key === key).lcopUsdPerKg;
+  const base = board({});
+  const today = board(configFor(D.PRESETS.today.params));
+  for (const key of ['cement:china', 'hydrogen', 'ammonia']) within(cost(today, key), cost(base, key), 0.04, key);
+  within(today.totals.feasibleShare, base.totals.feasibleShare, 0.02, 'feasible share');
+  const lean = board(configFor(D.PRESETS['lean-2026'].params));
+  assert.ok(cost(lean, 'cement:china') < 0.6 * cost(base, 'cement:china'));
+  assert.ok(cost(lean, 'hydrogen') < 0.6 * cost(base, 'hydrogen'));
+  assert.ok(lean.totals.feasibleShare > base.totals.feasibleShare + 0.1);
+  // Bought copper leach solution is not an energy cost.
+  within(cost(lean, 'copper-cathode'), cost(base, 'copper-cathode'), 0.02, 'copper');
+});
+
+test('a plant on a designed array: the array\'s yield sizes the PV, its land and upkeep price it', () => {
+  const o = D.pvOverride(D.PRESETS.lean.params);
+  const at = config => C.rankOpportunities({ ...DATA, config }, { sizeMultiple: 100, pathwayIds: ['green-hydrogen'] })[0];
+  // Same price and upkeep as the designed array, on the frozen mounting.
+  const frozen = at({ pv: { capexUsdPerKWp: o.capexUsdPerKWp, fixedOmFracPerYear: o.fixedOmFracPerYear, floorUsdPerKWp: 0 } });
+  const designed = at(configFor(D.PRESETS.lean.params));
+  assert.ok(designed.pvKWp > frozen.pvKWp, 'east-west tents need more kWp for the same hydrogen');
+  assert.ok(designed.landHa < 0.5 * frozen.landHa, 'on far less land');
+  // The idiot-index target squeezes the array to its own raw materials.
+  const squeezed = at({ ...configFor(D.PRESETS.lean.params), idiotIndex: { target: 1.5, floors: { pv: { materialsUsdPerUnit: o.materialsUsdPerKWp } } } });
+  close(squeezed.capex.pv / squeezed.pvKWp, 1.5 * o.materialsUsdPerKWp, 1e-9);
+});

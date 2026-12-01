@@ -1,0 +1,99 @@
+// Checked numbers in solar-array.md (scripts/doc-facts.cjs).
+const fs = require('node:fs');
+const path = require('node:path');
+const D = require('../../engine/designs/solar-array.js');
+const Bom = require('../../data/bom.js');
+
+const A = 'solar-array';
+const array = (preset, overrides = {}) => ({ [A]: { preset, overrides } });
+// Every other design at its lean preset (as the frontier has them), at today's prices.
+const others = Object.fromEntries(fs.readdirSync(path.join(__dirname, '../../engine/designs')).filter(f => f.endsWith('.js'))
+  .map(f => f.slice(0, -3)).filter(id => id !== A).map(id => [id, { preset: 'lean', overrides: {} }]));
+const scenarios = {
+  today: { base: 'today' },
+  arrayToday: { base: 'today', ds: array('today') },
+  arrayNow: { base: 'today', ds: array('lean-2026') },
+  leanOthers: { base: 'today', ds: others },
+  leanAll: { base: 'today', ds: { ...others, ...array('lean-2026') } },
+  leanAllTracker: { base: 'today', ds: { ...others, ...array('lean-2026', { mount: 'tracker' }) } },
+  frontier: { base: 'frontier' },
+  frontierAssumed: { base: 'frontier', ds: { [A]: null } },
+  frontierTracker: { base: 'frontier', ds: array('lean', { mount: 'tracker' }) },
+};
+
+function facts({ board, fmt }) {
+  const T = D.design(D.PRESETS.today.params);
+  const N = D.design(D.PRESETS['lean-2026'].params);
+  const L = D.design(D.PRESETS.lean.params);
+  const usd = v => fmt(v, 0);
+  const cents = d => fmt(d.usdPerKWh * 100, 2);
+  const group = g => [usd(T.groups[g]), usd(N.groups[g]), usd(L.groups[g])];
+  const loss = (d, label) => fmt.pct(d.losses.items.find(i => i.label === label)?.loss || 0, 1);
+  const share = name => fmt.pct(board(name).totals.feasibleShare, 0);
+  const abundant = name => fmt.pct(board(name).totals.abundantShare, 0);
+  const mounts = Object.fromEntries(D.compareMounts(D.PRESETS['lean-2026'].params).map(m => [m.mount, m]));
+  const mountRow = k => [usd(mounts[k].installedUsdPerKWp), fmt.int(mounts[k].yieldKWhPerKWpYear), fmt(mounts[k].usdPerKWh * 100, 2), fmt(mounts[k].landHaPerKWp * 1000, 2), fmt(mounts[k].halfLoadHours, 1)];
+  const china = name => board(name).rows.find(r => r.key === 'cement:china');
+  const cost = (name, product) => board(name).row(product).lcopUsdPerKg;
+  const frontierPv = 1.5 * L.materialsUsdPerKWp;
+  return [
+    ['${}/kWp (IRENA 2023), {} ¢/kWh', usd(D.RECIPE.usdPerKWp), fmt(T.recipeUsdPerKWh * 100, 2)],
+    ['raw materials of the simulator\'s own PV bill of materials, ${}/kWp', usd(Bom.materialsUsdPerUnit('pv'))],
+    ['a tenth of today\'s price is ${}/kWp', fmt(D.RECIPE.usdPerKWp / 10, 0)],
+
+    ['| Module | {} | {} | {} |', ...group('module')],
+    ['| Mounting | {} | {} | {} |', ...group('mounting')],
+    ['| Wiring, conversion, grid | {} | {} | {} |', ...group('wiring')],
+    ['| Installation, site preparation | {} | {} | {} |', ...group('installation')],
+    ['| Engineering, margin, contingency | {} | {} | {} |', ...group('soft')],
+    ['| **Installed, $/kWp** | **{}** | **{}** | **{}** |', usd(T.installedUsdPerKWp), usd(N.installedUsdPerKWp), usd(L.installedUsdPerKWp)],
+    ['| Raw materials, $/kWp | {} | {} | {} |', usd(T.materialsUsdPerKWp), usd(N.materialsUsdPerKWp), usd(L.materialsUsdPerKWp)],
+    ['| Idiot index | {}× | {}× | {}× |', fmt(T.idiotIndex, 1), fmt(N.idiotIndex, 1), fmt(L.idiotIndex, 1)],
+    ['| Yield at the reference site, kWh/kWp·yr | {} | {} | {} |', fmt.int(T.yieldKWhPerKWpYear), fmt.int(N.yieldKWhPerKWpYear), fmt.int(L.yieldKWhPerKWpYear)],
+    ['| Upkeep, $/kWp·yr | {} | {} | {} |', fmt(T.omUsdPerKWpYear, 1), fmt(N.omUsdPerKWpYear, 1), fmt(L.omUsdPerKWpYear, 1)],
+    ['| Land, ha/MWp | {} | {} | {} |', fmt(T.landHaPerKWp * 1000, 2), fmt(N.landHaPerKWp * 1000, 2), fmt(L.landHaPerKWp * 1000, 2)],
+    ['| **Electricity at the bus, ¢/kWh** | **{}** | **{}** | **{}** |', cents(T), cents(N), cents(L)],
+
+    ['its module comes to ${}/kWp', usd(N.moduleUsdPerKWp)],
+    ['{} m² of module per kWp at {}% efficiency', fmt(L.modulesM2PerKWp, 2), fmt.pct(L.params.efficiency, 1)],
+    ['silver at {} mg/W is ${} of a kWp', fmt(N.params.silverMgPerW, 0), fmt(N.params.silverMgPerW / 1000 * Bom.COMMODITIES.silver.usdPerKg, 1)],
+    ['a mean run of {} m at {} V', fmt(L.feeder.runM, 0), fmt.int(L.feeder.vmp)],
+    ['the optimum is {}% at peak power for the lean array and {}% for the buildable one', fmt.pct(L.feeder.optimalLoss, 1), fmt.pct(N.feeder.optimalLoss, 1)],
+    ['{} kg of aluminium per kWp', fmt(L.feeder.kgPerKWp, 2)],
+
+    ['| Soiling | {} | {} |', loss(T, 'Soiling'), loss(L, 'Soiling')],
+    ['| Mismatch, LID, connectors | {} | {} |', loss(T, 'Mismatch, LID, connectors'), loss(L, 'Mismatch, LID, connectors')],
+    ['| Wiring | {} | {} |', loss(T, 'Wiring'), loss(L, 'Wiring')],
+    ['| Ageing, averaged over the life | {} | {} |', loss(T, 'Ageing'), loss(L, 'Ageing')],
+    ['| Inverters, transformers, clipping | {} | {} |', fmt.pct(1 - ['Inverters', 'Transformers, AC collection', 'Clipping'].reduce((t, l) => t * (1 - (T.losses.items.find(i => i.label === l)?.loss || 0)), 1), 1), loss(L, 'Inverters for AC loads')],
+    ['| Unavailability | {} | {} |', loss(T, 'Unavailability'), loss(L, 'Unavailability')],
+    ['| **All losses** | **{}** | **{}** |', fmt.pct(T.losses.systemLoss, 1), fmt.pct(L.losses.systemLoss, 1)],
+    ['geometry alone gives ×{} of the fixed mounting\'s yield', fmt(L.geometryFactor, 3)],
+
+    ['| Fixed tables, 20° | {} | {} | {} | {} | {} |', ...mountRow('fixed')],
+    ['| Single-axis trackers | {} | {} | {} | {} | {} |', ...mountRow('tracker')],
+    ['| East-west tents, 10° | {} | {} | {} | {} | {} |', ...mountRow('east-west')],
+    ['| Laid flat | {} | {} | {} | {} | {} |', ...mountRow('flat')],
+
+    ['| Today\'s scenario (IRENA 2023 solar) | {}% | {}% |', share('today'), abundant('today')],
+    ['| + this design\'s "today" array | {}% | {}% |', share('arrayToday'), abundant('arrayToday')],
+    ['| + the buildable-now array | {}% | {}% |', share('arrayNow'), abundant('arrayNow')],
+    ['| Every other design lean, IRENA 2023 solar | {}% | {}% |', share('leanOthers'), abundant('leanOthers')],
+    ['| Every other design lean + the buildable-now array | {}% | {}% |', share('leanAll'), abundant('leanAll')],
+    ['| …the same on trackers | {}% | {}% |', share('leanAllTracker'), abundant('leanAllTracker')],
+    ['| Frontier with solar assumed at a tenth of today | {}% | {}% |', share('frontierAssumed'), abundant('frontierAssumed')],
+    ['| Frontier with the lean array at 1.5× its materials | {}% | {}% |', share('frontier'), abundant('frontier')],
+
+    ['clinker costs ${}/t against China\'s ${}/t, a cost-to-price ratio of {}', fmt(china('leanAll').lcopUsdPerKg * 1000, 1), fmt(china('leanAll').priceUsdPerKg * 1000, 0), fmt(china('leanAll').costRatio, 3)],
+    ['on trackers it is {}', fmt(china('leanAllTracker').costRatio, 3)],
+    ['takes hydrogen from ${} → ${}/kg', fmt(cost('leanOthers', 'hydrogen'), 2), fmt(cost('leanAll', 'hydrogen'), 2)],
+    ['ammonia ${} → ${}/kg', fmt(cost('leanOthers', 'ammonia'), 2), fmt(cost('leanAll', 'ammonia'), 2)],
+    ['diesel ${} → ${}/kg (${} on trackers)', fmt(cost('leanOthers', 'diesel'), 2), fmt(cost('leanAll', 'diesel'), 2), fmt(cost('leanAllTracker', 'diesel'), 2)],
+    ['1.5 × ${} = ${}/kWp', fmt(L.materialsUsdPerKWp, 1), fmt(frontierPv, 0)],
+    ['frontier hydrogen ${} → ${}/kg', fmt(cost('frontierAssumed', 'hydrogen'), 3), fmt(cost('frontier', 'hydrogen'), 3)],
+    ['frontier diesel ${} → ${}/kg, ${} on trackers', fmt(cost('frontierAssumed', 'diesel'), 3), fmt(cost('frontier', 'diesel'), 3), fmt(cost('frontierTracker', 'diesel'), 3)],
+    ['bulk methane stays blocked at {}× its price ({}× on trackers)', fmt(board('frontier').rows.find(r => r.key === 'methane:bulk').costRatio, 2), fmt(board('frontierTracker').rows.find(r => r.key === 'methane:bulk').costRatio, 2)],
+  ];
+}
+
+module.exports = { scenarios, facts };

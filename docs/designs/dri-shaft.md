@@ -73,11 +73,11 @@ So the shaft is marked `thermal: true`, not `flexible`.
 | Today | lean, battery-firmed | blocked | h2-dri | 1.20× | concentrate 0.207, H₂ 0.113, energy 0.092, unit 0.016 |
 | Today | lean, sun-following | blocked | h2-dri | 1.17× | concentrate 0.207, H₂ 0.113, energy 0.047, unit 0.034 |
 | Today | **lean, heat store** | blocked | h2-dri | **1.08×** | concentrate 0.207, H₂ 0.113, energy 0.044, other 0.039, unit 0.016 |
-| Frontier | recipe | feasible | green-h2-dri | 0.67× | concentrate 0.207, other 0.038, energy 0.029, unit 0.015 |
-| Frontier | today design | feasible | green-h2-dri | 0.66× | |
-| Frontier | lean, battery-firmed | feasible | green-h2-dri | 0.64× | |
-| Frontier | lean, sun-following | feasible | green-h2-dri | 0.63× | |
-| Frontier | **lean, heat store** | feasible | green-h2-dri | **0.63×** | concentrate 0.207, other 0.038, energy 0.021, unit 0.004 |
+| Frontier | recipe | feasible | green-h2-dri | 0.68× | concentrate 0.207, other 0.038, energy 0.032, unit 0.015 |
+| Frontier | today design | feasible | green-h2-dri | 0.67× | |
+| Frontier | lean, battery-firmed | feasible | green-h2-dri | 0.65× | |
+| Frontier | lean, sun-following | feasible | green-h2-dri | 0.64× | |
+| Frontier | **lean, heat store** | feasible | green-h2-dri | **0.64×** | concentrate 0.207, other 0.038, energy 0.024, unit 0.004 |
 
 With recipes only, the frontier steel row is feasible at 0.69×. The design does not change the feasible share of world tonnage (7.0% today, 69.6% at the frontier): at the frontier the idiot-index squeeze already caps the recipe shaft, and today steel stays blocked by its feeds.
 
@@ -85,7 +85,7 @@ With recipes only, the frontier steel row is feasible at 0.69×. The design does
 
 With the lean shaft the unit falls from the second-largest item ($0.166/kg) to ~$0.016/kg, about 4% of price. Steel is then gated by its feeds:
 
-- **Ore is the largest item everywhere:** 1.48 kg of DR-grade concentrate at $0.13/kg + $0.01 freight = **$0.207/kg Fe**, 48% of the lean cost today and 83% at the frontier. Ore grade and price are the next lever: cheaper concentrate, or reducing lower-grade ore with more gangue (`pelletFeFraction`; at 65% Fe kWh/kg rises from 0.569 to 0.580, and the cost lands in EAF slag, outside this unit).
+- **Ore is the largest item everywhere:** 1.48 kg of DR-grade concentrate at $0.13/kg + $0.01 freight = **$0.207/kg Fe**, 48% of the lean cost today and 82% at the frontier. Ore grade and price are the next lever: cheaper concentrate, or reducing lower-grade ore with more gangue (`pelletFeFraction`; at 65% Fe kWh/kg rises from 0.569 to 0.580, and the cost lands in EAF slag, outside this unit).
 - **H₂** is next today: $0.113/kg as purchased $2/kg H₂. At the frontier the plant makes its own (`green-h2-dri`) and electrolysis is inside energy.
 - **Energy for the shaft itself** is small once it is stored as heat (~$0.04/kg).
 

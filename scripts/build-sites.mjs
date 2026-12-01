@@ -73,6 +73,10 @@ export function buildSiteRows() {
       pvKWhPerKWpDay: Number(row.pvKWhPerKWpDay.toPrecision(6)),
       // Frozen PVGIS monthly E_d (kWh/kWp·day, Jan..Dec): the utilization model's 12 typical days.
       pvMonthlyKWhPerKWpDay: (pvgis.frozenSolarFor(preset)?.monthlyPVKWhPerKWp || []).slice(1).map(v => Number(Number(v).toPrecision(4))),
+      // The frozen mounting and its in-plane irradiation (kWh/m²·day), for arrays mounted differently.
+      pvTiltDeg: pvgis.frozenSolarFor(preset)?.tiltDeg ?? null,
+      pvAzimuthDeg: pvgis.frozenSolarFor(preset)?.azimuthDeg ?? null,
+      pvMonthlyPoaKWhPerM2Day: (pvgis.frozenSolarFor(preset)?.monthlyPoaKWhPerM2 || []).map(v => Number(Number(v).toPrecision(4))),
       landUsdPerHa: row.landUsdPerHa == null ? null : Math.round(row.landUsdPerHa),
       landSource: land?.source ? { name: land.name || null, quality: land.quality || null, url: land.citeUrl || null } : null,
       country: COUNTRY[row.id],

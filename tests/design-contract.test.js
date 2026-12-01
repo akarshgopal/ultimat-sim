@@ -13,6 +13,25 @@ for (const file of FILES) {
   test(`design ${file} follows the module contract`, () => {
     const D = require(path.join(DIR, file));
     assert.equal(D.id, path.basename(file, '.js'), 'id is the file name');
+    if (D.kind === 'energy') {
+      // An energy design (the solar array) re-prices config.pv, not a flowsheet unit: per kWp, no units.
+      assert.deepEqual(D.units, []);
+      assert.deepEqual(D.simulatorOverride(D.PRESETS.lean.params), {});
+      assert.ok(D.PRESETS.today && D.PRESETS.lean, 'today and lean presets');
+      for (const c of D.CONTROLS) assert.ok(c.key in D.DEFAULTS, `control ${c.key}`);
+      for (const [name, preset] of Object.entries(D.PRESETS)) {
+        const d = D.design(preset.params);
+        for (const k of ['installedUsdPerKWp', 'materialsUsdPerKWp', 'idiotIndex', 'yieldKWhPerKWpYear', 'usdPerKWh']) assert.ok(Number.isFinite(d[k]) && d[k] > 0, `${name}: ${k} ${d[k]}`);
+        assert.equal(d.basis, 'per kWp');
+        assert.ok(d.kpis.length >= 3 && d.kpis.length <= 6);
+        close(d.bom.reduce((t, x) => t + x.usd, 0), d.installedUsdPerKWp);
+        close(d.bom.reduce((t, x) => t + x.usdMaterials, 0), d.materialsUsdPerKWp);
+        const o = D.pvOverride(preset.params);
+        assert.ok(o.materialsUsdPerKWp < o.capexUsdPerKWp, 'raw materials are a floor below the installed cost');
+        assert.ok(o.landHaPerKWp > 0 && o.fixedOmFracPerYear > 0 && o.array.lossFactor > 0);
+      }
+      return;
+    }
     assert.ok(D.units.length >= 1);
     for (const unit of D.units) assert.ok(D.RECIPE[unit].usdPerKgDay > 0 && D.RECIPE[unit].kWhPerKg > 0, `RECIPE.${unit}`);
     assert.ok(D.PRESETS.today && D.PRESETS.lean, 'today and lean presets');

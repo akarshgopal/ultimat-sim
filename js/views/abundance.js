@@ -1,6 +1,6 @@
 // Abundance view — the scoreboard. Of the world's bulk materials, how many tonnes a year can the
 // company make from sunlight, air, water and rock below today's price — today, in the current
-// scenario, and at the frontier (10× cheaper solar, costs at 1.5× raw materials, lean
+// scenario, and at the frontier (costs at 1.5× raw materials, the lean solar array, lean
 // electrolyzer)? For everything still blocked: the single cost item that holds it back.
 (() => {
   'use strict';
@@ -56,7 +56,7 @@
         el('p', { class: 'muted ab-defs' }, [
           el('strong', { text: 'Feasible' }), ': the plant pays back its capital at today’s price. ',
           el('strong', { text: 'Abundant' }), ': feasible at half today’s price or less. ',
-          el('strong', { text: 'Frontier' }), ': solar 10× cheaper, every cost capped at 1.5× its raw materials, every equipment design at its lean preset.',
+          el('strong', { text: 'Frontier' }), ': every cost capped at 1.5× its raw materials and every design at its lean preset, the solar array included (about a tenth of today’s solar price).',
         ]),
         el('div', { class: 'ab-levers' }, [
           leverRow('Solar electricity', 'start-year price', levers[0]),

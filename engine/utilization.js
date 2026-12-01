@@ -84,6 +84,8 @@
       thermal: { ...DEFAULTS.thermal, ...(cfg.thermal || {}) },
       bufferUsdPerKg: { ...DEFAULTS.bufferUsdPerKg, ...(cfg.bufferUsdPerKg || {}) },
       unitEnergyScale: { ...(cfg.unitEnergyScale || {}) },
+      // A designed solar array (engine/designs/solar-array.js): mounting and losses; null = the frozen one.
+      array: mergeArray(cfg.array),
     };
     // operatingProfile() depends only on these; key its cache on them.
     merged.profileKey = [merged.flexibleUnits.join(','), merged.thermalUnits.join(','),
@@ -204,9 +206,215 @@
     return (2 * Math.acos(x) * 180) / Math.PI / 15;
   }
 
+  // ------------------------------------------------------------------ array geometry
+  // A site's solar is frozen for one mounting (PVGIS: fixed, ~20° tilt, free-standing, 14% system
+  // loss). A designed array (cfg.array, from engine/designs/solar-array.js) may be mounted differently:
+  // laid flat, in low east-west tents, or on single-axis trackers. Its typical days are derived from the
+  // frozen ones by the standard monthly-mean-day method (Duffie & Beckman, Solar Engineering of Thermal
+  // Processes, ch. 1–2):
+  //   1. find the month's daily horizontal irradiation H whose transposition onto the frozen mounting
+  //      gives the frozen in-plane irradiation (Erbs monthly diffuse fraction; Collares-Pereira & Rabl
+  //      hourly distribution; Hay–Davies sky diffuse; ground albedo);
+  //   2. transpose the same day onto the designed mounting, with the glass's incidence-angle loss
+  //      (Martin & Ruiz) and the cell temperature the mounting gives (ΔT ∝ irradiance);
+  //   3. scale the frozen yield by designed ÷ frozen, both with the same optics and their own thermals.
+  // So the frozen PVGIS yield stays the anchor and only the ratio is modelled. Checked against PVGIS
+  // itself at six sites, 13–41° latitude (data/pvgis-mount-check.json, tests/array-geometry.test.js):
+  // flat, east-west and rear-insulated flat arrays within 2% a year, an ideal tracker within 3.5%.
+  const GSC_KW_M2 = 1.367;
+  const RAD = Math.PI / 180;
+  const ARRAY_DEFAULTS = Object.freeze({
+    mount: 'fixed', // 'fixed' (equator-facing rows) | 'east-west' (tents, half the modules each way) | 'flat' | 'tracker' (horizontal N–S axis)
+    tiltDeg: 20,
+    gcr: 0.4, // ground coverage ratio (module area ÷ land): sets a tracker's backtracking
+    maxAngleDeg: 60, // tracker rotation limit
+    albedo: 0.2,
+    iamAr: 0.16, // Martin–Ruiz angular-loss coefficient, AR-coated glass
+    diffuseIam: 0.95,
+    tempCoeffPerK: -0.0035, // module power per K
+    thermalKPerKWm2: 25, // cell temperature rise above air per kW/m² in the plane (free-standing racks)
+    ambientC: 28, // daytime air temperature for the thermal ratio (second-order: both mountings share it)
+    lossFactor: 1, // every non-geometric loss of the designed array ÷ the frozen data's (system loss 14%)
+  });
+  // The frozen mounting when a site row does not say (test fixtures): PVGIS free-standing, 20°, equator-facing.
+  const FROZEN_THERMAL = Object.freeze({ tempCoeffPerK: -0.0035, thermalKPerKWm2: 25 });
+
+  function mergeArray(array) {
+    if (!array) return null;
+    const a = { ...ARRAY_DEFAULTS, ...array };
+    a.key = [a.mount, a.tiltDeg, a.gcr, a.maxAngleDeg, a.albedo, a.iamAr, a.diffuseIam, a.tempCoeffPerK, a.thermalKPerKWm2, a.ambientC, a.lossFactor].join(',');
+    return a;
+  }
+
+  // Sun and sky for a month's mean day at |latitude| (the southern hemisphere mirrors the northern, so
+  // azimuths are measured from the equator-facing direction, west positive).
+  function meanDay(latitudeDeg, dayOfYear) {
+    const south = latitudeDeg < 0;
+    const decl = 23.45 * RAD * Math.sin((2 * Math.PI * (284 + dayOfYear)) / 365) * (south ? -1 : 1);
+    const phi = Math.min(66, Math.abs(Number(latitudeDeg) || 0)) * RAD;
+    const ws = Math.acos(Math.max(-1, Math.min(1, -Math.tan(phi) * Math.tan(decl))));
+    const e0 = 1 + 0.033 * Math.cos((2 * Math.PI * dayOfYear) / 365);
+    const h0 = (24 / Math.PI) * GSC_KW_M2 * e0 * (Math.cos(phi) * Math.cos(decl) * Math.sin(ws) + ws * Math.sin(phi) * Math.sin(decl));
+    return { decl, phi, ws, e0, h0 };
+  }
+
+  // Half-hourly in-plane irradiance (kW/m²) of a mounting on a mean day with daily horizontal irradiation
+  // hHoriz (kWh/m²). Returns the raw in-plane irradiance and the optically effective one (after the glass's
+  // incidence-angle loss), each as its daily sum and the effective series.
+  function planeOfArray(day, hHoriz, mount) {
+    const { decl, phi, ws, e0, h0 } = day;
+    const kt = Math.max(0.05, Math.min(0.9, hHoriz / Math.max(h0, 1e-9)));
+    // Erbs et al. (1982) monthly-average diffuse fraction.
+    const ktc = Math.max(0.3, Math.min(0.8, kt));
+    const diffuseShare = ws <= 81.4 * RAD
+      ? 1.391 - 3.56 * ktc + 4.189 * ktc ** 2 - 2.137 * ktc ** 3
+      : 1.311 - 3.022 * ktc + 3.427 * ktc ** 2 - 1.821 * ktc ** 3;
+    const hDiffuse = hHoriz * Math.max(0.05, Math.min(1, diffuseShare));
+    // Collares-Pereira & Rabl (1979) hourly shares of the day's global and diffuse.
+    const a = 0.409 + 0.5016 * Math.sin(ws - 60 * RAD);
+    const b = 0.6609 - 0.4767 * Math.sin(ws - 60 * RAD);
+    const denom = Math.sin(ws) - ws * Math.cos(ws);
+    const iam = cos => (cos > 0 ? (1 - Math.exp(-cos / mount.iamAr)) / (1 - Math.exp(-1 / mount.iamAr)) : 0);
+    const effective = new Float64Array(STEPS);
+    const beams = new Float64Array(STEPS);
+    const diffuses = new Float64Array(STEPS);
+    const cosZs = new Float64Array(STEPS);
+    for (let i = 0; i < STEPS; i += 1) {
+      const w = 15 * RAD * ((i + 0.5) * DT - 12);
+      if (Math.abs(w) >= ws) continue;
+      const cosZ = Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(w);
+      if (!(cosZ > 0)) continue;
+      const rd = (Math.PI / 24) * (Math.cos(w) - Math.cos(ws)) / denom;
+      const global = Math.max(0, (a + b * Math.cos(w)) * rd * hHoriz);
+      const diffuse = Math.min(global, Math.max(0, rd * hDiffuse));
+      const beam = global - diffuse;
+      cosZs[i] = cosZ;
+      diffuses[i] = diffuse;
+      beams[i] = beam;
+    }
+    let rawSum = 0;
+    let effSum = 0;
+    const faces = mount.mount === 'east-west' ? [-90, 90] : mount.mount === 'fixed' ? [Number(mount.azimuthDeg) || 0] : [0];
+    for (let i = 0; i < STEPS; i += 1) {
+      const cosZ = cosZs[i];
+      if (!(cosZ > 0)) continue;
+      const w = 15 * RAD * ((i + 0.5) * DT - 12);
+      const diffuse = diffuses[i];
+      const beam = beams[i];
+      const global = beam + diffuse;
+      const ai = Math.min(1, beam / (GSC_KW_M2 * e0 * cosZ)); // Hay–Davies anisotropy index
+      // Sun's east-west component (west positive) in the plane normal to a north-south axis.
+      const sunEW = Math.cos(decl) * Math.sin(w);
+      const onSurface = (tilt, azimuth) => {
+        const cb = Math.cos(tilt);
+        const sb = Math.sin(tilt);
+        const cosT = Math.sin(decl) * Math.sin(phi) * cb - Math.sin(decl) * Math.cos(phi) * sb * Math.cos(azimuth)
+          + Math.cos(decl) * Math.cos(phi) * cb * Math.cos(w) + Math.cos(decl) * Math.sin(phi) * sb * Math.cos(azimuth) * Math.cos(w)
+          + Math.cos(decl) * sb * Math.sin(azimuth) * Math.sin(w);
+        const rb = Math.max(0, cosT) / Math.max(cosZ, 0.05);
+        const direct = (beam + diffuse * ai) * rb; // beam + circumsolar
+        const sky = diffuse * (1 - ai) * (1 + cb) / 2;
+        const ground = global * mount.albedo * (1 - cb) / 2;
+        return { raw: direct + sky + ground, eff: direct * iam(cosT) + (sky + ground) * mount.diffuseIam };
+      };
+      let raw = 0;
+      let eff = 0;
+      if (mount.mount === 'tracker') {
+        // Ideal rotation about the horizontal north-south axis, backtracked so rows do not shade each
+        // other (Anderson & Mikofski, NREL/TP-5K00-76626), within the rotation limit.
+        let r = Math.atan2(sunEW, cosZ);
+        const c = Math.abs(Math.cos(r)) / Math.max(mount.gcr, 1e-6);
+        if (c < 1) r -= Math.sign(r) * Math.acos(c);
+        const limit = mount.maxAngleDeg * RAD;
+        r = Math.max(-limit, Math.min(limit, r));
+        ({ raw, eff } = onSurface(Math.abs(r), Math.sign(r) * 90 * RAD));
+      } else {
+        const tilt = (mount.mount === 'flat' ? 0 : mount.tiltDeg) * RAD;
+        for (const az of faces) {
+          const s = onSurface(tilt, az * RAD);
+          raw += s.raw / faces.length;
+          eff += s.eff / faces.length;
+        }
+      }
+      effective[i] = eff;
+      rawSum += raw * DT;
+      effSum += eff * DT;
+    }
+    return { effective, rawSum, effSum };
+  }
+
+  // The frozen mounting of a site row: PVGIS tilt and azimuth (0 = south, ±180 = north), turned to the
+  // equator-relative azimuth the geometry uses.
+  function frozenMount(site) {
+    const tiltDeg = Number.isFinite(Number(site.pvTiltDeg)) && site.pvTiltDeg != null ? Number(site.pvTiltDeg) : 20;
+    const az = Number(site.pvAzimuthDeg) || 0;
+    const azimuthDeg = Number(site.latitude) < 0 ? az - Math.sign(az || 1) * 180 : az;
+    return mergeArray({ mount: 'fixed', tiltDeg, azimuthDeg, ...FROZEN_THERMAL });
+  }
+
+  // Daily horizontal irradiation (kWh/m²) whose transposition onto `mount` gives in-plane `target`.
+  function horizontalFor(day, mount, target) {
+    let lo = 0.05 * day.h0;
+    let hi = 0.9 * day.h0;
+    for (let it = 0; it < 24; it += 1) {
+      const mid = (lo + hi) / 2;
+      if (planeOfArray(day, mid, mount).rawSum < target) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  // Thermal factor summed with the effective irradiance: Σ G·(1 + γ·(T_air + k·G − 25))·dt.
+  function thermalSum(effective, m) {
+    let sum = 0;
+    for (let i = 0; i < STEPS; i += 1) {
+      const g = effective[i];
+      if (g > 0) sum += g * Math.max(0, 1 + m.tempCoeffPerK * (m.ambientC + m.thermalKPerKWm2 * g - 25)) * DT;
+    }
+    return sum;
+  }
+
+  // Typical days of a designed array at a site: per month, energy (kWh/kWp·day at the load bus) and the
+  // half-hourly profile (kW/kWp), from the site's frozen monthly yield.
+  function arrayMonths(site, arrayIn) {
+    const array = mergeArray(arrayIn);
+    const frozen = frozenMount(site);
+    frozen.ambientC = array.ambientC;
+    const annual = Number(site.pvKWhPerKWpDay) || 0;
+    const monthly = Array.isArray(site.pvMonthlyKWhPerKWpDay) && site.pvMonthlyKWhPerKWpDay.length === 12
+      ? site.pvMonthlyKWhPerKWpDay.map(Number)
+      : new Array(12).fill(annual);
+    const poa = Array.isArray(site.pvMonthlyPoaKWhPerM2Day) && site.pvMonthlyPoaKWhPerM2Day.length === 12
+      ? site.pvMonthlyPoaKWhPerM2Day.map(Number)
+      : monthly.map(e => e / 0.79); // PVGIS performance ratio of the frozen sites: 0.76–0.80
+    return monthly.map((frozenEnergy, m) => {
+      const day = meanDay(site.latitude, MID_MONTH_DAY[m]);
+      const h = horizontalFor(day, frozen, poa[m]);
+      const ref = thermalSum(planeOfArray(day, h, frozen).effective, frozen);
+      const designed = planeOfArray(day, h, array).effective;
+      const p = new Float64Array(STEPS);
+      let energy = 0;
+      const scale = ref > 0 ? (frozenEnergy / ref) * array.lossFactor : 0;
+      for (let i = 0; i < STEPS; i += 1) {
+        const g = designed[i];
+        if (!(g > 0)) continue;
+        p[i] = scale * g * Math.max(0, 1 + array.tempCoeffPerK * (array.ambientC + array.thermalKPerKWm2 * g - 25));
+        energy += p[i] * DT;
+      }
+      return { days: MONTH_DAYS[m], energy, profile: p, horizontalKWhPerM2Day: h };
+    });
+  }
+
+  // A site's annual yield (kWh/kWp·day at the load bus) under a designed array; the frozen yield without one.
+  function siteYieldKWhPerKWpDay(site, cfgIn) {
+    const cfg = mergeCfg(cfgIn);
+    if (!cfg.array) return Number(site.pvKWhPerKWpDay) || 0;
+    return siteSolar(site, cfg).annualKWhPerKWp / 365;
+  }
+
   // Typical-day PV output (kW per kWp) per month: a half-sine over the effective day whose
-  // integral equals that month's E_d.
+  // integral equals that month's E_d; with a designed array (cfg.array), its modelled days.
   function monthlyProfiles(site, cfg) {
+    if (cfg.array) return arrayMonths(site, cfg.array);
     const annual = Number(site.pvKWhPerKWpDay) || 0;
     const monthly = Array.isArray(site.pvMonthlyKWhPerKWpDay) && site.pvMonthlyKWhPerKWpDay.length === 12
       ? site.pvMonthlyKWhPerKWpDay.map(Number)
@@ -232,10 +440,11 @@
   const solarBySite = new WeakMap(); // site object → { fraction, solar } fast path
   function siteSolar(site, cfg) {
     const hit = solarBySite.get(site);
-    if (hit && hit.fraction === cfg.solarDayFraction) return hit.solar;
-    const key = `${site.id}|${site.latitude}|${site.pvKWhPerKWpDay}|${cfg.solarDayFraction}`;
+    const shape = cfg.array ? cfg.array.key : cfg.solarDayFraction;
+    if (hit && hit.fraction === shape) return hit.solar;
+    const key = `${site.id}|${site.latitude}|${site.pvKWhPerKWpDay}|${shape}`;
     if (solarCache.has(key)) {
-      solarBySite.set(site, { fraction: cfg.solarDayFraction, solar: solarCache.get(key) });
+      solarBySite.set(site, { fraction: shape, solar: solarCache.get(key) });
       return solarCache.get(key);
     }
     const months = monthlyProfiles(site, cfg);
@@ -297,7 +506,7 @@
     };
     const solar = { months, flexUsed, annualKWhPerKWp, curvesFor };
     solarCache.set(key, solar);
-    solarBySite.set(site, { fraction: cfg.solarDayFraction, solar });
+    solarBySite.set(site, { fraction: shape, solar });
     return solar;
   }
 
@@ -541,5 +750,5 @@
     return { ...candidates[0], alternatives: candidates.map(c => ({ strategy: c.strategy, capexPerOutput: c.capexPerOutput, outputFactor: c.outputFactor })) };
   }
 
-  return { DEFAULTS, UNIT_TECH, mergeCfg, operatingProfile, replayWeather, siteSolar, dayLengthHours, flexDesign, baseDesign, designPlant };
+  return { DEFAULTS, ARRAY_DEFAULTS, UNIT_TECH, mergeCfg, mergeArray, operatingProfile, replayWeather, siteSolar, siteYieldKWhPerKWpDay, arrayMonths, meanDay, planeOfArray, frozenMount, dayLengthHours, flexDesign, baseDesign, designPlant };
 });

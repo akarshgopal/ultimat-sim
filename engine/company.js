@@ -103,6 +103,10 @@
       exogenousDeclinePerYear: 0.06,
       floorUsdPerKWp: 250,
       landHaPerKWp: 0.0016, // 1.6 ha/MWp fixed-tilt screening
+      // A designed array's mounting and losses (engine/designs/solar-array.js pvOverride().array): each
+      // site's typical days are then derived from its frozen fixed-mounting yield (engine/utilization.js
+      // arrayMonths). null = the frozen PVGIS mounting and its 14% system loss.
+      array: null,
     }),
     tech: Object.freeze({
       process: Object.freeze({ exogenousDeclinePerYear: 0.01, learningRate: 0.1, seedUsd: 100e6, floorFraction: 0.5 }),
@@ -710,8 +714,10 @@
     for (const [unit, d] of Object.entries(cfg.designs?.units || {})) {
       if (Number(d?.energyFactor) > 0) energy[unit] = d.energyFactor;
     }
-    const util = Utilization.mergeCfg(Object.keys(energy).length
-      ? { ...base, unitEnergyScale: { ...(base.unitEnergyScale || {}), ...energy } }
+    // A designed solar array (pv.array, from engine/designs/solar-array.js) sets every site's typical days.
+    const array = cfg.pv?.array || null;
+    const util = Utilization.mergeCfg(Object.keys(energy).length || array
+      ? { ...base, unitEnergyScale: { ...(base.unitEnergyScale || {}), ...energy }, ...(array ? { array } : {}) }
       : base);
     utilCache.set(cfg, util);
     return util;
@@ -1095,7 +1101,8 @@
         unitCapexUsd[id] = usd * (design.strategy === 'sun-following' && unitModes[id] === 'flex' ? design.flexNameplateFactor : 1);
       }
     } else {
-      pvKWp = site.pvKWhPerKWpDay > 0 ? (kWhPerKg * sizeKgPerDay) / site.pvKWhPerKWpDay : 0;
+      const yieldKWhPerKWpDay = Utilization.siteYieldKWhPerKWpDay(site, util);
+      pvKWp = yieldKWhPerKWpDay > 0 ? (kWhPerKg * sizeKgPerDay) / yieldKWhPerKWpDay : 0;
     }
     // Heat tracing: each traced line's run on the plot layout, with sun-following units' pads at their
     // nameplate. Steady balance of plant, so it is added after the solar resize (as a steady item it would

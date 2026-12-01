@@ -58,6 +58,18 @@ config.designs.units = {
   off the scoreboard) the scoreboard caps its credit at what that market can absorb. Only the extra
   input not leaving as these streams goes to the purge.
 
+## Energy designs (`kind: 'energy'`)
+
+The solar array (`solar-array.js`) re-prices the plant's solar supply instead of a flowsheet unit. It has
+`units: []`, `simulatorOverride()` returns `{}`, its basis is per kWp, and it adds
+`pvOverride(params) → { capexUsdPerKWp, materialsUsdPerKWp, fixedOmFracPerYear, landHaPerKWp, lifeYears, lines, array, lcoeRefYieldKWhPerKWpYear }`.
+The store (`js/store.js` `toConfig`) puts these in `config.pv` when the design is in use: the installed
+cost replaces the scenario's $/kWh lever, `materialsUsdPerKWp` and `lines` become the PV class's
+idiot-index floor (static and live), and `array` (mounting, tilt, ground coverage, thermal and loss
+factors) makes `engine/utilization.js` derive each site's typical days from its frozen fixed-mounting
+yield (`arrayMonths`). `design()` returns `installedUsdPerKWp`, `materialsUsdPerKWp`, `yieldKWhPerKWpYear`
+and `usdPerKWh` in place of the per-kg/day fields.
+
 ## Module contract (`engine/designs/<id>.js`)
 
 UMD, zero dependencies beyond `data/bom.js` (commodity prices: `Bom.COMMODITIES[name].usdPerKg`)

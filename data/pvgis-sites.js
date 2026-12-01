@@ -67,8 +67,14 @@ function fromPvgis(pvgis) {
   const meteo = pvgis.inputs?.meteo_data || {};
   const radiation = meteo.radiation_db || 'PVGIS-ERA5';
   const meteoDb = meteo.meteo_db || 'ERA5';
+  const fixed = pvgis.inputs?.mounting_system?.fixed || {};
   return {
     DAILY_PV,
+    // In-plane irradiation of the frozen mounting (kWh/m²·day by month) and the mounting itself (PVGIS
+    // aspect: 0 = south, ±180 = north): what engine/utilization.js transposes a designed array from.
+    DAILY_POA: months.map(row => Number(row['H(i)_d'])),
+    tiltDeg: Number(fixed.slope?.value),
+    azimuthDeg: Number(fixed.azimuth?.value),
     dailyPVKWhPerKWp: eY / 365,
     source: `${radiation}/${meteoDb}`,
     retrieved: pvgis.meta?.retrieved || '2026-09-21',
@@ -87,6 +93,9 @@ function frozenSolarFor(site) {
   return {
     dailyPVKWhPerKWp: series.dailyPVKWhPerKWp,
     monthlyPVKWhPerKWp: [series.dailyPVKWhPerKWp, ...series.DAILY_PV],
+    monthlyPoaKWhPerM2: series.DAILY_POA,
+    tiltDeg: series.tiltDeg,
+    azimuthDeg: series.azimuthDeg,
     source: series.source,
     retrieved: series.retrieved,
     keepHourly: false,

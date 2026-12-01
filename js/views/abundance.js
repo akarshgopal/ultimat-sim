@@ -159,7 +159,12 @@
 
           blockersHost.replaceChildren(blockerList(now, 'In this scenario'), blockerList(frontier, 'At the frontier'));
 
-          const byProduct = b => new Map(b.rows.map(r => [r.key || r.product, r]));
+          // A row in another board: same key, or for the part of a co-product market made beside another
+          // material (key '<market>:coproduct'), that market's row where nothing makes it.
+          const byProduct = b => {
+            const m = new Map(b.rows.map(r => [r.key || r.product, r]));
+            return { get: k => m.get(k) || m.get(String(k).replace(/:coproduct$/, '')) || m.get(String(k) + ':coproduct') };
+          };
           const t0 = byProduct(today);
           const f0 = byProduct(frontier);
           const p0 = pinnedBoard ? byProduct(pinnedBoard) : null;
@@ -171,6 +176,7 @@
             { key: 'name', label: 'Material', get: r => UI.productName(r.product) + (r.tier ? ' ' + r.name : ''),
               render: r => [el('a', { href: href('markets', r.product), text: UI.productName(r.product) }),
                 r.tier ? el('span', { class: 'cell-sub', text: r.name.split(' — ').slice(1).join(' — ') }) : null,
+                r.madeAsCoproduct ? el('span', { class: 'cell-sub', title: 'the plants that make other materials at world scale yield this much of it', text: 'made as a co-product' }) : null,
                 r.pathwayId ? el('a', { class: 'cell-sub', href: href('pathways', r.pathwayId), text: pathwayName(r.pathwayId) + (r.siteId ? ' · ' + (Store.siteById.get(r.siteId)?.name || r.siteId) : '') }) : null] },
             { key: 'demand', label: 'World demand', csvLabel: 'World demand (t/yr)', num: true, get: r => r.worldDemandT, render: r => UI.tonnes(r.worldDemandT) + '/yr' },
             { key: 'price', label: 'Price', csvLabel: 'Price ($/kg)', num: true, get: r => r.priceUsdPerKg, render: r => UI.usdKg(r.priceUsdPerKg) + '/kg' },

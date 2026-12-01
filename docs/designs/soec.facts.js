@@ -35,7 +35,8 @@ function facts({ board, fmt }) {
   if (today.pathwayId !== 'soec-sabatier') throw new Error(`today methane is made by ${today.pathwayId}`);
   const P = Object.fromEntries(PATHWAYS.map(p => [p.id, p]));
   const nonEnergy = f.lcopUsdPerKg - f.costBreakdownUsdPerKg.energy;
-  if (!(nonEnergy > f.priceUsdPerKg)) throw new Error('the non-energy costs no longer exceed the bulk gas price: rewrite the short answer');
+  if (!(nonEnergy < f.priceUsdPerKg)) throw new Error('the non-energy costs exceed the bulk gas price again: rewrite the short answer');
+  const breakevenUsdPerKWh = (f.priceUsdPerKg - nonEnergy) / f.energyKWhPerKg;
   const item = id => {
     const i = f.costItems.find(x => x.id === id);
     if (!i) throw new Error(`no cost item ${id}`);
@@ -59,9 +60,8 @@ function facts({ board, fmt }) {
     ['The heat-integrated recipe needs {} kWh/kg of methane against the PEM route\'s {}, and at today\'s PV it makes methane at ${}/kg against ${}. Bulk gas sells at ${},', fmt(P['soec-sabatier'].electricityKWhPerKg, 1), fmt(P.sabatier.electricityKWhPerKg, 1), fmt(today.lcopUsdPerKg, 2), fmt(todayPem.lcopUsdPerKg, 2), fmt(today.priceUsdPerKg, 2)],
     ['**Lean design:** ${} per kW installed (the recipe pack is $2,500), {} kWh per kg H₂, following the sun on hot standby. Per kg/day of H₂ that is ×{} the recipe\'s capex.', fmt(L.installedUsdPerKW, 0), fmt(L.kWhPerKg, 1), fmt(L.vsRecipe.capexFactor, 2)],
     ['**At the frontier it is the cheapest e-methane:** ${}/kg against ${} on the PEM route ({}%). Without the design the solid-oxide recipe is ${}:', fmt(f.lcopUsdPerKg, 3), fmt(pem.lcopUsdPerKg, 3), fmt.signed((f.lcopUsdPerKg / pem.lcopUsdPerKg - 1) * 100), fmt(recipe.lcopUsdPerKg, 3)],
-    ['**Bulk gas stays blocked** at {}× its price. Even with free electricity it would be: the frontier plant\'s costs other than energy are ${}/kg against a ${} price.', fmt(f.costRatio, 2), fmt(nonEnergy, 3), fmt(f.priceUsdPerKg, 3)],
+    ['**Bulk gas stays blocked** at {}× its price, and what keeps it out is electricity alone: the frontier plant\'s costs other than energy are ${}/kg, under the ${} price, so its {} kWh/kg would have to cost at most ${}/kg, power at {}¢/kWh against the frontier\'s {}¢ ({}× cheaper).', fmt(f.costRatio, 2), fmt(nonEnergy, 3), fmt(f.priceUsdPerKg, 3), fmt(f.energyKWhPerKg, 1), fmt(f.priceUsdPerKg - nonEnergy, 3), fmt(breakevenUsdPerKWh * 100, 2), fmt(f.effectiveEnergyUsdPerKWh * 100, 2), fmt(f.effectiveEnergyUsdPerKWh / breakevenUsdPerKWh, 1)],
 
-    ['At the frontier\'s power price the non-energy costs (Sabatier and stack equipment, O&M, DAC sorbent) would have to fall to ${}/kg, cut by {}%.', fmt(f.priceUsdPerKg - f.costBreakdownUsdPerKg.energy, 3), fmt.pct(1 - (f.priceUsdPerKg - f.costBreakdownUsdPerKg.energy) / nonEnergy, 0)],
     ['| Electricity | ≤ {} kWh per kg H₂ including rectification', fmt(L.kWhPerKg, 1)],
     ['| Steam | Raised by the methanator\'s heat ({} kWh per kg H₂), ≥ {}% steam utilization with hot cathode recycle | Unreacted steam is reboiled electrically: {} kWh/kg H₂ at 75% utilization |', fmt(L.steam.methanatorKWhPerKg, 2), fmt.pct(L.params.steamUtilization, 0), fmt(wet.steam.deficitKWhPerKg, 2)],
     ['stacks held at ~700 °C overnight on {} W/kW', fmt(L.params.standbyWPerKW, 0)],
@@ -102,7 +102,7 @@ function facts({ board, fmt }) {
     ['| Solid-oxide recipe, baseload | {} | {} |', fmt(recipe.lcopUsdPerKg, 3), fmt(recipe.costRatio, 2)],
     ['| Lean solid-oxide, baseload | {} | {} |', fmt(baseload.lcopUsdPerKg, 3), fmt(baseload.costRatio, 2)],
     ['| **Lean solid-oxide, sun-following** | **{}** | **{}** |', fmt(f.lcopUsdPerKg, 3), fmt(f.costRatio, 2)],
-    ['The frontier plant\'s cost items ($/kg): energy {}, other O&M {}, Sabatier {}, solid-oxide stack {}, DAC sorbent {}, DAC {}.', item('energy'), item('other'), item('sabatier'), item('soec'), item('consumables'), item('dac')],
+    ['The frontier plant\'s cost items ($/kg): energy {}, Sabatier {}, solid-oxide stack {}, DAC sorbent {}, DAC {}.', item('energy'), item('sabatier'), item('soec'), item('consumables'), item('dac')],
 
     ['At 1% per 1,000 h the lean stacks last {} h and replacements add ${} per kW.', fmt.int(fast.stackLifeHours), fmt.int(fast.replacementUsdPerKW - L.replacementUsdPerKW)],
     ['At 30 W/kW the lean electricity rises to {} kWh per kg H₂.', fmt(hotter.kWhPerKg, 1)],

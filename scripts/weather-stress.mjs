@@ -60,7 +60,9 @@ export function stress(config, sizeMultiple = 100) {
   const cfg = C.mergeConfig(config);
   const board = C.abundanceScoreboard(input, { sizeMultiple });
   const rows = [];
+  const madeAsCoproduct = [];
   for (const r of board.rows) {
+    if (r.madeAsCoproduct) { madeAsCoproduct.push(r); continue; }
     if (!r.pathwayId || !r.siteId || r.lcopUsdPerKg === undefined) continue;
     const site = SITES.find(s => s.id === r.siteId);
     const g = hourlySeries(site);
@@ -77,6 +79,13 @@ export function stress(config, sizeMultiple = 100) {
     const lcop = r.lcopUsdPerKg + fixed * (design / Math.max(real.outputFactor, 1e-6) - 1);
     const firmedLcop = firming ? lcop + firming.usdPerKg : lcop;
     rows.push({ ...pick(r), weather: { designOutputFactor: design, realOutputFactor: real.outputFactor, trippedHours: real.trippedHours, tripDayShare: real.tripDayShare, strategy: ev.utilization.strategy, lcopUsdPerKg: lcop, costRatio: lcop / r.priceUsdPerKg, firming, firmedLcopUsdPerKg: firmedLcop, firmedCostRatio: firmedLcop / r.priceUsdPerKg } });
+  }
+  // A market made as other plants' co-product stands or falls with those plants: its real-weather (and
+  // firmed) cost ratio is the worst of the rows whose plants yield it.
+  for (const r of madeAsCoproduct) {
+    const makers = rows.filter(x => r.coproductOf.includes(x.pathwayId) && x.weather);
+    const worst = key => Math.max(...makers.map(x => x.weather[key]));
+    rows.push({ ...pick(r), madeAsCoproduct: true, weather: makers.length ? { coproductOf: r.coproductOf, costRatio: worst('costRatio'), firmedCostRatio: worst('firmedCostRatio') } : null });
   }
   const total = board.totals.worldDemandT;
   const feasible = rows => rows.filter(r => r.status === 'feasible' || r.status === 'abundant');
@@ -140,7 +149,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`\n## ${name}: feasible share ${(s.typicalFeasibleShare * 100).toFixed(1)}% on typical days → ${(s.weatherFeasibleShare * 100).toFixed(1)}% on real weather`);
       console.log(`   firmed to ≤ 1 trip day a year: ${(s.weatherFeasibleFirmedShare * 100).toFixed(1)}%`);
       console.log('material'.padEnd(22), 'site'.padEnd(20), 'strategy'.padEnd(14), 'output typ→real', 'trip days', 'cost/price typ→real', 'store × to firm', 'firmed cost/price');
-      for (const r of s.rows.filter(x => x.weather).sort((a, b) => b.worldDemandT - a.worldDemandT)) {
+      for (const r of s.rows.filter(x => x.weather && !x.madeAsCoproduct).sort((a, b) => b.worldDemandT - a.worldDemandT)) {
         const w = r.weather;
         console.log((r.key || r.product).padEnd(22), r.siteId.padEnd(20), w.strategy.padEnd(14),
           `${(w.designOutputFactor * 100).toFixed(0)}% → ${(w.realOutputFactor * 100).toFixed(0)}%`.padEnd(15),

@@ -1708,24 +1708,34 @@
         };
       }
     }
-    // Best-scoring option that also fits every market it sells into. Linear argmax with
-    // rejection (salesFit rarely fails), instead of sorting every option on every pick.
-    const scores = feasible.map(score);
+    // Best-scoring option that also fits every market it sells into. Options are ranked once; the
+    // pick is the top score, near-ties to it going to the larger plant: with size-independent costs
+    // every size scores within a fraction of a percent (a plant's own output nudges its price), and a
+    // myopic pick would otherwise build thousands of the smallest. An option that does not fit its
+    // markets is dropped and the next is taken. (Late in a run, as markets fill, hundreds are dropped
+    // per pick, so rescanning every option after each one made runs quadratic.)
+    return selectBuild(feasible, feasible.map(score), ev => salesFit(cfg, ctx, ev, committedKg));
+  }
+  // The highest-scoring option that fits (fits(option) → boolean); near-ties to the top score (within
+  // 0.1%) go to the larger plant (sizeKgPerDay). Options are ranked once, so rejections cost no rescans.
+  function selectBuild(options, scores, fits) {
+    const order = scores.map((_, i) => i).filter(i => scores[i] > -Infinity).sort((a, b) => scores[b] - scores[a] || a - b);
+    const dropped = new Uint8Array(options.length);
+    let head = 0;
     for (;;) {
+      while (head < order.length && dropped[order[head]]) head += 1;
+      if (head >= order.length) return null;
+      const top = scores[order[head]];
+      const tol = 1e-3 * Math.abs(top);
       let bestIndex = -1;
-      for (let i = 0; i < feasible.length; i += 1) {
-        if (!(scores[i] > -Infinity)) continue;
-        if (bestIndex < 0) { bestIndex = i; continue; }
-        const d = scores[i] - scores[bestIndex];
-        // Near-ties go to the larger plant: with size-independent costs every size scores within a
-        // fraction of a percent (a plant's own output nudges its price), and a myopic pick would
-        // otherwise build thousands of the smallest.
-        const tie = Math.abs(d) <= 1e-3 * Math.max(Math.abs(scores[i]), Math.abs(scores[bestIndex]));
-        if (tie ? feasible[i].sizeKgPerDay > feasible[bestIndex].sizeKgPerDay : d > 0) bestIndex = i;
+      for (let k = head; k < order.length; k += 1) {
+        const i = order[k];
+        if (dropped[i]) continue;
+        if (top - scores[i] > tol) break;
+        if (bestIndex < 0 || options[i].sizeKgPerDay > options[bestIndex].sizeKgPerDay) bestIndex = i;
       }
-      if (bestIndex < 0) return null;
-      if (salesFit(cfg, ctx, feasible[bestIndex], committedKg)) return feasible[bestIndex];
-      scores[bestIndex] = -Infinity;
+      if (fits(options[bestIndex])) return options[bestIndex];
+      dropped[bestIndex] = 1;
     }
   }
 
@@ -2147,7 +2157,9 @@
   //   status  'abundant'   best pathway's cost ≤ abundantCostRatio × today's price (default ½)
   //           'feasible'   NPV ≥ 0 at today's price
   //           'blocked'    a pathway exists but does not pay back its capital
-  //           'coproduct'  only made as another plant's coproduct (volume follows the main product)
+  //           'coproduct'  only made as another plant's coproduct (volume follows the main product); the
+  //                        part of its demand those plants yield at world scale is a row of its own,
+  //                        feasible, or abundant if every yielding row is (madeAsCoproduct, coproductOf)
   //           'no-pathway' nothing in the library makes it
   //   costItems: the best pathway's cost per kg split into single items, largest first: each
   //   flowsheet unit's equipment (by its capex share, after designs.units), each purchased feed,
@@ -2325,9 +2337,39 @@
       row.key = key;
       rows.push(row);
     }
+    const ok = r => r.status === 'feasible' || r.status === 'abundant';
+    // Markets nothing makes as a main product (status 'coproduct'): the plants that make other materials
+    // at world scale already yield them. Each feasible or abundant row's best plant, built to that row's
+    // whole world demand, makes its co-products in proportion (chlorine beside caustic soda, gypsum from
+    // sea-salt ponds); a co-product market counts as made up to that supply, and the rest stays uncovered.
+    const coSupplyT = new Map(); // market → { t, from: Set(pathway ids), abundant: every yielding row abundant }
+    for (const r of rows) {
+      if (!ok(r) || !r.pathwayId) continue;
+      for (const co of pathwayById.get(r.pathwayId)?.coproducts || []) {
+        const g = groupOf(co.product);
+        if (!g || g === groupOf(r.product) || !(Number(co.kgPerKg) > 0)) continue;
+        const e = coSupplyT.get(g) || { t: 0, from: new Set(), abundant: true };
+        e.t += Number(co.kgPerKg) * r.worldDemandT;
+        e.abundant = e.abundant && r.status === 'abundant';
+        e.from.add(r.pathwayId);
+        coSupplyT.set(g, e);
+      }
+    }
+    for (const row of rows.slice()) {
+      const supply = row.status === 'coproduct' ? coSupplyT.get(row.key) : null;
+      if (!supply || !(supply.t > 0) || !(row.worldDemandT > 0)) continue;
+      const madeT = Math.min(row.worldDemandT, supply.t);
+      const made = { ...row, key: `${row.key}:coproduct`, name: `${row.name} — made as a co-product`, worldDemandT: madeT,
+        // As made as its makers: abundant only if every row that yields it is.
+        status: supply.abundant ? 'abundant' : 'feasible', madeAsCoproduct: true, coproductSupplyT: supply.t, coproductOf: [...supply.from], pathwayId: [...supply.from][0], siteId: null };
+      if (madeT >= row.worldDemandT) rows[rows.indexOf(row)] = { ...made, key: row.key };
+      else {
+        row.worldDemandT -= madeT;
+        rows.push(made);
+      }
+    }
     rows.sort((a, b) => b.worldDemandT - a.worldDemandT);
     const sumT = pred => rows.filter(pred).reduce((t, r) => t + r.worldDemandT, 0);
-    const ok = r => r.status === 'feasible' || r.status === 'abundant';
     const totalT = sumT(() => true);
     const feasibleT = sumT(ok);
     const abundantT = sumT(r => r.status === 'abundant');
@@ -2368,6 +2410,7 @@
     squashFactor,
     energyBreakevens,
     abundanceScoreboard,
+    selectBuild,
     INFINITE_ORIGINS,
     annuityFactor,
     techCostFactor,

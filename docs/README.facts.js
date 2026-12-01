@@ -42,6 +42,7 @@ const COMPANY_RUNS = {
   frontier: { base: 'frontier' },
   share100land2: { base: 'frontier', scenario: { share: 100, land: 2 } },
   share100land10: { base: 'frontier', scenario: { share: 100, land: 10 } },
+  share100land25: { base: 'frontier', scenario: { share: 100, land: 25 } },
 };
 function companyRun(spec) {
   const A = app();
@@ -103,6 +104,13 @@ function facts({ board, fmt }) {
 
   const today = board('today');
   const frontier = board('frontier');
+  // A co-product market made beside another material at world scale: [made Mt, market Mt].
+  const coproductMade = (market, pathwayId) => {
+    const made = frontier.rows.find(r => r.key === `${market}:coproduct` || (r.key === market && r.madeAsCoproduct));
+    if (!made || !made.coproductOf.includes(pathwayId)) throw new Error(`${market} is no longer made as a co-product of ${pathwayId}`);
+    const all = frontier.rows.filter(r => r.key === market || r.key === `${market}:coproduct`).reduce((t, r) => t + r.worldDemandT, 0);
+    return [fmt(made.worldDemandT / 1e6, 0), fmt(all / 1e6, 0)];
+  };
   const key = (name, k) => {
     const r = board(name).rows.find(x => (x.key || x.product) === k);
     if (!r) throw new Error(`${name}: no row ${k}`);
@@ -132,7 +140,8 @@ function facts({ board, fmt }) {
   const premium = frontier.rows.filter(r => r.product === 'methane' && r.tier !== 'bulk');
   if (!premium.every(r => r.status === 'abundant')) throw new Error('a premium methane tier is not abundant');
   const gasNonEnergy = bulk.lcopUsdPerKg - bulk.costBreakdownUsdPerKg.energy;
-  if (!(gasNonEnergy > bulk.priceUsdPerKg)) throw new Error('bulk gas non-energy costs no longer exceed its price');
+  if (!(gasNonEnergy < bulk.priceUsdPerKg)) throw new Error('bulk gas non-energy costs exceed its price again: rewrite the bulk gas bullet');
+  const gasBreakeven = (bulk.priceUsdPerKg - gasNonEnergy) / bulk.energyKWhPerKg;
   // Steel, hydrogen, NdPr.
   const steel = key('frontier', 'steel');
   const ore = steel.costItems.find(i => i.id === 'iron-ore');
@@ -150,7 +159,7 @@ function facts({ board, fmt }) {
 
   // Land.
   const salt = P('sea-salt');
-  const [r2, r10] = [runs.share100land2, runs.share100land10];
+  const [r2, r10, r25] = [runs.share100land2, runs.share100land10, runs.share100land25];
 
   // Sites, markets, recipes.
   const coasts = SITES.filter(s => s.coastal).length;
@@ -239,15 +248,16 @@ function facts({ board, fmt }) {
 
     ['The default {}-year run makes ~{} Gt today and ~{} Gt at the frontier, where it ends with ~${} trillion unspent.', fmt(runs.today.years, 0), fmt(runs.today.cumulativeT / 1e9, 1), fmt(runs.frontier.cumulativeT / 1e9, 1), fmt(runs.frontier.cashUsd / 1e12, 1)],
     ['(World Bank/ESMAP; default {}%), and salt ponds (~{} t/ha·yr)', fmt.pct(D.build.landUseShare, 0), fmt(1 / salt.landHaPerKgDay * 365 / 1000, 0)],
-    ['With 100% market share the frontier company reaches {} Gt/yr by {} at {}% land use and {} Gt/yr at 10%.', fmt(r2.finalTPerYear / 1e9, 1), fmt(r2.lastYear, 0), fmt.pct(D.build.landUseShare, 0), fmt(r10.finalTPerYear / 1e9, 1)],
+    ['With 100% market share the frontier company reaches {} Gt/yr by {} at {}% land use, {} Gt/yr at 10% and {} Gt/yr at 25%.', fmt(r2.finalTPerYear / 1e9, 1), fmt(r2.lastYear, 0), fmt.pct(D.build.landUseShare, 0), fmt(r10.finalTPerYear / 1e9, 1), fmt(r25.finalTPerYear / 1e9, 1)],
 
     ['packaged gas ${}/MMBtu, off-grid ${}, western-US RNG ${}, Asian and European LNG ${}–{}, and bulk pipeline gas at Henry Hub ${} (≈ ${}/kg), which is {}% of the {} Gt.', mmbtu('packaged'), mmbtu('off-grid'), mmbtu('rng'), mmbtu('lng-europe'), mmbtu('lng-asia'), mmbtu('bulk'), fmt(gas.bulk.usdPerKg, 3), fmt.pct(gas.bulk.share, 0), fmt(MARKETS.methane.worldDemandTPerYear / 1e9, 1)],
     ['costs ${}/kg (~${}/MMBtu): abundant in every premium tier (~{} Mt) but {}× bulk gas.', fmt(bulk.lcopUsdPerKg, 3), fmt(bulk.lcopUsdPerKg * KG_PER_MMBTU, 1), fmt.sig(premium.reduce((t, r) => t + r.worldDemandT, 0) / 1e6, 2), fmt(bulk.costRatio, 2)],
-    ['its {} kWh/kg cost ${}/kg at frontier solar ({}¢/kWh), and its other costs alone are ${}/kg, above the ${} price', fmt(bulk.energyKWhPerKg, 1), fmt(bulk.costBreakdownUsdPerKg.energy, 3), fmt(bulk.effectiveEnergyUsdPerKWh * 100, 2), fmt(gasNonEnergy, 3), fmt(bulk.priceUsdPerKg, 3)],
+    ['What keeps bulk gas out is now electricity alone: its other costs are ${}/kg, under the ${} price, so its {} kWh/kg would have to cost at most ${}/kg, solar at {}¢/kWh against the frontier\'s {}¢.', fmt(gasNonEnergy, 3), fmt(bulk.priceUsdPerKg, 3), fmt(bulk.energyKWhPerKg, 1), fmt(bulk.priceUsdPerKg - gasNonEnergy, 3), fmt(gasBreakeven * 100, 2), fmt(bulk.effectiveEnergyUsdPerKWh * 100, 2)],
     ['Frontier clinker (${}/t) is abundant even against Chinese cement, but firming it against cloudy weeks costs it that tier ({}× its price).', perT(key('frontier', 'cement:china')), fmt(firmedClinker, 2)],
     ['steel (bought iron ore is ${} of its ${}/kg)', fmt(ore.usdPerKg, 2), fmt(steel.lcopUsdPerKg, 2)],
     ['costs ~${}/t today against a ${}/t price. Oxygen by air separation ({} kWh/kg)', perT(key('today', 'salt')), fmt(key('today', 'salt').priceUsdPerKg * 1000, 0), fmt(P('oxygen-asu').electricityKWhPerKg, 2)],
     ['(NdPr alone would bring ~{} kt/yr of Dy/Tb oxides to a {} kt/yr market)', fmt(MARKETS['ndpr-oxide'].worldDemandTPerYear * dyTbPerKg / 1000, 0), fmt(MARKETS['dytb-oxide'].worldDemandTPerYear / 1000, 0)],
+    ['at the frontier, caustic soda plants yield {} Mt of the {} Mt chlorine market, and sea-salt ponds {} Mt of the {} Mt gypsum market.', ...coproductMade('chlorine', 'chlor-alkali'), ...coproductMade('gypsum', 'sea-salt')],
     ['Hydrogen stays abundant, but at ${}/kg rather than ${}, because only {} Mt/yr of its {} Mt/yr of oxygen can be sold.', fmt(h2.lcopUsdPerKg, 2), fmt(h2.lcopUsdPerKg - h2.unsellableCoproductUsdPerKg, 2), fmt(MARKETS.oxygen.worldDemandTPerYear / 1e6, 0), fmt.sig(MARKETS.hydrogen.worldDemandTPerYear * o2PerKgH2 / 1e6, 2)],
 
     ['(${}M in year one, growing up to {}% a year over actual capex)', fmt(D.build.initialBuildUsdPerYear / 1e6, 0), fmt.pct(D.build.buildGrowthPerYear, 0)],

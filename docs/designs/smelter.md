@@ -134,7 +134,7 @@ Forcing the lean override's `minTurndown` over the range the engine allows:
 | Frontier | lean + drained | abundant | 0.34× | 0.970 | 18.6 | bauxite 0.26, energy 0.25, carbon anode 0.18 |
 | Frontier | **inert + drained** | abundant | **0.32×** | 0.917 | 21.2 | energy 0.29, bauxite 0.26, smelter 0.12, other 0.11 |
 
-With recipes only the frontier row is the same as "Frontier, recipe" (abundant 0.33×). The design does not change the feasible share of world tonnage (7.0% today, 69.6% at the frontier).
+With recipes only the frontier row is the same as "Frontier, recipe" (abundant 0.33×). The design does not change the feasible share of world tonnage (7.1% today, 70.5% at the frontier).
 
 **Today.** The lean smelter removes the unit as a cost item ($0.39 → $0.19/kg) and cuts batteries from 9.2 to 8.1 GWh per plant, but aluminium **stays blocked (1.17×)**: 19.6 kWh/kg at an effective $0.118/kWh is $2.30/kg on its own. No smelter design unblocks it at today's PV.
 

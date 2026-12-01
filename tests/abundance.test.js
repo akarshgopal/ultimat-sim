@@ -103,7 +103,9 @@ test('a co-product-only market counts as made up to what the plants making other
     const rest = s.rows.find(r => r.key === market);
     const demand = made.worldDemandT + (rest && rest.status === 'coproduct' ? rest.worldDemandT : 0);
     close(made.worldDemandT, Math.min(demand, supply), 1e-9);
-    assert.equal(made.status, 'feasible');
+    // As made as its makers: abundant only if every row that yields it is.
+    const makers = s.rows.filter(r => !r.madeAsCoproduct && made.coproductOf.includes(r.pathwayId) && ok(r));
+    assert.equal(made.status, makers.every(r => r.status === 'abundant') ? 'abundant' : 'feasible');
     assert.ok(made.coproductOf.length && made.coproductOf.every(id => P.has(id)));
   }
   // Today, sea-salt ponds (abundant salt) yield part of the gypsum market.
@@ -111,4 +113,17 @@ test('a co-product-only market counts as made up to what the plants making other
   assert.ok(gypsum && gypsum.coproductOf.includes('sea-salt'));
   const t = s.totals;
   assert.ok(Math.abs(t.feasibleT + t.blockedT + t.uncoveredT - t.worldDemandT) < 1);
+});
+
+test('a build pick takes the top score, near-ties (within 0.1%) to the larger plant, skipping options that do not fit', () => {
+  const opts = [{ sizeKgPerDay: 100 }, { sizeKgPerDay: 1000 }, { sizeKgPerDay: 500 }, { sizeKgPerDay: 5000 }];
+  const all = () => true;
+  // 1000 is within 0.1% of the top (100's) score and larger; 5000 is too far below.
+  assert.equal(C.selectBuild(opts, [10, 9.995, 9.99, 9], all), opts[1]);
+  assert.equal(C.selectBuild(opts, [10, 9.95, 9.95, 9], all), opts[0]);
+  // A pick that does not fit its markets is dropped; the next near-tie or score takes its place.
+  assert.equal(C.selectBuild(opts, [10, 9.995, 9.999, 9], o => o !== opts[1]), opts[2]);
+  assert.equal(C.selectBuild(opts, [10, 9.995, 9.999, 9], o => o === opts[3]), opts[3]);
+  assert.equal(C.selectBuild(opts, [10, 9.995, 9.999, 9], () => false), null);
+  assert.equal(C.selectBuild(opts, [-Infinity, -Infinity, -Infinity, -Infinity], all), null);
 });

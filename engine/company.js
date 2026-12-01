@@ -1714,9 +1714,13 @@
     // myopic pick would otherwise build thousands of the smallest. An option that does not fit its
     // markets is dropped and the next is taken. (Late in a run, as markets fill, hundreds are dropped
     // per pick, so rescanning every option after each one made runs quadratic.)
-    const scores = feasible.map(score);
+    return selectBuild(feasible, feasible.map(score), ev => salesFit(cfg, ctx, ev, committedKg));
+  }
+  // The highest-scoring option that fits (fits(option) → boolean); near-ties to the top score (within
+  // 0.1%) go to the larger plant (sizeKgPerDay). Options are ranked once, so rejections cost no rescans.
+  function selectBuild(options, scores, fits) {
     const order = scores.map((_, i) => i).filter(i => scores[i] > -Infinity).sort((a, b) => scores[b] - scores[a] || a - b);
-    const dropped = new Uint8Array(feasible.length);
+    const dropped = new Uint8Array(options.length);
     let head = 0;
     for (;;) {
       while (head < order.length && dropped[order[head]]) head += 1;
@@ -1728,9 +1732,9 @@
         const i = order[k];
         if (dropped[i]) continue;
         if (top - scores[i] > tol) break;
-        if (bestIndex < 0 || feasible[i].sizeKgPerDay > feasible[bestIndex].sizeKgPerDay) bestIndex = i;
+        if (bestIndex < 0 || options[i].sizeKgPerDay > options[bestIndex].sizeKgPerDay) bestIndex = i;
       }
-      if (salesFit(cfg, ctx, feasible[bestIndex], committedKg)) return feasible[bestIndex];
+      if (fits(options[bestIndex])) return options[bestIndex];
       dropped[bestIndex] = 1;
     }
   }
@@ -2154,8 +2158,8 @@
   //           'feasible'   NPV ≥ 0 at today's price
   //           'blocked'    a pathway exists but does not pay back its capital
   //           'coproduct'  only made as another plant's coproduct (volume follows the main product); the
-  //                        part of its demand those plants yield at world scale is a 'feasible' row of its
-  //                        own (madeAsCoproduct, coproductOf: the pathways that yield it)
+  //                        part of its demand those plants yield at world scale is a row of its own,
+  //                        feasible, or abundant if every yielding row is (madeAsCoproduct, coproductOf)
   //           'no-pathway' nothing in the library makes it
   //   costItems: the best pathway's cost per kg split into single items, largest first: each
   //   flowsheet unit's equipment (by its capex share, after designs.units), each purchased feed,
@@ -2338,14 +2342,15 @@
     // at world scale already yield them. Each feasible or abundant row's best plant, built to that row's
     // whole world demand, makes its co-products in proportion (chlorine beside caustic soda, gypsum from
     // sea-salt ponds); a co-product market counts as made up to that supply, and the rest stays uncovered.
-    const coSupplyT = new Map(); // market → { t, from: Set(pathway ids) }
+    const coSupplyT = new Map(); // market → { t, from: Set(pathway ids), abundant: every yielding row abundant }
     for (const r of rows) {
       if (!ok(r) || !r.pathwayId) continue;
       for (const co of pathwayById.get(r.pathwayId)?.coproducts || []) {
         const g = groupOf(co.product);
         if (!g || g === groupOf(r.product) || !(Number(co.kgPerKg) > 0)) continue;
-        const e = coSupplyT.get(g) || { t: 0, from: new Set() };
+        const e = coSupplyT.get(g) || { t: 0, from: new Set(), abundant: true };
         e.t += Number(co.kgPerKg) * r.worldDemandT;
+        e.abundant = e.abundant && r.status === 'abundant';
         e.from.add(r.pathwayId);
         coSupplyT.set(g, e);
       }
@@ -2355,7 +2360,8 @@
       if (!supply || !(supply.t > 0) || !(row.worldDemandT > 0)) continue;
       const madeT = Math.min(row.worldDemandT, supply.t);
       const made = { ...row, key: `${row.key}:coproduct`, name: `${row.name} — made as a co-product`, worldDemandT: madeT,
-        status: 'feasible', madeAsCoproduct: true, coproductSupplyT: supply.t, coproductOf: [...supply.from], pathwayId: [...supply.from][0], siteId: null };
+        // As made as its makers: abundant only if every row that yields it is.
+        status: supply.abundant ? 'abundant' : 'feasible', madeAsCoproduct: true, coproductSupplyT: supply.t, coproductOf: [...supply.from], pathwayId: [...supply.from][0], siteId: null };
       if (madeT >= row.worldDemandT) rows[rows.indexOf(row)] = { ...made, key: row.key };
       else {
         row.worldDemandT -= madeT;
@@ -2404,6 +2410,7 @@
     squashFactor,
     energyBreakevens,
     abundanceScoreboard,
+    selectBuild,
     INFINITE_ORIGINS,
     annuityFactor,
     techCostFactor,

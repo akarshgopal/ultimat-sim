@@ -80,12 +80,12 @@ export function stress(config, sizeMultiple = 100) {
     const firmedLcop = firming ? lcop + firming.usdPerKg : lcop;
     rows.push({ ...pick(r), weather: { designOutputFactor: design, realOutputFactor: real.outputFactor, trippedHours: real.trippedHours, tripDayShare: real.tripDayShare, strategy: ev.utilization.strategy, lcopUsdPerKg: lcop, costRatio: lcop / r.priceUsdPerKg, firming, firmedLcopUsdPerKg: firmedLcop, firmedCostRatio: firmedLcop / r.priceUsdPerKg } });
   }
-  // A market made as other plants' co-product stands or falls with those plants: on real weather it is
-  // made only if every row whose plant yields it still is (firmed likewise).
+  // A market made as other plants' co-product stands or falls with those plants: its real-weather (and
+  // firmed) cost ratio is the worst of the rows whose plants yield it.
   for (const r of madeAsCoproduct) {
     const makers = rows.filter(x => r.coproductOf.includes(x.pathwayId) && x.weather);
-    const holds = key => makers.every(x => x.weather[key] <= 1);
-    rows.push({ ...pick(r), madeAsCoproduct: true, weather: makers.length ? { coproductOf: r.coproductOf, costRatio: holds('costRatio') ? 0 : Infinity, firmedCostRatio: holds('firmedCostRatio') ? 0 : Infinity } : null });
+    const worst = key => Math.max(...makers.map(x => x.weather[key]));
+    rows.push({ ...pick(r), madeAsCoproduct: true, weather: makers.length ? { coproductOf: r.coproductOf, costRatio: worst('costRatio'), firmedCostRatio: worst('firmedCostRatio') } : null });
   }
   const total = board.totals.worldDemandT;
   const feasible = rows => rows.filter(r => r.status === 'feasible' || r.status === 'abundant');

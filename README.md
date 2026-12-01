@@ -35,8 +35,8 @@ data/site-presets.js + PVGIS + engine/land.js ──▶ scripts/build-sites.mjs 
 
 | | Share of world tonnage feasible | Abundant (≤ ½ today's price) |
 |---|---|---|
-| Today | 7% | 2.5% |
-| Frontier | 70% | 68% (52% with steady units firmed against real weather) |
+| Today | 7% | 2.6% |
+| Frontier | 70% | 69% (52% with steady units firmed against real weather) |
 
 - **Cement decides the headline, and it sells at local prices.** Cement hardly travels, so its 3.8 Gt sells down regional buyer tiers: US, Europe and Japan at the USGS mill value $160/t (8%), India and the rest of the world at ~$80/t (47%), China at bulk ~$40/t (45%, NBS). Solar clinker from an electric, heat-store-firmed kiln costs ~$85/t today: below US prices, 7% above India's, 2.1× China's. Today's 7% is mostly the high-income cement tier and solar sea salt.
 - **Cheap solar alone unlocks cement, then lean equipment unlocks fuels and chemicals.** 10× cheaper solar by itself lifts the feasible share from 7% to 45%: the electric kiln is mostly energy. Hydrogen, ammonia, methanol and the fuels also need lean equipment and squeezed margins, because their equipment runs ~7 sun-hours a day. A sun-following kiln does not help today: oversizing the kiln 3.2× for sun hours costs more than the heat store ($103/t against $85/t), so a solar calciner has to be far cheaper per kg/day than a conventional kiln. What does help is the electric kiln's heat balance (`engine/designs/electric-kiln.js`): with no combustion gas to heat and vent, the lean design needs 0.81 kWh/kg against the recipe's 1.05, which brings clinker to $71/t and makes the India-and-rest-of-world tier feasible at today's solar prices (7% → 24% of world tonnage with that one design).

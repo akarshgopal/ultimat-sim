@@ -504,7 +504,7 @@
 
     // ---- utilities
     const utilities = {
-      pv: { tag: 'PV-001', kWp: pvKWp, landHa: ev.landHa - captive.reduce((s, c) => s + (c.ev?.landHa || 0), 0), yieldKWhPerKWpDay: site?.pvKWhPerKWpDay ?? null },
+      pv: { tag: 'PV-001', kWp: pvKWp, landHa: ev.landHa - captive.reduce((s, c) => s + (c.ev?.landHa || 0), 0), yieldKWhPerKWpDay: site ? Utilization.siteYieldKWhPerKWpDay(site, cfg.pv?.array ? { array: cfg.pv.array } : null) : null }, // on the designed array, when one is in use
       // Power rating: the steady load the store carries through the night at its highest planned rate.
       battery: u?.batteryKWh > 0 ? storeRating('BESS-001', u.batteryKWh, u.batteryUsd, u.blocks?.elec) : null,
       thermal: u?.thermalKWh > 0 ? storeRating('TES-001', u.thermalKWh, u.thermalUsd, u.blocks?.heat) : null,

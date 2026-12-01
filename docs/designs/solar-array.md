@@ -83,9 +83,11 @@ The buildable-now array on each mounting at the reference site. The last column 
 | East-west tents, 10° | 176 | 1,894 | 1.09 | 0.52 | 8.6 |
 | Laid flat | 165 | 1,871 | 1.04 | 0.49 | 8.5 |
 
-Per kWh the four are within 10% of each other. They differ in what else they cost: trackers take nearly three times the land of tents and run the equipment two hours longer; flat arrays run hottest and soil fastest. The presets use tents because land is what binds the company (README), and the scoreboard below shows what trackers would change.
+Per kWh the four are within 10% of each other. They differ in what else they cost: trackers take nearly three times the land of tents and run the equipment two hours longer; flat arrays run hottest and soil fastest. The presets use tents because land is what binds the company (README); the scoreboard below chooses between tents and trackers material by material.
 
 ## In the scoreboard
+
+The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents or trackers, unless a scenario sets one): each recipe is ranked on both and the row keeps the cheaper. The company simulation builds every plant on the scenario's one array.
 
 | Share of world tonnage | Feasible | Abundant |
 |---|---|---|
@@ -93,15 +95,16 @@ Per kWh the four are within 10% of each other. They differ in what else they cos
 | + this design's "today" array | 7% | 3% |
 | + the buildable-now array | 27% | 5% |
 | Every other design lean, IRENA 2023 solar | 27% | 8% |
-| Every other design lean + the buildable-now array | 66% | 30% |
-| …the same on trackers | 54% | 14% |
+| Every other design lean + the buildable-now array, tents everywhere | 66% | 30% |
+| …trackers everywhere | 54% | 14% |
+| …the mounting chosen per material | 69% | 30% |
 | Frontier with solar assumed at a tenth of today | 70% | 68% |
 | Frontier with the lean array at 1.5× its materials | 70% | 68% |
 
-- **The array that can be ordered today is worth as much as every other lean design together.** Either alone takes the feasible share from 7% to 27%; together they reach 66%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.48 → $0.91/kg, ammonia $0.57 → $0.18/kg and diesel $1.67 → $0.82/kg ($0.74 on trackers).
-- **That 66% includes Chinese bulk cement at parity, and should be read as 50–66%.** With every lean design and the buildable array, clinker costs $40.0/t against China's $40/t, a cost-to-price ratio of 0.999; on trackers it is 1.005 and the tier, 16% of world tonnage, is blocked. A result that turns on a tenth of a percent is not a result.
-- **Mounting is a per-material choice.** Trackers make the fuels and chemicals cheaper, because their electrolyzers and DAC run longer, and make nothing cheaper for a kiln on a heat store. The scoreboard uses one array for every plant; choosing per plant would take the better of the two rows.
-- **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $54.3 = $81/kWp, where the frontier had assumed $76. Tents yield less than the fixed mounting, so frontier hydrogen $0.306 → $0.333/kg and frontier diesel $0.215 → $0.230/kg, $0.190 on trackers. No material changes status, and bulk methane stays blocked at 2.04× its price (1.84× on trackers): 30 kWh/kg is not an array problem.
+- **The array that can be ordered today is worth as much as every other lean design together.** Either alone takes the feasible share from 7% to 27%; together they reach 69%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.48 → $0.86/kg, ammonia $0.57 → $0.17/kg and diesel $1.67 → $0.74/kg.
+- **That 69% includes Chinese bulk cement at parity, and should be read as 54–69%.** With every lean design and the buildable array on tents, clinker costs $40.0/t against China's $40/t, a cost-to-price ratio of 0.999; on trackers it is 1.005. The tier is 16% of world tonnage. A result that turns on a tenth of a percent is not a result.
+- **Mounting is a per-material choice.** Trackers make the fuels and chemicals cheaper, because their electrolyzers and DAC run longer: diesel is $0.82/kg on tents and $0.74 on trackers, and industrial CO₂ and caustic soda are feasible only on trackers. A kiln or glass furnace on a heat store gains nothing from a longer day and takes the tents. Tents everywhere gives 66%, trackers everywhere 54%, the better of the two per material 69%.
+- **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $54.3 = $81/kWp on tents, where the frontier had assumed $76. Squeezed to their materials, trackers win for every material, since the scoreboard does not ration land: frontier hydrogen $0.306 → $0.290/kg and frontier diesel $0.215 → $0.190/kg, against $0.230 on tents. No material changes status, and bulk methane stays blocked at 1.84× its price (2.04× on tents): 30 kWh/kg is not an array problem.
 
 ## Build plan
 
@@ -117,5 +120,5 @@ Per kWh the four are within 10% of each other. They differ in what else they cos
 - **Module conversion** ($30–40/kWp) is the largest single line and is a price, not an engineered cost: polysilicon, ingot, wafer, cell and module plants are not designed here.
 - **Bifacial gain is not counted**, and tents and flat arrays would get little.
 - **Monthly mean days.** The geometry model works on twelve typical days; the weather stress test (`docs/weather-stress.md`) still replays the frozen fixed mounting.
-- **One array per scenario.** The engine does not yet choose a mounting per plant or per site, and the feeder model assumes the load can be split across 20 MWp blocks; a steady unit fed from many blocks needs a medium-voltage collection this design does not price.
+- **One array per plant only on the scoreboard.** The scoreboard chooses tents or trackers per material; the company simulation still builds every plant on the scenario's one array, and where land binds it (README) that should be tents. The feeder model assumes the load can be split across 20 MWp blocks; a steady unit fed from many blocks needs a medium-voltage collection this design does not price.
 - **Plant life is capped at the array's 25 years**, with degradation averaged over them.

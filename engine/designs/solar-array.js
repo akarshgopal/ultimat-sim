@@ -426,6 +426,9 @@
     DEFAULTS,
     PRESETS,
     CONTROLS,
+    // The mounting is the abundance scoreboard's choice per material (unless the user sets one): tents for
+    // the cheapest kWp on the least land, trackers for the longest day. reset: knobs a mounting brings itself.
+    SCOREBOARD_CHOICE: Object.freeze({ key: 'mount', values: Object.freeze(['east-west', 'tracker']), reset: Object.freeze({ tiltDeg: null, gcr: null, thermalKPerKWm2: null }) }),
     design,
     lossStack,
     compareMounts,

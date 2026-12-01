@@ -104,3 +104,22 @@ test('a plant on a designed array: the array\'s yield sizes the PV, its land and
   const squeezed = at({ ...configFor(D.PRESETS.lean.params), idiotIndex: { target: 1.5, floors: { pv: { materialsUsdPerUnit: o.materialsUsdPerKWp } } } });
   close(squeezed.capex.pv / squeezed.pvKWp, 1.5 * o.materialsUsdPerKWp, 1e-9);
 });
+
+test('the scoreboard chooses the mounting per material: trackers for sun-following hydrogen, tents for a kiln on a heat store', () => {
+  const tents = configFor({ ...D.PRESETS['lean-2026'].params, mount: 'east-west' });
+  const trackers = configFor({ ...D.PRESETS['lean-2026'].params, mount: 'tracker' });
+  const board = config => C.abundanceScoreboard({ ...DATA, config });
+  const row = (b, key) => b.rows.find(r => r.key === key);
+  const both = board({ ...tents, pv: { ...tents.pv, choice: { mount: 'east-west' }, variants: [{ choice: { mount: 'tracker' }, pv: trackers.pv }] } });
+  const onTents = board(tents);
+  const onTrackers = board(trackers);
+  assert.equal(D.SCOREBOARD_CHOICE.key, 'mount');
+  assert.equal(row(both, 'hydrogen').arrayChoice.mount, 'tracker');
+  assert.equal(row(both, 'cement:china').arrayChoice.mount, 'east-west');
+  for (const key of ['hydrogen', 'cement:china', 'ammonia', 'float-glass']) {
+    close(row(both, key).costRatio, Math.min(row(onTents, key).costRatio, row(onTrackers, key).costRatio), 1e-9);
+  }
+  assert.ok(both.totals.feasibleT >= Math.max(onTents.totals.feasibleT, onTrackers.totals.feasibleT));
+  // Without variants a row carries no array choice.
+  assert.equal(row(onTents, 'hydrogen').arrayChoice, null);
+});

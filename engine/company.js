@@ -107,6 +107,9 @@
       // site's typical days are then derived from its frozen fixed-mounting yield (engine/utilization.js
       // arrayMonths). null = the frozen PVGIS mounting and its 14% system loss.
       array: null,
+      // The scoreboard's other arrays to choose from per material, and what this one is: see abundanceScoreboard.
+      variants: null,
+      choice: null,
     }),
     tech: Object.freeze({
       process: Object.freeze({ exogenousDeclinePerYear: 0.01, learningRate: 0.1, seedUsd: 100e6, floorFraction: 0.5 }),
@@ -2164,28 +2167,44 @@
     const markets = input.markets || {};
     const pathways = input.pathways || [];
     const abundantRatio = opts.abundantCostRatio ?? 0.5;
-    const ranked = rankOpportunities(input, { sizeMultiple: opts.sizeMultiple || 100 });
     // Design choices the scoreboard makes (designs.units.<unit>.variants: [{ choice, override }], built by
     // the app from a design's SCOREBOARD_CHOICE, e.g. how much FT naphtha to reform rather than sell). The
     // scoreboard asks whether a material's whole world demand can be made, which a single plant's
     // economics cannot see (a co-product market saturates only at world scale), so each recipe with such
     // a unit is also ranked under each variant and the row keeps the cheapest at world scale.
     const cfgOf = new Map(); // ranked row → the config it was evaluated with (when not the base)
-    const baseUnits = cfg.designs?.units || {};
-    for (const [unit, d] of Object.entries(baseUnits)) {
-      const ids = pathways.filter(p => p.flowsheet?.nodes?.some(n => n.unit === unit)).map(p => p.id);
-      if (!ids.length || !d?.variants?.length) continue;
-      // One design declares a choice today; a second in the same recipe would need the combinations.
-      for (const r of ranked) if (ids.includes(r.pathwayId) && d.choice) r.designChoice = { unit, ...d.choice };
-      for (const v of d.variants) {
-        const config = { ...(input.config || {}), designs: { ...(input.config?.designs || {}), units: { ...baseUnits, [unit]: v.override } } };
-        const merged = mergeConfig(config);
-        for (const r of rankOpportunities({ ...input, config }, { sizeMultiple: opts.sizeMultiple || 100, pathwayIds: ids })) {
-          r.designChoice = { unit, ...v.choice };
-          cfgOf.set(r, merged);
-          ranked.push(r);
+    // Every recipe ranked under one config, its unit variants included; `tag` marks rows not on the base.
+    const rankUnder = (config, merged, isBase, tag) => {
+      const rows = rankOpportunities({ ...input, config }, { sizeMultiple: opts.sizeMultiple || 100 });
+      if (!isBase) for (const r of rows) cfgOf.set(r, merged);
+      const units = merged.designs?.units || {};
+      for (const [unit, d] of Object.entries(units)) {
+        const ids = pathways.filter(p => p.flowsheet?.nodes?.some(n => n.unit === unit)).map(p => p.id);
+        if (!ids.length || !d?.variants?.length) continue;
+        // One design declares a choice today; a second in the same recipe would need the combinations.
+        for (const r of rows) if (ids.includes(r.pathwayId) && d.choice) r.designChoice = { unit, ...d.choice };
+        for (const v of d.variants) {
+          const vConfig = { ...(config || {}), designs: { ...(config?.designs || {}), units: { ...units, [unit]: v.override } } };
+          const vMerged = mergeConfig(vConfig);
+          for (const r of rankOpportunities({ ...input, config: vConfig }, { sizeMultiple: opts.sizeMultiple || 100, pathwayIds: ids })) {
+            r.designChoice = { unit, ...v.choice };
+            cfgOf.set(r, vMerged);
+            rows.push(r);
+          }
         }
       }
+      if (tag) for (const r of rows) r.arrayChoice = tag;
+      return rows;
+    };
+    // The solar array is a choice per material too (pv.variants: [{ choice, pv, idiotIndex }], built by the
+    // app from the array design's SCOREBOARD_CHOICE): trackers run sun-following equipment longer, tents
+    // and flat arrays cost and occupy less. Each recipe is ranked on each array and the row keeps the
+    // cheapest. The company simulation builds every plant on the scenario's one array.
+    const arrayVariants = cfg.pv?.variants || [];
+    const ranked = rankUnder(input.config, cfg, true, arrayVariants.length ? cfg.pv.choice || null : null);
+    for (const v of arrayVariants) {
+      const config = { ...(input.config || {}), pv: { ...v.pv, variants: null }, idiotIndex: { ...(input.config?.idiotIndex || {}), ...(v.idiotIndex || {}) } };
+      ranked.push(...rankUnder(config, mergeConfig(config), false, v.choice));
     }
     const groupOf = product => marketGroupOf(cfg, product);
     const coproductOf = new Map();
@@ -2305,6 +2324,8 @@
           blocker: items[0] || null,
           // The design choice the scoreboard made for this material, if any (e.g. { unit: 'ft-liquids', naphthaRecycle: 0.4 }).
           designChoice: best.designChoice || null,
+          // The array the scoreboard chose for this material, when the array design offers a choice (e.g. { mount: 'tracker' }).
+          arrayChoice: best.arrayChoice || null,
         });
         if (best.npv >= 0) row.status = row.costRatio <= abundantRatio ? 'abundant' : 'feasible';
       }

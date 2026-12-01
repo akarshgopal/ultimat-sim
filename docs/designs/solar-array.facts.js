@@ -9,16 +9,20 @@ const array = (preset, overrides = {}) => ({ [A]: { preset, overrides } });
 // Every other design at its lean preset (as the frontier has them), at today's prices.
 const others = Object.fromEntries(fs.readdirSync(path.join(__dirname, '../../engine/designs')).filter(f => f.endsWith('.js'))
   .map(f => f.slice(0, -3)).filter(id => id !== A).map(id => [id, { preset: 'lean', overrides: {} }]));
+const tents = { mount: 'east-west' };
+const trackers = { mount: 'tracker' };
+// Without a mounting set, the scoreboard chooses tents or trackers per material.
 const scenarios = {
   today: { base: 'today' },
   arrayToday: { base: 'today', ds: array('today') },
   arrayNow: { base: 'today', ds: array('lean-2026') },
   leanOthers: { base: 'today', ds: others },
   leanAll: { base: 'today', ds: { ...others, ...array('lean-2026') } },
-  leanAllTracker: { base: 'today', ds: { ...others, ...array('lean-2026', { mount: 'tracker' }) } },
+  leanAllTents: { base: 'today', ds: { ...others, ...array('lean-2026', tents) } },
+  leanAllTracker: { base: 'today', ds: { ...others, ...array('lean-2026', trackers) } },
   frontier: { base: 'frontier' },
   frontierAssumed: { base: 'frontier', ds: { [A]: null } },
-  frontierTracker: { base: 'frontier', ds: array('lean', { mount: 'tracker' }) },
+  frontierTents: { base: 'frontier', ds: array('lean', tents) },
 };
 
 function facts({ board, fmt }) {
@@ -79,20 +83,26 @@ function facts({ board, fmt }) {
     ['| + this design\'s "today" array | {}% | {}% |', share('arrayToday'), abundant('arrayToday')],
     ['| + the buildable-now array | {}% | {}% |', share('arrayNow'), abundant('arrayNow')],
     ['| Every other design lean, IRENA 2023 solar | {}% | {}% |', share('leanOthers'), abundant('leanOthers')],
-    ['| Every other design lean + the buildable-now array | {}% | {}% |', share('leanAll'), abundant('leanAll')],
-    ['| …the same on trackers | {}% | {}% |', share('leanAllTracker'), abundant('leanAllTracker')],
+    ['| Every other design lean + the buildable-now array, tents everywhere | {}% | {}% |', share('leanAllTents'), abundant('leanAllTents')],
+    ['| …trackers everywhere | {}% | {}% |', share('leanAllTracker'), abundant('leanAllTracker')],
+    ['| …the mounting chosen per material | {}% | {}% |', share('leanAll'), abundant('leanAll')],
     ['| Frontier with solar assumed at a tenth of today | {}% | {}% |', share('frontierAssumed'), abundant('frontierAssumed')],
     ['| Frontier with the lean array at 1.5× its materials | {}% | {}% |', share('frontier'), abundant('frontier')],
 
-    ['clinker costs ${}/t against China\'s ${}/t, a cost-to-price ratio of {}', fmt(china('leanAll').lcopUsdPerKg * 1000, 1), fmt(china('leanAll').priceUsdPerKg * 1000, 0), fmt(china('leanAll').costRatio, 3)],
-    ['on trackers it is {}', fmt(china('leanAllTracker').costRatio, 3)],
+    ['Either alone takes the feasible share from {}% to {}%; together they reach {}%', share('today'), share('arrayNow'), share('leanAll')],
     ['takes hydrogen from ${} → ${}/kg', fmt(cost('leanOthers', 'hydrogen'), 2), fmt(cost('leanAll', 'hydrogen'), 2)],
     ['ammonia ${} → ${}/kg', fmt(cost('leanOthers', 'ammonia'), 2), fmt(cost('leanAll', 'ammonia'), 2)],
-    ['diesel ${} → ${}/kg (${} on trackers)', fmt(cost('leanOthers', 'diesel'), 2), fmt(cost('leanAll', 'diesel'), 2), fmt(cost('leanAllTracker', 'diesel'), 2)],
+    ['diesel ${} → ${}/kg.', fmt(cost('leanOthers', 'diesel'), 2), fmt(cost('leanAll', 'diesel'), 2)],
+    ['That {}% includes Chinese bulk cement at parity, and should be read as {}–{}%', share('leanAll'), fmt.pct(board('leanAll').totals.feasibleShare - china('leanAll').worldDemandT / board('leanAll').totals.worldDemandT, 0), share('leanAll')],
+    ['clinker costs ${}/t against China\'s ${}/t, a cost-to-price ratio of {}', fmt(china('leanAllTents').lcopUsdPerKg * 1000, 1), fmt(china('leanAllTents').priceUsdPerKg * 1000, 0), fmt(china('leanAllTents').costRatio, 3)],
+    ['on trackers it is {}', fmt(china('leanAllTracker').costRatio, 3)],
+    ['The tier is {}% of world tonnage', fmt.pct(china('leanAll').worldDemandT / board('leanAll').totals.worldDemandT, 0)],
+    ['diesel is ${}/kg on tents and ${} on trackers', fmt(cost('leanAllTents', 'diesel'), 2), fmt(cost('leanAllTracker', 'diesel'), 2)],
+    ['Tents everywhere gives {}%, trackers everywhere {}%, the better of the two per material {}%', share('leanAllTents'), share('leanAllTracker'), share('leanAll')],
     ['1.5 × ${} = ${}/kWp', fmt(L.materialsUsdPerKWp, 1), fmt(frontierPv, 0)],
     ['frontier hydrogen ${} → ${}/kg', fmt(cost('frontierAssumed', 'hydrogen'), 3), fmt(cost('frontier', 'hydrogen'), 3)],
-    ['frontier diesel ${} → ${}/kg, ${} on trackers', fmt(cost('frontierAssumed', 'diesel'), 3), fmt(cost('frontier', 'diesel'), 3), fmt(cost('frontierTracker', 'diesel'), 3)],
-    ['bulk methane stays blocked at {}× its price ({}× on trackers)', fmt(board('frontier').rows.find(r => r.key === 'methane:bulk').costRatio, 2), fmt(board('frontierTracker').rows.find(r => r.key === 'methane:bulk').costRatio, 2)],
+    ['frontier diesel ${} → ${}/kg, against ${} on tents', fmt(cost('frontierAssumed', 'diesel'), 3), fmt(cost('frontier', 'diesel'), 3), fmt(cost('frontierTents', 'diesel'), 3)],
+    ['bulk methane stays blocked at {}× its price ({}× on tents)', fmt(board('frontier').rows.find(r => r.key === 'methane:bulk').costRatio, 2), fmt(board('frontierTents').rows.find(r => r.key === 'methane:bulk').costRatio, 2)],
   ];
 }
 

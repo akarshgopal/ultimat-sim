@@ -68,7 +68,10 @@ cost replaces the scenario's $/kWh lever, `materialsUsdPerKWp` and `lines` becom
 idiot-index floor (static and live), and `array` (mounting, tilt, ground coverage, thermal and loss
 factors) makes `engine/utilization.js` derive each site's typical days from its frozen fixed-mounting
 yield (`arrayMonths`). `design()` returns `installedUsdPerKWp`, `materialsUsdPerKWp`, `yieldKWhPerKWpYear`
-and `usdPerKWh` in place of the per-kg/day fields.
+and `usdPerKWh` in place of the per-kg/day fields. Its `SCOREBOARD_CHOICE` (`{ key: 'mount', values, reset }`) makes the
+mounting the abundance scoreboard's choice per material: the store adds each other mounting as
+`config.pv.variants: [{ choice, pv, idiotIndex }]`, every recipe is ranked on each, and a row reports the
+winner as `arrayChoice`. A mounting the user sets in the scenario stays fixed.
 
 ## Module contract (`engine/designs/<id>.js`)
 

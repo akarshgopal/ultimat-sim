@@ -209,21 +209,56 @@
   // Its installed cost replaces the scenario's $/kWh lever, and its own bill of materials is the floor
   // the idiot-index target squeezes it to.
   const pvCache = new Map();
+  function arrayOverride(params) {
+    const key = JSON.stringify(params);
+    if (!pvCache.has(key)) pvCache.set(key, Object.freeze(DESIGNS[SOLAR_ARRAY].pvOverride(params)));
+    return pvCache.get(key);
+  }
   function designedPv(ds) {
     const entry = ds?.[SOLAR_ARRAY];
     if (!entry || !DESIGNS[SOLAR_ARRAY]) return null;
-    const key = JSON.stringify(entry);
-    if (!pvCache.has(key)) pvCache.set(key, Object.freeze(DESIGNS[SOLAR_ARRAY].pvOverride(designParams(SOLAR_ARRAY, entry))));
-    return pvCache.get(key);
+    return arrayOverride(designParams(SOLAR_ARRAY, entry));
+  }
+  // The engine's pv block and idiot-index floors for a designed array.
+  function pvConfig(array, s, scenarioFloor) {
+    return {
+      pv: {
+        capexUsdPerKWp: array.capexUsdPerKWp,
+        // Exogenous decline stops at the scenario's floor, never below the array's own raw materials.
+        floorUsdPerKWp: Math.min(array.capexUsdPerKWp, Math.max(array.materialsUsdPerKWp, scenarioFloor)),
+        exogenousDeclinePerYear: s.kwhDecline / 100,
+        fixedOmFracPerYear: array.fixedOmFracPerYear,
+        landHaPerKWp: array.landHaPerKWp,
+        lifeYears: array.lifeYears,
+        lcoeRefYieldKWhPerKWpYear: array.lcoeRefYieldKWhPerKWpYear,
+        array: array.array,
+      },
+      floors: { ...BOM_FLOORS, pv: { materialsUsdPerUnit: array.materialsUsdPerKWp } },
+      bomLive: BOM_LIVE
+        ? { ...BOM_LIVE, classes: { ...BOM_LIVE.classes, pv: { lines: array.lines, todayUsdPerUnit: array.capexUsdPerKWp, absolute: true } } }
+        : null,
+    };
   }
 
   function toConfig(s) {
     const array = designedPv(s.ds);
     const scenarioFloor = Company.pvCapexFromLcoe(s.kwhFloor, D.pv, { discountRate: s.rate / 100 });
-    const floors = array ? { ...BOM_FLOORS, pv: { materialsUsdPerUnit: array.materialsUsdPerKWp } } : BOM_FLOORS;
-    const bomLive = array && BOM_LIVE
-      ? { ...BOM_LIVE, classes: { ...BOM_LIVE.classes, pv: { lines: array.lines, todayUsdPerUnit: array.capexUsdPerKWp, absolute: true } } }
-      : BOM_LIVE;
+    const designed = array ? pvConfig(array, s, scenarioFloor) : null;
+    const floors = designed ? designed.floors : BOM_FLOORS;
+    const bomLive = designed ? designed.bomLive : BOM_LIVE;
+    // The mounting is the scoreboard's choice per material (the array design's SCOREBOARD_CHOICE), unless
+    // the user set one: the same array on each other mounting, as an alternative pv block.
+    const entry = s.ds?.[SOLAR_ARRAY];
+    const choice = designed && DESIGNS[SOLAR_ARRAY].SCOREBOARD_CHOICE;
+    if (choice && !(choice.key in (entry.overrides || {}))) {
+      const params = designParams(SOLAR_ARRAY, entry);
+      const at = params[choice.key] ?? DESIGNS[SOLAR_ARRAY].DEFAULTS[choice.key];
+      designed.pv.choice = { [choice.key]: at };
+      designed.pv.variants = choice.values.filter(v => v !== at).map(v => {
+        const alt = pvConfig(arrayOverride({ ...params, ...choice.reset, [choice.key]: v }), s, scenarioFloor);
+        return { choice: { [choice.key]: v }, pv: alt.pv, idiotIndex: { floors: alt.floors, bom: s.loop ? alt.bomLive : null } };
+      });
+    }
     return {
       objective: s.objective,
       years: Math.round(s.years),
@@ -238,17 +273,7 @@
         infiniteSourcesOnly: s.infinite,
       },
       integration: { enabled: s.make || s.infinite },
-      pv: array ? {
-        capexUsdPerKWp: array.capexUsdPerKWp,
-        // Exogenous decline stops at the scenario's floor, never below the array's own raw materials.
-        floorUsdPerKWp: Math.min(array.capexUsdPerKWp, Math.max(array.materialsUsdPerKWp, scenarioFloor)),
-        exogenousDeclinePerYear: s.kwhDecline / 100,
-        fixedOmFracPerYear: array.fixedOmFracPerYear,
-        landHaPerKWp: array.landHaPerKWp,
-        lifeYears: array.lifeYears,
-        lcoeRefYieldKWhPerKWpYear: array.lcoeRefYieldKWhPerKWpYear,
-        array: array.array,
-      } : {
+      pv: designed ? designed.pv : {
         capexUsdPerKWp: Company.pvCapexFromLcoe(s.kwh, D.pv, { discountRate: s.rate / 100 }),
         floorUsdPerKWp: scenarioFloor,
         exogenousDeclinePerYear: s.kwhDecline / 100,

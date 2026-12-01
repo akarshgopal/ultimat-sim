@@ -237,7 +237,7 @@ function facts({ board, fmt }) {
     ['| Today | {}% | {}% |', fmt.pct(today.totals.feasibleShare, 0), fmt.pct(today.totals.abundantShare, 1)],
     ['| Frontier | {}% | {}% ({}% with steady units firmed against real weather) |', fmt.pct(frontier.totals.feasibleShare, 0), fmt.pct(frontier.totals.abundantShare, 0), fmt.pct(firmedAbundant, 0)],
 
-    ['so its {} Gt sells down regional buyer tiers: US, Europe and Japan at the USGS mill value ${}/t ({}%), India and the rest of the world at ~${}/t ({}%), China at bulk ~${}/t ({}%, NBS).', fmt(MARKETS.cement.worldDemandTPerYear / 1e9, 1),
+    ['so the {} Gt of clinker in it sells down regional buyer tiers, each at what its clinker is worth in that region\'s ex-works cement: US, Europe and Japan ${}/t ({}%, USGS mill value), India and the rest of the world ~${}/t ({}%), China ~${}/t ({}%, NBS bulk).', fmt(MARKETS.cement.worldDemandTPerYear / 1e9, 1),
       fmt(cem['high-income'].usdPerKg * 1000, 0), fmt.pct(cem['high-income'].share, 0), fmt(cem['india-rest'].usdPerKg * 1000, 0), fmt.pct(cem['india-rest'].share, 0), fmt(cem.china.usdPerKg * 1000, 0), fmt.pct(cem.china.share, 0)],
     ['kiln costs ~${}/t today: below US prices, {}% above India\'s, {}× China\'s. Today\'s {}% is mostly', perT(clinker), fmt((key('today', 'cement:india-rest').costRatio - 1) * 100, 0), fmt(key('today', 'cement:china').costRatio, 1), fmt.pct(today.totals.feasibleShare, 0)],
     ['10× cheaper solar by itself lifts the feasible share from {}% to {}%', fmt.pct(today.totals.feasibleShare, 0), fmt.pct(board('todaySolar').totals.feasibleShare, 0)],

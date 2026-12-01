@@ -4,12 +4,12 @@ Status: concept design + build plan. Model: `engine/designs/soec.js` (tested in 
 
 ## Why this unit
 
-Bulk pipeline gas is the largest market the scoreboard cannot reach: 2,976 Mt a year at $0.158/kg, 27% of world material demand. At the frontier (10× cheaper PV, every design lean) e-methane cost $0.288/kg on the PEM route, energy $0.171 of it: 30.0 kWh per kg at $0.0057/kWh. More than half of that electricity splits water. A low-temperature electrolyzer needs ~50 kWh per kg H₂ and the Sabatier reactor throws away 2.86 kWh of 250 °C heat per kg of methane. A solid-oxide stack at ~800 °C can use that heat: near its thermoneutral voltage (1.285 V for steam) part of the splitting energy comes in as steam, so the stack needs ~35 kWh of electricity per kg H₂, and the methanator's heat is about what it takes to raise that steam.
+Bulk pipeline gas is the largest market the scoreboard cannot reach: 2,976 Mt a year at $0.158/kg, 30% of world material demand. At the frontier (10× cheaper PV, every design lean) e-methane cost $0.290/kg on the PEM route, energy $0.171 of it: 30.0 kWh per kg at $0.0057/kWh. More than half of that electricity splits water. A low-temperature electrolyzer needs ~50 kWh per kg H₂ and the Sabatier reactor throws away 2.86 kWh of 250 °C heat per kg of methane. A solid-oxide stack at ~800 °C can use that heat: near its thermoneutral voltage (1.285 V for steam) part of the splitting energy comes in as steam, so the stack needs ~35 kWh of electricity per kg H₂, and the methanator's heat is about what it takes to raise that steam.
 
 **Short answer:**
 - **The recipe already wins today.** The heat-integrated recipe needs 25.6 kWh/kg of methane against the PEM route's 32.2, and at today's PV it makes methane at $6.97/kg against $7.82. Bulk gas sells at $0.16, so neither is near it.
 - **Lean design:** $230 per kW installed (the recipe pack is $2,500), 38.6 kWh per kg H₂, following the sun on hot standby. Per kg/day of H₂ that is ×0.08 the recipe's capex.
-- **At the frontier it is the cheapest e-methane:** $0.252/kg against $0.288 on the PEM route (−12.6%). Without the design the solid-oxide recipe is $0.477: its stacks run baseload and the simulator firms them with batteries.
+- **At the frontier it is the cheapest e-methane:** $0.252/kg against $0.290 on the PEM route (−13.1%). Without the design the solid-oxide recipe is $0.477: its stacks run baseload and the simulator firms them with batteries.
 - **Bulk gas stays blocked** at 1.60× its price, and what keeps it out is electricity alone: the frontier plant's costs other than energy are $0.119/kg, under the $0.158 price, so its 22.8 kWh/kg would have to cost at most $0.038/kg, power at 0.17¢/kWh against the frontier's 0.58¢ (3.4× cheaper).
 - **Liquefied-gas markets stay abundant**, slightly cheaper.
 
@@ -76,7 +76,7 @@ The cells themselves are a few dollars per kW; the hot box and the high-temperat
 
 | Frontier | $/kg | × bulk gas price |
 |---|---|---|
-| PEM route (designs, no solid-oxide recipe) | 0.288 | 1.83 |
+| PEM route (designs, no solid-oxide recipe) | 0.290 | 1.84 |
 | Solid-oxide recipe, baseload | 0.477 | 3.02 |
 | Lean solid-oxide, baseload | 0.432 | 2.74 |
 | **Lean solid-oxide, sun-following** | **0.252** | **1.60** |

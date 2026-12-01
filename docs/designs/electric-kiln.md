@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Clinker at the regional prices cement actually sells for: ~$80/t in India and most of the world, ~$40/t bulk in China (`data/markets.js` cement ladder).
+- Clinker at the regional prices cement actually sells for: ~$83/t in India and most of the world, ~$42/t bulk in China (`data/markets.js` cement ladder).
 - Heat from solar electricity, with no fuel. Refractory and clinker chemistry do not tolerate daily cold starts, so the kiln runs around the clock on stored heat.
 
 ## Why electric helps
@@ -43,13 +43,13 @@ CemZero found the electrified plant's equipment cost about the same as a convent
 
 ## In the company model
 
-| Clinker, best site, today's solar | Cost | vs India tier ($80/t) |
+| Clinker, best site, today's solar | Cost | vs India tier ($83/t) |
 |---|---|---|
-| Recipe kiln | $85/t | 1.07× (blocked) |
-| Today electric kiln | $84/t | 1.04× (blocked) |
-| Lean electric kiln | $71/t | 0.89× (feasible) |
+| Recipe kiln | $85/t | 1.03× (blocked) |
+| Today electric kiln | $84/t | 1.01× (blocked) |
+| Lean electric kiln | $71/t | 0.86× (feasible) |
 
-At today's solar prices the lean kiln alone makes the 1.8 Gt India-and-rest-of-world tier feasible: the scoreboard goes from 7% to 24% of world tonnage.
+At today's solar prices the lean kiln alone makes the 1.3 Gt India-and-rest-of-world tier feasible: the scoreboard goes from 7% to 20% of world tonnage.
 
 ## Build plan
 

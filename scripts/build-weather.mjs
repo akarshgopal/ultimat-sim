@@ -27,6 +27,7 @@ const SITES = {
   'namibia-luderitz': 'pvgis-luderitz.json',
   'mauritania-nouadhibou': 'pvgis-nouadhibou.json',
   'chile-iquique': 'pvgis-iquique.json',
+  'bolivia-uyuni': 'pvgis-uyuni.json', // today's best site for PV modules and silicon
 };
 const API = 'https://re.jrc.ec.europa.eu/api/v5_3/seriescalc';
 

@@ -332,10 +332,20 @@ const SIZE_TO = {
   'coastal.js': { product: 'CH4', rate: 1000 },
 };
 
+// A sizing counts only if it reached its target: converged, or within 0.1% of the rate (the solver's
+// own tolerance is far tighter). sizeToProduct can return a part-sized plant without throwing.
+function sizedTo(request) {
+  const r = sizeToProduct(request);
+  if (!(r.converged || Math.abs(r.achieved - request.rate) <= 1e-3 * request.rate)) {
+    throw new Error(`sizing to ${request.rate} kg/day ${request.product} reached ${r.achieved}`);
+  }
+  return r;
+}
+
 function analyseCase(file, factoryName, factory) {
   const sizing = SIZE_TO[file];
   const { result: definition, regions } = withTeaInstrumentation(() => (sizing
-    ? sizeToProduct({ ...sizing, definition: factory() }).definition
+    ? sizedTo({ ...sizing, definition: factory() }).definition
     : factory()));
   // Feeds at their battery-limit conditions: the case's site climate, or its reference site's.
   const fallback = CASE_SITE_FALLBACK[file] ? sitesById().get(CASE_SITE_FALLBACK[file]) : null;
@@ -364,7 +374,7 @@ function analyseCase(file, factoryName, factory) {
   const totalRevenue = [...sales.values()].reduce((s, x) => s + x.revenuePerDay, 0);
   const sizable = [...sales.entries()].filter(([, s]) => {
     if (!s.product || !SIZE_ALIAS[s.product] || !(s.kgPerDay > 0)) return false;
-    try { sizeToProduct({ product: SIZE_ALIAS[s.product], rate: s.kgPerDay, definition: factory() }); return true; } catch { return false; }
+    try { sizedTo({ product: SIZE_ALIAS[s.product], rate: s.kgPerDay, definition: factory() }); return true; } catch { return false; }
   });
   let primaries = sizable.filter(([, s]) => totalRevenue <= 0 || s.revenuePerDay / totalRevenue >= PRIMARY_MIN_REVENUE_SHARE);
   if (!primaries.length) {

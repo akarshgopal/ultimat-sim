@@ -285,9 +285,11 @@
   // A site's solar ceiling (kWp): its suitable land × build.landUseShare at pv.landHaPerKWp, and at
   // most build.maxPvGWpPerSite when set. Sites without land data have only the flat cap.
   function sitePvCapKWp(site, cfg) {
-    const share = Number(cfg.build.landUseShare);
-    const land = site?.suitableLandKm2 > 0 && share > 0
-      ? (site.suitableLandKm2 * share * 100) / cfg.pv.landHaPerKWp
+    // null/undefined means no land ceiling; 0 means no land may be used (as for maxMarketShare).
+    const raw = cfg.build.landUseShare;
+    const share = raw == null || raw === '' ? null : Number(raw);
+    const land = site?.suitableLandKm2 > 0 && share != null
+      ? (site.suitableLandKm2 * Math.max(0, share) * 100) / cfg.pv.landHaPerKWp
       : Infinity;
     const flat = Number(cfg.build.maxPvGWpPerSite) > 0 ? cfg.build.maxPvGWpPerSite * 1e6 : Infinity;
     return Math.min(land, flat);
@@ -760,7 +762,7 @@
       for (const supplier of candidates) {
         if (supplier.id === pathway.id) continue;
         if (ctx.sitesById && !siteAllowsPathway(site, supplier, ctx.sitesById)) continue;
-        const unit = evaluatePlant(supplier, site, kgPerDay, { ...ctx, suppliers: null });
+        const unit = evaluatePlant(supplier, site, kgPerDay, { ...ctx, suppliers: null, captive: true });
         // Cost of making the intermediate, net of the supplier's own coproduct sales.
         if (!best || unit.lcopUsdPerKg < best.unit.lcopUsdPerKg) best = { supplier, unit };
       }
@@ -927,9 +929,33 @@
     return -capexUsd + (annualCash * af) / (1 + r) ** (cfg.build.leadTimeYears || 0);
   }
 
+  // A unit design can apply only where some other units are present (designs.units.<unit>.onlyWithUnits):
+  // a nitrogen-only PSA that replaces the 'asu' beside an ammonia loop must not replace an oxygen plant's
+  // ASU. The config for one pathway drops the designs that do not apply to it (memoized per config).
+  const scopedMemo = new WeakMap();
+  function scopedCfg(cfg, pathway) {
+    const units = cfg.designs?.units;
+    if (!units || !pathway?.flowsheet) return cfg;
+    const present = new Set(pathway.flowsheet.nodes.map(n => n.unit));
+    const drop = Object.entries(units)
+      .filter(([unit, d]) => present.has(unit) && Array.isArray(d?.onlyWithUnits) && !d.onlyWithUnits.some(u => present.has(u)))
+      .map(([unit]) => unit);
+    if (!drop.length) return cfg;
+    let byKey = scopedMemo.get(cfg);
+    if (!byKey) scopedMemo.set(cfg, (byKey = new Map()));
+    const key = drop.sort().join(',');
+    if (!byKey.has(key)) {
+      const kept = Object.fromEntries(Object.entries(units).filter(([unit]) => !drop.includes(unit)));
+      byKey.set(key, { ...cfg, designs: { ...cfg.designs, units: kept } });
+    }
+    return byKey.get(key);
+  }
+
   // ctx: a yearContext() result; its optional suppliers (Map product → pathways) and sitesById enable
   // integration.
   function evaluatePlant(recipePathway, site, sizeKgPerDay, ctx) {
+    const scoped = scopedCfg(ctx.cfg, recipePathway);
+    if (scoped !== ctx.cfg) ctx = { ...ctx, cfg: scoped };
     const { cfg } = ctx;
     // Make vs buy first: where an input comes from sets the pressure it arrives at.
     const designed = designedPathway(recipePathway, cfg);
@@ -1175,7 +1201,7 @@
     const haulUsdPerKg = (Number(site.portDistanceKm) || 0) * (cfg.logistics?.inlandUsdPerTKm ?? 0) / 1000;
     if (haulUsdPerKg > 0) {
       const boughtKgPerKg = feedsKgPerYear.reduce((t, f) => t + (f.origin === 'intermediate' || f.origin === 'crust' || f.origin === 'consumable' ? f.kg : 0), 0) / Math.max(annualKg, 1e-12);
-      const soldKgPerKg = 1 + (pathway.coproducts || []).reduce((t, co) => t + (Number(co.kgPerKg) || 0), 0);
+      const soldKgPerKg = (ctx.captive ? 0 : 1) + (pathway.coproducts || []).reduce((t, co) => t + (Number(co.kgPerKg) || 0), 0);
       otherVariable += annualKg * haulUsdPerKg * (soldKgPerKg + boughtKgPerKg);
     }
 
@@ -1194,26 +1220,31 @@
     let lifeWeight = processCapex - storageUsd;
     for (const item of integration) {
       const u = item.unit;
+      // The supplier was evaluated at the host's nameplate feed; it must make what the host actually
+      // uses (host output factor), on its own output factor. Scale it linearly to that.
+      const k = u.annualKg > 0 ? (item.kgPerDay * 365 * outputFactor) / u.annualKg : 1;
+      item.scale = k;
+      item.kgPerYear = item.kgPerDay * 365 * outputFactor;
       for (const cls of TECH_CLASSES) {
-        processByTech[cls] += u.capex.byTech[cls];
-        refCapexByTech[cls] += u.refCapexByTech[cls];
+        processByTech[cls] += u.capex.byTech[cls] * k;
+        refCapexByTech[cls] += u.refCapexByTech[cls] * k;
       }
-      processCapex += u.capex.process;
-      pvKWp += u.pvKWp;
-      pvCapex += u.capex.pv;
-      landHa += u.landHa;
-      landCapex += u.capex.land;
-      electricityKWhPerYear += u.electricityKWhPerYear;
-      pvOm += u.costParts.pvOm;
-      storageOm += u.costParts.storageOm + u.costParts.storageReplacement;
-      equipmentOm += u.costParts.equipmentOm;
-      feedCost += u.costParts.feedCost;
-      otherVariable += u.costParts.otherVariable;
-      coproductRevenue += u.coproductRevenue;
-      for (const sale of u.sales.slice(1)) sales.push(sale);
-      for (const feed of u.feedsKgPerYear) feedsKgPerYear.push(feed);
-      lifeCapexWeighted += u.capex.process * u.lifeYears;
-      lifeWeight += u.capex.process;
+      processCapex += u.capex.process * k;
+      pvKWp += u.pvKWp * k;
+      pvCapex += u.capex.pv * k;
+      landHa += u.landHa * k;
+      landCapex += u.capex.land * k;
+      electricityKWhPerYear += u.electricityKWhPerYear * k;
+      pvOm += u.costParts.pvOm * k;
+      storageOm += (u.costParts.storageOm + u.costParts.storageReplacement) * k;
+      equipmentOm += u.costParts.equipmentOm * k;
+      feedCost += u.costParts.feedCost * k;
+      otherVariable += u.costParts.otherVariable * k;
+      coproductRevenue += u.coproductRevenue * k;
+      for (const sale of u.sales.slice(1)) sales.push({ ...sale, kgPerYear: sale.kgPerYear * k });
+      for (const feed of u.feedsKgPerYear) feedsKgPerYear.push({ ...feed, kg: feed.kg * k });
+      lifeCapexWeighted += u.capex.process * k * u.lifeYears;
+      lifeWeight += u.capex.process * k;
       // A sun-following captive supplier feeding a steady consumer: buffer the intermediate
       // through the supplier's off-hours.
       const flh = u.utilization?.flexFullLoadHoursPerDay;
@@ -1784,7 +1815,7 @@
           addTo(revenueByProduct, sale.product || sale.id, sale.kgPerYear * price);
           if (sale.product) priceByProduct[sale.product] = price;
         }
-        for (const item of plant.eval.integration) addTo(captiveTByProduct, item.product, item.kgPerDay * 365 / 1000);
+        for (const item of plant.eval.integration) addTo(captiveTByProduct, item.product, (item.kgPerYear ?? item.kgPerDay * 365) / 1000);
         // Opex is fixed at build (fixed O&M on built capex; feed prices static).
         revenue += plantRevenue;
         opex += plant.eval.opex.total;
@@ -1906,11 +1937,13 @@
         }
       }
       const priceReliefByMarket = {};
-      // A market group's relief is that of its largest-selling member, against the group's own price.
+      // A market group's relief is that of its largest-selling member, against that member's own price
+      // with no company supply (a laddered market's top tier).
       const reliefKg = {};
       for (const [product, price] of Object.entries(priceByProduct)) {
         const group = marketGroupOf(cfg, product);
-        const p0 = Number(markets[group]?.priceUsdPerKg ?? markets[product]?.priceUsdPerKg);
+        const m = markets[product] || markets[group];
+        const p0 = Number(m?.priceLadder?.length ? m.priceLadder[0].usdPerKg : m?.priceUsdPerKg);
         const t = outputTByProduct[product] || 0;
         if (!(p0 > 0) || (reliefKg[group] ?? -1) >= t) continue;
         reliefKg[group] = t;
@@ -2112,7 +2145,7 @@
       return ctxCache.get(key);
     };
     const rows = [];
-    const todayUsdPerKWh = solarLcoe(base.pv, base.finance);
+    const todayUsdPerKWh = solarLcoe(base.pv, base.finance, squashUsd(base, 'pv', pvCapexUsdPerKWp(base.pv, 0), liveFloors(base).floors));
     for (const pathway of pathways) {
       if (ids && !ids.has(pathway.id)) continue;
       const atZero = bestAt(pathway, ctxAt(0));
@@ -2204,7 +2237,8 @@
         if (g && !coproductOf.has(g)) coproductOf.set(g, p.id);
       }
     }
-    const costItems = (pathway, ev, cfg = cfgOf.get(ev) || baseCfg) => {
+    const costItems = (pathway, ev, cfgIn = cfgOf.get(ev) || baseCfg) => {
+      const cfg = scopedCfg(cfgIn, pathway);
       const units = cfg.designs?.units || {};
       const b = ev.costBreakdownUsdPerKg;
       const items = [];
@@ -2318,9 +2352,13 @@
         if (best.npv >= 0) row.status = row.costRatio <= abundantRatio ? 'abundant' : 'feasible';
       }
       if (best && market.priceLadder?.length) {
-        // One row per buyer tier, judged at that tier's price.
+        // One row per buyer tier, judged like every other row (NPV ≥ 0) at that tier's price. NPV is
+        // linear in price: each $/kg adds annualKg × af, discounted over the lead time, as plantNpv does.
+        const af = annuityFactor(cfg.finance.discountRate, best.lifeYears);
+        const npvPerUsdPerKg = plantNpv(cfg, 0, best.annualKg, af);
         for (const tier of market.priceLadder) {
           const ratio = best.lcopUsdPerKg / tier.usdPerKg;
+          const npv = best.npv + (tier.usdPerKg - best.priceUsdPerKg) * npvPerUsdPerKg;
           rows.push({
             ...row,
             key: `${key}:${tier.id}`,
@@ -2329,7 +2367,8 @@
             worldDemandT: row.worldDemandT * tier.share,
             priceUsdPerKg: tier.usdPerKg,
             costRatio: ratio,
-            status: ratio <= abundantRatio ? 'abundant' : ratio <= 1 ? 'feasible' : 'blocked',
+            npv,
+            status: npv >= 0 ? (ratio <= abundantRatio ? 'abundant' : 'feasible') : 'blocked',
           });
         }
         continue;

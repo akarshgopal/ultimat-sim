@@ -76,7 +76,7 @@ function facts({ board, fmt }) {
     ['clinker ${} → ${}/t, float glass {} → {}× its price, aluminium {} → {}×, polysilicon {} → {}×.', fmt(clinker.lcopUsdPerKg * 1000, 0), fmt(clinker.weather.firmedLcopUsdPerKg * 1000, 0), ...ratio(row(frontier, 'float-glass')), ...ratio(row(frontier, 'aluminium')), ...ratio(row(frontier, 'polysilicon'))],
     ['The {}% feasible headline holds; abundance falls from {}% to {}% of world tonnage, mostly because firmed clinker ({}× the Chinese price)', fmt.pct(frontier.weatherFeasibleFirmedShare, 0), fmt.pct(fs.abundant, 0), fmt.pct(fs.abundantFirmed, 0), fmt(clinker.weather.firmedCostRatio, 2)],
     ['At ${}/kWh batteries', fmt.int(U.DEFAULTS.battery.usdPerKWh)],
-    ['(clinker {} → {}× the US price at Taltal, PV modules {} → {}×, silicon {} → {}× at Walvis Bay)', ...ratio(at(today, 'cement:high-income', 'chile-taltal'), 1), ...ratio(at(today, 'pv-module', 'namibia-walvis-bay')), ...ratio(at(today, 'silicon', 'namibia-walvis-bay'))],
+    ['(clinker {} → {}× the US price at Taltal, PV modules {} → {}×, silicon {} → {}× at Uyuni)', ...ratio(at(today, 'cement:high-income', 'chile-taltal'), 1), ...ratio(at(today, 'pv-module', 'bolivia-uyuni')), ...ratio(at(today, 'silicon', 'bolivia-uyuni'))],
     ['Only solar sea salt ({}% of tonnage), the gypsum its ponds yield ({}%), and two tiny markets, mixed rare earths and packaged methane, survive firming.', fmt.pct(salt.worldDemandT / totalT), fmt.pct(today.rows.find(r => r.key === 'gypsum:coproduct').worldDemandT / totalT)],
     ['checking the {}% floor only on the day\'s total', fmt.pct(U.DEFAULTS.baseloadMinTurndown, 0)],
     ['Firmed plants now plan ~{}% output', fmt.pct(planned, 0)],

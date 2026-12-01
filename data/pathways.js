@@ -843,6 +843,14 @@
           "freightUsdPerKg": 0,
           "origin": "air",
           "purchased": false
+        },
+        {
+          "id": "consumables",
+          "kgPerKg": 0.02,
+          "usdPerKg": 2,
+          "freightUsdPerKg": 0,
+          "origin": "consumable",
+          "purchased": true
         }
       ],
       "coproducts": [],
@@ -854,9 +862,9 @@
         "storage": 0
       },
       "fixedOmFracPerYear": 0.03284768,
-      "variableOmUsdPerKg": 0.09,
+      "variableOmUsdPerKg": 0.05,
       "assetLifeYears": 16.42384,
-      "infiniteSourceShare": 1,
+      "infiniteSourceShare": 0.9999884,
       "quality": "screening",
       "notes": "Sorbent regeneration heat counted at a screening $/kWh.",
       "flowsheet": {
@@ -866,21 +874,25 @@
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
           {"id":"heat","unit":"heat-source","kind":"heat","label":"Heat"},
-          {"id":"dac","unit":"dac-solid","kind":"converter","label":"Direct air capture","kWhPerKg":0.5,"capexUsdPerKgDay":800,"variableOmUsdPerKg":0.09},
+          {"id":"consumables","unit":"consumable-source","kind":"source","label":"Consumables","resource":"consumables"},
+          {"id":"dac","unit":"dac-solid","kind":"converter","label":"Direct air capture","kWhPerKg":0.5,"capexUsdPerKgDay":800,"variableOmUsdPerKg":0.05},
           {"id":"co2-product","unit":"material-sink","kind":"sink","label":"CO₂ product","disposition":"product"},
           {"id":"depleted-air","unit":"material-sink","kind":"sink","label":"Depleted air","disposition":"waste"},
-          {"id":"waste-heat","unit":"heat-sink","kind":"sink","label":"Waste heat","disposition":"waste"}
+          {"id":"waste-heat","unit":"heat-sink","kind":"sink","label":"Waste heat","disposition":"waste"},
+          {"id":"spent-media","unit":"consumable-sink","kind":"sink","label":"Spent media","disposition":"waste"}
         ],
         "edges": [
           {"from":"air","to":"air-blower","kind":"material","kgPerKg":1720,"substances":[["N2",1320],["O2",404]],"phase":"gas","T_C":18.1,"P_bar":1.01},
           {"from":"air-blower","to":"dac","kind":"material","followsFeed":true,"kgPerKg":1720,"substances":[["N2",1320],["O2",404]],"phase":"gas","T_C":18.1,"P_bar":1.05},
           {"from":"heat","to":"dac","kind":"heat","kWhPerKg":1.5},
+          {"from":"consumables","to":"dac","kind":"material","kgPerKg":0.02},
           {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":1.84},
           {"from":"power-bus","to":"air-blower","kind":"electricity","kWhPerKg":1.34},
           {"from":"power-bus","to":"dac","kind":"electricity","kWhPerKg":0.5},
           {"from":"dac","to":"co2-product","kind":"material","kgPerKg":1,"substances":[["CO2",1]],"phase":"gas","T_C":40,"P_bar":1},
           {"from":"dac","to":"depleted-air","kind":"material","followsFeed":true,"kgPerKg":1720,"substances":[["N2",1320],["O2",404]],"phase":"gas","T_C":18.1,"P_bar":1},
-          {"from":"dac","to":"waste-heat","kind":"heat","kWhPerKg":1.5}
+          {"from":"dac","to":"waste-heat","kind":"heat","kWhPerKg":1.5},
+          {"from":"dac","to":"spent-media","kind":"material","kgPerKg":0.02}
         ]
       }
     },
@@ -2745,7 +2757,7 @@
     }
   ],
   "GENERATED_FROM": {
-    "gitSha": "dde1abd",
+    "gitSha": "48a25a5",
     "caseCount": 31,
     "skipped": [
       {

@@ -944,7 +944,8 @@ function reconcileBackpressure(nodes, edges, edgeStreams, nodeResults, edgeLimit
   }
 
   // After upstream converters shrink waste-heat/product edges, refresh sink
-  // receipts so heat/electricity balances stay closed.
+  // receipts so balances stay closed and what a sink sells or disposes of is
+  // what actually reaches it (economics and sizing read `received`).
   for (const node of nodes) {
     const unit = UNITS[node.unit];
     if (unit?.kind !== 'sink') continue;
@@ -958,6 +959,11 @@ function reconcileBackpressure(nodes, edges, edgeStreams, nodeResults, edgeLimit
     } else if (streams[0].kind === 'electricity') {
       const kWh = streams.reduce((sum, stream) => sum + (Number(stream.kWh) || 0), 0);
       result.received = { kind: 'electricity', kWh };
+    } else if (streams[0].kind === 'material') {
+      result.received = streams.length > 1 ? mixMaterial(streams) : cloneStream(streams[0]);
+    } else if (streams[0].kind === 'consumable') {
+      const amount = streams.reduce((sum, stream) => sum + (Number(stream.amount) || 0), 0);
+      result.received = { ...cloneStream(streams[0]), amount };
     }
   }
 }

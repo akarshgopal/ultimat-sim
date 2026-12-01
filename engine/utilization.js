@@ -368,9 +368,12 @@
     return { outputFactor: served / n, trippedHours: tripped, tripDayShare: tripDays.size / (n / 24) };
   }
 
-  function flexDesign(solar, energyKWhYr, k24Usd, pvUsdPerKWp) {
+  // derate: the share of full output the flexible block serves (a firmed block can hold the plant
+  // below 100%). energyKWhYr is the derated energy; k24Usd prices 24 h equipment for the FULL plant,
+  // so the nameplate factor is measured against the full plant's mean load, energy ÷ derate.
+  function flexDesign(solar, energyKWhYr, k24Usd, pvUsdPerKWp, derate = 1) {
     if (!(energyKWhYr > 0)) return { pvKWp: 0, nameplateFactor: 1, fullLoadHoursPerDay: 24, ratio: null };
-    const avgKW = energyKWhYr / 8760;
+    const avgKW = energyKWhYr / 8760 / (derate > 0 ? derate : 1);
     let best = null;
     R_GRID.forEach((r, i) => {
       const used = solar.flexUsed[i];
@@ -446,7 +449,7 @@
       const baseElec = baseDesign(solar, (profile.baseKWh * sizeKgPerDay) / 24, baseUsd * (profile.baseKWh / baseTotalKWh), costs.pvUsdPerKWp, battery, profile.baseMinTurndown ?? cfg.baseloadMinTurndown);
       const baseHeat = baseDesign(solar, (profile.baseThermalKWh * sizeKgPerDay) / 24, baseUsd * (profile.baseThermalKWh / baseTotalKWh), costs.pvUsdPerKWp, thermal, profile.thermalMinTurndown ?? cfg.baseloadMinTurndown);
       let outputFactor = Math.min(baseElec.outputFactor, baseHeat.outputFactor);
-      const flexD = flexDesign(solar, profile.flexKWh * sizeKgPerDay * 365 * outputFactor, sum(flex), costs.pvUsdPerKWp);
+      const flexD = flexDesign(solar, profile.flexKWh * sizeKgPerDay * 365 * outputFactor, sum(flex), costs.pvUsdPerKWp, outputFactor);
       // Steady units fed by sun-following ones can only run as fast as that month's supply: a buffer
       // covers the night, not a dark season. Each month's rate is the lower of the two.
       let monthRate = null;

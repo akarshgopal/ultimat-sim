@@ -138,7 +138,7 @@ test('per-unit capex is the simulator’s own, designed units included, and sums
     // Units + balance = this plant's equipment classes (captive suppliers' own capex taken out).
     let own = 0;
     for (const [cls, v] of Object.entries(ev.capex.byTech)) if (cls !== 'storage') own += v;
-    for (const c of pkg.captive) for (const [cls, v] of Object.entries(Company.evaluateAtYear(designed, c.supplierId, row.siteId, c.kgPerDay, 0).capex.byTech)) if (cls !== 'storage') own -= v;
+    for (const c of pkg.captive) for (const [cls, v] of Object.entries(Company.evaluateAtYear(designed, c.supplierId, row.siteId, c.kgPerDay, 0).capex.byTech)) if (cls !== 'storage') own -= v * (c.scale ?? 1);
     assert.ok(rel(sum(Object.values(ev.unitCapexUsd), x => x), own) < 1e-9, `${p.id} units sum to the classes`);
     for (const e of pkg.equipment) assert.equal(e.capexUsd, ev.unitCapexUsd[e.nodeId] || 0, `${p.id} ${e.tag}`);
     assert.ok(!pkg.tea.capexItems.some(i => /Unallocated/.test(i.label)), `${p.id} nothing unallocated`);

@@ -233,7 +233,8 @@
     diffuseIam: 0.95,
     tempCoeffPerK: -0.0035, // module power per K
     thermalKPerKWm2: 25, // cell temperature rise above air per kW/m² in the plane (free-standing racks)
-    ambientC: 28, // daytime air temperature for the thermal ratio (second-order: both mountings share it)
+    ambientC: 28, // daytime air temperature where a site row has no monthly air temperatures
+    daytimeOffsetC: 4, // daytime air above the monthly 24-h mean (site.airMonthlyC, ERA5 2 m)
     lossFactor: 1, // every non-geometric loss of the designed array ÷ the frozen data's (system loss 14%)
   });
   // The frozen mounting when a site row does not say (test fixtures): PVGIS free-standing, 20°, equator-facing.
@@ -242,7 +243,7 @@
   function mergeArray(array) {
     if (!array) return null;
     const a = { ...ARRAY_DEFAULTS, ...array };
-    a.key = [a.mount, a.tiltDeg, Number(a.azimuthDeg) || 0, a.gcr, a.maxAngleDeg, a.albedo, a.iamAr, a.diffuseIam, a.tempCoeffPerK, a.thermalKPerKWm2, a.ambientC, a.lossFactor].join(',');
+    a.key = [a.mount, a.tiltDeg, Number(a.azimuthDeg) || 0, a.gcr, a.maxAngleDeg, a.albedo, a.iamAr, a.diffuseIam, a.tempCoeffPerK, a.thermalKPerKWm2, a.ambientC, a.daytimeOffsetC, a.lossFactor].join(',');
     return a;
   }
 
@@ -379,7 +380,9 @@
   function arrayMonths(site, arrayIn) {
     const array = mergeArray(arrayIn);
     const frozen = frozenMount(site);
-    frozen.ambientC = array.ambientC;
+    // Daytime air per month: the site's monthly mean plus an offset, else one value. Both mountings share
+    // it, so it matters through their different temperature coefficients and ventilation only.
+    const air = Array.isArray(site.airMonthlyC) && site.airMonthlyC.length === 12 ? site.airMonthlyC.map(t => Number(t) + array.daytimeOffsetC) : null;
     const annual = Number(site.pvKWhPerKWpDay) || 0;
     const monthly = Array.isArray(site.pvMonthlyKWhPerKWpDay) && site.pvMonthlyKWhPerKWpDay.length === 12
       ? site.pvMonthlyKWhPerKWpDay.map(Number)
@@ -389,8 +392,10 @@
       : monthly.map(e => e / 0.79); // PVGIS performance ratio of the frozen sites: 0.76–0.80
     return monthly.map((frozenEnergy, m) => {
       const day = meanDay(site.latitude, MID_MONTH_DAY[m]);
+      const ambientC = air ? air[m] : array.ambientC;
+      const frozenHere = { ...frozen, ambientC };
       const h = horizontalFor(day, frozen, poa[m]);
-      const ref = thermalSum(planeOfArray(day, h, frozen).effective, frozen);
+      const ref = thermalSum(planeOfArray(day, h, frozen).effective, frozenHere);
       const designed = planeOfArray(day, h, array).effective;
       const p = new Float64Array(STEPS);
       let energy = 0;
@@ -398,7 +403,7 @@
       for (let i = 0; i < STEPS; i += 1) {
         const g = designed[i];
         if (!(g > 0)) continue;
-        p[i] = scale * g * Math.max(0, 1 + array.tempCoeffPerK * (array.ambientC + array.thermalKPerKWm2 * g - 25));
+        p[i] = scale * g * Math.max(0, 1 + array.tempCoeffPerK * (ambientC + array.thermalKPerKWm2 * g - 25));
         energy += p[i] * DT;
       }
       return { days: MONTH_DAYS[m], energy, profile: p, horizontalKWhPerM2Day: h };

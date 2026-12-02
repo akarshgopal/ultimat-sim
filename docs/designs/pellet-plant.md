@@ -107,7 +107,7 @@ The pellet plant does not change the feasible share of world tonnage (7.0% today
 
 | Concentrate (plant-gate, + $0.01 freight) | $0.13 (DR-grade, PFS basis) | $0.12 | **$0.11** | $0.10 (62% fines index) | $0.08 | $0.06 |
 |---|---|---|---|---|---|---|
-| Today | 0.77× blocked | 0.74× blocked | **0.70× feasible** | 0.66× | 0.59× | 0.51× |
+| Today | 0.77× blocked | 0.73× blocked | **0.70× feasible** | 0.66× | 0.59× | 0.51× |
 | Frontier | 0.63× | 0.60× | 0.56× | 0.52× | 0.45× abundant | 0.37× abundant |
 
 DRI at today's PV needs concentrate at ≤ ~$202/t delivered, a ~$−62/t discount to today's DR-grade price. That means buying at the 62% index plus a small premium, upgrading 62–65% concentrate ourselves (fine grinding + magnetic separation / reverse flotation, ~10–20 kWh/t), or siting next to a magnetite mine and pelletizing its concentrate before it pays a DR premium.

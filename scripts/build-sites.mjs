@@ -60,6 +60,7 @@ export function buildSiteRows() {
   const pvgis = require('../data/pvgis-sites.js');
   const { COUNTRIES } = require('../data/land-pv.js');
   const presetById = new Map(presets.map(p => [p.id, p]));
+  const CLIMATE = require('../data/site-climate.js').PLACES;
   const rows = Company.buildSites({
     sitePresets: presets,
     pvgisSites: pvgis,
@@ -77,6 +78,8 @@ export function buildSiteRows() {
       pvTiltDeg: pvgis.frozenSolarFor(preset)?.tiltDeg ?? null,
       pvAzimuthDeg: pvgis.frozenSolarFor(preset)?.azimuthDeg ?? null,
       pvMonthlyPoaKWhPerM2Day: (pvgis.frozenSolarFor(preset)?.monthlyPoaKWhPerM2 || []).map(v => Number(Number(v).toPrecision(4))),
+      // Monthly mean air temperature (°C, ERA5 2 m; data/site-climate.js), for a designed array's cell temperature.
+      airMonthlyC: CLIMATE[`${Number(row.latitude).toFixed(3)},${Number(row.longitude).toFixed(3)}`]?.airMonthlyC || null,
       landUsdPerHa: row.landUsdPerHa == null ? null : Math.round(row.landUsdPerHa),
       landSource: land?.source ? { name: land.name || null, quality: land.quality || null, url: land.citeUrl || null } : null,
       country: COUNTRY[row.id],

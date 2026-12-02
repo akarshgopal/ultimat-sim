@@ -131,7 +131,7 @@
     { group: 'build', key: 'buildGrowth', label: 'Construction ramp', unit: '%/yr', min: 0, max: 300, step: 5, def: pct(D.build.buildGrowthPerYear),
       hint: 'How fast construction capacity can grow over last year’s actual build.' },
     { group: 'energy', key: 'kwh', label: 'Solar electricity, start year', unit: '$/kWh', min: 0.0001, max: 0.3, step: 0.0005, def: KWH_TODAY,
-      hint: 'At 2,000 kWh/kWp·yr; sunnier sites pay less. Moves PV capex and O&M together. Not used while the Solar array design is in use: its own cost applies.' },
+      hint: 'At 2,000 kWh/kWp·yr; sunnier sites pay less. Moves PV capex and O&M together. Not used while the Solar array design is in use: its own cost applies, declining toward 1.5× its raw materials.' },
     { group: 'energy', key: 'kwhDecline', label: 'Solar price decline', unit: '%/yr', min: 0, max: 30, step: 0.5, def: pct(D.pv.exogenousDeclinePerYear) },
     { group: 'energy', key: 'kwhFloor', label: 'Solar price floor', unit: '$/kWh', min: 0, max: 0.3, step: 0.0005, def: KWH_FLOOR },
     { group: 'energy', key: 'battery', label: 'Battery', unit: '$/kWh', min: 1, max: 2000, step: 5, def: D.utilization.battery.usdPerKWh,
@@ -230,8 +230,9 @@
     return {
       pv: {
         capexUsdPerKWp: array.capexUsdPerKWp,
-        // Exogenous decline stops at the scenario's floor, never below the array's own raw materials.
-        floorUsdPerKWp: Math.min(array.capexUsdPerKWp, Math.max(array.materialsUsdPerKWp, scenarioFloor)),
+        // Exogenous decline takes a designed array toward 1.5× its own raw materials (the frontier's rule),
+        // or the scenario's floor when that is lower, and never below the raw materials themselves.
+        floorUsdPerKWp: Math.min(array.capexUsdPerKWp, Math.max(array.materialsUsdPerKWp, Math.min(scenarioFloor, 1.5 * array.materialsUsdPerKWp))),
         exogenousDeclinePerYear: s.kwhDecline / 100,
         fixedOmFracPerYear: array.fixedOmFracPerYear,
         landHaPerKWp: array.landHaPerKWp,

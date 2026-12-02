@@ -185,7 +185,7 @@
               ? el('span', { class: 'cell-sub', title: 'A single plant could sell its coproducts, but making the whole world’s demand this way would flood their markets; that credit is not counted here (so this is higher than the per-plant cost on Pathways).', text: `incl. +${UI.usdKg(r.unsellableCoproductUsdPerKg)} unsold coproducts` })
               : null] : '—') },
             // Which array the scoreboard chose for the material (the solar array design's mounting choice).
-            anyArray ? { key: 'array', label: 'Array (scenario → frontier)', title: 'The solar array mounting the scoreboard chose for this material: the cheaper of the design’s options',
+            anyArray ? { key: 'array', label: 'Array (scenario → frontier)', title: 'The solar array mounting the scoreboard chose for this material: the cheaper of the design’s options. The Pathways and Plant pages and the company run use the scenario’s own mounting; set it in Designs → Solar array to see this one there.',
               get: r => mountName(r) + mountName(f0.get(r.key || r.product)),
               render: r => (r.arrayChoice || f0.get(r.key || r.product)?.arrayChoice ? `${mountName(r)} → ${mountName(f0.get(r.key || r.product))}` : el('span', { class: 'muted', text: '—' })) } : null,
             { key: 'kwh', label: 'kWh/kg', num: true, get: r => r.energyKWhPerKg ?? -1, render: r => (Number.isFinite(r.energyKWhPerKg) ? UI.num(r.energyKWhPerKg) : '—') },

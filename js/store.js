@@ -220,7 +220,13 @@
     return arrayOverride(designParams(SOLAR_ARRAY, entry));
   }
   // The engine's pv block and idiot-index floors for a designed array.
-  function pvConfig(array, s, scenarioFloor) {
+  function pvConfig(array, s) {
+    // The scenario's $/kWh floor on this array's own yield, upkeep and life.
+    const basis = { ...D.pv, fixedOmFracPerYear: array.fixedOmFracPerYear, lifeYears: array.lifeYears, lcoeRefYieldKWhPerKWpYear: array.lcoeRefYieldKWhPerKWpYear };
+    const scenarioFloor = Company.pvCapexFromLcoe(s.kwhFloor, basis, { discountRate: s.rate / 100 });
+    // The raw materials the bill-of-materials lines do not itemize (bought-in parts' materials share), so
+    // the live floor at today's commodity prices equals the static one.
+    const lineUsd = array.lines.reduce((t, l) => t + l.kgPerUnit * (BOM.COMMODITIES[l.material]?.usdPerKg || 0), 0);
     return {
       pv: {
         capexUsdPerKWp: array.capexUsdPerKWp,
@@ -235,7 +241,7 @@
       },
       floors: { ...BOM_FLOORS, pv: { materialsUsdPerUnit: array.materialsUsdPerKWp } },
       bomLive: BOM_LIVE
-        ? { ...BOM_LIVE, classes: { ...BOM_LIVE.classes, pv: { lines: array.lines, todayUsdPerUnit: array.capexUsdPerKWp, absolute: true } } }
+        ? { ...BOM_LIVE, classes: { ...BOM_LIVE.classes, pv: { lines: array.lines, fixedMaterialsUsdPerUnit: Math.max(0, array.materialsUsdPerKWp - lineUsd), todayUsdPerUnit: array.capexUsdPerKWp, absolute: true } } }
         : null,
     };
   }
@@ -243,7 +249,7 @@
   function toConfig(s) {
     const array = designedPv(s.ds);
     const scenarioFloor = Company.pvCapexFromLcoe(s.kwhFloor, D.pv, { discountRate: s.rate / 100 });
-    const designed = array ? pvConfig(array, s, scenarioFloor) : null;
+    const designed = array ? pvConfig(array, s) : null;
     const floors = designed ? designed.floors : BOM_FLOORS;
     const bomLive = designed ? designed.bomLive : BOM_LIVE;
     // The mounting is the scoreboard's choice per material (the array design's SCOREBOARD_CHOICE), unless
@@ -255,7 +261,7 @@
       const at = params[choice.key] ?? DESIGNS[SOLAR_ARRAY].DEFAULTS[choice.key];
       designed.pv.choice = { [choice.key]: at };
       designed.pv.variants = choice.values.filter(v => v !== at).map(v => {
-        const alt = pvConfig(arrayOverride({ ...params, ...choice.reset, [choice.key]: v }), s, scenarioFloor);
+        const alt = pvConfig(arrayOverride({ ...params, ...choice.reset, [choice.key]: v }), s);
         return { choice: { [choice.key]: v }, pv: alt.pv, idiotIndex: { floors: alt.floors, bom: s.loop ? alt.bomLive : null } };
       });
     }

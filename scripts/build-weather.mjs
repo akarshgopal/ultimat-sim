@@ -27,6 +27,10 @@ const SITES = {
   'namibia-luderitz': 'pvgis-luderitz.json',
   'mauritania-nouadhibou': 'pvgis-nouadhibou.json',
   'chile-iquique': 'pvgis-iquique.json',
+  // Best sites on the designed solar array (low latitudes suit east-west tents) and for salt and aluminium.
+  'eritrea-assab': 'pvgis-assab.json',
+  'bolivia-uyuni': 'pvgis-uyuni.json',
+  'southafrica-boegoebaai': 'pvgis-boegoebaai.json',
 };
 const API = 'https://re.jrc.ec.europa.eu/api/v5_3/seriescalc';
 

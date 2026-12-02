@@ -123,3 +123,31 @@ test('the scoreboard chooses the mounting per material: trackers for sun-followi
   // Without variants a row carries no array choice.
   assert.equal(row(onTents, 'hydrogen').arrayChoice, null);
 });
+
+test('through the app\'s store: the live materials floor equals the static one, and the frontier array is 1.5× its materials', () => {
+  const app = require('../scripts/lib/node-app.cjs').loadApp();
+  const S = app.Store;
+  const cfg = app.FoundryCompany.mergeConfig(S.toConfig({ ...S.defaults(), ...S.FRONTIER }));
+  const lean = D.design(D.PRESETS.lean.params);
+  close(cfg.idiotIndex.floors.pv.materialsUsdPerUnit, lean.materialsUsdPerKWp, 1e-12);
+  // The Terraform loop re-prices the floor from the bill of materials: at today's prices it is the same floor.
+  close(app.FoundryCompany.liveFloors(cfg, {}).floors.pv.materialsUsdPerUnit, lean.materialsUsdPerKWp, 1e-9);
+  for (const v of cfg.pv.variants) {
+    const vCfg = app.FoundryCompany.mergeConfig({ idiotIndex: v.idiotIndex });
+    close(app.FoundryCompany.liveFloors(vCfg, {}).floors.pv.materialsUsdPerUnit, v.idiotIndex.floors.pv.materialsUsdPerUnit, 1e-9);
+  }
+  close(app.FoundryCompany.squashUsd(cfg, 'pv', cfg.pv.capexUsdPerKWp), 1.5 * lean.materialsUsdPerKWp, 1e-12);
+  // The other mounting is offered to the scoreboard; a mounting set in the scenario is not a choice.
+  assert.equal(cfg.pv.variants.map(v => v.choice.mount).join(), 'tracker');
+  const pinned = S.toConfig({ ...S.defaults(), ds: { 'solar-array': { preset: 'lean', overrides: { mount: 'flat' } } } });
+  assert.equal(pinned.pv.variants, undefined);
+});
+
+test('a southern site\'s frozen azimuth mirrors to the equator-relative one with west staying west', () => {
+  const U = require('../engine/utilization.js');
+  const az = (latitude, pvAzimuthDeg) => U.frozenMount({ latitude, pvAzimuthDeg, pvTiltDeg: 20 }).azimuthDeg;
+  assert.equal(az(-23, 180), 0);
+  assert.equal(az(-23, -179), 1 - 2); // PVGIS −179 is 1° east of north
+  assert.equal(az(-23, 135), 45); // north-west → 45° west of equator-facing
+  assert.equal(az(23, 30), 30);
+});

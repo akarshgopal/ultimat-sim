@@ -16,16 +16,16 @@ Per kWp of modules (DC, STC), built up from five groups. Three presets: **today*
 |---|---|---|---|
 | Module | 225 | 109 | 71 |
 | Mounting | 78 | 15 | 14 |
-| Wiring, conversion, grid | 200 | 19 | 18 |
+| Wiring, conversion, grid | 201 | 19 | 19 |
 | Installation, site preparation | 135 | 17 | 16 |
 | Engineering, margin, contingency | 121 | 16 | 12 |
 | **Installed, $/kWp** | **760** | **176** | **132** |
-| Raw materials, $/kWp | 143 | 76 | 54 |
+| Raw materials, $/kWp | 143 | 77 | 54 |
 | Idiot index | 5.3× | 2.3× | 2.4× |
-| Yield at the reference site, kWh/kWp·yr | 1,999 | 1,894 | 1,889 |
-| Upkeep, $/kWp·yr | 19.8 | 4.1 | 3.9 |
+| Yield at the reference site, kWh/kWp·yr | 1,999 | 1,892 | 1,886 |
+| Upkeep, $/kWp·yr | 19.7 | 4.0 | 3.8 |
 | Land, ha/MWp | 1.71 | 0.52 | 0.50 |
-| **Electricity at the bus, ¢/kWh** | **4.55** | **1.09** | **0.86** |
+| **Electricity at the bus, ¢/kWh** | **4.55** | **1.08** | **0.86** |
 
 The reference site is 24° latitude with 2,000 kWh/kWp·yr on a fixed 20° mounting (the simulator's reference yield; close to Dakhla's PVGIS year), at 8% over 25 years.
 
@@ -51,7 +51,7 @@ Galvanized structure costs 1.4× hot-rolled coil in the lean presets (a 2025 Chi
 
 The lean array feeds the plant's DC bus at string voltage: no inverters, transformers, substation or grid connection. What couples a load to that bus stays in the load's own design (`engine/designs/electrolyzer.js` `coupling`: direct, DC-DC or rectifier). 15% of the plant's power is taken to be AC motors, through string inverters.
 
-The feeder from the field to the bus is sized from first principles. Two conductors of run L carrying P at V with a loss fraction f weigh 4·ρ·d·L²·P / (f·V²). A 20 MWp block has a mean run of 190 m at 1,230 V. Thinner cable loses more power, which more array has to make up, so the loss that minimizes cable plus array is f* = √(cable $ at unit loss ÷ 0.6 × array $): the optimum is 3.3% at peak power for the lean array and 2.8% for the buildable one, against the usual 1.5% design rule. A cheap array is worth thin wire: 0.26 kg of aluminium per kWp. Low-voltage DC only reaches a few hundred metres at this loss, which is why the block is 20 MWp: larger plants repeat the block, each with its own bus and its share of the sun-following load.
+The feeder from the field to the bus is sized from first principles. Two conductors of run L carrying P at V with a loss fraction f weigh 4·ρ·d·L²·P / (f·V²). A 20 MWp block has a mean run of 190 m at 1,230 V. Thinner cable loses more power, which more array has to make up, so the loss that minimizes cable plus array is f* = √(cable $ at unit loss ÷ 0.6 × array $): the optimum is 3.5% at peak power for the lean array and 3.0% for the buildable one, against the usual 1.5% design rule. A cheap array is worth thin wire: 0.28 kg of aluminium per kWp. Low-voltage DC only reaches a few hundred metres at this loss, which is why the block is 20 MWp: larger plants repeat the block, each with its own bus and its share of the sun-following load.
 
 ### Yield and losses
 
@@ -64,11 +64,11 @@ A site's solar is frozen for one mounting (PVGIS, fixed ~20°, 14% system loss).
 |---|---|---|
 | Soiling | 1.7 | 0.8 |
 | Mismatch, LID, connectors | 2.0 | 2.0 |
-| Wiring | 1.1 | 2.2 |
+| Wiring | 1.1 | 2.4 |
 | Ageing, averaged over the life | 6.0 | 7.0 |
 | Inverters, transformers, clipping | 3.5 | 0.2 |
 | Unavailability | 0.5 | 0.5 |
-| **All losses** | **14.0** | **12.2** |
+| **All losses** | **14.0** | **12.4** |
 
 Near-flat glass soils faster than tilted glass (1.6× for the tents, 2× flat), so the lean array is cleaned by robots every 3 days instead of every two weeks.
 
@@ -78,10 +78,10 @@ The buildable-now array on each mounting at the reference site. The last column 
 
 | | $/kWp | kWh/kWp·yr | ¢/kWh | ha/MWp | h/day at half rating |
 |---|---|---|---|---|---|
-| Fixed tables, 20° | 207 | 2,072 | 1.15 | 1.04 | 8.8 |
-| Single-axis trackers | 238 | 2,599 | 1.08 | 1.42 | 10.6 |
-| East-west tents, 10° | 176 | 1,894 | 1.09 | 0.52 | 8.6 |
-| Laid flat | 165 | 1,871 | 1.04 | 0.49 | 8.5 |
+| Fixed tables, 20° | 207 | 2,068 | 1.15 | 1.04 | 8.8 |
+| Single-axis trackers | 238 | 2,594 | 1.08 | 1.42 | 10.6 |
+| East-west tents, 10° | 176 | 1,892 | 1.08 | 0.52 | 8.6 |
+| Laid flat | 166 | 1,868 | 1.04 | 0.49 | 8.5 |
 
 Per kWh the four are within 10% of each other. They differ in what else they cost: trackers take nearly three times the land of tents and run the equipment two hours longer; flat arrays run hottest and soil fastest. The presets use tents because land is what binds the company (README); the scoreboard below chooses between tents and trackers material by material.
 
@@ -104,7 +104,7 @@ The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents
 - **The array that can be ordered today is worth as much as every other lean design together.** Either alone takes the feasible share from 7% to 27%; together they reach 69%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.48 → $0.86/kg, ammonia $0.57 → $0.17/kg and diesel $1.67 → $0.74/kg.
 - **That 69% includes Chinese bulk cement at parity, and should be read as 54–69%.** With every lean design and the buildable array on tents, clinker costs $40.0/t against China's $40/t, a cost-to-price ratio of 0.999; on trackers it is 1.005. The tier is 16% of world tonnage. A result that turns on a tenth of a percent is not a result.
 - **Mounting is a per-material choice.** Trackers make the fuels and chemicals cheaper, because their electrolyzers and DAC run longer: diesel is $0.82/kg on tents and $0.74 on trackers, and industrial CO₂ and caustic soda are feasible only on trackers. A kiln or glass furnace on a heat store gains nothing from a longer day and takes the tents. Tents everywhere gives 66%, trackers everywhere 54%, the better of the two per material 69%.
-- **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $54.3 = $81/kWp on tents, where the frontier had assumed $76. Squeezed to their materials, trackers win for every material, since the scoreboard does not ration land: frontier hydrogen $0.306 → $0.290/kg and frontier diesel $0.215 → $0.190/kg, against $0.230 on tents. No material changes status, and bulk methane stays blocked at 1.84× its price (2.04× on tents): 30 kWh/kg is not an array problem.
+- **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $54.4 = $82/kWp on tents, where the frontier had assumed $76. Squeezed to their materials, trackers win for every material, since the scoreboard does not ration land: frontier hydrogen $0.306 → $0.322/kg and frontier diesel $0.215 → $0.208/kg, against $0.242 on tents. No material changes status, and bulk methane stays blocked at 1.93× its price (2.10× on tents): 30 kWh/kg is not an array problem.
 
 ## Build plan
 
@@ -119,6 +119,6 @@ The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents
 - **Commodity prices are 2024–25** (`data/bom.js`). Silver was $28/oz then and $40 in 2025; at 10 mg/W that adds about $4/kWp to the buildable array and nothing to the lean one.
 - **Module conversion** ($30–40/kWp) is the largest single line and is a price, not an engineered cost: polysilicon, ingot, wafer, cell and module plants are not designed here.
 - **Bifacial gain is not counted**, and tents and flat arrays would get little.
-- **Monthly mean days.** The geometry model works on twelve typical days; the weather stress test (`docs/weather-stress.md`) still replays the frozen fixed mounting.
+- **Monthly mean days.** The geometry model works on twelve typical days. The weather stress test (`docs/weather-stress.md`) replays ten real years on the lean tents by reshaping each frozen fixed-mounting hour with the month's typical-day ratio, which is approximate on cloudy days.
 - **One array per plant only on the scoreboard.** The scoreboard chooses tents or trackers per material; the company simulation still builds every plant on the scenario's one array, and where land binds it (README) that should be tents. The feeder model assumes the load can be split across 20 MWp blocks; a steady unit fed from many blocks needs a medium-voltage collection this design does not price.
 - **Plant life is capped at the array's 25 years**, with degradation averaged over them.

@@ -242,7 +242,7 @@
   function mergeArray(array) {
     if (!array) return null;
     const a = { ...ARRAY_DEFAULTS, ...array };
-    a.key = [a.mount, a.tiltDeg, a.gcr, a.maxAngleDeg, a.albedo, a.iamAr, a.diffuseIam, a.tempCoeffPerK, a.thermalKPerKWm2, a.ambientC, a.lossFactor].join(',');
+    a.key = [a.mount, a.tiltDeg, Number(a.azimuthDeg) || 0, a.gcr, a.maxAngleDeg, a.albedo, a.iamAr, a.diffuseIam, a.tempCoeffPerK, a.thermalKPerKWm2, a.ambientC, a.lossFactor].join(',');
     return a;
   }
 
@@ -348,7 +348,8 @@
   function frozenMount(site) {
     const tiltDeg = Number.isFinite(Number(site.pvTiltDeg)) && site.pvTiltDeg != null ? Number(site.pvTiltDeg) : 20;
     const az = Number(site.pvAzimuthDeg) || 0;
-    const azimuthDeg = Number(site.latitude) < 0 ? az - Math.sign(az || 1) * 180 : az;
+    // Southern hemisphere: equator-facing is north (±180), and west stays west (PVGIS 135 = north-west → +45).
+    const azimuthDeg = Number(site.latitude) < 0 ? Math.sign(az || 1) * 180 - az : az;
     return mergeArray({ mount: 'fixed', tiltDeg, azimuthDeg, ...FROZEN_THERMAL });
   }
 

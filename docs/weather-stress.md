@@ -9,7 +9,8 @@ npm run weather:fetch    # re-fetch the hourly data (PVGIS, ~2 MB)
 
 ## Method
 
-- **Weather:** PVGIS-ERA5 hourly output, 2014–2023, for the twelve sites the scoreboard and the company use most (`data/weather-hourly.js`, from `scripts/build-weather.mjs`). Each site uses its frozen PVcalc tilt, azimuth and losses, and the series is rescaled so its mean matches the site's annual yield: only the pattern changes, not the level.
+- **Weather:** PVGIS-ERA5 hourly output, 2014–2023, for the fifteen sites the scoreboard and the company use most (`data/weather-hourly.js`, from `scripts/build-weather.mjs`); every best site of both scoreboards has a series. Each site uses its frozen PVcalc tilt, azimuth and losses, and the series is rescaled so its mean matches the site's annual yield: only the pattern changes, not the level.
+- **Array:** the frontier runs on the lean solar array's east-west tents (`engine/designs/solar-array.js`), so each real hour is reshaped from the frozen fixed mounting to the tents: multiplied by the month's typical-day ratio of the two mountings, which keeps every day's clouds and gives it the array's shape and losses. The reshaped series' mean is within 0.5% of the array's typical-day yield at Walvis Bay, Dakhla and Nouadhibou.
 - **Design:** unchanged from the simulator — the plant's PV, battery, heat store, intermediate buffers and sun-following units as `designPlant()` sizes them for that site and year-0 costs.
 - **Operation** (`replayWeather()`): steady units run at the design's planned rate for the month; stored energy is spread over the hours until the sun returns (tonight's length is known, tomorrow's weather is not); intermediate buffers feed steady units from sun-following ones. If PV, store and buffer cannot hold a steady unit at its minimum turndown, it trips for that hour.
 - **Cost:** capital and fixed costs are spread over the output actually reached. "Firmed" adds the storage (battery, heat store and buffers scaled together) that cuts trips to about one day a year, annualized at the design's own storage prices.
@@ -20,12 +21,12 @@ npm run weather:fetch    # re-fetch the hourly data (PVGIS, ~2 MB)
 |---|---|---|---|
 | | Typical days | Real weather, accepting trips | Real weather, firmed to ≤ 1 trip day a year |
 | Today | 7.0% | 7.0% | **2.5%** |
-| Frontier | 69.6% | 69.6% | **69.6%** |
+| Frontier | 69.6% | 69.6% | **68.2%** |
 
-- **Output barely moves.** Real weather costs firmed plants 1–4% of annual output at Walvis Bay and Dakhla, 4% at the Dead Sea. Sun-following plants (electrolysis, DAC, methane, methanol) lose nothing: they never promised a night.
-- **Trips do.** Steady units trip on 2–5% of days at the sunbelt coasts and on 12.5% at the Dead Sea, where winter brings cloudy runs.
-- **At the frontier, firming is cheap.** Storage at 1.5× its raw materials makes the 4–13× larger stores that ride through cloudy runs affordable: clinker $18 → $28/t, float glass 0.34 → 0.39× its price, aluminium 0.35 → 0.82×, polysilicon 0.39 → 0.74×. The 70% feasible headline holds; abundance falls from 68% to 52% of world tonnage, mostly because firmed clinker (0.69× the Chinese price) is no longer below half of it.
-- **Today, it is not.** At $350/kWh batteries, firming every steady plant against cloudy runs pushes it past its price (clinker 0.53 → 2.1× the US price at Taltal, PV modules 0.67 → 1.01×, silicon 0.76 → 1.44× at Walvis Bay). Today's feasibility relies on steady units tolerating a few trips a month: plausible for cement and glass kilns, which can bank hot for a day; not for an aluminium smelter, whose pots freeze. Only solar sea salt (2.5% of tonnage) survives firming.
+- **Output barely moves.** Real weather costs firmed plants 1–3% of annual output at the sunbelt coasts. Sun-following plants (electrolysis, DAC, methane, methanol) lose nothing: they never promised a night.
+- **Trips do.** Today's steady units trip on 2–7% of days at Walvis Bay, Taltal, Uyuni and Boegoebaai. On the tents the frontier's best sites move to lower latitudes, Nouadhibou and Assab, where they trip on 5–10% of days.
+- **At the frontier, firming is cheap, with one exception.** Storage at 1.5× its raw materials makes the 6–13× larger stores that ride through cloudy runs affordable: clinker $18 → $34/t, float glass 0.35 → 0.47× its price, aluminium 0.35 → 0.72×, polysilicon 0.40 → 0.91×. Abundance falls from 68% to 52% of world tonnage, mostly because firmed clinker (0.84× the Chinese price) is no longer below half of it. The exception is hydrogen DRI at Nouadhibou: its shaft is fed from a sun-following electrolyzer through a one-night hydrogen buffer, trips on 18% of days, and no buffer up to 64× holds it to one trip day a year, which takes its 1.4% of world tonnage off the firmed share (1.01× its price). The scoreboard chose that site on typical days; a site with steadier winters, or a shaft that turns down further, is the fix, not more hydrogen storage.
+- **Today, it is not.** At $350/kWh batteries, firming every steady plant against cloudy runs pushes it past its price (clinker 0.53 → 2.1× the US price at Taltal, PV modules 0.68 → 1.01× at Walvis Bay, silicon 0.76 → 1.99× at Uyuni). Today's feasibility relies on steady units tolerating a few trips a month: plausible for cement and glass kilns, which can bank hot for a day; not for an aluminium smelter, whose pots freeze. Only solar sea salt (2.5% of tonnage) survives firming.
 
 ## What changed in the model
 
@@ -36,6 +37,7 @@ Building the replay exposed two inconsistencies in the typical-day design, now f
 
 ## Limits
 
-- Ten years of reanalysis at twelve sites; no inter-site smoothing (a company with plants on several coasts could share firm power).
+- Reshaping the hours to the designed array uses one ratio per month and hour: exact for a clear day, approximate for a cloudy one, whose diffuse light does not care about the mounting.
+- Ten years of reanalysis at fifteen sites; no inter-site smoothing (a company with plants on several coasts could share firm power).
 - Firming adds storage only; adding PV, curtailing, or hot standby for brief trips can be cheaper. The firmed numbers are an upper bound on the cost of riding through weather.
 - A trip is an hour below turndown; restart costs and damage (frozen pots) are not costed.

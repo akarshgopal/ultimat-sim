@@ -2,7 +2,7 @@
 // Weather stress test of the abundance scoreboard. Plants are designed on 12 typical solar days per
 // site (engine/utilization.js). This replays each best-site plant hour by hour through ten real
 // years of PVGIS-ERA5 output (data/weather-hourly.js, rescaled to the site's annual yield so only
-// the weather pattern differs) and reports the output it really reaches, how often its firmed units
+// the weather pattern differs, and reshaped to the designed solar array's mounting when there is one) and reports the output it really reaches, how often its firmed units
 // trip below minimum turndown, and its cost per kg once capital and fixed costs are spread over
 // that output.
 //
@@ -34,15 +34,41 @@ function months(n) {
 }
 
 // Hourly kW per kWp at a site, rescaled so its mean daily yield equals the site's frozen yield.
+// With a designed array (cfg.pv.array) the frozen fixed-mounting hours are reshaped to its mounting:
+// each hour is multiplied by the month's typical-day ratio of the designed array to the frozen one
+// (engine/utilization.js arrayMonths), so every real day keeps its clouds and takes the array's shape
+// and losses. Where the frozen mounting sees almost nothing (a tracker's early and late hours) the hour
+// is the designed typical hour times that day's clearness (the day's energy ÷ the month's typical).
 const seriesCache = new Map();
-export function hourlySeries(site) {
-  if (seriesCache.has(site.id)) return seriesCache.get(site.id);
+export function hourlySeries(site, array = null) {
+  const key = site.id + '|' + (array ? U.mergeArray(array).key : '');
+  if (seriesCache.has(key)) return seriesCache.get(key);
   const w = WEATHER.sites[site.id];
   if (!w) return null;
   const raw = new Uint16Array(Buffer.from(w.data, 'base64').buffer.slice(0));
   const scale = site.pvKWhPerKWpDay / w.meanKWhPerKWpDay / 1000;
-  const g = Float64Array.from(raw, x => x * scale);
-  seriesCache.set(site.id, g);
+  let g = Float64Array.from(raw, x => x * scale);
+  if (array) {
+    const hourly = months => months.map(m => Float64Array.from({ length: 24 }, (_, h) => (m.profile[2 * h] + m.profile[2 * h + 1]) / 2));
+    const designed = hourly(U.arrayMonths(site, array));
+    // The frozen mounting through the same model, with the frozen data's own thermals and losses.
+    const frozenMonths = U.arrayMonths(site, { ...U.frozenMount(site), lossFactor: 1 });
+    const frozen = hourly(frozenMonths);
+    const month = months(g.length);
+    const out = new Float64Array(g.length);
+    for (let d = 0; d * 24 < g.length; d += 1) {
+      const m = month[d * 24];
+      let dayKWh = 0;
+      for (let h = 0; h < 24 && d * 24 + h < g.length; h += 1) dayKWh += g[d * 24 + h];
+      const clearness = dayKWh / Math.max(frozenMonths[m].energy, 1e-9);
+      const floor = 0.05 * Math.max(...frozen[m]);
+      for (let h = 0; h < 24 && d * 24 + h < g.length; h += 1) {
+        out[d * 24 + h] = frozen[m][h] > floor ? g[d * 24 + h] * designed[m][h] / frozen[m][h] : designed[m][h] * clearness;
+      }
+    }
+    g = out;
+  }
+  seriesCache.set(key, g);
   return g;
 }
 
@@ -63,7 +89,7 @@ export function stress(config, sizeMultiple = 100) {
   for (const r of board.rows) {
     if (!r.pathwayId || !r.siteId || r.lcopUsdPerKg === undefined) continue;
     const site = SITES.find(s => s.id === r.siteId);
-    const g = hourlySeries(site);
+    const g = hourlySeries(site, cfg.pv?.array || null);
     const pathway = PATHWAYS.find(p => p.id === r.pathwayId);
     const size = Math.min(cfg.build.maxPlantKgPerDay, pathway.refOutputKgPerDay * sizeMultiple);
     const ev = C.evaluateAtYear(input, r.pathwayId, r.siteId, size, 0);
@@ -122,11 +148,17 @@ function pick(r) {
   return { key: r.key, product: r.product, worldDemandT: r.worldDemandT, status: r.status, pathwayId: r.pathwayId, siteId: r.siteId, lcopUsdPerKg: r.lcopUsdPerKg, costRatio: r.costRatio };
 }
 
+// The frontier as the app has it: every cost at 1.5× its raw materials and every design lean, the
+// solar array included (its east-west tents; the mounting the company simulation builds on).
 export function frontierConfig() {
-  const D = C.DEFAULTS;
+  const A = require(path.join(ROOT, 'engine/designs/solar-array.js'));
+  const o = A.pvOverride(A.PRESETS.lean.params);
   return {
-    pv: { capexUsdPerKWp: D.pv.capexUsdPerKWp / 10, floorUsdPerKWp: D.pv.floorUsdPerKWp / 10 },
-    idiotIndex: { target: 1.5, floors: Bom.floors() },
+    pv: {
+      capexUsdPerKWp: o.capexUsdPerKWp, floorUsdPerKWp: o.materialsUsdPerKWp, fixedOmFracPerYear: o.fixedOmFracPerYear,
+      landHaPerKWp: o.landHaPerKWp, lifeYears: o.lifeYears, lcoeRefYieldKWhPerKWpYear: o.lcoeRefYieldKWhPerKWpYear, array: o.array,
+    },
+    idiotIndex: { target: 1.5, floors: { ...Bom.floors(), pv: { materialsUsdPerUnit: o.materialsUsdPerKWp } } },
     designs: { units: leanUnits() },
   };
 }

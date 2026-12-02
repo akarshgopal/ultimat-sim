@@ -132,8 +132,8 @@
         frontierBtn.disabled = atFrontier;
         for (const g of levers) g.sync(s);
         resetBtn.disabled = Store.toQuery(s) === '';
-        scenarioNote.textContent = Store.toQuery(s) === '' ? 'Your scenario matches today. Change a lever to compare.' : `Your scenario: solar ${UI.num(s.kwh * 100, 2)}¢/kWh · equipment ×${s.equip}`
-          + (s.ii > 0 ? ` · costs ≤ ${s.ii}× materials` : '') + Object.entries(s.ds || {}).map(([id, d]) => ` · ${d.preset} ${Store.DESIGNS[id]?.name || id}`).join('');
+        scenarioNote.textContent = Store.toQuery(s) === '' ? 'Your scenario matches today. Change a lever to compare.' : `Your scenario: ${s.ds?.['solar-array'] ? 'solar from the array design' : `solar ${UI.num(s.kwh * 100, 2)}¢/kWh`} · equipment ×${s.equip}`
+          + (s.ii > 0 ? ` · costs ≤ ${s.ii}× materials` : '') + Object.entries(s.ds || {}).map(([id, d]) => ` · ${(Store.DESIGNS[id]?.PRESETS[d.preset]?.label || d.preset).split(':')[0].toLowerCase()} ${Store.DESIGNS[id]?.name || id}`).join('');
         root.classList.add('is-solving');
         Promise.all([
           Store.abundanceAsync(Store.defaults()),
@@ -164,6 +164,9 @@
           const f0 = byProduct(frontier);
           const p0 = pinnedBoard ? byProduct(pinnedBoard) : null;
           const pathwayName = id => Store.pathwayById.get(id)?.name || id;
+          const MOUNT_NAMES = { 'east-west': 'tents', tracker: 'trackers', flat: 'flat', fixed: 'fixed tilt' };
+          const mountName = r => (r?.arrayChoice ? MOUNT_NAMES[r.arrayChoice.mount] || r.arrayChoice.mount : '—');
+          const anyArray = [...now.rows, ...frontier.rows].some(r => r.arrayChoice);
           renderTable = () => {
           const shown = now.rows.filter(r => UI.matches(tableQuery, UI.searchText(r.product) + ' ' + (r.pathwayId ? pathwayName(r.pathwayId) : '')));
           if (!shown.length) { tableHost.replaceChildren(el('p', { class: 'empty', text: `No material matches “${tableQuery}”.` })); return; }
@@ -181,6 +184,10 @@
             { key: 'cost', label: 'Cost/kg (scenario)', num: true, get: r => r.lcopUsdPerKg ?? Infinity, render: r => (Number.isFinite(r.lcopUsdPerKg) ? [UI.usdKg(r.lcopUsdPerKg), r.unsellableCoproductUsdPerKg > 0.0005
               ? el('span', { class: 'cell-sub', title: 'A single plant could sell its coproducts, but making the whole world’s demand this way would flood their markets; that credit is not counted here (so this is higher than the per-plant cost on Pathways).', text: `incl. +${UI.usdKg(r.unsellableCoproductUsdPerKg)} unsold coproducts` })
               : null] : '—') },
+            // Which array the scoreboard chose for the material (the solar array design's mounting choice).
+            anyArray ? { key: 'array', label: 'Array (scenario → frontier)', title: 'The solar array mounting the scoreboard chose for this material: the cheaper of the design’s options',
+              get: r => mountName(r) + mountName(f0.get(r.key || r.product)),
+              render: r => (r.arrayChoice || f0.get(r.key || r.product)?.arrayChoice ? `${mountName(r)} → ${mountName(f0.get(r.key || r.product))}` : el('span', { class: 'muted', text: '—' })) } : null,
             { key: 'kwh', label: 'kWh/kg', num: true, get: r => r.energyKWhPerKg ?? -1, render: r => (Number.isFinite(r.energyKWhPerKg) ? UI.num(r.energyKWhPerKg) : '—') },
             { key: 'blocker', label: 'Largest cost item (scenario → frontier)', get: r => r.blocker?.usdPerKg ?? -1,
               render: r => (r.blocker ? [el('span', { text: itemText(r.blocker) }), el('span', { class: 'cell-sub', text: '→ ' + itemText(f0.get(r.key || r.product)?.blocker) })] : el('span', { class: 'muted', text: '—' })) },

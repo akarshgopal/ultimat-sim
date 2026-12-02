@@ -172,7 +172,7 @@
         tempCoeffPerK: -0.0035,
         cleaningUsdPerM2PerClean: 0.03,
         inspectionUsdPerHaYear: 1500,
-        staffUsdPerKWpYear: 9,
+        staffUsdPerKWpYear: 10.5,
       }),
     }),
     lean: Object.freeze({
@@ -290,7 +290,9 @@
     const vmp = p.systemVoltage * p.vmpShare;
     const metal = CONDUCTOR[p.feederMetal] || CONDUCTOR.aluminium;
     // Two conductors of run L carrying P at V with loss fraction f: mass = 4·ρ·density·L²·P / (f·V²).
-    const kgPerKWpAtUnitLoss = 4 * metal.rho * metal.density * feederRunM ** 2 * 1000 / vmp ** 2;
+    // Mass goes with the run squared: over a square block, the mean squared run to its centre is 7/6 of
+    // the mean run squared.
+    const kgPerKWpAtUnitLoss = (7 / 6) * 4 * metal.rho * metal.density * feederRunM ** 2 * 1000 / vmp ** 2;
     const feederUsdPerKg = price(p.feederMetal) * p.cableMfg;
     // Minimize cable + the array needed to make the loss up (energy loss ≈ 0.6 × the loss at peak).
     const optimalLoss = Math.sqrt(kgPerKWpAtUnitLoss * feederUsdPerKg / Math.max(0.6 * upstreamUsd, 1e-9));
@@ -339,7 +341,8 @@
       ['Inspection, vegetation, security', p.inspectionUsdPerHaYear * landM2 / 1e4],
       ['Staff, monitoring, spares', p.staffUsdPerKWpYear],
       ['Insurance', p.insuranceFrac * installedUsdPerKWp],
-      ['Inverter replacement', inverterUsd / p.inverterLifeYears],
+      // The first set is in the installed cost; the rest of the life's sets are a reserve.
+      ['Inverter replacement', inverterUsd * Math.max(0, p.lifeYears / p.inverterLifeYears - 1) / p.lifeYears],
       ['Tracker upkeep', (mount.omUsdPerM2Year || 0) * m2],
     ].map(([label, usd]) => ({ label, usd }));
     const omUsdPerKWpYear = om.reduce((t, o) => t + o.usd, 0);
@@ -391,7 +394,8 @@
   // The same array on each mounting, at the reference site: $/kWp, yield, $/kWh, land, peakiness.
   function compareMounts(params = {}) {
     return Object.keys(MOUNTS).map(mount => {
-      const d = design({ ...params, mount, tiltDeg: null, gcr: null, thermalKPerKWm2: null });
+      // The mounting in use keeps its own tilt and spacing; the others take their defaults.
+      const d = design(mount === (params.mount ?? DEFAULTS.mount) ? params : { ...params, mount, tiltDeg: null, gcr: null, thermalKPerKWm2: null });
       return { mount, label: MOUNTS[mount].label, installedUsdPerKWp: d.installedUsdPerKWp, yieldKWhPerKWpYear: d.yieldKWhPerKWpYear, usdPerKWh: d.usdPerKWh, landHaPerKWp: d.landHaPerKWp, halfLoadHours: d.halfLoadHours };
     });
   }

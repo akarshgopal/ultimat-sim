@@ -159,7 +159,7 @@
         loopBox.disabled = !(s.ii > 0);
         drawIdiot(s);
         const kwhNow = effectiveKWh(s);
-        leverNote.textContent = `Solar ${cents(kwhNow)}/kWh at start${s.ii > 0 && kwhNow < s.kwh - 1e-9 ? ` (squeezed from ${cents(s.kwh)})` : ''}, falling ${s.kwhDecline}%/yr to a ${cents(s.kwhFloor)} floor · equipment ×${s.equip} · batteries $${s.battery}/kWh${s.ii > 0 ? ` · every cost capped at ${s.ii}× raw materials` : ''}`
+        leverNote.textContent = `Solar ${cents(kwhNow)}/kWh at start${s.ds?.['solar-array'] ? ' (from the Solar array design, not the price lever)' : s.ii > 0 && kwhNow < s.kwh - 1e-9 ? ` (squeezed from ${cents(s.kwh)})` : ''}, falling ${s.kwhDecline}%/yr to a ${cents(s.kwhFloor)} floor · equipment ×${s.equip} · batteries $${s.battery}/kWh${s.ii > 0 ? ` · every cost capped at ${s.ii}× raw materials` : ''}`
 ;
       };
 

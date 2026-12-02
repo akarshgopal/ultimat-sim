@@ -1443,6 +1443,8 @@
       for (const line of row.lines || []) {
         materials += (Number(line.kgPerUnit) || 0) * (Number(ii.bom.commodities[line.material]) || 0) * (commodityFactors[line.material] ?? 1);
       }
+      // Materials the lines do not itemize (a design's bought-in parts), at today's prices.
+      materials += Number(row.fixedMaterialsUsdPerUnit) || 0;
       floors[cls] = row.absolute
         ? { materialsUsdPerUnit: materials }
         : { floorFraction: row.todayUsdPerUnit > 0 ? materials / row.todayUsdPerUnit : 0 };

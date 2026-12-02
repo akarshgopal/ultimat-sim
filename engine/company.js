@@ -86,6 +86,10 @@
       // Only build plants whose every feed comes from ocean/brine/air/rock/water or a captive
       // supplier: forces make-not-buy and skips plants that would still buy an intermediate.
       infiniteSourcesOnly: false,
+      // Let each plant choose among the solar arrays on offer (pv.variants) instead of the scenario's one.
+      // Off by default: the year-by-year picker takes trackers while capital binds and spends the land
+      // that binds later (docs/designs/solar-array.md), so a land-bound company ends with less material.
+      arrayPerPlant: false,
     }),
     scale: Object.freeze({
       exponent: 0.85, // process capex ∝ size^exponent (PV stays linear/modular)
@@ -1647,6 +1651,13 @@
   // stale stamp (a build moved one of its markets) only re-prices it.
   function pickBuild(cfg, ctx, candidates, committedKg, budgetUsd, sitePvKWp, cache, capexRoomUsd) {
     const capOf = site => sitePvCapKWp(site, cfg);
+    const arrayCtxs = [{ ctx, choice: ctx.arrays?.length ? cfg.pv.choice || null : null }, ...(ctx.arrays || [])];
+    // A plant on another array: its land in the scenario array's kWp (the unit of the sites' ceilings).
+    const onArray = (ev, a, i) => {
+      if (i > 0) ev.landKWp = ev.landHa / cfg.pv.landHaPerKWp;
+      ev.arrayChoice = a.choice;
+      return ev;
+    };
     // Pass 1: feasible (NPV ≥ 0, hurdle met) and affordable options; per pathway × site, sizes
     // are ascending and stop at the first that breaks a site or market ceiling.
     const feasible = [];
@@ -1667,19 +1678,25 @@
           const key = site.id + '|' + size;
           let entry = pathwayCache.get(key);
           if (!entry) {
-            entry = { ev: evaluatePlant(pathway, site, size, ctx), stamp };
+            // The plant on the scenario's array and on each other array on offer (ctx.arrays): separate
+            // options, so the score below weighs a tracker's longer day against the land it takes.
+            entry = { evs: arrayCtxs.map((a, i) => onArray(evaluatePlant(pathway, site, size, a.ctx), a, i)), stamp };
             pathwayCache.set(key, entry);
           } else if (entry.stamp !== stamp) {
-            entry = { ev: repriceEval(entry.ev, ctx), stamp };
+            entry = { evs: entry.evs.map((ev, i) => repriceEval(ev, arrayCtxs[i].ctx)), stamp };
             pathwayCache.set(key, entry);
           }
-          const ev = entry.ev;
-          if (ev.landKWp > pvRoomKWp) break;
-          if (cfg.build.infiniteSourcesOnly && ev.purchasedIntermediates.length) break;
-          if (!(ev.npv >= 0) || ev.profitabilityIndex < cfg.build.minProfitabilityIndex) continue;
-          if (ev.capex.total * (1 - cfg.finance.debtFraction) > budgetUsd) continue;
-          if (ev.capex.total > capexRoomUsd) continue;
-          feasible.push(ev);
+          let fits = false;
+          for (const ev of entry.evs) {
+            if (ev.landKWp > pvRoomKWp) continue;
+            if (cfg.build.infiniteSourcesOnly && ev.purchasedIntermediates.length) continue;
+            fits = true;
+            if (!(ev.npv >= 0) || ev.profitabilityIndex < cfg.build.minProfitabilityIndex) continue;
+            if (ev.capex.total * (1 - cfg.finance.debtFraction) > budgetUsd) continue;
+            if (ev.capex.total > capexRoomUsd) continue;
+            feasible.push(ev);
+          }
+          if (!fits) break;
         }
       }
     }
@@ -1745,6 +1762,12 @@
     let minCash = state.cash;
     const suppliers = captiveSuppliers(cfg, pathways);
     const candidates = buildCandidates(cfg, pathways, sites, sitesById, suppliers);
+    // Other solar arrays on offer per plant (pv.variants, from the array design's choice of mounting), with
+    // build.arrayPerPlant: each plant may be built on the scenario's array or on one of these.
+    const arrays = (cfg.build.arrayPerPlant ? cfg.pv?.variants || [] : []).map(v => {
+      const vCfg = mergeConfig({ ...(input.config || {}), pv: { ...v.pv, variants: null }, idiotIndex: { ...(input.config?.idiotIndex || {}), ...(v.idiotIndex || {}) } });
+      return { choice: v.choice, cfg: vCfg, suppliers: captiveSuppliers(vCfg, pathways) };
+    });
     let cumulativeMaterialT = 0;
 
     // input.onProgress(yearsDone, yearsTotal): optional, for progress reporting (the app's worker).
@@ -1820,6 +1843,7 @@
       // Cost factors are fixed for the year (this year's learning lowers next year's costs);
       // prices read committedKg live, so only evaluations touching a built plant's markets go stale.
       const ctx = yearContext(cfg, markets, state, yearIndex, year, committedKg, { suppliers, sitesById });
+      ctx.arrays = arrays.map(a => ({ choice: a.choice, ctx: yearContext(a.cfg, markets, state, yearIndex, year, committedKg, { suppliers: a.suppliers, sitesById }) }));
       const cache = new Map();
       cache.stamps = new Map(); // pathway id → price-staleness stamp (see repriceEval)
       const buildCapacityUsd = state.buildCapacityUsd;
@@ -1850,6 +1874,7 @@
           onlineYear: year + (cfg.build.leadTimeYears || 0),
           lifeYears: choice.lifeYears,
           capexUsd: choice.capex.total,
+          arrayChoice: choice.arrayChoice || null,
           eval: choice,
         };
         state.plants.push(plant);
@@ -1872,6 +1897,7 @@
           lcopUsdPerKg: choice.lcopUsdPerKg,
           priceUsdPerKg: choice.priceUsdPerKg,
           integration: choice.integration,
+          arrayChoice: choice.arrayChoice || null,
         });
       }
 
@@ -1977,6 +2003,8 @@
         capexUsd: plant.capexUsd,
         pvKWp: plant.eval.pvKWp,
         landHa: plant.eval.landHa,
+        // The solar array the plant was built on, when the array design offers a choice.
+        arrayChoice: plant.arrayChoice || null,
         npvAtBuildUsd: plant.eval.npv,
         integration: plant.eval.integration,
       })),

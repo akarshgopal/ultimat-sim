@@ -1,5 +1,5 @@
 {
-  "inputsHash": "e227eabf32cfbde14f968dd62e5992d03f17060dd28e6ea67fda7374f42e3cf1",
+  "inputsHash": "4b4eb9165f79ff979b35c7e08fcaa4fc6ba9ec8515bc4ceed3ad2951a89dd872",
   "docs": {
     "dac.md": [
       "e-methanol costs $0.44/kg against $0.40 (1.10×), and e-methane $0.82/kg, 0.98× European gas ($0.84) and 5.22× bulk pipeline gas ($0.16).",
@@ -665,6 +665,11 @@
       "The tier is 16% of world tonnage",
       "diesel is $0.82/kg on tents and $0.74 on trackers",
       "Tents everywhere gives 66%, trackers everywhere 54%, the better of the two per material 69%",
+      "| Tents as hot as a rear-insulated module (37 K per kW/m², not 30) | 176 | 1,863 | 1.10 | 54% | 54% |",
+      "| Twice the soiling rate | 176 | 1,876 | 1.09 | 54% | 54% |",
+      "| Twice the structure steel | 191 | 1,893 | 1.16 | 49% | 49% |",
+      "| All three | 191 | 1,849 | 1.18 | 49% | 49% |",
+      "| As designed | 176 | 1,892 | 1.08 | 69% | 54% |",
       "1.5 × $54.4 = $82/kWp",
       "frontier hydrogen $0.306 → $0.323/kg",
       "frontier diesel $0.215 → $0.209/kg, against $0.243 on tents",

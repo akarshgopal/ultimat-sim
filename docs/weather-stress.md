@@ -17,16 +17,18 @@ npm run weather:fetch    # re-fetch the hourly data (PVGIS, ~2 MB)
 
 ## Results
 
-| | Feasible share of world tonnage | | |
-|---|---|---|---|
-| | Typical days | Real weather, accepting trips | Real weather, firmed to ≤ 1 trip day a year |
-| Today | 7.0% | 7.0% | **2.5%** |
-| Frontier | 69.6% | 69.6% | **68.2%** |
+| | Feasible share of world tonnage | | | |
+|---|---|---|---|---|
+| | Typical days | Real weather, accepting trips | Real weather, firmed to ≤ 1 trip day a year | …with failing plants moved to their best site |
+| Today | 7.0% | 7.0% | **2.5%** | **7.0%** |
+| Frontier | 69.6% | 69.6% | **68.2%** | **69.6%** |
 
 - **Output barely moves.** Real weather costs firmed plants 1–3% of annual output at the sunbelt coasts. Sun-following plants (electrolysis, DAC, methane, methanol) lose nothing: they never promised a night.
 - **Trips do.** Today's steady units trip on 2–7% of days at Walvis Bay, Taltal, Uyuni and Boegoebaai. On the tents the frontier's best sites move to lower latitudes, Nouadhibou and Assab, where they trip on 5–10% of days.
 - **At the frontier, firming is cheap, with two exceptions.** Storage at 1.5× its raw materials makes the 6–13× larger stores that ride through cloudy runs affordable: clinker $18 → $34/t, float glass 0.35 → 0.46× its price, aluminium 0.35 → 0.71×. Abundance falls from 68% to 52% of world tonnage, mostly because firmed clinker (0.84× the Chinese price) is no longer below half of it. The one that matters is hydrogen DRI at Nouadhibou: its shaft is fed from a sun-following electrolyzer through a one-night hydrogen buffer, trips on 18% of days, and no buffer up to 64× holds it to one trip day a year, which takes its 1.4% of world tonnage off the firmed share (1.01× its price). The scoreboard chose that site on typical days; a site with steadier winters, or a shaft that turns down further, is the fix, not more hydrogen storage. Polysilicon at Assab also loses feasibility when firmed (0.40 → 1.33× its price, a 10× store), on 0.02% of world tonnage.
-- **Today, it is not.** At $350/kWh batteries, firming every steady plant against cloudy runs pushes it past its price (clinker 0.53 → 2.1× the US price at Taltal, PV modules 0.68 → 1.01× at Walvis Bay, silicon 0.76 → 1.99× at Uyuni). Today's feasibility relies on steady units tolerating a few trips a month: plausible for cement and glass kilns, which can bank hot for a day; not for an aluminium smelter, whose pots freeze. Only solar sea salt (2.5% of tonnage) survives firming.
+- **Today, it is not.** At $350/kWh batteries, firming every steady plant against cloudy runs pushes it past its price (clinker 0.53 → 2.1× the US price at Taltal, PV modules 0.68 → 1.01× at Walvis Bay, silicon 0.76 → 1.99× at Uyuni). Today's feasibility relies on steady units tolerating a few trips a month: plausible for cement and glass kilns, which can bank hot for a day; not for an aluminium smelter, whose pots freeze. Only solar sea salt (2.5% of tonnage) survives firming at the sites the scoreboard chose.
+
+- **Where a plant stands matters as much as how big its store is.** The scoreboard picks each material's site on typical days. Where firming at that site costs the material its feasibility, the test looks for the site, among the fifteen with weather data, where the firmed plant is cheapest. At the frontier hydrogen DRI moves from Nouadhibou to Assab (1.01 → 0.71× its price; trips fall from 18% to 10% of days and a 13× buffer holds them) and polysilicon from Assab to Mejillones (1.33 → 0.67×): the firmed share is back at 69.6%. Today, clinker for the high-income tier moves from Taltal to Lüderitz (2.08 → 0.75× its price: a 5× heat store instead of 34×), PV modules to Mejillones (1.01 → 0.98×) and float glass to Lüderitz (0.95×), which restores today's 7.0%. Taltal has the best typical year on the list and the worst cloudy runs for a kiln.
 
 ## What changed in the model
 

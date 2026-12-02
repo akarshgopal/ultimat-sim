@@ -151,3 +151,19 @@ test('a southern site\'s frozen azimuth mirrors to the equator-relative one with
   assert.equal(az(-23, 135), 45); // north-west → 45° west of equator-facing
   assert.equal(az(23, 30), 30);
 });
+
+test('company run: one array by default; with build.arrayPerPlant each plant chooses, and land is charged in the scenario array\'s units', () => {
+  const tents = configFor({ ...D.PRESETS['lean-2026'].params, mount: 'east-west' });
+  const trackers = configFor({ ...D.PRESETS['lean-2026'].params, mount: 'tracker' });
+  const base = { ...tents, years: 6, finance: { initialEquityUsd: 2e9 }, build: { allowPathways: ['green-hydrogen', 'cement'], initialBuildUsdPerYear: 2e9 },
+    pv: { ...tents.pv, choice: { mount: 'east-west' }, variants: [{ choice: { mount: 'tracker' }, pv: trackers.pv }] } };
+  const one = C.simulateCompany({ ...DATA, config: base });
+  assert.ok(one.plants.length > 0 && one.plants.every(p => p.arrayChoice === null));
+  const both = C.simulateCompany({ ...DATA, config: { ...base, build: { ...base.build, arrayPerPlant: true } } });
+  const mounts = new Set(both.plants.map(p => p.arrayChoice.mount));
+  assert.ok(mounts.has('tracker'), [...mounts].join());
+  // A tracker plant takes more land per kWp than a tent plant.
+  const perKWp = m => { const ps = both.plants.filter(p => p.arrayChoice.mount === m && p.pvKWp > 0); return ps.reduce((t, p) => t + p.landHa, 0) / ps.reduce((t, p) => t + p.pvKWp, 0); };
+  if (mounts.has('east-west')) assert.ok(perKWp('tracker') > 2 * perKWp('east-west'));
+  close(perKWp('tracker'), trackers.pv.landHaPerKWp, 0.2);
+});

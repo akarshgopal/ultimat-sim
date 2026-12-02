@@ -10,6 +10,8 @@ const array = (preset, overrides = {}) => ({ [A]: { preset, overrides } });
 const others = Object.fromEntries(fs.readdirSync(path.join(__dirname, '../../engine/designs')).filter(f => f.endsWith('.js'))
   .map(f => f.slice(0, -3)).filter(id => id !== A).map(id => [id, { preset: 'lean', overrides: {} }]));
 const tents = { mount: 'east-west' };
+// Tents as hot as a rear-insulated module; twice the soiling rate; twice the structure steel (a 67 m/s gust).
+const PESSIMISTIC = { hot: { thermalKPerKWm2: 37 }, dust: { soilingPerDay: 0.006 }, steel: { designWindMs: 67 } };
 const trackers = { mount: 'tracker' };
 // Without a mounting set, the scoreboard chooses tents or trackers per material.
 const scenarios = {
@@ -23,6 +25,11 @@ const scenarios = {
   frontier: { base: 'frontier' },
   frontierAssumed: { base: 'frontier', ds: { [A]: null } },
   frontierTents: { base: 'frontier', ds: array('lean', tents) },
+  // The unmeasured assumptions at pessimistic values (the mounting still chosen per material).
+  pessHot: { base: 'today', ds: { ...others, ...array('lean-2026', PESSIMISTIC.hot) } },
+  pessDust: { base: 'today', ds: { ...others, ...array('lean-2026', PESSIMISTIC.dust) } },
+  pessSteel: { base: 'today', ds: { ...others, ...array('lean-2026', PESSIMISTIC.steel) } },
+  pessAll: { base: 'today', ds: { ...others, ...array('lean-2026', { ...PESSIMISTIC.hot, ...PESSIMISTIC.dust, ...PESSIMISTIC.steel }) } },
 };
 
 function facts({ board, fmt }) {
@@ -99,6 +106,13 @@ function facts({ board, fmt }) {
     ['The tier is {}% of world tonnage', fmt.pct(china('leanAll').worldDemandT / board('leanAll').totals.worldDemandT, 0)],
     ['diesel is ${}/kg on tents and ${} on trackers', fmt(cost('leanAllTents', 'diesel'), 2), fmt(cost('leanAllTracker', 'diesel'), 2)],
     ['Tents everywhere gives {}%, trackers everywhere {}%, the better of the two per material {}%', share('leanAllTents'), share('leanAllTracker'), share('leanAll')],
+    ...[['Tents as hot as a rear-insulated module (37 K per kW/m², not 30)', 'hot', 'pessHot'], ['Twice the soiling rate', 'dust', 'pessDust'],
+      ['Twice the structure steel', 'steel', 'pessSteel'], ['All three', null, 'pessAll']].map(([label, k, name]) => {
+      const d = D.design({ ...D.PRESETS['lean-2026'].params, ...(k ? PESSIMISTIC[k] : { ...PESSIMISTIC.hot, ...PESSIMISTIC.dust, ...PESSIMISTIC.steel }) });
+      const b = board(name);
+      return [`| ${label} | {} | {} | {} | {}% | {}% |`, usd(d.installedUsdPerKWp), fmt.int(d.yieldKWhPerKWpYear), cents(d), share(name), fmt.pct(b.totals.feasibleShare - (b.rows.find(r => r.key === 'cement:china').costRatio <= 1 ? b.rows.find(r => r.key === 'cement:china').worldDemandT / b.totals.worldDemandT : 0), 0)];
+    }),
+    ['| As designed | {} | {} | {} | {}% | {}% |', usd(N.installedUsdPerKWp), fmt.int(N.yieldKWhPerKWpYear), cents(N), share('leanAll'), fmt.pct(board('leanAll').totals.feasibleShare - china('leanAll').worldDemandT / board('leanAll').totals.worldDemandT, 0)],
     ['1.5 × ${} = ${}/kWp', fmt(L.materialsUsdPerKWp, 1), fmt(frontierPv, 0)],
     ['frontier hydrogen ${} → ${}/kg', fmt(cost('frontierAssumed', 'hydrogen'), 3), fmt(cost('frontier', 'hydrogen'), 3)],
     ['frontier diesel ${} → ${}/kg, against ${} on tents', fmt(cost('frontierAssumed', 'diesel'), 3), fmt(cost('frontier', 'diesel'), 3), fmt(cost('frontierTents', 'diesel'), 3)],

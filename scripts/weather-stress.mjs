@@ -85,24 +85,43 @@ export function stress(config, sizeMultiple = 100) {
   const input = { pathways: PATHWAYS, markets: MARKETS, sites: SITES, config };
   const cfg = C.mergeConfig(config);
   const board = C.abundanceScoreboard(input, { sizeMultiple });
-  const rows = [];
-  for (const r of board.rows) {
-    if (!r.pathwayId || !r.siteId || r.lcopUsdPerKg === undefined) continue;
-    const site = SITES.find(s => s.id === r.siteId);
+  // One scoreboard row replayed at a site (the row's own, or another that has weather and can host it).
+  const replayAt = (r, siteId) => {
+    const site = SITES.find(s => s.id === siteId);
     const g = hourlySeries(site, cfg.pv?.array || null);
     const pathway = PATHWAYS.find(p => p.id === r.pathwayId);
     const size = Math.min(cfg.build.maxPlantKgPerDay, pathway.refOutputKgPerDay * sizeMultiple);
-    const ev = C.evaluateAtYear(input, r.pathwayId, r.siteId, size, 0);
+    const ev = C.evaluateAtYear(input, r.pathwayId, siteId, size, 0);
     const blocks = ev?.utilization?.blocks;
-    if (!g || !blocks) { rows.push({ ...pick(r), weather: null }); continue; }
+    if (!g || !blocks) return null;
     const real = U.replayWeather(blocks, g, months(g.length));
     const firming = firmUp(blocks, g, ev, cfg);
     const design = ev.utilization.outputFactor;
-    // Capital and fixed costs (energy + equipment lines) spread over the output actually reached.
-    const fixed = r.costBreakdownUsdPerKg.energy + r.costBreakdownUsdPerKg.equipment;
-    const lcop = r.lcopUsdPerKg + fixed * (design / Math.max(real.outputFactor, 1e-6) - 1);
+    // Capital and fixed costs (energy + equipment lines) spread over the output actually reached. At the
+    // row's own site the scoreboard's cost stands (world-scale coproduct limits included); elsewhere the
+    // plant's own.
+    const own = siteId === r.siteId;
+    const base = own ? r.lcopUsdPerKg : ev.lcopUsdPerKg + (r.unsellableCoproductUsdPerKg || 0);
+    const parts = own ? r.costBreakdownUsdPerKg : ev.costBreakdownUsdPerKg;
+    const lcop = base + (parts.energy + parts.equipment) * (design / Math.max(real.outputFactor, 1e-6) - 1);
     const firmedLcop = firming ? lcop + firming.usdPerKg : lcop;
-    rows.push({ ...pick(r), weather: { designOutputFactor: design, realOutputFactor: real.outputFactor, trippedHours: real.trippedHours, tripDayShare: real.tripDayShare, strategy: ev.utilization.strategy, lcopUsdPerKg: lcop, costRatio: lcop / r.priceUsdPerKg, firming, firmedLcopUsdPerKg: firmedLcop, firmedCostRatio: firmedLcop / r.priceUsdPerKg } });
+    return { siteId, designOutputFactor: design, realOutputFactor: real.outputFactor, trippedHours: real.trippedHours, tripDayShare: real.tripDayShare, strategy: ev.utilization.strategy, lcopUsdPerKg: lcop, costRatio: lcop / r.priceUsdPerKg, firming, firmedLcopUsdPerKg: firmedLcop, firmedCostRatio: firmedLcop / r.priceUsdPerKg };
+  };
+  const rows = [];
+  for (const r of board.rows) {
+    if (!r.pathwayId || !r.siteId || r.lcopUsdPerKg === undefined) continue;
+    const weather = replayAt(r, r.siteId);
+    // The scoreboard chose the site on typical days. Where firming there costs the row its feasibility,
+    // look for the site with weather data where the firmed plant is cheapest.
+    let resited = null;
+    if (weather && r.costRatio <= 1 && weather.firmedCostRatio > 1) {
+      for (const id of Object.keys(WEATHER.sites)) {
+        if (id === r.siteId) continue;
+        const w = replayAt(r, id);
+        if (w && (!resited || w.firmedCostRatio < resited.firmedCostRatio)) resited = w;
+      }
+    }
+    rows.push({ ...pick(r), weather, resited });
   }
   const total = board.totals.worldDemandT;
   const feasible = rows => rows.filter(r => r.status === 'feasible' || r.status === 'abundant');
@@ -110,8 +129,11 @@ export function stress(config, sizeMultiple = 100) {
   // Real weather can only take a row away: it must be feasible on typical days too.
   const weatherFeasibleT = rows.reduce((t, r) => t + (ok(r) && (!r.weather || r.weather.costRatio <= 1) ? r.worldDemandT : 0), 0);
   const firmedT = rows.reduce((t, r) => t + (ok(r) && (!r.weather || r.weather.firmedCostRatio <= 1) ? r.worldDemandT : 0), 0);
+  const resitedT = rows.reduce((t, r) => t + (ok(r) && (!r.weather || Math.min(r.weather.firmedCostRatio, r.resited?.firmedCostRatio ?? Infinity) <= 1) ? r.worldDemandT : 0), 0);
   return {
     rows,
+    // Firmed, with each failing row moved to the site where its firmed plant is cheapest.
+    weatherFeasibleResitedShare: resitedT / total,
     typicalFeasibleShare: board.totals.feasibleShare,
     weatherFeasibleShare: weatherFeasibleT / total,
     weatherFeasibleFirmedShare: firmedT / total,
@@ -171,6 +193,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const [name, s] of Object.entries(out)) {
       console.log(`\n## ${name}: feasible share ${(s.typicalFeasibleShare * 100).toFixed(1)}% on typical days → ${(s.weatherFeasibleShare * 100).toFixed(1)}% on real weather`);
       console.log(`   firmed to ≤ 1 trip day a year: ${(s.weatherFeasibleFirmedShare * 100).toFixed(1)}%`);
+      console.log(`   …and failing rows moved to their best site for firmed cost: ${(s.weatherFeasibleResitedShare * 100).toFixed(1)}%`);
+      for (const r of s.rows.filter(x => x.resited)) console.log(`   ${r.key || r.product}: ${r.siteId} ${r.weather.firmedCostRatio.toFixed(2)} → ${r.resited.siteId} ${r.resited.firmedCostRatio.toFixed(2)} (trips ${(r.resited.tripDayShare * 100).toFixed(1)}% of days, store ${r.resited.firming ? r.resited.firming.storeMultiplier.toFixed(1) + '×' : '—'})`);
       console.log('material'.padEnd(22), 'site'.padEnd(20), 'strategy'.padEnd(14), 'output typ→real', 'trip days', 'cost/price typ→real', 'store × to firm', 'firmed cost/price');
       for (const r of s.rows.filter(x => x.weather).sort((a, b) => b.worldDemandT - a.worldDemandT)) {
         const w = r.weather;

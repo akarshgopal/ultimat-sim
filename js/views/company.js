@@ -32,6 +32,7 @@
         const out = {};
         for (const [product, t] of Object.entries(row.outputTByProduct || {})) {
           const g = groupOf(product, config);
+          if (!Store.MARKETS[g]) continue; // by-product water and other outputs with no world market
           out[g] = (out[g] || 0) + t;
         }
         return out;

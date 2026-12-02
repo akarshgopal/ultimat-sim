@@ -1937,13 +1937,15 @@
         }
       }
       const priceReliefByMarket = {};
-      // A market group's relief is that of its largest-selling member, against that member's own price
-      // with no company supply (a laddered market's top tier).
+      // A market group's relief is that of its largest-selling member, against that member's own price.
+      // A laddered market has none: the company sells to cheaper buyers as it grows, but no buyer pays
+      // less, so it is left out (the views show "—").
       const reliefKg = {};
       for (const [product, price] of Object.entries(priceByProduct)) {
         const group = marketGroupOf(cfg, product);
         const m = markets[product] || markets[group];
-        const p0 = Number(m?.priceLadder?.length ? m.priceLadder[0].usdPerKg : m?.priceUsdPerKg);
+        if (m?.priceLadder?.length || markets[group]?.priceLadder?.length) continue;
+        const p0 = Number(m?.priceUsdPerKg);
         const t = outputTByProduct[product] || 0;
         if (!(p0 > 0) || (reliefKg[group] ?? -1) >= t) continue;
         reliefKg[group] = t;
@@ -2020,7 +2022,8 @@
         years: cfg.years,
         finalMaterialTPerYear: last.materialTPerYear || 0,
         cumulativeMaterialT: last.cumulativeMaterialT || 0,
-        materialsCount: Object.keys(last.outputTByProduct || {}).length,
+        // Distinct world markets supplied (by-product water and other non-market outputs excluded).
+        materialsCount: new Set(Object.keys(last.outputTByProduct || {}).filter(p => markets[marketGroupOf(cfg, p)]).map(p => marketGroupOf(cfg, p))).size,
         equityInUsd: state.equityInUsd,
         totalCapexUsd: state.plants.reduce((sum, plant) => sum + plant.capexUsd, 0),
         plants: state.plants.length,

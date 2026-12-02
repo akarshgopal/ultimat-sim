@@ -4,6 +4,10 @@
 // Exposes globalThis.Store.
 (() => {
   'use strict';
+  // The deployed build tags every script with ?v=<build> (scripts/build.mjs); the worker and the
+  // scripts it imports carry the same tag, so a returning visitor never runs a cached older engine.
+  const BUILD = (document.currentScript?.src || '').match(/[?&]v=([^&#]+)/)?.[1] || '';
+  const WORKER_URL = 'js/sim-worker.js' + (BUILD ? '?v=' + BUILD : '');
   const Company = globalThis.FoundryCompany;
   const D = Company.DEFAULTS;
   const PATHWAYS = globalThis.FoundryPathways.PATHWAYS;
@@ -245,7 +249,7 @@
   function startWorker() {
     if (!workerOk) return null;
     try {
-      const w = new Worker('js/sim-worker.js');
+      const w = new Worker(WORKER_URL);
       // If the worker cannot start or crashes, fall back to the main thread and re-run. A worker we have
       // already replaced does not count: terminating it mid-load (a newer scenario superseded its run)
       // aborts its importScripts with an error, which says nothing about workers in general.
@@ -317,7 +321,7 @@
     if (hit) { setTimeout(() => finish(hit), 0); return; }
     if (workerOk) {
       try {
-        pinWorker ||= new Worker('js/sim-worker.js');
+        pinWorker ||= new Worker(WORKER_URL);
         const onMessage = ev => {
           if (ev.data.id !== id || ev.data.progress) return;
           pinWorker.removeEventListener('message', onMessage);
@@ -359,7 +363,10 @@
   // scenario change marks the result stale and the run waits until such a view is opened.
   let wanted = false;
   let stale = false;
+  // A change waiting out the debounce: the result on screen is already out of date.
+  let pending = false;
   function runNow() {
+    pending = false;
     if (!wanted) {
       stale = true;
       clearTimeout(timer);
@@ -423,7 +430,7 @@
   function update(patch, { immediate = false } = {}) {
     scenario = { ...scenario, ...patch };
     clearTimeout(timer);
-    if (immediate) runNow(); else timer = setTimeout(runNow, 200);
+    if (immediate) runNow(); else { pending = true; timer = setTimeout(runNow, 200); }
     notify();
   }
 
@@ -469,7 +476,7 @@
     if (!workerOk) return null;
     if (taskWorker) return taskWorker;
     try {
-      taskWorker = new Worker('js/sim-worker.js');
+      taskWorker = new Worker(WORKER_URL);
       taskWorker.onmessage = ev => {
         const waiter = taskWaiters.get(ev.data.id);
         if (!waiter || ev.data.progress) return;
@@ -545,7 +552,7 @@
     defaults, toQuery, toConfig, pathwayAllowed,
     get scenario() { return scenario; },
     get result() { return result; },
-    get busy() { return busy; },
+    get busy() { return busy || pending; },
     get progress() { return progress; },
     // Progress ticks (one per simulated year) go to these listeners only, not to subscribe(), so
     // views do not re-render on every tick.
@@ -570,16 +577,17 @@
     // True when the scenario changed while no view needed the simulation: result is out of date.
     get stale() { return stale; },
     get pinned() { return pinned; },
-    // Pin the current scenario (and its result, if current) as the comparison baseline.
-    pin() { setPinned({ ...scenario }, busy ? null : result); notify(); },
+    // Pin the current scenario, and its result only if that result is for it (not running, not
+    // waiting out the debounce, not left stale by a change on a view that does not simulate).
+    pin() { setPinned({ ...scenario }, busy || pending || stale ? null : result); notify(); },
     unpin() { pinned = null; pinSeq++; notify(); },
     // Make the pinned scenario current and pin the current one, reusing both results.
     swap() {
       if (!pinned) return;
       const prev = pinned;
-      setPinned({ ...scenario }, busy ? null : result);
+      setPinned({ ...scenario }, busy || pending || stale ? null : result);
       scenario = prev.scenario;
-      if (prev.result) { clearTimeout(timer); seq++; result = prev.result; busy = false; progress = null; notify(); } else runNow();
+      if (prev.result) { clearTimeout(timer); seq++; result = prev.result; busy = false; pending = false; stale = false; progress = null; notify(); } else runNow();
     },
     update,
     reset() { scenario = defaults(); runNow(); },
@@ -590,5 +598,6 @@
     abundance,
     FRONTIER,
     RANK_SIZE_MULTIPLE,
+    WORKER_URL,
   });
 })();

@@ -378,8 +378,8 @@ const prices = {
     ]
   ),
   cement: row(
-    0.04, '$/kg', 'screening', 'bulk cement in China, the bottom of the cement price ladder',
-    'Bulk P.O 42.5 cement in China ~281 yuan/t ≈ $0.04/kg (NBS, Dec 2025): the bottom rung of the regional cement ladder in data/markets.js, where the US/EU/Japan (USGS mill value $160/t) and India/rest of world (~$80/t) pay more. For contrast, USGS MCS 2026 cement average mill unit value 2025e $160/t → $0.16/kg. Portland, blended, and masonry mill value f.o.b. plant; 2021–24 prints $127 / $139 / $152 / $160. Screening grey cement sale, not a bagged retail quote and not a clinker export contract. Gypsum ~5% is omitted from the unit so this mill value is a CEM I / portland proxy on a clinker island.',
+    0.0423, '$/kg', 'screening', 'clinker value in bulk Chinese cement, the bottom of the cement ladder',
+    'The cement recipe makes clinker. Value of the clinker in a tonne of bulk Chinese cement: ex-works ~$35/t (NBS bulk P.O 42.5 ~281 yuan/t, Dec 2025, less 13% VAT), less ~$5/t filler and grinding, ÷ 0.71 clinker-to-cement (IEA) ≈ $0.0423/kg. The bottom rung of the regional ladder in data/markets.js. For contrast, USGS MCS 2026 cement average mill unit value 2025e $160/t → $0.16/kg. Portland, blended, and masonry mill value f.o.b. plant; 2021–24 prints $127 / $139 / $152 / $160. Screening grey cement sale, not a bagged retail quote and not a clinker export contract. Gypsum ~5% is omitted from the unit so this mill value is a CEM I / portland proxy on a clinker island.',
     [
       { label: 'USGS MCS 2026 cement — average mill unit value 2025e $160/t; screening $0.16/kg, not a bagged retail quote', url: USGS_CEMENT },
     ]
@@ -696,7 +696,7 @@ const packs = {
     capexIntensity: 1200, intensityUnit: '$/(kg urea/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'small-plant urea island OOM',
-    note: 'installedCapex = 1200 $/ (kg urea/day) × capacity (scale exponent omitted). ≈ $330k per annual tonne × 365/1000 rounded. Small-plant urea island OOM; world-scale is cheaper; not a Stamicarbon/Saipem quote. Linear intensity.',
+    note: 'installedCapex = 1200 $/ (kg urea/day) × capacity (scale exponent omitted). ≈ $3.3k per annual tonne (1200 × 1000/365). Small-plant urea island OOM; world-scale is cheaper; not a Stamicarbon/Saipem quote. Linear intensity.',
     evidence: [
       { label: 'IEA Ammonia Technology Roadmap (fertilizer-family cite; screening urea-island CAPEX intensity, not a Stamicarbon quote)', url: IEA_NH3 },
       { label: 'USGS MCS 2025 nitrogen (fixed) — fertilizer-family context; CAPEX intensity is screening OOM', url: USGS_N },
@@ -835,7 +835,7 @@ const packs = {
     capexIntensity: 800, intensityUnit: '$/(kg Fe/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'small shaft/DRI island OOM',
-    note: 'installedCapex = 800 × capacity. ≈ $220k per annual tonne × 365/1000 rounded. Small shaft/DRI island OOM; world-scale Midrex cheaper; linear intensity; not a Midrex/HYBRIT/Tenova quote. SEC is the unit param 0.7 kWh/kg shaft electricity with purchased H₂, not this pack.',
+    note: 'installedCapex = 800 × capacity. ≈ $2.2k per annual tonne (800 × 1000/365). Small shaft/DRI island OOM; world-scale Midrex cheaper; linear intensity; not a Midrex/HYBRIT/Tenova quote. SEC is the unit param 0.7 kWh/kg shaft electricity with purchased H₂, not this pack.',
     evidence: [
       { label: 'USGS MCS 2025 iron and steel (commodity-family context; screening DRI-island CAPEX intensity, not a Midrex quote)', url: USGS_STEEL },
       { label: 'IEA Global Hydrogen Review 2024 (H₂-DRI family context; CAPEX intensity is screening OOM, not a plant quote)', url: IEA_H2 },
@@ -858,7 +858,7 @@ const packs = {
     capexIntensity: 8000, intensityUnit: '$/(kg Ti/day)',
     fixedOmPercent: 4, variableOm: 0.04, assetLifeYears: 20,
     quality: 'screening', source: 'small Kroll island OOM',
-    note: 'installedCapex = 8000 × capacity. ≈ $2.2M per annual tonne × 365/1000 rounded. Small Kroll island OOM; world-scale cheaper; linear intensity; not a TIMET/VSMPO quote. SEC is the unit param 8 kWh/kg with purchased TiCl₄ + Mg metal, not this pack. Not chloride process from rutile and not Mg recycle electrolysis.',
+    note: 'installedCapex = 8000 × capacity. ≈ $22k per annual tonne (8000 × 1000/365). Small Kroll island OOM; world-scale cheaper; linear intensity; not a TIMET/VSMPO quote. SEC is the unit param 8 kWh/kg with purchased TiCl₄ + Mg metal, not this pack. Not chloride process from rutile and not Mg recycle electrolysis.',
     evidence: [
       { label: 'USGS MCS 2025 titanium (commodity-family context; screening Kroll-island CAPEX intensity, not a TIMET quote)', url: USGS_TI },
       { label: 'USGS MCS 2026 titanium (family context; CAPEX intensity is screening OOM, not a plant quote)', url: USGS_TI_2026 },

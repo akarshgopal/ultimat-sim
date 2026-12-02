@@ -621,6 +621,8 @@
         refMultiple: sizeKgPerDay / RECIPE.ammonia.refKgPerDay,
         scaleExponent: fitScaleExponent(lo.byUnit[unit].installedUsdPerKgDay, hi.byUnit[unit].installedUsdPerKgDay),
         ...(unit === 'ammonia' ? { inputFactors: { H2: 1 + (d.loop.h2LossKgPerKgNH3 || 0) / h2Stoich } } : {}),
+        // The PSA makes nitrogen only: it replaces an ASU beside an ammonia loop, never an oxygen plant's.
+        ...(unit === 'asu' ? { onlyWithUnits: ['ammonia'] } : {}),
       };
     }
     return out;

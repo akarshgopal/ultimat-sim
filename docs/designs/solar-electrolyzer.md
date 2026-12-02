@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/electrolyzer.js` (te
 
 ## Why this unit
 
-The electrolyzer feeds the largest material markets reachable from sunlight and water: H₂, ammonia/urea, DRI steel, FT fuels, methanol and olefins. At today's PV, green H₂ costs $5.82/kg against $2.00, and the recipe electrolyzer ($1,500/kW) is $2.46/kg of it. That price is ~31× the class's raw materials, the highest idiot index of any equipment class after desalination. The design target is a stack that is cheap and runs well for 6–8 sun-hours a day.
+The electrolyzer feeds the largest material markets reachable from sunlight and water: H₂, ammonia/urea, DRI steel, FT fuels, methanol and olefins. At today's PV, green H₂ costs $5.82/kg against $2.00, and the recipe electrolyzer ($1,426/kW) is $2.46/kg of it. That price is ~31× the class's raw materials, the highest idiot index of any equipment class after desalination. The design target is a stack that is cheap and runs well for 6–8 sun-hours a day.
 
 ## Requirements
 
@@ -31,7 +31,7 @@ The electrolyzer feeds the largest material markets reachable from sunlight and 
 | Best current density at today's PV | 0.30 A/cm² | 0.15 A/cm² |
 | Full-load h/day, stack oversizing (PV $758 → $76) | 7.2 → 8.6 h, 3.35× → 2.79× | 6.6 → 7.2 h, 3.65× → 3.35× |
 | PV per kg H₂/day (PV $758 → $76) | 9.8 → 12.5 kWp | 10.0 → 10.2 kWp |
-| `simulatorOverride` capex / energy / materials factor | 0.284 / 0.980 / 0.0263 | **0.0307 / 1.016 / 0.0087** |
+| `simulatorOverride` capex / energy / materials factor | 0.299 / 0.980 / 0.0277 | **0.0323 / 1.016 / 0.0091** |
 | `refMultiple` / `scaleExponent` | 1 / 1 (priced per kW: no plant-size term) | 1 / 1 |
 | `outletP_bar` (H₂ delivery pressure) | 30 bar | 1.05 bar |
 
@@ -48,12 +48,12 @@ The electrolyzer feeds the largest material markets reachable from sunlight and 
 | Scenario | Hydrogen (106 Mt, $2.00) | Ammonia (200 Mt, $0.45) | Ethylene (157 Mt, $0.80) | Diesel (1.36 Gt, $0.90) |
 |---|---|---|---|---|
 | Today, recipe | blocked 2.91× ($5.82: energy 3.48, electrolyzer 2.46) | blocked 3.25× ($1.46) | blocked 1.97× ($1.58) | blocked 1.63× ($1.47) |
-| Today, lean electrolyzer only | blocked 1.74× ($3.48: energy 3.43, electrolyzer 0.16) | blocked 2.61× ($1.18) | blocked 1.97× | blocked 1.63× |
-| Frontier, every lean design except this | abundant 0.18× ($0.357; electrolyzer 0.124) | abundant 0.15× ($0.065) | abundant 0.23× ($0.187) | abundant 0.24× ($0.216) |
-| Frontier, today's electrolyzer design | abundant 0.21× ($0.428) | abundant 0.17× ($0.076) | abundant 0.27× ($0.218) | abundant 0.28× ($0.253) |
-| Frontier, every lean design | abundant **0.15×** ($0.306) | abundant **0.14×** ($0.061) | abundant **0.22×** ($0.173) | abundant **0.21×** ($0.185) |
+| Today, lean electrolyzer only | blocked 1.75× ($3.49: energy 3.43, electrolyzer 0.17) | blocked 2.62× ($1.18) | blocked 1.97× | blocked 1.63× |
+| Frontier, every lean design except this | abundant 0.18× ($0.357; electrolyzer 0.124) | abundant 0.15× ($0.065) | abundant 0.26× ($0.211) | abundant 0.27× ($0.246) |
+| Frontier, today's electrolyzer design | abundant 0.22× ($0.438) | abundant 0.17× ($0.077) | abundant 0.31× ($0.246) | abundant 0.32× ($0.289) |
+| Frontier, every lean design | abundant **0.15×** ($0.310) | abundant **0.14×** ($0.061) | abundant **0.25×** ($0.199) | abundant **0.24×** ($0.217) |
 
-At today's PV the lean stack removes the electrolyzer as a cost item, but every H₂ product stays blocked by energy: the PV price is the remaining problem. At the frontier every H₂ product is abundant whichever electrolyzer is used, because the idiot-index squeeze already caps the recipe stack; the lean design still takes 7–15% off their cost. Today's design costs more than the recipe there: squeezed, both sit near their materials, and the recipe stack also gets the engine's 0.85 scale law at the 100× plant, while a design is priced flat per kW. The other equipment that blocked H₂ products after the electrolyzer (Haber-Bosch loop and ASU, DRI shaft, pellet plant, DAC, synthesis reactors, urea) has its own design under `docs/designs/`.
+At today's PV the lean stack removes the electrolyzer as a cost item, but every H₂ product stays blocked by energy: the PV price is the remaining problem. At the frontier every H₂ product is abundant whichever electrolyzer is used, because the idiot-index squeeze already caps the recipe stack; the lean design still takes 6–13% off their cost. Today's design costs more than the recipe there: squeezed, both sit near their materials, and the recipe stack also gets the engine's 0.85 scale law at the 100× plant, while a design is priced flat per kW. The other equipment that blocked H₂ products after the electrolyzer (Haber-Bosch loop and ASU, DRI shaft, pellet plant, DAC, synthesis reactors, urea) has its own design under `docs/designs/`.
 
 ## Architecture
 

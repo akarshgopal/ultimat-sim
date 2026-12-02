@@ -191,7 +191,13 @@
     // ---- captive suppliers (make instead of buy)
     const captive = [];
     for (const item of ev.integration || []) {
-      const sup = opts.evaluate ? opts.evaluate(item.supplierId, item.kgPerDay) : null;
+      // The simulator folds the supplier in scaled to what the host actually uses (item.scale).
+      const raw = opts.evaluate ? opts.evaluate(item.supplierId, item.kgPerDay) : null;
+      const k = Number.isFinite(item.scale) ? item.scale : 1;
+      const sup = raw && k !== 1 ? {
+        ...raw,
+        capex: { ...raw.capex, total: raw.capex.total * k, pv: raw.capex.pv * k, land: raw.capex.land * k, process: raw.capex.process * k, byTech: Object.fromEntries(Object.entries(raw.capex.byTech).map(([c, v]) => [c, v * k])) },
+      } : raw;
       seq += 1;
       const tag = `PK-${seq}`;
       const nodeId = sourceNodeFor(fs, item.feedId);

@@ -44,6 +44,7 @@ config.designs.units = {
 - `feedFactors` (optional) — `{ <feed id>: factor }` scales (0 removes) any feed of the pathways that
   contain the unit, e.g. an inert-anode smelter `{ 'carbon-anode': 0 }`. A removed bought
   intermediate no longer blocks infinite-sources-only.
+- `onlyWithUnits` (optional) — apply this unit's override only in flowsheets that also contain one of these units (a nitrogen-only PSA replaces the `asu` beside an `ammonia` loop, not an oxygen plant's ASU).
 - `variableOmFactor` (optional) — scales the unit's own variable O&M (`node.variableOmUsdPerKg`). A design that prices the recurring items the recipe's flat $/kg stands for (catalyst replacements, stack replacements, sorbent makeup) sets it to 0 so they are not counted twice (synthesis, Fischer–Tropsch, solid-oxide, DAC).
 - `inputFactors` (optional) — `{ <substance>: factor }`: the unit needs that much more of an input per kg
   of product than its recipe (a Fischer–Tropsch loop's real carbon efficiency: `{ H2: 1.03, CO2: 1.02 }`).

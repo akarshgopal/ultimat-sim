@@ -195,7 +195,9 @@
       kpis.replaceChildren(...[
         UI.kpi(`Output ${last.year}`, UI.tonnes(output.at(-1)), 'per year sold'),
         UI.kpi('Share', UI.pct(share.at(-1)), `of world supply · max ${UI.pct(cap)}`),
-        UI.kpi('Price relief', UI.pct(last.priceReliefByMarket[group] || 0), `price ${UI.usdKg(price.at(-1))} vs ${UI.usdKg(m.priceUsdPerKg)}/kg today`),
+        m.priceLadder?.length
+          ? UI.kpi('Price', `${UI.usdKg(price.at(-1))}/kg`, 'the marginal buyer’s tier on the price ladder (no price relief: buyers keep their prices)')
+          : UI.kpi('Price relief', UI.pct(last.priceReliefByMarket[group] || 0), `price ${UI.usdKg(price.at(-1))} vs ${UI.usdKg(m.priceUsdPerKg)}/kg today`),
         UI.kpi(`World demand ${last.year}`, UI.tonnes(Company.marketDemandT(Store.MARKETS[group] || m, last.year)), `${m.demandYear}: ${UI.tonnes(m.worldDemandTPerYear)}`),
         captive.at(-1) > 0 ? UI.kpi('Made in-house', UI.tonnes(captive.at(-1)), 'captive supply, not sold') : null,
       ].filter(Boolean));

@@ -23,10 +23,11 @@
   const F = 96485.33212; // C/mol
   const M_H2 = 2.01588; // g/mol
   const HHV_KWH_PER_KG = 39.41;
-  // Recipe basis per kg H₂/day and kWh per kg H₂: the TEA electrolyzer pack ($1,500/kW installed,
-  // PEM-family) and the plant models' 52 kWh/kg.
+  // Recipe basis per kg H₂/day and kWh per kg H₂: the green-hydrogen flowsheet's electrolyzer node
+  // (TEA pack $3,250 per kg/day, $1,500/kW PEM-family, × the recipe site's regional factor → $3,090),
+  // which is what the engine multiplies capexFactor by, and the plant models' 52 kWh/kg.
   const RECIPE = Object.freeze({
-    electrolyzer: Object.freeze({ usdPerKgDay: 3250, kWhPerKg: 52, pathwayId: 'green-hydrogen' }),
+    electrolyzer: Object.freeze({ usdPerKgDay: 3090, kWhPerKg: 52, pathwayId: 'green-hydrogen' }),
   });
 
   const DEFAULTS = Object.freeze({

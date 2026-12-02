@@ -30,14 +30,20 @@
         el('h1', { text: 'Designs' }),
         el('p', { text: 'Engineer the equipment that gates abundance. Pick a unit, turn its knobs, and see the bill of materials, $ per kg/day of capacity, kWh/kg and idiot index. Changes stay on this page until you press “Use this design”; units in use are marked ●.' }),
       ]));
-      root.append(el('nav', { class: 'ds-tabs segmented', 'aria-label': 'Designs' }, ids.map(k => el('a', {
-        href: href('designs', k), text: Store.DESIGNS[k].name, 'aria-current': k === id ? 'page' : null,
-        class: Store.scenario.ds?.[k] ? 'is-active' : '',
-      }))));
+      const tabs = ids.map(k => el('a', { href: href('designs', k), text: Store.DESIGNS[k].name, 'aria-current': k === id ? 'page' : null }));
+      root.append(el('nav', { class: 'ds-tabs segmented', 'aria-label': 'Designs' }, tabs));
       // Phones: the same choice as a dropdown (the tab strip wraps into a tall block there).
-      const picker = el('select', { class: 'control ds-picker', 'aria-label': 'Design' }, ids.map(k => el('option', {
-        value: k, text: Store.DESIGNS[k].name + (Store.scenario.ds?.[k] ? ' ● in use' : ''),
-      })));
+      const options = ids.map(k => el('option', { value: k }));
+      const picker = el('select', { class: 'control ds-picker', 'aria-label': 'Design' }, options);
+      // Which designs the simulation uses (●): refreshed on every store change, not only at mount.
+      function markInUse() {
+        ids.forEach((k, i) => {
+          const inUse = Boolean(Store.scenario.ds?.[k]);
+          tabs[i].classList.toggle('is-active', inUse);
+          options[i].textContent = Store.DESIGNS[k].name + (inUse ? ' ● in use' : '');
+        });
+      }
+      markInUse();
       picker.value = id;
       picker.addEventListener('change', () => { location.hash = href('designs', picker.value); });
       root.append(el('label', { class: 'ds-picker-row' }, [el('span', { class: 'field-label', text: 'Design' }), picker]));
@@ -205,7 +211,12 @@
         const board = Store.abundance();
         const rows = board.rows.filter(r => r.status === 'blocked');
         nextHost.replaceChildren(UI.sortableTable([
-          { key: 'name', label: 'Material', get: r => UI.productName(r.product), render: r => [el('a', { href: href('pathways', r.pathwayId), text: UI.productName(r.product) }), el('span', { class: 'cell-sub', text: Store.pathwayById.get(r.pathwayId)?.name || '' })] },
+          { key: 'name', label: 'Material', get: r => UI.productName(r.product) + (r.tier ? ' ' + r.name : ''), render: r => [
+            el('a', { href: href('pathways', r.pathwayId), text: UI.productName(r.product) }),
+            // A price-ladder market has one row per buyer tier: name the tier.
+            r.tier ? el('span', { class: 'cell-sub', text: r.name.split(' — ').slice(1).join(' — ') }) : null,
+            el('span', { class: 'cell-sub', text: Store.pathwayById.get(r.pathwayId)?.name || '' }),
+          ] },
           { key: 'demand', label: 'World demand', num: true, get: r => r.worldDemandT, render: r => UI.tonnes(r.worldDemandT) + '/yr' },
           { key: 'ratio', label: 'Cost ÷ price', num: true, get: r => r.costRatio, render: r => el('span', { class: 'is-neg', text: UI.num(r.costRatio, 2) + '×' }) },
           { key: 'blocker', label: 'Largest cost item', get: r => r.blocker?.label, render: r => {
@@ -221,7 +232,7 @@
 
       syncControls();
       draw();
-      return Store.subscribe(() => draw());
+      return Store.subscribe(() => { markInUse(); draw(); });
     },
   };
 })();

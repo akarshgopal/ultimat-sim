@@ -21,9 +21,8 @@ test('abundance scoreboard: every world market once, tonnage adds up, blockers e
     const gross = Object.values(r.costBreakdownUsdPerKg).reduce((a, v) => a + v, 0);
     assert.ok(Math.abs(items - gross) < 1e-6 * Math.max(1, gross), `${r.product}: ${items} vs ${gross}`);
     assert.equal(r.blocker, r.costItems[0]);
-    // A price-ladder tier is judged at its own price; other markets by NPV at today's price.
-    if (r.tier) assert.equal(r.status === 'feasible' || r.status === 'abundant', r.costRatio <= 1);
-    else assert.equal(r.status === 'feasible' || r.status === 'abundant', r.npv >= 0);
+    // Every row, a price-ladder tier included (at its own price), is feasible exactly when NPV ≥ 0.
+    assert.equal(r.status === 'feasible' || r.status === 'abundant', r.npv >= 0);
   }
   const blockedT = s.blockers.reduce((a, b) => a + b.worldDemandT, 0);
   assert.ok(Math.abs(blockedT - t.blockedT) < 1);
@@ -38,8 +37,9 @@ test('a laddered market is scored tier by tier and sells at its marginal buyer\'
   assert.equal(tiers.length, ladder.length);
   const demand = tiers.reduce((a, r) => a + r.worldDemandT, 0);
   close(demand, C.marketDemandT(MARKETS.methane, C.DEFAULTS.startYear), 1e-9);
-  // Same plant, so a tier is feasible exactly when its price covers the cost.
-  for (const r of tiers) assert.equal(r.status !== 'blocked', r.lcopUsdPerKg <= r.priceUsdPerKg);
+  // Same plant, so a higher-priced tier is never worse off than a lower-priced one.
+  const byPrice = [...tiers].sort((a, b) => b.priceUsdPerKg - a.priceUsdPerKg);
+  for (let i = 1; i < byPrice.length; i += 1) assert.ok(byPrice[i - 1].npv >= byPrice[i].npv);
   // The company walks down the ladder as its share grows.
   const cfg = C.mergeConfig({});
   close(C.realizedPrice(cfg, MARKETS.methane, null, 0), ladder[0].usdPerKg);

@@ -15,9 +15,8 @@ const HEAT_KWH_PER_KG = 1.5;
 const HEAT_T_C = 100;
 const HEAT_USD_PER_KWH = 0.01;
 const BLOWER_KWH_PER_NM3 = 0.001;
-// Amine-sorbent makeup 0.02 kg/kg CO₂ at $2/kg, carried as DAC variable O&M (like a catalyst
-// charge) rather than as a bought material feed, so the recipe's feeds are air only. The DAC
-// unit's consumables port is wired to an empty consumable source (makeup 0 kg/kg in the flowsheet).
+// Amine-sorbent makeup 0.02 kg/kg CO₂ at $2/kg, a bought consumables feed as in the methanol and
+// e-methane cases, so a DAC design's consumablesFactor reprices it the same way on every pathway.
 const SORBENT_KG_PER_KG = 0.02;
 const SORBENT_USD_PER_KG = 2;
 const IEA_DAC = 'https://www.iea.org/reports/direct-air-capture-2022/executive-summary';
@@ -51,7 +50,7 @@ function createDacCo2Case() {
         solarPowerNode(power, solarKWp),
         { id: 'power-bus', unit: 'electrical-bus' },
         { id: 'heat', unit: 'heat-source', params: { stream: { kind: 'heat', kWh: heatKWh, T_C: HEAT_T_C } }, economics: { unitCost: HEAT_USD_PER_KWH } },
-        { id: 'sorbent', unit: 'consumable-source', params: { stream: { kind: 'consumable', amount: 0, unit: 'kg/day', label: 'Amine sorbent makeup (costed as DAC variable O&M)', chemicalId: 'amine-sorbent' } } },
+        { id: 'consumables', unit: 'consumable-source', params: { stream: { kind: 'consumable', amount: CO2_KG_PER_DAY * SORBENT_KG_PER_KG, unit: 'kg/day', label: 'Amine sorbent makeup', chemicalId: 'amine-sorbent' } }, economics: { unitCost: SORBENT_USD_PER_KG } },
         {
           id: 'dac',
           unit: 'dac-solid',
@@ -61,10 +60,10 @@ function createDacCo2Case() {
             electricityKWhPerKgCO2: DAC_KWH_PER_KG,
             heatKWhPerKgCO2: HEAT_KWH_PER_KG,
             minHeatT_C: 80,
-            consumablesPerKgCO2: 0,
+            consumablesPerKgCO2: SORBENT_KG_PER_KG,
             wasteHeatT_C: 40,
           },
-          economics: { ...dacPack, variableOM: dacPack.variableOM + SORBENT_KG_PER_KG * SORBENT_USD_PER_KG },
+          economics: dacPack,
         },
         { id: 'co2-product', unit: 'material-sink', economics: tea.bindSale('co2') },
         { id: 'depleted-air', unit: 'material-sink', economics: { disposition: 'vent' } },
@@ -75,7 +74,7 @@ function createDacCo2Case() {
         { from: { node: 'air', port: 'out' }, to: { node: 'air-blower', port: 'in' } },
         { from: { node: 'air-blower', port: 'out' }, to: { node: 'dac', port: 'air' } },
         { from: { node: 'heat', port: 'out' }, to: { node: 'dac', port: 'heat' } },
-        { from: { node: 'sorbent', port: 'out' }, to: { node: 'dac', port: 'consumables' } },
+        { from: { node: 'consumables', port: 'out' }, to: { node: 'dac', port: 'consumables' } },
         powerToBusEdge(),
         { from: { node: 'power-bus', port: 'out' }, to: { node: 'air-blower', port: 'electricity' } },
         { from: { node: 'power-bus', port: 'out' }, to: { node: 'dac', port: 'electricity' } },
@@ -94,7 +93,7 @@ function createDacCo2Case() {
   node('air').siteResource = 'air';
   node('power').siteResource = 'electricity';
   node('heat').siteResource = 'heat';
-  node('sorbent').siteResource = 'consumables';
+  node('consumables').siteResource = 'consumables';
   definition.site = {
     id: 'chile-mejillones-dac-co2',
     name: 'Mejillones, Antofagasta, Chile',
@@ -105,7 +104,7 @@ function createDacCo2Case() {
     resources: {
       air: { stream: clone(node('air').params.stream), quality: 'literature-estimate', evidence: `Ambient air at ${CO2_PPM} ppm CO₂ (2024 global estimate); ${Math.round(streamMassKg(air))} kg/day through the contactors at 90% capture` },
       electricity: { stream: clone(node('power').params.stream), quality: 'literature-estimate', evidence: 'PVGIS-ERA5 annual average 5.27 kWh/kWp·day × array sized to DAC 0.5 kWh/kg + blower 0.001 kWh/Nm³ with 2% margin. No grid purchase.' },
-      consumables: { stream: clone(node('sorbent').params.stream), quality: 'user-assumption', evidence: 'Sorbent makeup 0.02 kg/kg CO₂ × $2/kg is costed as DAC variable O&M, not a material feed; no vendor contract' },
+      consumables: { stream: clone(node('consumables').params.stream), quality: 'user-assumption', evidence: 'Sorbent makeup 0.02 kg/kg CO₂ × $2/kg, a bought consumables feed; no vendor contract' },
       heat: { stream: clone(node('heat').params.stream), quality: 'user-assumption', evidence: 'Regeneration heat 1.5 kWh/kg CO₂ at 100°C bought at screening $0.01/kWh (as cases/methanol.js); the simulator prices it as PV kWh' },
     },
     meteo: {

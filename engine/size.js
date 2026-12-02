@@ -283,17 +283,21 @@ function desalParams(desal) {
     secDesal: Number(desal?.params?.secKWhPerM3 ?? desal?.params?.electricityKWhPerM3 ?? 3.5),
     heatDesal: Number(desal?.params?.heatKWhPerM3 ?? 0),
     minHeatDesal: Number(desal?.params?.minHeatT_C ?? 0),
+    // Permeate is not pure water: the salt the membrane passes (~3.5% feed salt × (1 − rejection))
+    // rides along, so a kg of make-up water needs slightly more than a kg of permeate.
+    permeateWaterFraction: 1 - 0.035 * (1 - Number(desal?.params?.ionRejection ?? 0.99)),
   };
 }
 
-// DAC defaults per kg CO2. Electroswing DAC regenerates electrically, so it has no heat duty.
+// DAC defaults per kg CO2, the DAC unit's own (engine/units.js). Electroswing DAC regenerates
+// electrically, so it has no heat duty.
 function dacParams(dac) {
   return {
     secDac: Number(dac?.params?.electricityKWhPerKgCO2 ?? 0.5),
-    heatDac: String(dac?.unit).includes('electroswing') ? 0 : Number(dac?.params?.heatKWhPerKgCO2 ?? 0),
+    heatDac: String(dac?.unit).includes('electroswing') ? 0 : Number(dac?.params?.heatKWhPerKgCO2 ?? 1.5),
     minHeatDac: Number(dac?.params?.minHeatT_C ?? 80),
     captureFraction: Number(dac?.params?.captureFraction ?? 0.9),
-    consumablesPerKgCO2: Number(dac?.params?.consumablesPerKgCO2 ?? 0),
+    consumablesPerKgCO2: Number(dac?.params?.consumablesPerKgCO2 ?? 0.02),
   };
 }
 
@@ -301,7 +305,7 @@ function dacParams(dac) {
 // source supplies it directly.
 function waterDuty(chain, makeupWaterKg) {
   if (!chain.desal) return { swro: 0, seawaterKg: makeupWaterKg };
-  const swro = makeupWaterKg / chain.productDensity;
+  const swro = makeupWaterKg / (chain.permeateWaterFraction || 1) / chain.productDensity;
   return { swro, seawaterKg: (chain.recovery > 0 ? swro / chain.recovery : 0) * chain.feedDensity };
 }
 
@@ -595,7 +599,7 @@ function estimateDuties(definition, methaneKg, recoveredPerKg, caps, heatCredit)
     const h2 = methane * chain.h2PerKg;
     const co2 = methane * chain.co2PerKg;
     const makeupWaterKg = Math.max(0, methane * chain.waterKgPerKg - methane * recycleCredit);
-    const swro = makeupWaterKg / chain.productDensity;
+    const swro = makeupWaterKg / (chain.permeateWaterFraction || 1) / chain.productDensity;
     const seawaterKg = (chain.recovery > 0 ? swro / chain.recovery : 0) * chain.feedDensity;
     const airKg = airKgFor(definition, 'CO2', co2, chain.captureFraction);
     const processElectricityKWh = h2 * chain.secH2 + co2 * chain.secDac + swro * chain.secDesal + methane * chain.secCh4

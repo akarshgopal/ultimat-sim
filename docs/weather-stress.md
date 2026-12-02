@@ -19,13 +19,13 @@ npm run weather:fetch    # re-fetch the hourly data (PVGIS, ~2 MB)
 | | Feasible share of world tonnage | | |
 |---|---|---|---|
 | | Typical days | Real weather, accepting trips | Real weather, firmed to ≤ 1 trip day a year |
-| Today | 7.1% | 7.1% | **2.6%** |
-| Frontier | 70.5% | 70.5% | **70.5%** |
+| Today | 7.0% | 7.0% | **2.9%** |
+| Frontier | 67.1% | 67.1% | **67.1%** |
 
 - **Output barely moves.** Real weather costs plants with steady units 0.7–3.3% of annual output. Sun-following plants without them (electrolysis, DAC, methane, methanol) lose at most 1.3%: they never promised a night.
 - **Trips do.** Steady units trip on 1.5–6.9% of days at the sunbelt coasts and on 12.3% at Ashkelon, where winter brings cloudy runs.
-- **At the frontier, firming is cheap.** Storage at 1.5× its raw materials makes the 4.5–13× larger stores that ride through cloudy runs affordable: clinker $17 → $23/t, float glass 0.34 → 0.39× its price, aluminium 0.34 → 0.82×, polysilicon 0.39 → 0.74×. The 70% feasible headline holds; abundance falls from 69% to 52% of world tonnage, mostly because firmed clinker (0.57× the Chinese price) is no longer below half of it.
-- **Today, it is not.** At $350/kWh batteries, firming every steady plant against cloudy runs pushes it past its price (clinker 0.53 → 2.1× the US price at Taltal, PV modules 0.68 → 1.01×, silicon 0.76 → 1.44× at Walvis Bay). Today's feasibility relies on steady units tolerating a few trips a month: plausible for cement and glass kilns, which can bank hot for a day; not for an aluminium smelter, whose pots freeze. Only solar sea salt (2.5% of tonnage), the gypsum its ponds yield (0.1%), and two tiny markets, mixed rare earths and packaged methane, survive firming.
+- **At the frontier, firming is cheap.** Storage at 1.5× its raw materials makes the 4.5–13× larger stores that ride through cloudy runs affordable: clinker $17 → $23/t, float glass 0.34 → 0.39× its price, aluminium 0.34 → 0.82×, polysilicon 0.39 → 0.74×. The 67% feasible headline holds; abundance falls from 63% to 49% of world tonnage, mostly because firmed clinker (0.54× the Chinese price) is no longer below half of it.
+- **Today, it is not.** At $350/kWh batteries, firming every steady plant against cloudy runs pushes it past its price (clinker 0.39 → 1.5× the US price at Taltal, PV modules 0.67 → 1.27×, silicon 0.76 → 1.99× at Uyuni). Today's feasibility relies on steady units tolerating a few trips a month: plausible for cement and glass kilns, which can bank hot for a day; not for an aluminium smelter, whose pots freeze. Only solar sea salt (2.8% of tonnage), the gypsum its ponds yield (0.1%), and two tiny markets, mixed rare earths and packaged methane, survive firming.
 
 ## What changed in the model
 

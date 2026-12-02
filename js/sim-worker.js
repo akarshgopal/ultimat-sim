@@ -7,7 +7,10 @@
 //     task 'breakevens' payload { config, sizeMultiple }   energy break-evens
 // Errors come back as { id, error }.
 /* global importScripts, FoundryCompany, FoundryPathways, FoundryMarkets, FoundrySites */
-importScripts('../engine/utilization.js', '../engine/footprint.js', '../engine/feed-conditions.js', '../data/site-climate.js', '../engine/plant-design.js', '../engine/company.js', '../data/pathways.js', '../data/markets.js', '../data/sites.js');
+// The build tag the page started this worker with (js/store.js), on every import too.
+const BUILD = new URLSearchParams(self.location.search).get('v');
+importScripts(...['../engine/utilization.js', '../engine/footprint.js', '../engine/feed-conditions.js', '../data/site-climate.js', '../engine/plant-design.js', '../engine/company.js', '../data/pathways.js', '../data/markets.js', '../data/sites.js']
+  .map(url => (BUILD ? `${url}?v=${encodeURIComponent(BUILD)}` : url)));
 
 const data = () => ({ pathways: FoundryPathways.PATHWAYS, markets: FoundryMarkets.MARKETS, sites: FoundrySites.SITES });
 const TASKS = {

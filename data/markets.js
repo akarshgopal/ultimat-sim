@@ -98,6 +98,13 @@ function methaneLadder() {
   return tiers.map(({ t, ...x }) => Object.freeze({ ...x, share: t / total }));
 }
 
+// Cement → clinker: the world clinker-to-cement ratio (IEA, 2022) and the value of a tonne of clinker
+// in cement at an ex-works cement price ($/t): less ~$5/t of filler, gypsum and grinding.
+const CLINKER_PER_CEMENT = 0.71;
+function clinkerValue(cementUsdPerT) {
+  return Math.round((cementUsdPerT - 5) / CLINKER_PER_CEMENT * 10) / 1e4;
+}
+
 const MARKETS = {
   lithium: {
     name: 'Lithium chemicals (LCE)',
@@ -239,7 +246,7 @@ const MARKETS = {
       { label: 'RSC Chemistry fact file — world oxygen production ~240 Mt/y (undated)', url: RSC_OXYGEN },
       { label: 'Thunder Said Energy — industrial gases / air separation units (~400 Mt/y O₂, 2023)', url: TSE_ASU },
     ],
-    note: 'Midpoint of an undated RSC 240 Mt/y and Thunder Said Energy ~400 Mt/y estimate; mostly captive on-site ASU supply to steel/chemicals, so the pipeline/merchant market reachable from one site is far smaller. Screening.',
+    note: 'Between an undated RSC 240 Mt/y and a Thunder Said Energy ~400 Mt/y estimate (300 Mt/y used, below their 320 Mt/y midpoint); mostly captive on-site ASU supply to steel/chemicals, so the pipeline/merchant market reachable from one site is far smaller. Screening.',
   },
   co2: {
     name: 'Carbon dioxide (industrial use)',
@@ -556,27 +563,29 @@ const MARKETS = {
     note: 'Back-cast 16.0e9 m² (2030) at 2.8%/y ≈ 13.5e9 m² in 2024 × ~10 kg/m² (4 mm) ≈ 135 Mt. Solar glass (the priced product) is ~26 Mt of that (728 GW × 52.7 kg/kWp × 0.6745 glass share). Screening.',
   },
   cement: {
-    name: 'Cement (Portland, grey)',
-    basis: 'cement',
-    worldDemandTPerYear: 3.8e9,
+    name: 'Cement clinker (in Portland and blended cement)',
+    basis: 'clinker: cement × the world clinker-to-cement ratio 0.71',
+    worldDemandTPerYear: 3.8e9 * CLINKER_PER_CEMENT, // ≈ 2.7 Gt clinker
     demandYear: 2025,
     growthPerYear: 0.005,
-    priceUsdPerKg: 0.04,
-    priceBandUsdPerKg: [0.035, 0.2],
+    priceUsdPerKg: clinkerValue(35),
+    priceBandUsdPerKg: [0.035, 0.25],
     priceElasticity: 0.3,
-    // Regional buyer tiers, highest price first: cement hardly travels, so each region sells at its own price.
+    // Regional buyer tiers, highest price first: cement hardly travels, so each region sells at its own
+    // price. Each tier is the value of the clinker in a tonne of cement at that region's ex-works price.
     priceLadder: [
-      { id: 'high-income', label: 'US, Europe, Japan (US mill value)', usdPerKg: 0.16, share: 0.3 / 3.8 },
-      { id: 'india-rest', label: 'India and the rest of the world', usdPerKg: 0.08, share: 1.8 / 3.8 },
-      { id: 'china', label: 'China (bulk P.O 42.5)', usdPerKg: 0.04, share: 1.7 / 3.8 },
+      { id: 'high-income', label: 'US, Europe, Japan', usdPerKg: clinkerValue(160), share: 0.3 / 3.8 },
+      { id: 'india-rest', label: 'India and the rest of the world', usdPerKg: clinkerValue(64), share: 1.8 / 3.8 },
+      { id: 'china', label: 'China', usdPerKg: clinkerValue(35), share: 1.7 / 3.8 },
     ].map(Object.freeze),
     quality: 'cited',
     sources: [
-      { label: 'USGS MCS 2026 Cement — world production 2025e 3.8 Gt; China ~1.7 Gt, India ~0.47 Gt; US mill value 2025e $160/t', url: USGS_CEMENT_2026 },
+      { label: 'USGS MCS 2026 Cement — world production 2025e 3.8 Gt; China ~1.7 Gt, India ~0.47 Gt; US mill value (f.o.b. plant) 2025e $160/t', url: USGS_CEMENT_2026 },
+      { label: 'IEA Cement tracking — global clinker-to-cement ratio 0.71 in 2022', url: 'https://www.iea.org/energy-system/industry/cement' },
       { label: 'National Bureau of Statistics of China, market prices of means of production, Dec 1–10 2025 — P.O 42.5 cement bulk 281.5 yuan/t, bagged 329.5 yuan/t', url: 'https://www.stats.gov.cn/english/PressRelease/202512/t20251224_1962138.html' },
       { label: 'Business Standard (Nov 2025) — all-India average cement ₹355–365 per 50 kg bag in Q2 FY26', url: 'https://www.business-standard.com/industry/news/top-cement-companies-post-strong-q2-on-better-realisations-volumes-125112001093_1.html' },
     ],
-    note: 'Sold down regional buyer tiers: US/EU/Japan (~0.3 Gt) at the USGS US mill value $160/t; India and the rest of the world (~1.8 Gt) at ~$80/t (all-India ₹355–365 per bag ≈ ₹7,200/t ≈ $82/t retail; Southeast Asia, Middle East, Africa and Latin America span ~$45–120/t, screening); China (~1.7 Gt) at bulk P.O 42.5 ~281 yuan/t ≈ $40/t (NBS). Very freight-limited: reachable market is regional (~300 km by land).',
+    note: 'The cement recipe makes clinker, so the market is the clinker in the world\'s 3.8 Gt of cement (× 0.71, IEA) and each tier is what that clinker is worth: (ex-works cement price − ~$5/t of filler, gypsum and grinding) ÷ 0.71. Ex-works cement: US/EU/Japan (~0.3 Gt) at the USGS mill value $160/t; India and the rest of the world (~1.8 Gt) ~$64/t (all-India retail ₹355–365 per bag less 18% GST and ~₹25/bag dealer margin ≈ ₹5,600/t; Southeast Asia, Middle East, Africa and Latin America span ~$45–120/t, screening); China (~1.7 Gt) ~$35/t (NBS bulk P.O 42.5 ~281 yuan/t less 13% VAT). Very freight-limited: reachable market is regional (~300 km by land).',
   },
   'copper-cathode': {
     name: 'Refined copper cathode',

@@ -71,15 +71,15 @@ So the shaft is marked `thermal: true`, not `flexible`.
 | Today | recipe | blocked | h2-dri | 1.64× | concentrate 0.207, unit 0.166, energy 0.119, H₂ 0.113 |
 | Today | today design | blocked | h2-dri | 1.65× | concentrate 0.207, unit 0.157, energy 0.131, H₂ 0.113 |
 | Today | lean, battery-firmed | blocked | h2-dri | 1.20× | concentrate 0.207, H₂ 0.113, energy 0.092, unit 0.016 |
-| Today | lean, sun-following | blocked | h2-dri | 1.17× | concentrate 0.207, H₂ 0.113, energy 0.047, unit 0.034 |
+| Today | lean, sun-following | blocked | h2-dri | 1.17× | concentrate 0.207, H₂ 0.113, energy 0.046, unit 0.033 |
 | Today | **lean, heat store** | blocked | h2-dri | **1.08×** | concentrate 0.207, H₂ 0.113, energy 0.044, other 0.039, unit 0.016 |
-| Frontier | recipe | feasible | green-h2-dri | 0.67× | concentrate 0.207, other 0.038, energy 0.029, unit 0.015 |
+| Frontier | recipe | feasible | green-h2-dri | 0.67× | concentrate 0.207, other 0.038, energy 0.029, unit 0.016 |
 | Frontier | today design | feasible | green-h2-dri | 0.66× | |
 | Frontier | lean, battery-firmed | feasible | green-h2-dri | 0.64× | |
 | Frontier | lean, sun-following | feasible | green-h2-dri | 0.63× | |
 | Frontier | **lean, heat store** | feasible | green-h2-dri | **0.63×** | concentrate 0.207, other 0.038, energy 0.021, unit 0.004 |
 
-With recipes only, the frontier steel row is feasible at 0.69×. The design does not change the feasible share of world tonnage (7.1% today, 70.5% at the frontier): at the frontier the idiot-index squeeze already caps the recipe shaft, and today steel stays blocked by its feeds.
+With recipes only, the frontier steel row is feasible at 0.69×. The design does not change the feasible share of world tonnage (7.0% today, 67.1% at the frontier): at the frontier the idiot-index squeeze already caps the recipe shaft, and today steel stays blocked by its feeds.
 
 ### What blocks steel after the shaft
 

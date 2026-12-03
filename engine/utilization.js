@@ -448,7 +448,7 @@
     const hit = solarBySite.get(site);
     const shape = cfg.array ? cfg.array.key : cfg.solarDayFraction;
     if (hit && hit.fraction === shape) return hit.solar;
-    const key = `${site.id}|${site.latitude}|${site.pvKWhPerKWpDay}|${shape}`;
+    const key = `${site.id}|${site.latitude}|${site.pvKWhPerKWpDay}|${shape}` + (cfg.array ? `|${site.pvTiltDeg}|${site.pvAzimuthDeg}|${(site.airMonthlyC || []).join()}` : '');
     if (solarCache.has(key)) {
       solarBySite.set(site, { fraction: shape, solar: solarCache.get(key) });
       return solarCache.get(key);

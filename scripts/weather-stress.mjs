@@ -49,7 +49,17 @@ export function hourlySeries(site, array = null) {
   const scale = site.pvKWhPerKWpDay / w.meanKWhPerKWpDay / 1000;
   let g = Float64Array.from(raw, x => x * scale);
   if (array) {
-    const hourly = months => months.map(m => Float64Array.from({ length: 24 }, (_, h) => (m.profile[2 * h] + m.profile[2 * h + 1]) / 2));
+    // The series was shifted to local solar time by whole hours, so its bin h covers solar hours
+    // [h + res, h + 1 + res) with res = longitude/15 − the shift (up to half an hour). The typical profile
+    // (half-hour bins centred on 0.25, 0.75, …) is read over the same window.
+    const res = site.longitude / 15 - w.utcShiftHours;
+    const at = (profile, t) => {
+      const x = t / 0.5 - 0.5; // position among the bin centres
+      const i = Math.floor(x);
+      const v = k => (k >= 0 && k < profile.length ? profile[k] : 0);
+      return v(i) + (x - i) * (v(i + 1) - v(i));
+    };
+    const hourly = months => months.map(m => Float64Array.from({ length: 24 }, (_, h) => (at(m.profile, h + res + 0.25) + at(m.profile, h + res + 0.75)) / 2));
     const designed = hourly(U.arrayMonths(site, array));
     // The frozen mounting through the same model, with the frozen data's own thermals and losses.
     const frozenMonths = U.arrayMonths(site, { ...U.frozenMount(site), lossFactor: 1 });
@@ -62,8 +72,10 @@ export function hourlySeries(site, array = null) {
       for (let h = 0; h < 24 && d * 24 + h < g.length; h += 1) dayKWh += g[d * 24 + h];
       const clearness = dayKWh / Math.max(frozenMonths[m].energy, 1e-9);
       const floor = 0.05 * Math.max(...frozen[m]);
+      // No real hour is worth more than the designed array's best typical hour by more than a clear day's margin.
+      const cap = 1.15 * Math.max(...designed[m]);
       for (let h = 0; h < 24 && d * 24 + h < g.length; h += 1) {
-        out[d * 24 + h] = frozen[m][h] > floor ? g[d * 24 + h] * designed[m][h] / frozen[m][h] : designed[m][h] * clearness;
+        out[d * 24 + h] = Math.min(cap, frozen[m][h] > floor ? g[d * 24 + h] * designed[m][h] / frozen[m][h] : designed[m][h] * clearness);
       }
     }
     g = out;
@@ -82,6 +94,9 @@ function leanUnits() {
 }
 
 export function stress(config, sizeMultiple = 100) {
+  // One array and one design per unit: a row is replayed on the plant the config describes, so the
+  // scoreboard's per-material choices (pv.variants, unit variants) are not offered here.
+  if (config.pv?.variants) config = { ...config, pv: { ...config.pv, variants: null } };
   const input = { pathways: PATHWAYS, markets: MARKETS, sites: SITES, config };
   const cfg = C.mergeConfig(config);
   const board = C.abundanceScoreboard(input, { sizeMultiple });
@@ -104,7 +119,8 @@ export function stress(config, sizeMultiple = 100) {
     const base = own ? r.lcopUsdPerKg : ev.lcopUsdPerKg + (r.unsellableCoproductUsdPerKg || 0);
     const parts = own ? r.costBreakdownUsdPerKg : ev.costBreakdownUsdPerKg;
     const lcop = base + (parts.energy + parts.equipment) * (design / Math.max(real.outputFactor, 1e-6) - 1);
-    const firmedLcop = firming ? lcop + firming.usdPerKg : lcop;
+    // A store that never got trips down to the target has not firmed the plant: no finite cost does.
+    const firmedLcop = !firming ? lcop : firming.reached ? lcop + firming.usdPerKg : Infinity;
     return { siteId, designOutputFactor: design, realOutputFactor: real.outputFactor, trippedHours: real.trippedHours, tripDayShare: real.tripDayShare, strategy: ev.utilization.strategy, lcopUsdPerKg: lcop, costRatio: lcop / r.priceUsdPerKg, firming, firmedLcopUsdPerKg: firmedLcop, firmedCostRatio: firmedLcop / r.priceUsdPerKg };
   };
   const rows = [];

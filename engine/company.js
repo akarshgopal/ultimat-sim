@@ -90,6 +90,9 @@
       // Off by default: the year-by-year picker takes trackers while capital binds and spends the land
       // that binds later (docs/designs/solar-array.md), so a land-bound company ends with less material.
       arrayPerPlant: false,
+      // Weigh each plant's land against the remaining solar room rationed over the years left, not against
+      // all of it (false = this year's room only; a number scales the weight).
+      landForesight: false,
     }),
     scale: Object.freeze({
       exponent: 0.85, // process capex ∝ size^exponent (PV stays linear/modular)
@@ -1725,10 +1728,14 @@
           }
         }
         const debtFree = 1 - cfg.finance.debtFraction;
+        // build.landForesight: ration the remaining solar room evenly over the years left, so land that
+        // will bind later weighs on this year's choice (true or 1: the years left; a positive number scales it).
+        const foresight = cfg.build.landForesight === true ? 1 : Math.max(0, Number(cfg.build.landForesight) || 0);
+        const landWeight = foresight > 0 ? Math.max(1, cfg.years - ctx.yearIndex) * foresight : 1;
         score = ev => {
           const use = (budgetUsd > 0 ? ev.capex.total * debtFree / budgetUsd : 0)
             + (Number.isFinite(capexRoomUsd) && capexRoomUsd > 0 ? ev.capex.total / capexRoomUsd : 0)
-            + (Number.isFinite(pvRoom) && pvRoom > 0 ? ev.landKWp / pvRoom : 0);
+            + (Number.isFinite(pvRoom) && pvRoom > 0 ? landWeight * ev.landKWp / pvRoom : 0);
           return use > 0 ? value(ev) / use : value(ev);
         };
       }

@@ -167,3 +167,17 @@ test('company run: one array by default; with build.arrayPerPlant each plant cho
   if (mounts.has('east-west')) assert.ok(perKWp('tracker') > 2 * perKWp('east-west'));
   close(perKWp('tracker'), trackers.pv.landHaPerKWp, 0.2);
 });
+
+test('build.landForesight weighs land by the years left and never breaks the score', () => {
+  const tents = configFor({ ...D.PRESETS['lean-2026'].params, mount: 'east-west' });
+  const base = { ...tents, years: 5, finance: { initialEquityUsd: 2e9 }, build: { allowPathways: ['green-hydrogen', 'cement', 'sea-salt'], initialBuildUsdPerYear: 2e9, landUseShare: 0.0005 } };
+  const run = landForesight => C.simulateCompany({ ...DATA, config: { ...base, build: { ...base.build, landForesight } } });
+  const plain = run(false);
+  for (const v of [true, 0.3, -2]) {
+    const r = run(v);
+    assert.ok(r.plants.length > 0 && Number.isFinite(r.summary.cumulativeMaterialT), String(v));
+  }
+  // A negative or zero setting is the plain score.
+  assert.equal(run(-2).summary.cumulativeMaterialT, plain.summary.cumulativeMaterialT);
+  assert.equal(run(0).summary.cumulativeMaterialT, plain.summary.cumulativeMaterialT);
+});

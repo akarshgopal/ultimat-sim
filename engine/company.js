@@ -90,9 +90,13 @@
       // Off by default: the year-by-year picker takes trackers while capital binds and spends the land
       // that binds later (docs/designs/solar-array.md), so a land-bound company ends with less material.
       arrayPerPlant: false,
-      // Weigh each plant's land against the remaining solar room rationed over the years left, not against
-      // all of it (false = this year's room only; a number scales the weight).
-      landForesight: false,
+      // How the picker weighs a plant's land. false: against all the solar room left this year. true or a
+      // number: against that room rationed evenly over the years left (× the number). 'adaptive' (default):
+      // the weight rises from the first toward the second only as last year's land take, continued over
+      // the years left, approaches the room that remains. Over 25 years it matches `false` within 0.1%
+      // where land does not bind and ends 6% higher where it binds hardest (docs/designs/solar-array.md).
+      landForesight: 'adaptive',
+      landForesightGrowth: 1, // 'adaptive': yearly growth assumed for the land take
     }),
     scale: Object.freeze({
       exponent: 0.85, // process capex ∝ size^exponent (PV stays linear/modular)
@@ -1654,9 +1658,13 @@
   // stale stamp (a build moved one of its markets) only re-prices it.
   function pickBuild(cfg, ctx, candidates, committedKg, budgetUsd, sitePvKWp, cache, capexRoomUsd) {
     const capOf = site => sitePvCapKWp(site, cfg);
+    // The flat per-site cap (build.maxPvGWpPerSite) counts each plant in its own array's kWp; the land
+    // ceiling counts land, in the scenario array's kWp (ctx.siteOwnKWp: what the flat cap has used).
+    const flatCap = Number(cfg.build.maxPvGWpPerSite) > 0 ? cfg.build.maxPvGWpPerSite * 1e6 : Infinity;
     const arrayCtxs = [{ ctx, choice: ctx.arrays?.length ? cfg.pv.choice || null : null }, ...(ctx.arrays || [])];
     // A plant on another array: its land in the scenario array's kWp (the unit of the sites' ceilings).
     const onArray = (ev, a, i) => {
+      ev.ownLandKWp = ev.landKWp;
       if (i > 0) ev.landKWp = ev.landHa / cfg.pv.landHaPerKWp;
       ev.arrayChoice = a.choice;
       return ev;
@@ -1692,6 +1700,7 @@
           let fits = false;
           for (const ev of entry.evs) {
             if (ev.landKWp > pvRoomKWp) continue;
+            if (ev.ownLandKWp > flatCap - (ctx.siteOwnKWp?.[site.id] || 0)) continue;
             if (cfg.build.infiniteSourcesOnly && ev.purchasedIntermediates.length) continue;
             fits = true;
             if (!(ev.npv >= 0) || ev.profitabilityIndex < cfg.build.minProfitabilityIndex) continue;
@@ -1730,8 +1739,20 @@
         const debtFree = 1 - cfg.finance.debtFraction;
         // build.landForesight: ration the remaining solar room evenly over the years left, so land that
         // will bind later weighs on this year's choice (true or 1: the years left; a positive number scales it).
-        const foresight = cfg.build.landForesight === true ? 1 : Math.max(0, Number(cfg.build.landForesight) || 0);
-        const landWeight = foresight > 0 ? Math.max(1, cfg.years - ctx.yearIndex) * foresight : 1;
+        // 'adaptive': the weight rises from 1 toward the years left only as land use comes on course to
+        // run out: last year's land take, continued (× build.landForesightGrowth a year) over the years
+        // left, against the room that remains. While capital binds and land is plentiful it stays near 1.
+        const yearsLeft = Math.max(1, cfg.years - ctx.yearIndex);
+        let landWeight = 1;
+        if (cfg.build.landForesight === 'adaptive') {
+          const g = Math.max(1, Number(cfg.build.landForesightGrowth) || 1);
+          const ahead = g === 1 ? yearsLeft : (g ** yearsLeft - 1) / (g - 1);
+          const scarcity = pvRoom > 0 && Number.isFinite(pvRoom) ? Math.min(1, ((ctx.lastLandKWp || 0) * ahead) / pvRoom) : 0;
+          landWeight = 1 + (yearsLeft - 1) * scarcity;
+        } else {
+          const foresight = cfg.build.landForesight === true ? 1 : Math.max(0, Number(cfg.build.landForesight) || 0);
+          if (foresight > 0) landWeight = yearsLeft * foresight;
+        }
         score = ev => {
           const use = (budgetUsd > 0 ? ev.capex.total * debtFree / budgetUsd : 0)
             + (Number.isFinite(capexRoomUsd) && capexRoomUsd > 0 ? ev.capex.total / capexRoomUsd : 0)
@@ -1753,7 +1774,12 @@
         // fraction of a percent (a plant's own output nudges its price), and a myopic pick would
         // otherwise build thousands of the smallest.
         const tie = Math.abs(d) <= 1e-3 * Math.max(Math.abs(scores[i]), Math.abs(scores[bestIndex]));
-        if (tie ? feasible[i].sizeKgPerDay > feasible[bestIndex].sizeKgPerDay : d > 0) bestIndex = i;
+        // The same plant on two arrays, tied: the one on less land.
+        const bigger = feasible[i].sizeKgPerDay !== feasible[bestIndex].sizeKgPerDay
+          ? feasible[i].sizeKgPerDay > feasible[bestIndex].sizeKgPerDay
+          : feasible[i].pathwayId === feasible[bestIndex].pathwayId && feasible[i].siteId === feasible[bestIndex].siteId
+            && feasible[i].landKWp < feasible[bestIndex].landKWp;
+        if (tie ? bigger : d > 0) bestIndex = i;
       }
       if (bestIndex < 0) return null;
       if (salesFit(cfg, ctx, feasible[bestIndex], committedKg)) return feasible[bestIndex];
@@ -1844,12 +1870,19 @@
       let debtRaised = 0;
       let budget = Math.max(0, state.cash - cfg.finance.cashReserveUsd);
       const sitePvKWp = {};
+      const siteOwnKWp = {};
       for (const plant of state.plants) {
-        if (year < plant.onlineYear + plant.lifeYears) sitePvKWp[plant.siteId] = (sitePvKWp[plant.siteId] || 0) + plant.eval.landKWp;
+        if (year < plant.onlineYear + plant.lifeYears) {
+          sitePvKWp[plant.siteId] = (sitePvKWp[plant.siteId] || 0) + plant.eval.landKWp;
+          siteOwnKWp[plant.siteId] = (siteOwnKWp[plant.siteId] || 0) + (plant.eval.ownLandKWp ?? plant.eval.landKWp);
+        }
       }
       // Cost factors are fixed for the year (this year's learning lowers next year's costs);
       // prices read committedKg live, so only evaluations touching a built plant's markets go stale.
       const ctx = yearContext(cfg, markets, state, yearIndex, year, committedKg, { suppliers, sitesById });
+      ctx.siteOwnKWp = siteOwnKWp;
+      ctx.lastLandKWp = state.lastLandKWp || 0;
+      let landBuiltKWp = 0;
       ctx.arrays = arrays.map(a => ({ choice: a.choice, ctx: yearContext(a.cfg, markets, state, yearIndex, year, committedKg, { suppliers: a.suppliers, sitesById }) }));
       const cache = new Map();
       cache.stamps = new Map(); // pathway id → price-staleness stamp (see repriceEval)
@@ -1892,6 +1925,8 @@
           cache.stamps.set(other.pathway.id, (cache.stamps.get(other.pathway.id) || 0) + 1);
         }
         sitePvKWp[plant.siteId] = (sitePvKWp[plant.siteId] || 0) + choice.landKWp;
+        siteOwnKWp[plant.siteId] = (siteOwnKWp[plant.siteId] || 0) + (choice.ownLandKWp ?? choice.landKWp);
+        landBuiltKWp += choice.landKWp;
         for (const sale of choice.sales) addTo(committedKg, sale.product, sale.kgPerYear);
         built.push({
           plantId: plant.id,
@@ -1908,6 +1943,7 @@
         });
       }
 
+      state.lastLandKWp = landBuiltKWp;
       // Next year's construction capacity grows from what was actually built this year.
       if (Number.isFinite(cfg.build.initialBuildUsdPerYear)) {
         state.buildCapacityUsd = Math.max(

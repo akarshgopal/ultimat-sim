@@ -120,11 +120,20 @@ Three numbers in this design are bounds or vendor claims, not measurements. The 
 
 Each costs 1–9% on the price of a kWh. Any one of them is enough to take Chinese bulk cement off the feasible list, which is why the headline is quoted without it; doubling the structure steel also costs a further 5% of world tonnage that is feasible by a small margin. Read the result at today's prices as about half of world tonnage, robust to these three assumptions, with Chinese bulk cement and a few near-parity materials on top if the array comes in as designed.
 
-## The company on one array or two
+## The company on one array or two, and how it weighs land
 
-The company simulation builds every plant on the scenario's array. With `build.arrayPerPlant` each plant may take tents or trackers, as two options the yearly picker scores. Over the default 25 years that ends with slightly less material wherever land binds: at the frontier 11.06 Gt against 11.17 on tents alone; at today's prices with every lean design and the buildable array 9.38 against 9.86; at 100% market share 38.0 against 38.6 Gt at 2% land use and 59.1 against 59.8 at 10%, and slightly more (62.6 against 62.3) at 25%, where land no longer binds. The picker takes trackers while capital is scarce, because they are cheaper per kg, and so spends the land that is scarce later. So the option is off by default, and tents remain the company's array.
+The company simulation builds every plant on the scenario's array. Two things were tried against that, over the default 25 years on five scenarios: the frontier and today's prices with every lean design and the buildable array (both at 10% market share and 2% land use), and the frontier at 100% market share with 2%, 10% and 25% land use.
 
-A picker that prices land over the whole run was the obvious next step, and it is not a clear win either. `build.landForesight` weighs each plant's land against the remaining solar room rationed evenly over the years left, instead of against all of it. On tents alone it helps where land binds hardest, 39.5 against 38.6 Gt at 2% land use and 100% market share (3.74 against 3.52 Gt/yr in the last year), and costs about 1% elsewhere: 11.04 against 11.17 Gt at the frontier, 9.73 against 9.86 at today's prices, 59.5 against 59.8 at 10% land. With per-plant mounting on top it lands within 0.3% of the same figures (39.4, 11.05, 9.64, 59.5, 62.3 at 25%). Even rationing is too blunt: it holds land back in years when capital, not land, is what the company is short of. Both options stay off by default.
+| Cumulative Gt | Frontier | Today's prices | 2% land | 10% land | 25% land |
+|---|---|---|---|---|---|
+| Tents, land weighed against all the room left (the old picker) | 11.17 | 9.86 | 38.6 | 59.8 | 62.3 |
+| …with each plant choosing tents or trackers (`build.arrayPerPlant`) | 11.06 | 9.38 | 38.0 | 59.1 | 62.6 |
+| Tents, land rationed evenly over the years left (`build.landForesight: true`) | 11.04 | 9.73 | 39.5 | 59.5 | 62.1 |
+| **Tents, land weighed as it comes on course to run out (`'adaptive'`, now the default)** | **11.17** | **9.85** | **39.5** | **59.8** | **62.3** |
+
+- **Per-plant mounting does not help.** The yearly picker takes trackers while capital is scarce, because they are cheaper per kg, and so spends the land that is scarce later. It stays an option, off by default.
+- **Rationing land from the first year is too blunt.** It helps where land binds hardest and costs about 1% elsewhere, because it holds land back in years when capital, not land, is what the company is short of.
+- **Weighing land only as it comes on course to run out is the picker's new default.** The land term's weight rises from 1 toward the years left as last year's land take, continued over the years left, approaches the room that remains. It matches the old picker within 0.1% where land does not bind and ends higher where it does: at 2% land use and 100% market share, 39.5 against 38.6 Gt, and 3.73 against 3.52 Gt/yr in the last year. The default (today's) run is unchanged at 5.3 Gt.
 
 ## Build plan
 

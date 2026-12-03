@@ -125,12 +125,20 @@
     return { front, rear, kPerKWm2: 1000 / (front + rear) };
   }
 
-  // ---- soiling against tilt: Cano's soiling station at Mesa, Arizona (ASU 2011) lost 2.02% of a
-  // month's insolation at 0°, 1.05% at 23° and 0.96% at 33°. An exponential through the three, relative
-  // to 20°: 1.85 flat, 1.25 at 10°, 1.0 at 20°, 0.88 at 33°. Trackers shed dust as they turn and stow.
+  // ---- soiling against tilt, from the soiling station at Mesa, Arizona (Arizona State University):
+  //   Virkar 2016, Table 3: relative loss accumulated over three rain-free periods (71 days, 2015–16), %,
+  //   at eight tilts; Cano 2011: % of a month's insolation lost in January–March 2011 at three tilts.
+  // One curve a·(1 + r·exp(−tilt/τ)) fitted to both in log space, each set with its own scale (they
+  // measure different things over different seasons; only the shape is shared): rms residual 7%.
+  // Relative to 20°: 1.56 flat, 1.20 at 10°, 0.89 at 30°. Trackers shed dust as they turn and stow.
+  const SOILING_DATA = Object.freeze({
+    virkar2016: Object.freeze([[0, 6.6], [5, 6.7], [10, 5.4], [15, 5.6], [30, 4.7], [35, 3.8], [40, 4.1], [45, 4.0]]),
+    cano2011: Object.freeze([[0, 2.02], [23, 1.05], [33, 0.96]]),
+  });
+  const SOILING_FIT = Object.freeze({ r: 1.04, tauDeg: 16.25 });
   function soilingFactor(tiltDeg, mountKey) {
     if (mountKey === 'tracker') return MOUNTS.tracker.soilingFactor;
-    const f = t => 0.85 + 1.07 * Math.exp(-t / 11.7);
+    const f = t => 1 + SOILING_FIT.r * Math.exp(-t / SOILING_FIT.tauDeg);
     return f(Math.max(0, tiltDeg)) / f(20);
   }
 
@@ -533,6 +541,8 @@
     canopyCf,
     thermalRise,
     soilingFactor,
+    SOILING_DATA,
+    SOILING_FIT,
     compareMounts,
     pvOverride,
     simulatorOverride: () => ({}),

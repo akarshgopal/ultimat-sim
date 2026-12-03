@@ -70,9 +70,17 @@ test('physics of the knobs', () => {
   assert.ok(D.thermalRise(P, 'east-west').kPerKWm2 > 28 && D.thermalRise(P, 'east-west').kPerKWm2 < 35);
   assert.ok(D.thermalRise(P, 'flat').kPerKWm2 > D.thermalRise(P, 'east-west').kPerKWm2);
   assert.ok(D.thermalRise({ ...P, rearConvection: 24 }, 'east-west').kPerKWm2 < D.thermalRise(P, 'east-west').kPerKWm2);
-  // Soiling against tilt: the fit passes through Cano's three measured tilts (2.02% at 0°, 1.05% at 23°, 0.96% at 33°).
-  within(D.soilingFactor(0) / D.soilingFactor(23), 2.02 / 1.05, 0.02, 'flat vs 23°');
-  within(D.soilingFactor(33) / D.soilingFactor(23), 0.96 / 1.05, 0.02, '33° vs 23°');
+  // Soiling against tilt: one curve through both Mesa datasets (eleven points), each with its own scale;
+  // no point is more than 20% off it, and the coefficients are the least-squares ones.
+  const sse = (r, tau) => Object.values(D.SOILING_DATA).reduce((t, set) => {
+    const res = set.map(([tilt, y]) => Math.log(y / (1 + r * Math.exp(-tilt / tau))));
+    const mean = res.reduce((a, b) => a + b, 0) / res.length;
+    for (const e of res) assert.ok(Math.abs(e - mean) < 0.2 || r !== D.SOILING_FIT.r || tau !== D.SOILING_FIT.tauDeg, `residual ${e - mean}`);
+    return t + res.reduce((a, e) => a + (e - mean) ** 2, 0);
+  }, 0);
+  const here = sse(D.SOILING_FIT.r, D.SOILING_FIT.tauDeg);
+  for (const [dr, dt] of [[0.1, 0], [-0.1, 0], [0, 2], [0, -2]]) assert.ok(sse(D.SOILING_FIT.r + dr, D.SOILING_FIT.tauDeg + dt) > here);
+  assert.ok(D.soilingFactor(0) > D.soilingFactor(10) && D.soilingFactor(10) > 1.1 && D.soilingFactor(10) < 1.3 && D.soilingFactor(30) < 1);
   close(D.soilingFactor(20), 1, 1e-12);
   // The feeder is sized at its economic loss: any other loss costs more per kWh.
   for (const f of [0.5, 2]) assert.ok(design('lean', { ohmicLossAtPeak: base.feeder.optimalLoss * f }).usdPerKWh > base.usdPerKWh);

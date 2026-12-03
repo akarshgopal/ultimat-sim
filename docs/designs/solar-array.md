@@ -44,12 +44,12 @@ Three things differ by mounting, and each is derived rather than assumed where i
 |---|---|---|---|
 | Fixed tables (20°) | 9.7 | 25 | 1.00 |
 | Trackers | 8.5 | 25 | 0.80 |
-| East-west tents (10°) | 3.1 | 31 | 1.25 |
-| Flat on the ground | 0.6 | 45 | 1.84 |
+| East-west tents (10°) | 3.1 | 31 | 1.20 |
+| Flat on the ground | 0.6 | 45 | 1.56 |
 
 - **Steel** for tables and tents is sized from the wind load (`structure`): the gust pressure at 40 m/s, the canopy force coefficient for the tilt (EN 1991-1-4 Table 7.6: 0.9 at 10°, 1.3 at 20°) and a load factor of 1.5 give a factored 1.91 kPa on a 20° table and 1.32 kPa on the tents. Each purlin, rafter, rail and post is a cold-formed section with the modulus its bending moment needs. The one free factor, how much heavier a driven post is than a beam of the same modulus, is set so the 20° table lands on the published 9.73 kg/m² (IEA PVPS §3.6: 524.9 kg per 54 m² table). The same factors on the tent's geometry, modules in portrait with their ends on ridge and valley rails and a short post every two modules, give rails 0.83 and posts 1.82 kg per m² of module, which with fittings is the 3.1 in the table. A vendor of such systems claims "about 70% less steel"; this is 69% less than the table. A tracker's mass is the published one (IEA PVPS field data 7.6, NREL 9.5), made at 1.6× the cost per kg of a table's roll-formed sections, plus drives; a flat array has only edge anchors.
 - **Temperature** is a heat balance per m² (`thermalRise`): the front loses 20 W/m²K to air and sky; the rear loses 16 by convection when air passes freely and 4 by radiation to the ground. Free-standing, that is 40 W/m²K, 25 K per kW/m², which is PVGIS's own model at 2 m/s of wind. Tents keep half the rear convection (open ends and ridge gap, ground close beneath). A module on the ground loses its rear heat into dry sand instead, about 4 W/m²K over a day, and sees less wind. With no air behind them at all the tents would run at 42 K per kW/m².
-- **Soiling** follows the one station that measured it across tilts (Cano, Arizona State University 2011, Mesa: 2.02% of a month's insolation lost at 0°, 1.05% at 23°, 0.96% at 33°), as an exponential through the three points. Trackers shed dust as they turn and stow.
+- **Soiling** follows the one station that measured it across tilts, at Mesa, Arizona (Arizona State University): eight tilts over three rain-free periods in 2015–16 (Virkar 2016: 0.093 %/day flat, 0.076 at 10°, 0.066 at 30°, 0.056 at 45°) and three tilts in early 2011 (Cano: 2.02% of a month's insolation lost at 0°, 1.05% at 23°, 0.96% at 33°). One exponential fitted to the shape of both, to 7% rms, gives the factors in the table. Trackers shed dust as they turn and stow.
 
 Galvanized structure costs 1.4× hot-rolled coil in the lean presets (a 2025 Chinese racking tender closed at CNY 0.21/W, about $0.70/kg) and 2.6× in today's.
 
@@ -87,7 +87,7 @@ The buildable-now array on each mounting at the reference site. The last column 
 | Fixed tables, 20° | 207 | 2,068 | 1.15 | 1.04 | 8.8 |
 | Single-axis trackers | 238 | 2,594 | 1.08 | 1.42 | 10.6 |
 | East-west tents, 10° | 175 | 1,890 | 1.08 | 0.52 | 8.6 |
-| Laid flat | 166 | 1,834 | 1.06 | 0.49 | 8.5 |
+| Laid flat | 166 | 1,837 | 1.06 | 0.49 | 8.5 |
 
 Per kWh the four are within 10% of each other. They differ in what else they cost: trackers take nearly three times the land of tents and run the equipment two hours longer; flat arrays run hottest and soil fastest. The presets use tents because land is what binds the company (README); the scoreboard below chooses between tents and trackers material by material.
 
@@ -120,9 +120,9 @@ Three numbers in this design are derived or fitted, not measured on such an arra
 |---|---|---|---|---|---|
 | As designed | 175 | 1,890 | 1.08 | 69% | 54% |
 | Tents with no air passing behind the modules | 175 | 1,847 | 1.10 | 54% | 54% |
-| Twice the soiling rate | 175 | 1,878 | 1.08 | 69% | 54% |
+| Twice the soiling rate | 175 | 1,879 | 1.08 | 69% | 54% |
 | Twice the structure steel | 188 | 1,891 | 1.14 | 54% | 54% |
-| All three | 188 | 1,836 | 1.18 | 54% | 54% |
+| All three | 188 | 1,837 | 1.18 | 54% | 54% |
 
 Each costs up to 6% on the price of a kWh, 9% together. Tents with no air behind them, or twice the steel, is enough to take Chinese bulk cement off the feasible list, which is why the headline is quoted without it; nothing else changes status. Read the result at today's prices as 54% of world tonnage, robust to these three, with Chinese bulk cement on top if the array comes in as designed.
 
@@ -144,13 +144,13 @@ The company simulation builds every plant on the scenario's array. Two things we
 ## Build plan
 
 1. **A 1 MWp block on a DC bus** with a resistive load bank and one electrolyzer string: measure the coupling loss the consumer designs assume, the feeder loss against the optimum above, and tent module temperature against the 31 K per kW/m² the heat balance gives.
-2. **Soiling and cleaning** on the tents at a dusty site for a year: the soiling factor rests on one station's three tilts, and residual soiling under a 3-day robot interval has no independent measurement.
+2. **Soiling and cleaning** on the tents at a dusty site for a year: the soiling factor rests on one station in Arizona, and residual soiling under a 3-day robot interval has no independent measurement.
 3. **Frameless laminates in clamps** through wind and hail qualification at the tent's 10°; fall back to framed modules (+$18/kWp).
 4. **A 20 MWp block** to prove 0.11 labour-hours per m² (prefabricated east-west systems report 400–500 h/MWp) before repeating it.
 
 ## Risks and limits
 
-- **Derived, not measured:** tent and ground-level module temperature come from a heat balance whose rear ventilation (half for tents) is a judgment; tent steel comes from a structural sizing calibrated on one published table; soiling against tilt from one station in Arizona. Residual soiling under robotic cleaning has only vendor claims. The table above bounds what each is worth.
+- **Derived, not measured:** tent and ground-level module temperature come from a heat balance whose rear ventilation (half for tents) is a judgment; tent steel comes from a structural sizing calibrated on one published table; soiling against tilt from one station in Arizona (eleven points over two studies). Residual soiling under robotic cleaning has only vendor claims. The table above bounds what each is worth.
 - **Commodity prices are 2024–25** (`data/bom.js`). Silver was $28/oz then and $40 in 2025; at 10 mg/W that adds about $4/kWp to the buildable array and nothing to the lean one.
 - **Module conversion** ($30–40/kWp) is the largest single line and is a price, not an engineered cost: polysilicon, ingot, wafer, cell and module plants are not designed here.
 - **Bifacial gain is not counted**, and tents and flat arrays would get little.

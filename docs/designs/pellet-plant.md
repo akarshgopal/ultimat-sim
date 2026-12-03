@@ -103,7 +103,7 @@ The pellet plant does not change the feasible share of world tonnage (7.0% today
 
 **The lean pellet plant is worth ~0.035× of price today** (1.08× → 1.05×) and 0.01× at the frontier. It halves the plant's energy and cuts capex 5.5× below today-built, but the recipe plant is only ~$0.013/kg Fe of equipment plus its energy. **It does not unblock DRI today.**
 
-**Where the blocker is: concentrate.** Concentrate is $0.207 of a $0.309/kg cost (today, all lean). Sensitivity with every design lean:
+**Where the blocker is: concentrate.** Concentrate is $0.207 of a $0.308/kg cost (today, all lean). Sensitivity with every design lean:
 
 | Concentrate (plant-gate, + $0.01 freight) | $0.13 (DR-grade, PFS basis) | $0.12 | **$0.11** | $0.10 (62% fines index) | $0.08 | $0.06 |
 |---|---|---|---|---|---|---|

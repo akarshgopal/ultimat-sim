@@ -52,8 +52,28 @@ test('physics of the knobs', () => {
   // Efficiency carries every per-m² item: glass, steel, labour.
   const kg = (d, part) => d.bom.find(r => r.part === part).kg;
   close(kg(design('lean', { efficiency: 0.2 }), 'Front glass') / kg(base, 'Front glass'), 0.245 / 0.2, 1e-9);
-  // Structure steel ∝ V^(4/3).
-  close(kg(design('lean', { designWindMs: 60 }), 'Structure and piles') / kg(base, 'Structure and piles'), 1.5 ** (4 / 3), 1e-9);
+  // Structure: sized from the wind load. The fixed 20° table lands on the published mass (IEA PVPS: 9.73 kg/m²);
+  // tents at 10° need about a third of it; a bending member's mass goes as V^(4/3); trackers scale a reference.
+  const P = D.DEFAULTS;
+  within(D.structure(P, 'fixed', 20).kgPerM2, 9.73, 0.03, 'fixed table');
+  const tent = D.structure(P, 'east-west', 10);
+  assert.ok(tent.kgPerM2 > 2.5 && tent.kgPerM2 < 3.6, `tents ${tent.kgPerM2}`);
+  close(D.structure({ ...P, designWindMs: 60 }, 'east-west', 10).parts.rails / tent.parts.rails, 1.5 ** (4 / 3), 1e-9);
+  assert.ok(D.structure(P, 'fixed', 30).kgPerM2 > D.structure(P, 'fixed', 20).kgPerM2 && D.structure(P, 'east-west', 5).kgPerM2 < tent.kgPerM2);
+  close(D.canopyCf(10), 0.9, 1e-12);
+  close(D.canopyCf(22.5), 1.45, 1e-12);
+  close(kg(design('lean', { mount: 'tracker', designWindMs: 60 }), 'Structure and piles') / kg(design('lean', { mount: 'tracker' }), 'Structure and piles'), 1.5 ** (4 / 3), 1e-9);
+  close(kg(base, 'Structure and piles'), tent.kgPerM2 / 0.245, 1e-9);
+  // Module temperature from the heat balance: a free-standing table gives Faiman's ~25 K per kW/m²; tents
+  // run hotter, a module on the ground hotter still; more rear air cools.
+  close(D.thermalRise(P, 'fixed').kPerKWm2, 25, 1e-9);
+  assert.ok(D.thermalRise(P, 'east-west').kPerKWm2 > 28 && D.thermalRise(P, 'east-west').kPerKWm2 < 35);
+  assert.ok(D.thermalRise(P, 'flat').kPerKWm2 > D.thermalRise(P, 'east-west').kPerKWm2);
+  assert.ok(D.thermalRise({ ...P, rearConvection: 24 }, 'east-west').kPerKWm2 < D.thermalRise(P, 'east-west').kPerKWm2);
+  // Soiling against tilt: the fit passes through Cano's three measured tilts (2.02% at 0°, 1.05% at 23°, 0.96% at 33°).
+  within(D.soilingFactor(0) / D.soilingFactor(23), 2.02 / 1.05, 0.02, 'flat vs 23°');
+  within(D.soilingFactor(33) / D.soilingFactor(23), 0.96 / 1.05, 0.02, '33° vs 23°');
+  close(D.soilingFactor(20), 1, 1e-12);
   // The feeder is sized at its economic loss: any other loss costs more per kWh.
   for (const f of [0.5, 2]) assert.ok(design('lean', { ohmicLossAtPeak: base.feeder.optimalLoss * f }).usdPerKWh > base.usdPerKWh);
   // A bigger block means a longer low-voltage run: more loss and more cable; higher voltage undoes it.

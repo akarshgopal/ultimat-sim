@@ -46,21 +46,93 @@
     aluminium: Object.freeze({ rho: 3.3e-8, density: 2700 }),
     copper: Object.freeze({ rho: 2.0e-8, density: 8960 }),
   });
-  // Mountings. steelKgPerM2: structure and piles per m² of module at the reference wind (IEA PVPS
-  // T12-33:2026 §3.6: fixed 20° pile-driven table 9.73 kg/m²; 1P horizontal tracker 7.6–9.5 kg/m²).
-  // East-west tents at ~10° see about half the wind force of a 25° table (EN 1991-1-4 Table 7.6:
-  // c_f −0.9 vs −1.6) on short posts; laid flat, only edge anchors and a perimeter. thermalK: cell
-  // temperature rise per kW/m² (free-standing ~25; a rear-insulated module ~37 reproduces PVGIS's
-  // building-integrated yields; low tents sit between). soilingFactor: soiling rate against a ≥20° tilt
-  // (near-flat glass soils about twice as fast: Cano 2011; Ilse 2019). A tracker's torque tubes, bearings
-  // and dampers cost more to make per kg than a table's roll-formed sections (fabricationFactor; Nextracker's
+  // Mountings. Steel for fixed tables and east-west tents is sized from the wind load (`structure`); a
+  // tracker's is the published mass per m² of module at the reference wind (IEA PVPS T12-33:2026 §3.6 field
+  // data 7.6 kg/m²; NREL 9.5), and a flat array has only edge anchors and a perimeter. rearVentilation:
+  // how much of a free-standing module's rear convection the mounting keeps (tents are open at the ends
+  // and along the ridge gap, with the ground close beneath); onGround: the rear loses heat into the soil
+  // instead; frontWind: wind at the glass against a table's. A tracker's torque tubes, bearings and
+  // dampers cost more to make per kg than a table's roll-formed sections (fabricationFactor; Nextracker's
   // FY2025 revenue is ~$0.087/W, ~$2.3 per kg of structure), and its moving parts need upkeep.
   const MOUNTS = Object.freeze({
-    fixed: Object.freeze({ label: 'Fixed tables facing the equator', steelKgPerM2: 9.7, driveUsdPerM2: 0, gcr: 0.45, tiltDeg: 20, thermalK: 25, soilingFactor: 1, laborFactor: 1, prepFactor: 1 }),
-    tracker: Object.freeze({ label: 'Single-axis trackers (horizontal north-south axis)', steelKgPerM2: 8.5, fabricationFactor: 1.6, omUsdPerM2Year: 0.25, driveUsdPerM2: 2.2, gcr: 0.33, tiltDeg: 0, thermalK: 25, soilingFactor: 0.8, laborFactor: 1.15, prepFactor: 1 }),
-    'east-west': Object.freeze({ label: 'Low east-west tents', steelKgPerM2: 3.4, driveUsdPerM2: 0, gcr: 0.9, tiltDeg: 10, thermalK: 30, soilingFactor: 1.6, laborFactor: 0.8, prepFactor: 1.5 }),
-    flat: Object.freeze({ label: 'Laid flat on graded ground', steelKgPerM2: 0.6, driveUsdPerM2: 0, gcr: 0.95, tiltDeg: 0, thermalK: 37, soilingFactor: 2, laborFactor: 0.6, prepFactor: 2.5 }),
+    fixed: Object.freeze({ label: 'Fixed tables facing the equator', driveUsdPerM2: 0, gcr: 0.45, tiltDeg: 20, rearVentilation: 1, laborFactor: 1, prepFactor: 1 }),
+    tracker: Object.freeze({ label: 'Single-axis trackers (horizontal north-south axis)', steelKgPerM2: 8.5, fabricationFactor: 1.6, omUsdPerM2Year: 0.25, driveUsdPerM2: 2.2, gcr: 0.33, tiltDeg: 0, rearVentilation: 1, soilingFactor: 0.8, laborFactor: 1.15, prepFactor: 1 }),
+    'east-west': Object.freeze({ label: 'Low east-west tents', driveUsdPerM2: 0, gcr: 0.9, tiltDeg: 10, rearVentilation: 0.5, laborFactor: 0.8, prepFactor: 1.5 }),
+    flat: Object.freeze({ label: 'Laid flat on graded ground', steelKgPerM2: 0.6, driveUsdPerM2: 0, gcr: 0.95, tiltDeg: 0, onGround: true, frontWind: 0.9, laborFactor: 0.6, prepFactor: 2.5 }),
   });
+
+  // ---- structure: steel per m² of module from the wind load (fixed tables and east-west tents)
+  // Overall wind force coefficient of a free-standing monopitch canopy, uplift, empty underneath
+  // (EN 1991-1-4:2005 Table 7.6, c_f minimum at blockage 0), by roof angle.
+  const CANOPY_CF = Object.freeze([[0, 0.5], [5, 0.7], [10, 0.9], [15, 1.1], [20, 1.3], [25, 1.6], [30, 1.8]]);
+  function canopyCf(tiltDeg) {
+    const t = Math.max(0, Math.min(30, tiltDeg));
+    for (let i = 1; i < CANOPY_CF.length; i += 1) {
+      const [a, ca] = CANOPY_CF[i - 1];
+      const [b, cb] = CANOPY_CF[i];
+      if (t <= b) return ca + (cb - ca) * (t - a) / (b - a);
+    }
+    return CANOPY_CF[CANOPY_CF.length - 1][1];
+  }
+  // A member in bending under a line load w (kN/m) over span L (m), simply supported: the section modulus
+  // it needs (cm³) and the mass per metre of a cold-formed C or sigma section with that modulus
+  // (mass ∝ W^(2/3): an 80 × 40 × 2 mm C is 8 cm³ at 2.5 kg/m).
+  function structure(p, mountKey, tiltDeg) {
+    const q = 0.613 * p.designWindMs ** 2 / 1000; // kPa, gust velocity pressure
+    const pressure = q * canopyCf(tiltDeg) * p.windLoadFactor; // kPa on the module plane, factored
+    const kgPerM = (momentKNm, minCm3 = 0) => p.sectionKgPerMAt1Cm3 * Math.max(minCm3, (momentKNm * 1e3) / p.steelYieldMPa) ** (2 / 3);
+    const tilt = tiltDeg * Math.PI / 180;
+    const L = p.moduleLengthM;
+    const W = p.moduleWidthM;
+    const parts = [];
+    if (mountKey === 'east-west') {
+      // Tents: modules in portrait on each face, their ends on rails along the ridges and valleys; a post
+      // every two modules under each rail.
+      const span = 2 * W;
+      const railLoad = pressure * L * Math.cos(tilt); // each rail carries half a module from either side
+      const rail = kgPerM(railLoad * span ** 2 / 8) / L; // 1/L m of rail per m² of module
+      const height = p.tentClearanceM + L * Math.sin(tilt) / 2; // mean post height above ground
+      const lateral = pressure * Math.sin(tilt) * L * span; // kN on a post: one face's horizontal push
+      const post = kgPerM(lateral * height, p.minPileCm3) * p.pileFactor * (height + p.tentEmbedM) / (L * span);
+      parts.push(['rails', rail], ['posts', post]);
+    } else {
+      // Fixed tables: rows of landscape modules on purlins, rafters every few metres, two posts a rafter.
+      const chord = p.tableRows * W;
+      const purlins = p.tableRows + 1;
+      const purlinLoad = pressure * chord / purlins;
+      const purlin = kgPerM(purlinLoad * p.rafterSpacingM ** 2 / 8) * purlins / chord;
+      const rafterLoad = pressure * p.rafterSpacingM;
+      const postSpan = 0.6 * chord; // rafter between its two posts, cantilevered beyond
+      const rafter = kgPerM(rafterLoad * postSpan ** 2 / 8) / p.rafterSpacingM;
+      const height = p.tableClearanceM + chord * Math.sin(tilt) / 2;
+      const lateral = pressure * Math.sin(tilt) * chord * p.rafterSpacingM / 2; // per post
+      const post = kgPerM(lateral * height, p.minPileCm3) * p.pileFactor * (height + p.tableEmbedM) * 2 / (chord * p.rafterSpacingM);
+      parts.push(['purlins', purlin], ['rafters', rafter], ['posts', post]);
+    }
+    const members = parts.reduce((t, [, kg]) => t + kg, 0);
+    return { kgPerM2: members * (1 + p.fittingsAllowance), pressureKPa: pressure, parts: Object.fromEntries(parts) };
+  }
+
+  // ---- module temperature: a heat balance per m² of module. Heat leaves the front by convection and
+  // radiation to the sky, and the rear by convection (as far as air can pass behind) and radiation to
+  // the ground, or into the soil when the module lies on it. The rise above air per kW/m² in the plane
+  // is 1000 / (the sum of those conductances), in the sense of Faiman's model (PVGIS free-standing c-Si:
+  // 26.9 + 6.2·wind W/m²K, about 40 at 2 m/s, i.e. 25 K per kW/m²).
+  function thermalRise(p, mountKey) {
+    const m = MOUNTS[mountKey] || MOUNTS.fixed;
+    const front = p.frontConductance * (m.frontWind ?? 1);
+    const rear = m.onGround ? p.soilConductance : p.rearConvection * m.rearVentilation + p.rearRadiation;
+    return { front, rear, kPerKWm2: 1000 / (front + rear) };
+  }
+
+  // ---- soiling against tilt: Cano's soiling station at Mesa, Arizona (ASU 2011) lost 2.02% of a
+  // month's insolation at 0°, 1.05% at 23° and 0.96% at 33°. An exponential through the three, relative
+  // to 20°: 1.85 flat, 1.25 at 10°, 1.0 at 20°, 0.88 at 33°. Trackers shed dust as they turn and stow.
+  function soilingFactor(tiltDeg, mountKey) {
+    if (mountKey === 'tracker') return MOUNTS.tracker.soilingFactor;
+    const f = t => 0.85 + 1.07 * Math.exp(-t / 11.7);
+    return f(Math.max(0, tiltDeg)) / f(20);
+  }
 
   const DEFAULTS = Object.freeze({
     // ---- module
@@ -87,6 +159,26 @@
     designWindMs: 40, // 3-s gust the structure is sized for; steel ∝ (V / 40)^(4/3) (bending members under a load ∝ V²)
     structureMfg: 1.4, // galvanized roll-formed sections ÷ hot-rolled coil (China fixed racking tender 2025: CNY 0.21/W ≈ $0.70/kg)
     clampAlKgPerM2: 0.1, // module clamps and rails (IEA PVPS: 2.9% of a table)
+    // structural sizing of tables and tents (`structure`); calibrated on the IEA PVPS fixed 20° table, 9.73 kg/m²
+    moduleLengthM: 2.38,
+    moduleWidthM: 1.134,
+    windLoadFactor: 1.5, // partial factor on wind action
+    steelYieldMPa: 355,
+    sectionKgPerMAt1Cm3: 0.625, // cold-formed C/sigma: kg/m = this × (section modulus, cm³)^(2/3)
+    minPileCm3: 6, // lightest section that survives driving
+    pileFactor: 2.5, // driven posts against a bending member of the same modulus: thicker wall, corrosion allowance
+    fittingsAllowance: 0.15, // bracing, splices, bolts
+    tableRows: 3,
+    rafterSpacingM: 3,
+    tableClearanceM: 0.8,
+    tableEmbedM: 1.8,
+    tentClearanceM: 0.5,
+    tentEmbedM: 1.2,
+    // module heat balance (`thermalRise`), W/m²K
+    frontConductance: 20, // front glass to air and sky
+    rearConvection: 16, // rear to air, fully ventilated
+    rearRadiation: 4, // rear to the ground beneath
+    soilConductance: 4, // into dry sand over a day: effusivity ~600 W·s½/m²K × √(2π/day) ≈ 5, less a contact gap
     // ---- wiring
     bus: 'dc', // 'dc': the field feeds the plant's DC bus at string voltage; 'ac': inverters, transformers, grid connection
     systemVoltage: 1500, // V; 2,000 V systems certified 2025
@@ -221,8 +313,8 @@
   });
 
   // The loss stack: each item a fraction of the energy reaching it, and their product against PVGIS's 14%.
-  function lossStack(p, mount, ohmicAtPeak) {
-    const soilRate = p.soilingPerDay * mount.soilingFactor;
+  function lossStack(p, soilFactor, ohmicAtPeak) {
+    const soilRate = p.soilingPerDay * soilFactor;
     // Soiling builds linearly between cleans; a clean recovers `cleaningRecovery` of it.
     const peak = soilRate * p.cleaningIntervalDays / Math.max(p.cleaningRecovery, 0.05);
     const soiling = Math.min(0.3, peak * (1 - p.cleaningRecovery / 2));
@@ -275,9 +367,11 @@
     const moduleUsd = rows.reduce((t, r) => t + r.usd, 0);
 
     // ---- mounting
-    const windFactor = (p.designWindMs / 40) ** (4 / 3);
-    const steelKg = mount.steelKgPerM2 * windFactor * m2;
-    add('mounting', 'Structure and piles', 'steel', steelKg, p.structureMfg * (mount.fabricationFactor || 1), `${(mount.steelKgPerM2 * windFactor).toFixed(1)} kg per m² of module at ${p.designWindMs} m/s`);
+    // Tables and tents are sized from the wind load; trackers and flat arrays scale a reference mass.
+    const sized = p.mount === 'fixed' || p.mount === 'east-west' ? structure(p, p.mount, tiltDeg) : null;
+    const steelPerM2 = sized ? sized.kgPerM2 : mount.steelKgPerM2 * (p.designWindMs / 40) ** (4 / 3);
+    const steelKg = steelPerM2 * m2;
+    add('mounting', 'Structure and piles', 'steel', steelKg, p.structureMfg * (mount.fabricationFactor || 1), `${steelPerM2.toFixed(1)} kg per m² of module at ${p.designWindMs} m/s`);
     if (p.clampAlKgPerM2 > 0) add('mounting', 'Clamps and rails', 'aluminium', p.clampAlKgPerM2 * m2, p.frameMfg, '');
     bought('mounting', 'Tracker drives and controls', mount.driveUsdPerM2 * m2, 0.3, 'motors, slew drives, controllers');
 
@@ -319,10 +413,10 @@
     const materialsUsdPerKWp = rows.reduce((t, r) => t + r.usdMaterials, 0);
 
     // ---- yield
-    const losses = lossStack(p, mount, feederLoss + stringLoss);
+    const losses = lossStack(p, soilingFactor(tiltDeg, p.mount), feederLoss + stringLoss);
     const array = {
       mount: p.mount, tiltDeg, gcr, maxAngleDeg: 60,
-      tempCoeffPerK: p.tempCoeffPerK, thermalKPerKWm2: p.thermalKPerKWm2 ?? mount.thermalK, lossFactor: losses.lossFactor,
+      tempCoeffPerK: p.tempCoeffPerK, thermalKPerKWm2: p.thermalKPerKWm2 ?? thermalRise(p, p.mount).kPerKWm2, lossFactor: losses.lossFactor,
     };
     const months = Utilization.arrayMonths(REFERENCE_SITE, array);
     const yieldKWhPerKWpYear = months.reduce((t, m) => t + m.days * m.energy, 0);
@@ -435,6 +529,10 @@
     SCOREBOARD_CHOICE: Object.freeze({ key: 'mount', values: Object.freeze(['east-west', 'tracker']), reset: Object.freeze({ tiltDeg: null, gcr: null, thermalKPerKWm2: null }) }),
     design,
     lossStack,
+    structure,
+    canopyCf,
+    thermalRise,
+    soilingFactor,
     compareMounts,
     pvOverride,
     simulatorOverride: () => ({}),

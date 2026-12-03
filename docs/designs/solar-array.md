@@ -15,17 +15,17 @@ Per kWp of modules (DC, STC), built up from five groups. Three presets: **today*
 | $/kWp | Today (IRENA 2023 world average) | Buildable now | Lean target |
 |---|---|---|---|
 | Module | 225 | 109 | 71 |
-| Mounting | 78 | 15 | 14 |
+| Mounting | 78 | 13 | 13 |
 | Wiring, conversion, grid | 201 | 19 | 19 |
 | Installation, site preparation | 135 | 17 | 16 |
 | Engineering, margin, contingency | 121 | 16 | 12 |
-| **Installed, $/kWp** | **760** | **176** | **132** |
-| Raw materials, $/kWp | 143 | 77 | 54 |
+| **Installed, $/kWp** | **760** | **175** | **131** |
+| Raw materials, $/kWp | 143 | 76 | 53 |
 | Idiot index | 5.3× | 2.3× | 2.4× |
-| Yield at the reference site, kWh/kWp·yr | 1,999 | 1,892 | 1,886 |
+| Yield at the reference site, kWh/kWp·yr | 1,999 | 1,890 | 1,884 |
 | Upkeep, $/kWp·yr | 19.7 | 4.0 | 3.8 |
 | Land, ha/MWp | 1.71 | 0.52 | 0.50 |
-| **Electricity at the bus, ¢/kWh** | **4.55** | **1.08** | **0.86** |
+| **Electricity at the bus, ¢/kWh** | **4.55** | **1.08** | **0.85** |
 
 The reference site is 24° latitude with 2,000 kWh/kWp·yr on a fixed 20° mounting (the simulator's reference yield; close to Dakhla's PVGIS year), at 8% over 25 years.
 
@@ -38,12 +38,18 @@ Mass per m² from the IEA PVPS life-cycle inventory (T12-33:2026, Table 3): 2.0 
 
 ### Mounting
 
-Steel per m² of module, scaled with the design gust as V^(4/3) (bending members under a load ∝ V²):
+Three things differ by mounting, and each is derived rather than assumed where it can be:
 
-- fixed 20° tables on driven piles, 9.7 kg/m² (IEA PVPS §3.6: 524.9 kg per 54 m² table);
-- single-axis trackers, 8.5 kg/m² (IEA PVPS field data 7.6; NREL 9.5), made at 1.6× the cost per kg of a table's roll-formed sections, plus drives;
-- east-west tents at 10°, 3.4 kg/m²: about half the wind force of a 25° table (EN 1991-1-4 Table 7.6, c_f −0.9 against −1.6) on short posts;
-- laid flat on graded ground, 0.6 kg/m² of edge anchors.
+| | Steel, kg per m² of module | Cell temperature rise, K per kW/m² | Soiling rate against a 20° tilt |
+|---|---|---|---|
+| Fixed tables (20°) | 9.7 | 25 | 1.00 |
+| Trackers | 8.5 | 25 | 0.80 |
+| East-west tents (10°) | 3.1 | 31 | 1.25 |
+| Flat on the ground | 0.6 | 45 | 1.84 |
+
+- **Steel** for tables and tents is sized from the wind load (`structure`): the gust pressure at 40 m/s, the canopy force coefficient for the tilt (EN 1991-1-4 Table 7.6: 0.9 at 10°, 1.3 at 20°) and a load factor of 1.5 give a factored 1.91 kPa on a 20° table and 1.32 kPa on the tents. Each purlin, rafter, rail and post is a cold-formed section with the modulus its bending moment needs. The one free factor, how much heavier a driven post is than a beam of the same modulus, is set so the 20° table lands on the published 9.73 kg/m² (IEA PVPS §3.6: 524.9 kg per 54 m² table). The same factors on the tent's geometry, modules in portrait with their ends on ridge and valley rails and a short post every two modules, give rails 0.83 and posts 1.82 kg per m² of module, which with fittings is the 3.1 in the table. A vendor of such systems claims "about 70% less steel"; this is 69% less than the table. A tracker's mass is the published one (IEA PVPS field data 7.6, NREL 9.5), made at 1.6× the cost per kg of a table's roll-formed sections, plus drives; a flat array has only edge anchors.
+- **Temperature** is a heat balance per m² (`thermalRise`): the front loses 20 W/m²K to air and sky; the rear loses 16 by convection when air passes freely and 4 by radiation to the ground. Free-standing, that is 40 W/m²K, 25 K per kW/m², which is PVGIS's own model at 2 m/s of wind. Tents keep half the rear convection (open ends and ridge gap, ground close beneath). A module on the ground loses its rear heat into dry sand instead, about 4 W/m²K over a day, and sees less wind. With no air behind them at all the tents would run at 42 K per kW/m².
+- **Soiling** follows the one station that measured it across tilts (Cano, Arizona State University 2011, Mesa: 2.02% of a month's insolation lost at 0°, 1.05% at 23°, 0.96% at 33°), as an exponential through the three points. Trackers shed dust as they turn and stow.
 
 Galvanized structure costs 1.4× hot-rolled coil in the lean presets (a 2025 Chinese racking tender closed at CNY 0.21/W, about $0.70/kg) and 2.6× in today's.
 
@@ -51,26 +57,26 @@ Galvanized structure costs 1.4× hot-rolled coil in the lean presets (a 2025 Chi
 
 The lean array feeds the plant's DC bus at string voltage: no inverters, transformers, substation or grid connection. What couples a load to that bus stays in the load's own design (`engine/designs/electrolyzer.js` `coupling`: direct, DC-DC or rectifier). 15% of the plant's power is taken to be AC motors, through string inverters.
 
-The feeder from the field to the bus is sized from first principles. Two conductors of run L carrying P at V with a loss fraction f weigh 4·ρ·d·L²·P / (f·V²). A 20 MWp block has a mean run of 190 m at 1,230 V. Thinner cable loses more power, which more array has to make up, so the loss that minimizes cable plus array is f* = √(cable $ at unit loss ÷ 0.6 × array $): the optimum is 3.5% at peak power for the lean array and 3.0% for the buildable one, against the usual 1.5% design rule. A cheap array is worth thin wire: 0.28 kg of aluminium per kWp. Low-voltage DC only reaches a few hundred metres at this loss, which is why the block is 20 MWp: larger plants repeat the block, each with its own bus and its share of the sun-following load.
+The feeder from the field to the bus is sized from first principles. Two conductors of run L carrying P at V with a loss fraction f weigh 4·ρ·d·L²·P / (f·V²). A 20 MWp block has a mean run of 190 m at 1,230 V. Thinner cable loses more power, which more array has to make up, so the loss that minimizes cable plus array is f* = √(cable $ at unit loss ÷ 0.6 × array $): the optimum is 3.6% at peak power for the lean array and 3.1% for the buildable one, against the usual 1.5% design rule. A cheap array is worth thin wire: 0.28 kg of aluminium per kWp. Low-voltage DC only reaches a few hundred metres at this loss, which is why the block is 20 MWp: larger plants repeat the block, each with its own bus and its share of the sun-following load.
 
 ### Yield and losses
 
 A site's solar is frozen for one mounting (PVGIS, fixed ~20°, 14% system loss). The design replaces both parts:
 
-- **Geometry and temperature** (`engine/utilization.js` `arrayMonths`): each month's mean day is transposed from the frozen mounting to the designed one (Erbs diffuse fraction, Collares-Pereira & Rabl hourly distribution, Hay–Davies sky, Martin–Ruiz incidence loss, cell temperature rising with irradiance by the mounting's ventilation; trackers backtrack at their ground coverage). Checked against PVGIS itself at six sites from 13° to 41° latitude: flat, east-west and rear-insulated flat arrays within 2% a year, an ideal tracker within 3.5% (`tests/array-geometry.test.js`). For the lean tents, geometry alone gives ×0.925 of the fixed mounting's yield.
+- **Geometry and temperature** (`engine/utilization.js` `arrayMonths`): each month's mean day is transposed from the frozen mounting to the designed one (Erbs diffuse fraction, Collares-Pereira & Rabl hourly distribution, Hay–Davies sky, Martin–Ruiz incidence loss, cell temperature rising with irradiance by the mounting's ventilation; trackers backtrack at their ground coverage). Checked against PVGIS itself at six sites from 13° to 41° latitude: flat, east-west and rear-insulated flat arrays within 2% a year, an ideal tracker within 3.5% (`tests/array-geometry.test.js`). For the lean tents, geometry alone gives ×0.923 of the fixed mounting's yield.
 - **Losses**, item by item in place of the flat 14%:
 
 | % of energy | Today | Lean |
 |---|---|---|
-| Soiling | 1.7 | 0.8 |
+| Soiling | 1.7 | 0.6 |
 | Mismatch, LID, connectors | 2.0 | 2.0 |
 | Wiring | 1.1 | 2.4 |
 | Ageing, averaged over the life | 6.0 | 7.0 |
 | Inverters, transformers, clipping | 3.5 | 0.2 |
 | Unavailability | 0.5 | 0.5 |
-| **All losses** | **14.0** | **12.4** |
+| **All losses** | **14.0** | **12.2** |
 
-Near-flat glass soils faster than tilted glass (1.6× for the tents, 2× flat), so the lean array is cleaned by robots every 3 days instead of every two weeks.
+Near-flat glass soils faster than tilted glass, so the lean array is cleaned by robots every 3 days instead of every two weeks.
 
 ### Mountings compared
 
@@ -80,8 +86,8 @@ The buildable-now array on each mounting at the reference site. The last column 
 |---|---|---|---|---|---|
 | Fixed tables, 20° | 207 | 2,068 | 1.15 | 1.04 | 8.8 |
 | Single-axis trackers | 238 | 2,594 | 1.08 | 1.42 | 10.6 |
-| East-west tents, 10° | 176 | 1,892 | 1.08 | 0.52 | 8.6 |
-| Laid flat | 166 | 1,868 | 1.04 | 0.49 | 8.5 |
+| East-west tents, 10° | 175 | 1,890 | 1.08 | 0.52 | 8.6 |
+| Laid flat | 166 | 1,834 | 1.06 | 0.49 | 8.5 |
 
 Per kWh the four are within 10% of each other. They differ in what else they cost: trackers take nearly three times the land of tents and run the equipment two hours longer; flat arrays run hottest and soil fastest. The presets use tents because land is what binds the company (README); the scoreboard below chooses between tents and trackers material by material.
 
@@ -102,23 +108,23 @@ The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents
 | Frontier with the lean array at 1.5× its materials | 70% | 68% |
 
 - **The array that can be ordered today is worth as much as every other lean design together.** Either alone takes the feasible share from 7% to 27%; together they reach 69%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.48 → $0.87/kg, ammonia $0.57 → $0.17/kg and diesel $1.67 → $0.74/kg.
-- **That 69% includes Chinese bulk cement at parity, and should be read as 54–69%.** With every lean design and the buildable array on tents, clinker costs $39.9/t against China's $40/t, a cost-to-price ratio of 0.997; on trackers it is 1.006. The tier is 16% of world tonnage. A result that turns on a tenth of a percent is not a result.
+- **That 69% includes Chinese bulk cement at parity, and should be read as 54–69%.** With every lean design and the buildable array on tents, clinker costs $39.8/t against China's $40/t, a cost-to-price ratio of 0.996; on trackers it is 1.006. The tier is 16% of world tonnage. A result that turns on a tenth of a percent is not a result.
 - **Mounting is a per-material choice.** Trackers make the fuels and chemicals cheaper, because their electrolyzers and DAC run longer: diesel is $0.82/kg on tents and $0.74 on trackers, and industrial CO₂ and caustic soda are feasible only on trackers. A kiln or glass furnace on a heat store gains nothing from a longer day and takes the tents. Tents everywhere gives 66%, trackers everywhere 54%, the better of the two per material 69%.
-- **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $54.4 = $82/kWp on tents, where the frontier had assumed $76. Squeezed to their materials, trackers win for every material, since the scoreboard does not ration land: frontier hydrogen $0.306 → $0.323/kg and frontier diesel $0.215 → $0.209/kg, against $0.243 on tents. No material changes status, and bulk methane stays blocked at 1.94× its price (2.10× on tents): 30 kWh/kg is not an array problem.
+- **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $53.4 = $80/kWp on tents, where the frontier had assumed $76. Squeezed to their materials, trackers win for every material, since the scoreboard does not ration land: frontier hydrogen $0.306 → $0.323/kg and frontier diesel $0.215 → $0.209/kg, against $0.239 on tents. No material changes status, and bulk methane stays blocked at 1.94× its price (2.09× on tents): 30 kWh/kg is not an array problem.
 
 ## How much the unmeasured numbers matter
 
-Three numbers in this design are bounds or vendor claims, not measurements. The buildable-now array on tents with each at a pessimistic value, and the feasible share of world tonnage with every other design lean and the mounting chosen per material; the last column leaves out Chinese bulk cement, which sits at parity.
+Three numbers in this design are derived or fitted, not measured on such an array. The buildable-now array on tents with each at a pessimistic value, and the feasible share of world tonnage with every other design lean and the mounting chosen per material; the last column leaves out Chinese bulk cement, which sits at parity.
 
 | | $/kWp | kWh/kWp·yr | ¢/kWh | Feasible | …without Chinese bulk cement |
 |---|---|---|---|---|---|
-| As designed | 176 | 1,892 | 1.08 | 69% | 54% |
-| Tents as hot as a rear-insulated module (37 K per kW/m², not 30) | 176 | 1,863 | 1.10 | 54% | 54% |
-| Twice the soiling rate | 176 | 1,876 | 1.09 | 54% | 54% |
-| Twice the structure steel | 191 | 1,893 | 1.16 | 49% | 49% |
-| All three | 191 | 1,849 | 1.18 | 49% | 49% |
+| As designed | 175 | 1,890 | 1.08 | 69% | 54% |
+| Tents with no air passing behind the modules | 175 | 1,847 | 1.10 | 54% | 54% |
+| Twice the soiling rate | 175 | 1,878 | 1.08 | 69% | 54% |
+| Twice the structure steel | 188 | 1,891 | 1.14 | 54% | 54% |
+| All three | 188 | 1,836 | 1.18 | 54% | 54% |
 
-Each costs 1–9% on the price of a kWh. Any one of them is enough to take Chinese bulk cement off the feasible list, which is why the headline is quoted without it; doubling the structure steel also costs a further 5% of world tonnage that is feasible by a small margin. Read the result at today's prices as about half of world tonnage, robust to these three assumptions, with Chinese bulk cement and a few near-parity materials on top if the array comes in as designed.
+Each costs up to 6% on the price of a kWh, 9% together. Tents with no air behind them, or twice the steel, is enough to take Chinese bulk cement off the feasible list, which is why the headline is quoted without it; nothing else changes status. Read the result at today's prices as 54% of world tonnage, robust to these three, with Chinese bulk cement on top if the array comes in as designed.
 
 ## The company on one array or two, and how it weighs land
 
@@ -137,14 +143,14 @@ The company simulation builds every plant on the scenario's array. Two things we
 
 ## Build plan
 
-1. **A 1 MWp block on a DC bus** with a resistive load bank and one electrolyzer string: measure the coupling loss the consumer designs assume, the feeder loss against the optimum above, and tent module temperature against the 30 K per kW/m² assumed.
-2. **Soiling and cleaning** on the tents at a dusty site for a year: the 1.6× soiling factor and the 3-day robot interval are the least-measured numbers here.
+1. **A 1 MWp block on a DC bus** with a resistive load bank and one electrolyzer string: measure the coupling loss the consumer designs assume, the feeder loss against the optimum above, and tent module temperature against the 31 K per kW/m² the heat balance gives.
+2. **Soiling and cleaning** on the tents at a dusty site for a year: the soiling factor rests on one station's three tilts, and residual soiling under a 3-day robot interval has no independent measurement.
 3. **Frameless laminates in clamps** through wind and hail qualification at the tent's 10°; fall back to framed modules (+$18/kWp).
 4. **A 20 MWp block** to prove 0.11 labour-hours per m² (prefabricated east-west systems report 400–500 h/MWp) before repeating it.
 
 ## Risks and limits
 
-- **Not measured:** ground-level and tent module temperatures (no public data for earth-mounted arrays; the flat mounting uses the rear-insulated value that reproduces PVGIS's building-integrated yields), residual soiling under robotic cleaning, and steel for east-west tents (a vendor's "70% less steel" and the wind-force ratio).
+- **Derived, not measured:** tent and ground-level module temperature come from a heat balance whose rear ventilation (half for tents) is a judgment; tent steel comes from a structural sizing calibrated on one published table; soiling against tilt from one station in Arizona. Residual soiling under robotic cleaning has only vendor claims. The table above bounds what each is worth.
 - **Commodity prices are 2024–25** (`data/bom.js`). Silver was $28/oz then and $40 in 2025; at 10 mg/W that adds about $4/kWp to the buildable array and nothing to the lean one.
 - **Module conversion** ($30–40/kWp) is the largest single line and is a price, not an engineered cost: polysilicon, ingot, wafer, cell and module plants are not designed here.
 - **Bifacial gain is not counted**, and tents and flat arrays would get little.

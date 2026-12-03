@@ -66,17 +66,17 @@ $/kg of product at the best site, scoreboard size (100 × reference), from `rank
 | Pathway | Scenario | Recipe (baseload) | Today preset (baseload) | Lean, forced baseload | **Lean, sun-following** | Recipe capex, sun-following |
 |---|---|---|---|---|---|---|
 | green-mto (ethylene) | today PV | 3.581 | 3.784 | 2.903 | **2.677** | 3.180 |
-| green-mto (ethylene) | frontier | 0.306 | 0.327 | 0.240 | **0.205** | 0.633 (not squeezed) |
+| green-mto (ethylene) | frontier | 0.303 | 0.324 | 0.237 | **0.202** | 0.630 (not squeezed) |
 | mto (purchased MeOH) | today PV | 1.575 | 1.611 | 1.079 | **1.029** | 1.262 |
-| mto (purchased MeOH) | frontier | 0.541 | 0.566 | 0.484 | **0.460** | 0.796 (not squeezed) |
+| mto (purchased MeOH) | frontier | 0.538 | 0.563 | 0.481 | **0.457** | 0.793 (not squeezed) |
 | sabatier (methane) | today PV | 7.818 | 7.718 | **7.660** | 7.664 | 7.818 |
-| sabatier (methane) | frontier | 0.362 | 0.365 | 0.355 | **0.332** | 0.508 (not squeezed) |
+| sabatier (methane) | frontier | 0.359 | 0.362 | 0.352 | **0.329** | 0.504 (not squeezed) |
 | methanol | today PV | **3.530** | 3.654 | 3.538 | 3.539 | 3.530 |
-| methanol | frontier | 0.198 | 0.209 | 0.198 | **0.184** | 0.295 (not squeezed) |
+| methanol | frontier | 0.197 | 0.208 | 0.197 | **0.183** | 0.293 (not squeezed) |
 
 The green-mto plant (100 t C₂H₄/day) at the frontier:
-- **Lean, baseload** (Nouadhibou): 154 MWh of battery plus a $2.79M H₂ buffer (28.3 t H₂), $9.1M of firming storage next to $45.9M of PV, output factor 0.90.
-- **Lean, sun-following** (Dakhla): no battery or buffer, 3.4× nameplate on 7.0 full-load h/day, output factor 1.00, PV $47.4M.
+- **Lean, baseload** (Nouadhibou): 154 MWh of battery plus a $2.79M H₂ buffer (28.3 t H₂), $9.1M of firming storage next to $45.2M of PV, output factor 0.90.
+- **Lean, sun-following** (Dakhla): no battery or buffer, 3.4× nameplate on 7.0 full-load h/day, output factor 1.00, PV $46.6M.
 
 **Break-even capex.** At today's PV, sun-following beats the lean baseload loop until methanol and MTO capex reach ~2.7× the lean `capexFactor` (~$75 per kg MeOH/day and ~$91 per kg C₂H₄/day). The trade is won mainly by deleting storage. At the frontier there is no break-even: designed units are capped at ~1.5× materials, so 3.4× nameplate is nearly free.
 

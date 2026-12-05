@@ -61,10 +61,67 @@ function facts({ board, fmt }) {
     return c ? c.usdPerKg : 0;
   };
 
+  // ---- a year on sunlight, and what matters
+  const pct = (v, d = 1) => fmt.pct(v, d);
+  const yT = T.year;
+  const yL = L.year;
+  const kg = params => D.solarYear(params).kgPerKWpYear;
+  const matched = kg({ cellsPerModule: yL.cellsPerModule });
+  const off = d => pct(1 - kg({ cellsPerModule: yL.cellsPerModule + d }) / matched);
+  const h2 = params => D.lcoh(params, SITE, { pvUsdPerKWp: 175 }).usdPerKg;
+  const base = h2({});
+  const sens = (label, params) => {
+    const d = D.design(params);
+    const v = h2(params);
+    return [`| ${label} | {} | {} | {} | {}% |`, fmt(d.installedUsdPerKW, 0), fmt(d.kWhPerKg, 1), fmt(v, 2), fmt.signed((v / base - 1) * 100, 1)];
+  };
+  const Z = { separator: 'zirfon', lyeCycles: 'mixed' };
+  const dear = { manufacturing: { plates: 4, electrodes: 5, gaskets: 6, endHardware: 4, bop: 6, civil: 3 } };
+  const heavy = { bop: { atmospheric: { steelKgPerKW: 12, stainlessKgPerKW: 2.4, copperKgPerKW: 0.15, polymerKgPerKW: 0.9 } } };
+  const pessimistic = { electrodes: 'plain', shutdownProtection: 'none', retapOverLife: false, heatLossWPerKPerKW: 7, shuntACm2: 0.024, crossoverACm2: 0.002, gapOhmCm2: 0.34, installFactor: 1.5, ...dear, ...heavy };
+  const todayDirect = { ...D.PRESETS.today.params, coupling: 'direct-dc', shutdownProtection: 'hold' };
+  const yearFacts = () => [
+    ['| Share of the array\'s available energy the stack takes | {}% | {}% |', pct(yT.capture), pct(yL.capture)],
+    ['| Stack cells in series per 600 W PV module, new → end of life | — | {} → {} |', fmt(yL.cellsPerModule, 1), fmt(yL.endOfLifeCellsPerModule, 1)],
+    ['| Mean lye temperature while running | {} °C | {} °C |', fmt(yT.meanTempC, 0), fmt(yL.meanTempC, 0)],
+    ['| Minimum load | {}% of nameplate | {}% |', pct(yT.minCurrentDensity / T.params.currentDensityAPerCm2, 0), pct(yL.minCurrentDensity / L.params.currentDensityAPerCm2, 0)],
+    ['| Energy below minimum load | {}% of the year | {}% |', pct(yT.belowMinLoad), pct(yL.belowMinLoad)],
+    ['| Hours a year | {} | {} |', fmt.int(Math.round(yT.hoursPerYear / 100) * 100), fmt.int(Math.round(yL.hoursPerYear / 100) * 100)],
+    ['| Voltage rise by end of life | {} mV | {} mV |', fmt(yT.endOfLifeWearV * 1000, 0), fmt(yL.endOfLifeWearV * 1000, 0)],
+    ['| Stack energy, new → end of life | {} → {} kWh/kg | {} → {} kWh/kg |', fmt(yT.newStackKWhPerKg, 1), fmt(yT.endOfLifeStackKWhPerKg, 1), fmt(yL.newStackKWhPerKg, 1), fmt(yL.endOfLifeStackKWhPerKg, 1)],
+    ['**Direct coupling loses about {}%, not 5%, when the string matches the stack**', pct(1 - yL.capture, 0)],
+    ['a cell too few per module costs {}%; a cell too many costs {}%, and two cost {}%', off(-1), off(1), off(2)],
+    ['a new stack averages {} kWh/kg over the year against {} at its nameplate point', fmt(yL.newStackKWhPerKg, 1), fmt(L.stackKWhPerKg, 1)],
+    ['At 30 bar gas crossover sets its minimum load at {}%, it loses {}% of the year below that, and unprotected nightly discharge adds {} mV by end of life: {} kWh/kg against {}.',
+      pct(yT.minCurrentDensity / T.params.currentDensityAPerCm2, 0), pct(yT.belowMinLoad), fmt(yT.endOfLifeWearV * 1000, 0), fmt(T.kWhPerKg, 1), fmt(L.kWhPerKg, 1)],
+    ['| Lean design | {} | {} | {} | — |', fmt(L.installedUsdPerKW, 0), fmt(L.kWhPerKg, 1), fmt(base, 2)],
+    sens('Bare nickel electrodes (no activation)', { electrodes: 'plain' }),
+    sens('Zirfon separator at $200/m², mixed lye', Z),
+    sens('PPS cloth with mixed lye (one loop)', { lyeCycles: 'mixed' }),
+    sens('No night-time protection', { shutdownProtection: 'none' }),
+    sens('No protection and no re-tapping', { shutdownProtection: 'none', retapOverLife: false }),
+    sens('Hour wear ×3 (6 µV/h)', { wearMicroVPerHour: 6 }),
+    sens('DC-DC converter instead of direct coupling', { coupling: 'dc-dc' }),
+    sens('Rectifier instead of direct coupling', { coupling: 'rectifier' }),
+    sens('Uninsulated stack', { heatLossWPerKPerKW: 7 }),
+    sens('Shunt currents ×3', { shuntACm2: 0.024 }),
+    sens('Gas crossover ×4', { crossoverACm2: 0.002 }),
+    sens('Cell resistance: gap term ×2', { gapOhmCm2: 0.34 }),
+    sens('Manufacturing factors ×2', dear),
+    sens('Balance-of-plant steel ×3', heavy),
+    sens('Install factor 1.5', { installFactor: 1.5 }),
+    sens('Current density 0.3 A/cm²', { currentDensityAPerCm2: 0.3 }),
+    sens('Current density 1.0 A/cm²', { currentDensityAPerCm2: 1 }),
+    sens('All of the pessimistic ones together', pessimistic),
+    sens('Today\'s stack, direct-coupled and protected', todayDirect),
+    ['Bare nickel costs {} V', fmt(D.cellVoltage(0.6, { ...L.params, electrodes: 'plain' }) - D.cellVoltage(0.6, L.params), 1)],
+    ['If cheap cloth needs a mixed loop, its minimum load is {}%', pct(D.minCurrentDensity({ ...L.params, lyeCycles: 'mixed' }) / L.params.currentDensityAPerCm2, 0)],
+  ];
+
   return [
     ['At today\'s PV, green H₂ costs ${}/kg against ${}, and the recipe electrolyzer (${}/kW) is ${}/kg of it. That price is ~{}× the class\'s raw materials',
       fmt(h[0].lcopUsdPerKg, 2), fmt(h[0].priceUsdPerKg, 2), fmt.int(D.RECIPE.electrolyzer.usdPerKgDay / (D.RECIPE.electrolyzer.kWhPerKg / 24)), fmt(item(h[0], 'electrolyzer'), 2), fmt(1 / Bom.floors().electrolyzer.floorFraction, 0)],
-    ['| Energy | ≤ 53 kWh/kg at the chosen current density | Every kWh/kg is ~{}% more PV |', fmt.pct(1 / L.kWhPerKg, 0)],
+    ['| Energy | ≤ 54 kWh/kg averaged over real days and the stack\'s life | Every kWh/kg is ~{}% more PV |', fmt.pct(1 / L.kWhPerKg, 0)],
     ['sized to its own duty; the simulator prices it from the {} bar outlet |', fmt(oL.outletP_bar, 2)],
 
     ['## Model results (Mejillones, Chile: {} kWh/kWp·day)', fmt(SITE.pvKWhPerKWpDay, 2)],
@@ -88,6 +145,7 @@ function facts({ board, fmt }) {
     ['- **With cheap PV, today\'s stacks become the cost** (${} of ${}). The lean design takes $/kg from ${} to ${} at 10× cheaper PV.', fmt(T76.parts.stack, 2), fmt(T76.usdPerKg, 2), fmt(T76.usdPerKg, 2), fmt(L76.usdPerKg, 2)],
     ['Run low ({} A/cm²) when PV is dear', fmt(best(L, 758), 2)],
 
+    ...yearFacts(),
     [`| Scenario | Hydrogen (${head('hydrogen')[0]}{}) | Ammonia (${head('ammonia')[0]}{}) | Ethylene (${head('ethylene')[0]}{}) | Diesel (${head('diesel')[0]}{}) |`,
       ...PRODUCTS.flatMap(p => [head(p)[1], fmt(row('today', p).priceUsdPerKg, 2)])],
     tableRow('Today, recipe', [cell('today', 'hydrogen', { items: 2 }), cell('today', 'ammonia'), cell('today', 'ethylene'), cell('today', 'diesel')]),
@@ -100,7 +158,12 @@ function facts({ board, fmt }) {
     ['the lean design still takes {}–{}% off their cost', fmt.pct(Math.min(...frontierCut), 0), fmt.pct(Math.max(...frontierCut), 0)],
 
     ['bipolar filter-press, ~{} cells × {} m² active (~{} MW at {} A/cm²)', fmt(L.params.cellsPerStack, 0), fmt(L.params.cellAreaM2, 1), fmt(L.stackKW / 1000, 1), fmt(L.params.currentDensityAPerCm2, 1)],
-    ['Separator: Zirfon-type (PPS mesh + ZrO₂) at ~${}/m² baseline; plain PPS felt (~${}/m², +{} Ω·cm²)', fmt(L.params.separators.zirfon.usdPerM2, 0), fmt(L.params.separators.pps.usdPerM2, 0), fmt(L.params.separators.pps.extraOhmCm2, 2)],
+    ['Separator: PPS cloth at an assumed ${}/m² (no public price); Zirfon-type at ~${}/m²', fmt(L.params.separators.pps.usdPerM2, 0), fmt(L.params.separators.zirfon.usdPerM2, 0)],
+    ['{} mm stamped carbon steel, {} µm Ni plating both faces', fmt(L.params.plateThicknessMm, 1), fmt(L.params.nickelPlatingUm, 0)],
+    ['which is one reason the lye runs at {} °C on average', fmt(L.year.meanTempC, 0)],
+    ['{} cells in series per 600 W module when new', fmt(L.year.cellsPerModule, 1)],
+    ['keep the trip point at {}% of nameplate', fmt.pct(L.year.minCurrentDensity / L.params.currentDensityAPerCm2, 0)],
+    ['burns about {}% of the hydrogen', fmt.pct(L.params.purificationLoss, 1)],
 
     bought('Separator (purchased)', 'Separator (purchased)'),
     bomRow('BoP vessels, piping, skid', 'BoP vessels, piping, skid', 'steel'),
@@ -115,6 +178,11 @@ function facts({ board, fmt }) {
     bomRow('BoP polymer', 'BoP polymer', 'polymer'),
     bomRow('End plates + tie rods', 'End plates + tie rods', 'steel'),
     bought('Assembly labour', 'Assembly labour'),
+    bought('Water treatment, gas drying, analysers, contactors', 'Water treatment, gas drying, analysers, contactors'),
+    bought('Shutdown protection', 'Shutdown protection'),
+    bought('Separate lye cycles', 'Separate lye cycles'),
+    bought('Electrode activation', 'Electrode activation'),
+    bought('KOH fill', 'KOH fill'),
     bomRow('Gaskets / frames', 'Gaskets / frames', 'polymer'),
     ['| **Total installed** | | | **{} (materials incl. separator)** | | **{}** |', fmt(L.materialsUsdPerKW, 1), fmt(L.installedUsdPerKW, 1)],
     ['Where today\'s ${}/kW goes instead: rectifier (${}), pressurized BoP fabricated at {}× materials (${}), thick electrodes at {}× (${}), {} mm plates at {}× (${}), assembly ~{} h/stack (${}), install {}×.',

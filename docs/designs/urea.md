@@ -138,7 +138,7 @@ Frontier = idiot-index target 1.5 with `Bom.floors()`, every other design lean, 
 | Scenario | Recipe urea unit | Today preset | **Lean preset** |
 |---|---|---|---|
 | Today, no other designs | blocked 1.75× (`urea`, $0.701); ammonia-feed 0.301, urea 0.225, co2-feed 0.095 | blocked 1.67× (`urea`, $0.669) | **blocked 1.14× (`urea`, $0.456)**; ammonia-feed 0.301, co2-feed 0.095, urea 0.032 |
-| Frontier, every other design lean | abundant 0.25× (`urea`, $0.102); ammonia-feed 0.083, other 0.027 | abundant 0.22× (`green-urea`, $0.088) | **abundant 0.16× (`green-urea`, $0.062)**; other 0.041, energy 0.039, urea 0.014, co2-feed 0.012 |
+| Frontier, every other design lean | abundant 0.25× (`urea`, $0.102); ammonia-feed 0.083, other 0.027 | abundant 0.22× (`green-urea`, $0.088) | **abundant 0.16× (`green-urea`, $0.062)**; other 0.041, energy 0.039, urea 0.013, co2-feed 0.012 |
 
 With recipes only, the frontier urea row is feasible at 0.52× ($0.207). The feasible share of world tonnage does not change with this design (7.0% today, 69.6% at the frontier); it moves urea from 0.25× to 0.16× of price at the frontier, mostly through energy (0.51×) and variable O&M (0.18×), since the squeeze already caps equipment.
 

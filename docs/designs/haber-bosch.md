@@ -78,7 +78,7 @@ Green-ammonia $/kg on the abundance scoreboard (best site, 100 t/day plants), wi
 | Recipe | baseload | $1.18 | $0.111 |
 | Today preset | **baseload** | **$0.81** | $0.084 |
 | Today preset | sun-following | $0.98 | $0.076 |
-| Lean preset | baseload | $0.66 | $0.076 |
+| Lean preset | baseload | $0.67 | $0.076 |
 | Lean preset | **sun-following** | **$0.57** | **$0.062** |
 
 - **Today's loop must be baseload at today's PV.** At $230/kg/day (100 t/day), oversizing it ~3.2× costs far more than the 77 MWh battery and 12.1 t H₂ buffer ($34M of storage) that firm a 100 t/day plant.

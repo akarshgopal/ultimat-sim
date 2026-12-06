@@ -370,14 +370,14 @@
   // The stack's year on sunlight, averaged over its life. Wear raises the voltage from new to end of
   // life; a direct-coupled stack keeps the cells-per-module match that makes the most hydrogen overall.
   const yearCache = new Map();
-  function solarYear(params = {}, site = REFERENCE_SITE) {
+  function solarYear(params = {}, site = REFERENCE_SITE, array = null) {
     const p = merge(params);
     const key = JSON.stringify([p.currentDensityAPerCm2, p.operatingTempC, p.electrodes, p.electrodeTypes, p.separator, p.separators, p.pressure, p.coupling, p.couplings,
       p.activationEaJPerMol, p.gapOhmCm2, p.contactOhmCm2, p.shuntACm2, p.crossoverACm2, p.crossoverPerBar, p.lyeCycles, p.separatedLyeFactor, p.h2InO2Limit, p.shutdownProtection, p.shutdownProtections,
       p.heatCapacityKJPerKPerKW, p.heatLossWPerKPerKW, p.ambientDayC, p.ambientNightC, p.wearMicroVPerHour, p.pvModule, p.cellsPerModule, p.retapOverLife, p.lifeYears, p.refurbishAtWearFraction,
-      site.id, site.latitude, site.pvKWhPerKWpDay]);
+      site.id, site.latitude, site.pvKWhPerKWpDay, array]);
     if (yearCache.has(key)) return yearCache.get(key);
-    const months = Utilization.siteSolar(site, Utilization.mergeCfg()).months;
+    const months = Utilization.siteSolar(site, Utilization.mergeCfg(array ? { array } : null)).months;
     const sitePeak = months.reduce((m, x) => Math.max(m, ...x.profile), 0);
     const direct = p.coupling === 'direct-dc';
     const perCycle = (p.shutdownProtections[p.shutdownProtection] || p.shutdownProtections.none).microVPerCycle;
@@ -431,6 +431,7 @@
       cellsPerModule: best.cells,
       endOfLifeCellsPerModule: best.endCells,
       kgPerKWpYear: best.kg / (p.pvModule.vmp * p.pvModule.imp / 1000),
+      busKWhPerKWpYear: best.mppKWh / (p.pvModule.vmp * p.pvModule.imp / 1000),
       // Per kg H₂ over the life: the array's available energy, and what the stack drew of it.
       busKWhPerKg: best.mppKWh / best.kg,
       stackKWhPerKg: best.stackKWh / best.kg,
@@ -456,7 +457,7 @@
   }
 
   // Full design at the given parameters. Per-kW figures are per kW of DC stack input at nameplate.
-  function design(params = {}) {
+  function design(params = {}, site = REFERENCE_SITE, array = null) {
     const p = merge(params);
     const j = p.currentDensityAPerCm2;
     const sep = p.separators[p.separator] || p.separators.zirfon;
@@ -468,7 +469,7 @@
     const stackKWhPerKg = (V * 2 * F) / (M_H2 / 1000) / eta / 3.6e6;
     // Energy per kg the plant's PV has to supply: the array's available energy per kg over a year of
     // typical days and the stack's life (coupling, part load, warm-up, low-load cut-off, wear), plus auxiliaries.
-    const year = solarYear(p);
+    const year = solarYear(p, site, array);
     // Night-time protection: a small current at ~1.3 V per cell for the hours the stack is off, from a battery
     // charged by day. Per kW of nameplate: its power, the battery that carries a 16 h night, its energy per kg.
     const protection = p.shutdownProtections[p.shutdownProtection] || p.shutdownProtections.none;
@@ -518,9 +519,10 @@
     const lyeUsdPerKW = p.lyeCycles === 'separated' ? p.separatedLyeUsdPerKW : 0;
     const extrasUsdPerKW = coatingUsdPerKW + p.auxiliariesUsdPerKW + p.kohFillUsdPerKW + holdUsdPerKW + lyeUsdPerKW;
     const manufacturedUsdPerKW = bom.reduce((s, x) => s + x.usd, 0) + separatorUsdPerKW + electronicsUsdPerKW + labourUsdPerKW + extrasUsdPerKW;
-    // Refurbishments: electrodes, activation, separators, gaskets and the labour to restack, at present value.
+    // Refurbishments: electrodes, activation, separators, gaskets, the night-time battery and the labour to
+    // restack, at present value.
     const partUsd = name => bom.find(r => r.part === name).usd;
-    const refurbishUsdPerKW = (partUsd('Electrodes (Ni mesh)') + partUsd('Gaskets / frames') + coatingUsdPerKW + separatorUsdPerKW + labourUsdPerKW) * p.installFactor;
+    const refurbishUsdPerKW = (partUsd('Electrodes (Ni mesh)') + partUsd('Gaskets / frames') + coatingUsdPerKW + separatorUsdPerKW + labourUsdPerKW + holdUsdPerKW) * p.installFactor;
     let refurbishPvUsdPerKW = 0;
     for (let k = 1; k < year.stackLives; k += 1) refurbishPvUsdPerKW += refurbishUsdPerKW / (1 + p.discountRate) ** (k * year.stackLifeYears);
     const installedUsdPerKW = manufacturedUsdPerKW * p.installFactor + refurbishPvUsdPerKW;
@@ -577,35 +579,34 @@
     };
   }
 
-  // Levelized cost of H₂ ($/kg) on solar alone at a site: PV + stack sized together by the
-  // utilization model (flexible block), capital recovered over the plant life.
-  function lcoh(params, site, { pvUsdPerKWp = 758, discountRate = 0.08, pvOmFrac = 20 / 758, waterUsdPerKg = 0.03, landUsdPerKWp = 0 } = {}) {
-    const d = design(params);
+  // Levelized cost of H₂ ($/kg) on solar alone at a site, from the stack's year there: capital recovered
+  // over the plant life.
+  function lcoh(params, site, { pvUsdPerKWp = 758, discountRate = 0.08, pvOmFrac = 20 / 758, waterUsdPerKg = 0.03, landUsdPerKWp = 0, array = null, stackOmFrac = null } = {}) {
+    const d = design(params, site, array);
+    const y = d.year;
     const kgPerYear = 1e6; // scale-free: compute per million kg/yr then divide
-    const energyKWhYr = d.kWhPerKg * kgPerYear;
-    const solar = Utilization.siteSolar(site, Utilization.mergeCfg());
-    // Equipment at 24 h nameplate for this throughput, then the flexible design oversizes it.
-    const k24 = (kgPerYear / 365) * d.installedUsdPerKgDay;
-    const flex = Utilization.flexDesign(solar, energyKWhYr, k24, pvUsdPerKWp + landUsdPerKWp);
-    const stackCapex = k24 * flex.nameplateFactor;
-    const pvCapex = flex.pvKWp * (pvUsdPerKWp + landUsdPerKWp);
-    const af = (1 - (1 + discountRate) ** -d.params.lifeYears) / discountRate;
-    const annual = (stackCapex + pvCapex) / af
-      + stackCapex * d.params.fixedOmFracPerYear
-      + flex.pvKWp * pvUsdPerKWp * pvOmFrac
-      + kgPerYear * waterUsdPerKg;
+    // The array and the stack come from the year at this site: PV for every kWh the plant draws, and the
+    // stack its strings can drive at the year's best half hour (a direct-coupled stack cannot clip).
+    const pvKWp = y.busKWhPerKWpYear > 0 ? (d.kWhPerKg * kgPerYear) / y.busKWhPerKWpYear : Infinity;
+    const stackKW = y.kgPerKWpYear > 0 ? (kgPerYear * y.peakKWPerKWp) / (y.kgPerKWpYear * (1 - d.params.purificationLoss)) : Infinity;
+    const stackCapex = stackKW * d.installedUsdPerKW;
+    const pvCapex = pvKWp * (pvUsdPerKWp + landUsdPerKWp);
+    const af = discountRate > 0 ? (1 - (1 + discountRate) ** -d.params.lifeYears) / discountRate : d.params.lifeYears;
+    const stackOm = stackCapex * (stackOmFrac ?? d.params.fixedOmFracPerYear);
+    const annual = (stackCapex + pvCapex) / af + stackOm + pvKWp * pvUsdPerKWp * pvOmFrac + kgPerYear * waterUsdPerKg;
+    const avgKW = (d.kWhPerKg * kgPerYear) / 8760;
     return {
       design: d,
       usdPerKg: annual / kgPerYear,
       parts: {
-        stack: (stackCapex / af + stackCapex * d.params.fixedOmFracPerYear) / kgPerYear,
-        pv: (pvCapex / af + flex.pvKWp * pvUsdPerKWp * pvOmFrac) / kgPerYear,
+        stack: (stackCapex / af + stackOm) / kgPerYear,
+        pv: (pvCapex / af + pvKWp * pvUsdPerKWp * pvOmFrac) / kgPerYear,
         water: waterUsdPerKg,
       },
-      fullLoadHoursPerDay: flex.fullLoadHoursPerDay,
-      nameplateFactor: flex.nameplateFactor,
-      stackLifeYears: d.year.stackLifeYears,
-      pvKWpPerKgDay: flex.pvKWp / (kgPerYear / 365),
+      fullLoadHoursPerDay: stackKW > 0 ? (y.busKWhPerKg * kgPerYear * y.capture) / stackKW / 365 : 0,
+      nameplateFactor: stackKW / avgKW,
+      stackLifeYears: y.stackLifeYears,
+      pvKWpPerKgDay: pvKWp / (kgPerYear / 365),
     };
   }
 

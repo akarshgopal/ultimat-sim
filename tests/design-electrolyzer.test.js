@@ -140,6 +140,16 @@ test('the optimal current density rises as PV gets cheaper, and cheaper PV lower
   const rectifier = E.lcoh({ coupling: 'rectifier' }, site, { pvUsdPerKWp: 76 }).usdPerKg;
   const direct = E.lcoh({}, site, { pvUsdPerKWp: 76 }).usdPerKg;
   assert.ok(rectifier > direct, 'a rectifier costs more than direct DC coupling');
+  // The cost is built from the stack's year at the site: PV for every kWh, a stack for the best half hour.
+  const l = E.lcoh({}, site, { pvUsdPerKWp: 175 });
+  close(l.parts.pv + l.parts.stack + l.parts.water, l.usdPerKg, 1e-12);
+  const y = E.solarYear({}, site);
+  close(l.pvKWpPerKgDay, 365 * l.design.kWhPerKg / y.busKWhPerKWpYear, 1e-9);
+  assert.ok(l.nameplateFactor > 2.5 && l.nameplateFactor < 4.5, `stack ${l.nameplateFactor}x its average power`);
+  // Cheaper money, a better array geometry and a sunnier site each lower it.
+  assert.ok(E.lcoh({}, site, { pvUsdPerKWp: 175, discountRate: 0 }).usdPerKg < E.lcoh({}, site, { pvUsdPerKWp: 175, discountRate: 0.04 }).usdPerKg);
+  assert.ok(E.lcoh({}, site, { pvUsdPerKWp: 175, discountRate: 0.04 }).usdPerKg < l.usdPerKg);
+  assert.ok(E.solarYear({}, site, { mount: 'tracker', gcr: 0.33, lossFactor: 1 }).busKWhPerKWpYear > 1.15 * y.busKWhPerKWpYear);
 });
 
 test('a design overrides electrolyzer capex and kWh/kg in the company simulator', () => {

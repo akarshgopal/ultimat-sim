@@ -30,26 +30,26 @@ The stack is not rated at one operating point. `solarYear` runs it through twelv
 
 | | Today (China-made pressurized alkaline) | Lean solar-matched target |
 |---|---|---|
-| Installed, with refurbishments | **$469/kW** ($1095 per kg/day) | **$54/kW** ($107 per kg/day) |
-| First cost / each refurbishment | $383 / $70 per kW | $52 / $7 per kW |
+| Installed, with refurbishments | **$469/kW** ($1095 per kg/day) | **$56/kW** ($109 per kg/day) |
+| First cost / each refurbishment | $383 / $70 per kW | $52 / $10 per kW |
 | Raw materials | $42/kW | $13.4/kW |
 | Idiot index | 11.1× | 4.1× |
 | Energy | 59.3 kWh/kg (0.3 A/cm², 1.72 V) | 51.5 kWh/kg (0.6 A/cm², 1.81 V) |
-| H₂ on sunlight, PV $758/kWp (today) | $4.02/kg (stack $1.14, PV $2.85) | $2.59/kg (stack $0.12, PV $2.44) |
-| H₂, PV $250/kWp (3×) | $2.08/kg | $0.95/kg |
-| H₂, PV $76/kWp (10×) | $1.35/kg (stack $0.95) | **$0.39/kg** |
+| H₂ on sunlight, PV $758/kWp (today) | $4.09/kg (stack $1.27, PV $2.79) | $2.60/kg (stack $0.13, PV $2.44) |
+| H₂, PV $250/kWp (3×) | $2.22/kg | $0.96/kg |
+| H₂, PV $76/kWp (10×) | $1.58/kg (stack $1.27) | **$0.40/kg** |
 | Best current density at 10× PV | 0.90 A/cm² | 0.65 A/cm² |
 | Best current density at today's PV | 0.65 A/cm² | 0.35 A/cm² |
-| Full-load h/day, stack oversizing (PV $758 → $76) | 7.2 → 8.6 h, 3.35× → 2.79× | 6.6 → 7.2 h, 3.65× → 3.35× |
-| PV per kg H₂/day (PV $758 → $76) | 11.4 → 14.5 kWp | 9.8 → 9.9 kWp |
-| `simulatorOverride` capex / energy / materials factor | 0.337 / 1.14 / 0.0305 | **0.0328 / 0.9898 / 0.0081** |
+| Full-load h/day, stack oversizing (PV $758 → $76) | 6.0 → 6.0 h, 3.52× → 3.52× | 6.8 → 6.8 h, 3.41× → 3.41× |
+| PV per kg H₂/day (PV $758 → $76) | 11.2 → 11.2 kWp | 9.8 → 9.8 kWp |
+| `simulatorOverride` capex / energy / materials factor | 0.337 / 1.14 / 0.0305 | **0.0336 / 0.9898 / 0.0081** |
 | `refMultiple` / `scaleExponent` | 1 / 1 (priced per kW: no plant-size term) | 1 / 1 |
 | `outletP_bar` (H₂ delivery pressure) | 30 bar | 1.05 bar |
 
-The energy row is the PV energy the plant must supply per kg over a year of days and 25 years of wear, auxiliaries included; the voltage is a new stack's at full load. `lcoh()` sizes PV and stack together with the utilization model's sun-following block (8%, plant life). Read it as two coupled programs:
+The energy row is the PV energy the plant must supply per kg over a year of days and 25 years of wear, auxiliaries included; the voltage is a new stack's at full load. `lcoh()` sizes PV and stack from the stack's year at the site (8%, plant life). Read it as two coupled programs:
 
 - **With a lean stack, PV is ~94% of $/kg at today's PV.** The electrolyzer program only pays off together with cheap PV (racking, DC-direct strings, land).
-- **With cheap PV, today's stacks become the cost** ($0.95 of $1.35). The lean design takes $/kg from $1.35 to $0.39 at 10× cheaper PV.
+- **With cheap PV, today's stacks become the cost** ($1.27 of $1.58). The lean design takes $/kg from $1.58 to $0.40 at 10× cheaper PV.
 - **Current density follows PV price.** Run low (0.35 A/cm²) when PV is dear, spending stack to save PV, and high (0.5+) when PV is cheap. Design the stack so the same hardware runs at either.
 
 ## A year on sunlight
@@ -79,33 +79,66 @@ Hydrogen at Mejillones with PV at $175/kWp (the buildable array), lean stack, on
 
 | Change | $/kW | kWh/kg | H₂ $/kg | vs lean |
 |---|---|---|---|---|
-| Lean design | 54 | 51.5 | 0.71 | — |
-| Bare nickel electrodes (no activation) | 48 | 62.3 | 0.84 | +18.5% |
-| Zirfon separator at $200/m², mixed lye | 92 | 50.4 | 0.77 | +8.5% |
-| PPS cloth with mixed lye (one loop) | 52 | 53.1 | 0.73 | +2.3% |
-| No night-time protection | 57 | 51.6 | 0.72 | +0.8% |
-| Strings re-matched as the stack wears | 54 | 51.4 | 0.71 | +0.2% |
-| Never refurbished (one stack for 25 years) | 52 | 53.2 | 0.72 | +1.7% |
-| Hour wear ×3 (6 µV/h) | 61 | 52.0 | 0.73 | +2.4% |
-| DC-DC converter instead of direct coupling | 102 | 51.8 | 0.82 | +16.0% |
-| Rectifier instead of direct coupling | 203 | 52.8 | 1.05 | +48.0% |
-| Uninsulated stack | 54 | 53.3 | 0.73 | +2.8% |
-| Shunt currents ×3 | 54 | 53.9 | 0.74 | +4.5% |
-| Gas crossover ×4 | 54 | 51.5 | 0.71 | +0.0% |
-| Cell resistance: gap term ×2 | 53 | 53.6 | 0.74 | +3.9% |
-| Manufacturing factors ×2 | 85 | 51.5 | 0.77 | +9.0% |
-| Balance-of-plant steel ×3 | 89 | 51.5 | 0.78 | +10.1% |
-| Install factor 1.5 | 71 | 51.5 | 0.75 | +4.9% |
-| Current density 0.3 A/cm² | 78 | 49.5 | 0.72 | +1.9% |
-| Current density 1.0 A/cm² | 45 | 55.1 | 0.74 | +4.4% |
-| All of the pessimistic ones together | 189 | 69.5 | 1.31 | +85.0% |
-| Today's stack, direct-coupled and protected | 249 | 56.6 | 1.19 | +68.0% |
+| Lean design | 56 | 51.5 | 0.72 | — |
+| Bare nickel electrodes (no activation) | 49 | 62.3 | 0.85 | +17.8% |
+| Zirfon separator at $200/m², mixed lye | 93 | 50.4 | 0.79 | +9.3% |
+| PPS cloth with mixed lye (one loop) | 53 | 53.1 | 0.73 | +1.7% |
+| No night-time protection | 57 | 51.6 | 0.72 | +0.3% |
+| Strings re-matched as the stack wears | 56 | 51.4 | 0.72 | +0.2% |
+| Never refurbished (one stack for 25 years) | 52 | 53.2 | 0.73 | +1.1% |
+| Hour wear ×3 (6 µV/h) | 65 | 52.0 | 0.75 | +3.3% |
+| DC-DC converter instead of direct coupling | 103 | 51.8 | 0.85 | +17.3% |
+| Rectifier instead of direct coupling | 205 | 52.8 | 1.10 | +52.8% |
+| Uninsulated stack | 56 | 53.3 | 0.74 | +2.6% |
+| Shunt currents ×3 | 56 | 53.9 | 0.75 | +3.8% |
+| Gas crossover ×4 | 56 | 51.5 | 0.72 | +0.1% |
+| Cell resistance: gap term ×2 | 55 | 53.6 | 0.75 | +4.0% |
+| Manufacturing factors ×2 | 87 | 51.5 | 0.79 | +9.8% |
+| Balance-of-plant steel ×3 | 90 | 51.5 | 0.80 | +10.9% |
+| Install factor 1.5 | 73 | 51.5 | 0.76 | +5.4% |
+| Current density 0.3 A/cm² | 80 | 49.5 | 0.74 | +2.2% |
+| Current density 1.0 A/cm² | 46 | 55.1 | 0.75 | +3.9% |
+| All of the pessimistic ones together | 189 | 69.5 | 1.36 | +89.1% |
+| Today's stack, direct-coupled and protected | 252 | 56.6 | 1.25 | +72.9% |
 
 - **The design is robust to its physics and sensitive to its build cost.** Activation aside, no single physical uncertainty moves hydrogen by more than about a tenth; doubling the manufacturing factors or tripling the balance of plant moves it as much as any of them.
 - **Activation is worth paying for; premium separators are not.** Bare nickel costs 0.4 V. A Zirfon separator at its quoted price would be the largest line of the stack; PPS cloth, as Chinese stacks use, with separate lye cycles to hold gas crossover down, costs a little voltage and far less money.
 - **Direct coupling is the largest single saving**: a rectifier adds about half to the cost of hydrogen, more than any other single change in the table.
 - **Night-time protection is cheap insurance.** As modelled, wear only costs voltage and earlier refurbishments, so going without looks affordable; the experiments it rests on also report electrodes failing outright and nickel plating dissolving at 8–82 µm a decade, which the model does not price.
 - **A Chinese stack with its rectifier removed is a usable first step**: direct-coupled and protected, today's hardware already beats $2/kg on the buildable array.
+
+## The road to $0.10/kg
+
+Hydrogen holds 39.4 kWh/kg, sunlight is free, and water is 9 kg per kg. Everything else in the price is a collector, a cell and the cost of the money that built them. For $0.10/kg the whole plant may cost about $11 per m² of module at 8% over 25 years, and $36 at 2% over 40; the lean array costs $32 per m² and its raw materials $13. Each row below questions one constraint and keeps the ones above it.
+
+| Step | Array $/kWp | Stack $/kW | kWh/kg | PV + stack $/kg | H₂ $/kg |
+|---|---|---|---|---|---|
+| Buildable array, lean stack, Mejillones, capital at 8% over 25 years | 175 | 56 | 51.5 | 0.57 + 0.14 | **0.74** |
+| Lean array | 131 | 56 | 51.5 | 0.45 + 0.14 | **0.62** |
+| The best site | 131 | 56 | 51.5 | 0.38 + 0.13 | **0.54** |
+| Capital at 4% | 131 | 58 | 51.5 | 0.29 + 0.10 | **0.42** |
+| A 40-year plant, modules losing 0.3% a year | 131 | 62 | 51.6 | 0.25 + 0.09 | **0.37** |
+| Water at desalination cost; stack upkeep 0.5% a year | 131 | 62 | 51.6 | 0.25 + 0.07 | **0.32** |
+| Array: no back glass, no insurance, no AC loads, 3% soft costs | 112 | 62 | 51.6 | 0.21 + 0.07 | **0.29** |
+| Stack: auxiliaries 0.3 kWh/kg and $3/kW, install factor 1.05 | 112 | 53 | 50.9 | 0.21 + 0.06 | **0.28** |
+| 30% tandem modules, 1 g/W silicon, no silver, 1.6 mm glass | 78 | 46 | 52.6 | 0.17 + 0.06 | **0.23** |
+| Stack at 1.5× its materials, bubble-free zero-gap cells | 78 | 36 | 49.6 | 0.16 + 0.04 | **0.20** |
+| Array at 1.5× its materials | 51 | 33 | 50.9 | 0.10 + 0.04 | **0.14** |
+| Array at its materials | 34 | 33 | 50.9 | 0.08 + 0.04 | **0.12** |
+| Capital at 2% | 34 | 35 | 50.9 | 0.06 + 0.03 | **0.10** |
+
+The best site is Salar de Uyuni, Potosí, Bolivia (2,180 kWh per kWp a year at the bus). At the thermodynamic limit (every kWh into hydrogen's heating value, a free stack) the same array would make hydrogen at $0.055/kg.
+
+What the ladder says:
+
+- **Physics allows $0.10/kg; nothing else does yet.** The floor is about five cents. The last rows need an array at the price of its glass, silicon, steel and copper, and money at 2%.
+- **The cost of money is the largest single constraint, and it is not physics.** From 8% to 4% is worth as much as the whole electrolyzer costs. A plant that builds its own arrays out of its own output pays its own growth rate, not a bank's.
+- **The electrolyzer is nearly finished.** After the first row the stack never exceeds $0.14/kg. Its remaining job is to stay cheap while giving up nothing in energy: every kWh/kg is 2% more array.
+- **Efficiency is worth less than it looks.** Running the cells slower to save energy never pays on this ladder, because the stack it adds costs more than the array it saves.
+- **Plant life and site are free levers.** A 40-year plant and the best desert together are worth as much as the lean array.
+- **Three things on the ladder are engineering bets, not deletions:** 30% tandem modules at silicon's cost, cells without bubble resistance, and factories that add only half again to their materials.
+
+Not on the ladder, and each could change it: oxygen and heat sold (excluded by choice), hydrogen from rock (iron-bearing rock reducing water underground, with no collector at all), and light-driven cells without wiring, which today convert about a tenth of what PV and a stack do.
 
 ## Abundance scoreboard
 
@@ -114,7 +147,7 @@ Hydrogen at Mejillones with PV at $175/kWp (the buildable array), lean stack, on
 | Scenario | Hydrogen (106 Mt, $2.00) | Ammonia (200 Mt, $0.45) | Ethylene (157 Mt, $0.80) | Diesel (1.36 Gt, $0.90) |
 |---|---|---|---|---|
 | Today, recipe | blocked 2.91× ($5.82: energy 3.48, electrolyzer 2.46) | blocked 3.25× ($1.46) | blocked 1.97× ($1.58) | blocked 1.63× ($1.47) |
-| Today, lean electrolyzer only | blocked 1.70× ($3.41: energy 3.34, electrolyzer 0.17) | blocked 2.59× ($1.17) | blocked 1.97× | blocked 1.63× |
+| Today, lean electrolyzer only | blocked 1.71× ($3.41: energy 3.34, electrolyzer 0.18) | blocked 2.59× ($1.17) | blocked 1.97× | blocked 1.63× |
 | Frontier, every lean design except this | abundant 0.18× ($0.363; electrolyzer 0.099) | abundant 0.15× ($0.065) | abundant 0.32× ($0.253) | abundant 0.26× ($0.234) |
 | Frontier, today's electrolyzer design | abundant 0.25× ($0.507) | abundant 0.19× ($0.085) | abundant 0.39× ($0.312) | abundant 0.35× ($0.311) |
 | Frontier, every lean design | abundant **0.15×** ($0.309) | abundant **0.13×** ($0.060) | abundant **0.30×** ($0.238) | abundant **0.22×** ($0.202) |
@@ -145,7 +178,7 @@ At today's PV the lean stack removes the electrolyzer as a cost item, but every 
 | DC bus / coupling copper | copper | 0.30 | 2.74 | 1.5 | 4.11 |
 | Plate Ni plating | nickel | 0.11 | 1.86 | 2 | 3.73 |
 | Shutdown protection | — | — | — | — | 2.88 |
-| Stack refurbishments (present value) | — | — | — | — | 2.72 |
+| Stack refurbishments (present value) | — | — | — | — | 3.99 |
 | Electrodes (Ni mesh) | nickel | 0.065 | 1.09 | 2.5 | 2.71 |
 | Foundations | concrete | 15 | 1.50 | 1.5 | 2.25 |
 | Separate lye cycles | — | — | — | — | 2.00 |
@@ -158,7 +191,7 @@ At today's PV the lean stack removes the electrolyzer as a cost item, but every 
 | End plates + tie rods | steel | 0.45 | 0.29 | 2 | 0.58 |
 | Assembly labour | — | — | — | — | 0.47 |
 | Gaskets / frames | polymer | 0.050 | 0.05 | 3 | 0.16 |
-| **Total installed** | | | **13.4 (materials incl. separator)** | | **54.4** |
+| **Total installed** | | | **13.4 (materials incl. separator)** | | **55.7** |
 
 Where today's $469/kW goes instead: rectifier ($120), pressurized BoP fabricated at 4× materials ($76), thick electrodes at 6× ($31), 2 mm plates at 5× ($13), assembly ~600 h/stack ($16), install 1.3×, and 3 refurbishments ($86 at present value). The cost-down path is, in order of size: **drop the rectifier → atmospheric BoP built like water-treatment skids → thin stamped plates and mesh electrodes made in-line → cheap separator → minimal civil works.**
 
@@ -190,7 +223,7 @@ A parallel, cheaper branch: buy one Chinese pressurized stack, remove the rectif
 - **Shunt currents** are taken at 1.3% of nameplate current; an industrial pressurized stack loses 11% of its power to them. Long, narrow lye channels are the design answer and stage 2 measures it.
 - **Cell resistance beyond the separator** (0.17 Ω·cm² here) spans 0.1–0.6 in published cells and depends on how well the electrodes sit on the cloth.
 - **Carbon steel in hot caustic.** Plated carbon-steel plates are standard but crack if the plating fails at temperature; the 50 µm plating and the modest lye temperature are the margin.
-- **Not modelled:** bubble coverage at high current density, lye concentration drift between the two loops, KOH carbonation from air, stack-to-stack mismatch in a group, freezing nights, and replacing the night-time battery. The year table is run at the 24° reference site, not at each plant's site. The array's 14% system loss is charged in full although a direct-coupled string has no inverter; and the cost model lets the stack clip the array's best hours, which a direct-coupled stack cannot do (a 1% effect on energy).
+- **Not modelled:** bubble coverage at high current density, lye concentration drift between the two loops, KOH carbonation from air, stack-to-stack mismatch in a group, freezing nights, and replacing the night-time battery. The year table is run at the 24° reference site, not at each plant's site. `design()` and the simulator factors use the 24° reference site; `lcoh()` runs the year at the plant's own site and sizes the stack for the array's best half hour, with no clipping. The generic site yields carry PVGIS's 14% system loss; a designed DC array replaces it with its own losses.
 
 ## Engine changes recommended (open)
 

@@ -1,6 +1,8 @@
 // Checked numbers in solar-electrolyzer.md (scripts/doc-facts.cjs).
 const D = require('../../engine/designs/electrolyzer.js');
 const Bom = require('../../data/bom.js');
+const Arr = require('../../engine/designs/solar-array.js');
+const SITES = require('../../data/sites.js').SITES;
 
 const E = 'electrolyzer';
 const SITE = require('../../data/sites.js').SITES.find(s => s.id === 'chile-mejillones');
@@ -60,6 +62,69 @@ function facts({ board, fmt }) {
     const c = r.costItems.find(x => x.id === 'electrolyzer');
     return c ? c.usdPerKg : 0;
   };
+
+  // ---- the road to $0.10/kg: cumulative steps, each a questioned constraint
+  const road = (() => {
+    const cost = (arrayParams, stackParams, site, fin, scan) => {
+      const a = Arr.design(arrayParams);
+      const usdPerKWp = fin.arrayAtMaterials ? a.materialsUsdPerKWp * fin.arrayAtMaterials : a.installedUsdPerKWp;
+      const opts = { pvUsdPerKWp: usdPerKWp, discountRate: fin.rate, pvOmFrac: (fin.arrayAtMaterials ? 0.5 : 1) * a.omUsdPerKWpYear / usdPerKWp, waterUsdPerKg: fin.water, array: Arr.pvOverride(arrayParams).array, stackOmFrac: fin.stackOm };
+      const sp = { ...stackParams, lifeYears: fin.life, discountRate: fin.rate };
+      let l = D.lcoh(sp, site, opts);
+      for (const j of scan ? [0.8, 1.0] : []) {
+        const t = D.lcoh({ ...sp, currentDensityAPerCm2: j }, site, opts);
+        if (t.usdPerKg < l.usdPerKg) l = t;
+      }
+      return { l, a, usdPerKWp, fin };
+    };
+    const built = { ...Arr.PRESETS['lean-2026'].params };
+    const lean = { ...Arr.PRESETS.lean.params };
+    const fin0 = { rate: 0.08, life: 25, water: 0.03, stackOm: 0.02 };
+    const steps = [];
+    const add = (label, r) => { steps.push({ label, ...r }); return r; };
+    add('Buildable array, lean stack, Mejillones, capital at 8% over 25 years', cost(built, {}, SITE, fin0));
+    add('Lean array', cost(lean, {}, SITE, fin0));
+    let site = SITE;
+    let bestSite = null;
+    for (const s of SITES) {
+      const r = cost(lean, {}, s, fin0);
+      if (Number.isFinite(r.l.usdPerKg) && (!bestSite || r.l.usdPerKg < bestSite.l.usdPerKg)) { bestSite = r; site = s; }
+    }
+    add('The best site', bestSite);
+    const fin1 = { ...fin0, rate: 0.04 };
+    add('Capital at 4%', cost(lean, {}, site, fin1));
+    const fin2 = { ...fin1, life: 40 };
+    const lean40 = { ...lean, lifeYears: 40, degradationPerYear: 0.003 };
+    add('A 40-year plant, modules losing 0.3% a year', cost(lean40, {}, site, fin2));
+    const fin3 = { ...fin2, water: 0.005, stackOm: 0.005 };
+    add('Water at desalination cost; stack upkeep 0.5% a year', cost(lean40, {}, site, fin3));
+    const del = { ...lean40, backGlassMm: 0, softShare: 0.03, acLoadShare: 0, insuranceFrac: 0, protectionUsdPerKWp: 2 };
+    add('Array: no back glass, no insurance, no AC loads, 3% soft costs', cost(del, {}, site, fin3));
+    const stackDel = { auxKWhPerKg: 0.3, auxiliariesUsdPerKW: 3, installFactor: 1.05 };
+    add('Stack: auxiliaries 0.3 kWh/kg and $3/kW, install factor 1.05', cost(del, stackDel, site, fin3));
+    const opt = { ...del, efficiency: 0.30, polysiliconGPerW: 1.0, silverMgPerW: 0, frontGlassMm: 1.6, moduleConversionUsdPerKWp: 15 };
+    add('30% tandem modules, 1 g/W silicon, no silver, 1.6 mm glass', cost(opt, stackDel, site, fin3, true));
+    const stackLim = { ...stackDel, manufacturing: { plates: 1.5, electrodes: 1.5, gaskets: 1.5, endHardware: 1.5, bop: 1.5, civil: 1.5 }, gapOhmCm2: 0.02, shuntACm2: 0.004 };
+    add('Stack at 1.5× its materials, bubble-free zero-gap cells', cost(opt, stackLim, site, fin3, true));
+    add('Array at 1.5× its materials', cost(opt, stackLim, site, { ...fin3, arrayAtMaterials: 1.5 }, true));
+    add('Array at its materials', cost(opt, stackLim, site, { ...fin3, arrayAtMaterials: 1 }, true));
+    const last = add('Capital at 2%', cost(opt, stackLim, site, { ...fin3, rate: 0.02, arrayAtMaterials: 1 }, true));
+    // Physics floor on that array: every kWh into hydrogen's heating value, a free stack.
+    const y = last.l.design.year.busKWhPerKWpYear;
+    const crf = (r, n) => r / (1 - (1 + r) ** -n);
+    const floor = (39.41 / y) * last.usdPerKWp * (crf(0.02, 40) + 0.5 * last.a.omUsdPerKWpYear / last.usdPerKWp) + 0.005;
+    // What the whole plant may cost per m² of module for $0.10/kg.
+    const budget = (r, n, eff, kWhPerKg) => (0.10 * y * eff / kWhPerKg) / crf(r, n);
+    return { steps, site, floor, y, budget, last };
+  })();
+  const roadRow = s => [`| ${s.label} | {} | {} | {} | {} + {} | **{}** |`, fmt(s.usdPerKWp, 0), fmt(s.l.design.installedUsdPerKW, 0), fmt(s.l.design.kWhPerKg, 1), fmt(s.l.parts.pv, 2), fmt(s.l.parts.stack, 2), fmt(s.l.usdPerKg, 2)];
+  const roadFacts = () => [
+    ...road.steps.map(roadRow),
+    [`The best site is ${road.site.name} ({} kWh per kWp a year at the bus)`, fmt.int(Math.round(road.y / 10) * 10)],
+    ['the same array would make hydrogen at ${}/kg', fmt(road.floor, 3)],
+    ['about ${} per m² of module at 8% over 25 years, and ${} at 2% over 40', fmt(road.budget(0.08, 25, 0.245, 51.5), 0), fmt(road.budget(0.02, 40, 0.30, 50), 0)],
+    ['the lean array costs ${} per m² and its raw materials ${}', fmt(Arr.design(Arr.PRESETS.lean.params).installedUsdPerKWp * 0.245, 0), fmt(Arr.design(Arr.PRESETS.lean.params).materialsUsdPerKWp * 0.245, 0)],
+  ];
 
   // ---- a year on sunlight, and what matters
   const pct = (v, d = 1) => fmt.pct(v, d);
@@ -150,6 +215,7 @@ function facts({ board, fmt }) {
     ['Run low ({} A/cm²) when PV is dear', fmt(best(L, 758), 2)],
 
     ...yearFacts(),
+    ...roadFacts(),
     [`| Scenario | Hydrogen (${head('hydrogen')[0]}{}) | Ammonia (${head('ammonia')[0]}{}) | Ethylene (${head('ethylene')[0]}{}) | Diesel (${head('diesel')[0]}{}) |`,
       ...PRODUCTS.flatMap(p => [head(p)[1], fmt(row('today', p).priceUsdPerKg, 2)])],
     tableRow('Today, recipe', [cell('today', 'hydrogen', { items: 2 }), cell('today', 'ammonia'), cell('today', 'ethylene'), cell('today', 'diesel')]),

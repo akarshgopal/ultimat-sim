@@ -223,6 +223,11 @@
     integration: Object.freeze({
       enabled: true,
       mode: 'cheaper', // 'cheaper': make only when it beats buying; 'always': make whenever a supplier fits
+      // Levels of captive supply under one plant (a supplier may itself make one of its feeds on site).
+      maxDepth: 3,
+      // A byproduct made anywhere on the site feeds a neighbour that would otherwise buy that product,
+      // before either touches the market.
+      internalByproducts: true,
       feedProducts: Object.freeze({
         'hydrogen-feed': 'hydrogen',
         'ammonia-feed': 'ammonia',
@@ -240,6 +245,25 @@
       'light-reo': 'other-reo',
     }),
     minPriceFraction: 0.05,
+    // Upkeep: a recipe's variable O&M per kg is part consumables (per kg at any size) and part people.
+    // 'staffed' counts the people: operators per shift = sqrt(baseTerm + stepTerm × steps) (Turton et al.,
+    // Analysis, Synthesis and Design of Chemical Processes, eq. 8.3 without solids handling), where steps
+    // are the site's converter units, each counted × sqrt(size / trainKgPerDay) above that size (so staff
+    // grow with the 0.25 power of capacity, Peters & Timmerhaus), over every unit on the site
+    // under one root: neighbours share a control room. × operatorsPerPosition (shift cover) × loaded wage
+    // × labourMultiplier (supervision, laboratory, plant overhead, administration: Turton's 2.73 × C_OL).
+    // Never more than the recipe's own allowance, so small plants are unchanged.
+    // 'flat' keeps the recipe's constant per kg.
+    upkeep: Object.freeze({
+      model: 'staffed',
+      consumablesShare: 0.3,
+      baseTerm: 6.29,
+      stepTerm: 0.23,
+      trainKgPerDay: 100000,
+      operatorsPerPosition: 4.5,
+      operatorUsdPerYear: 60000,
+      labourMultiplier: 2.73,
+    }),
   });
 
   function merge(base, override) {
@@ -748,8 +772,10 @@
   // electrolyzer O₂) join the plant; the feed purchase disappears; the intermediate never
   // touches the market. The plant integrates a feed only when the supplier's levelized cost
   // (net of its coproducts) beats the purchase price + freight that year, so integration
-  // switches on as PV and electrolyzers get cheaper. One level deep: suppliers that themselves
-  // buy intermediates are not used.
+  // switches on as PV and electrolyzers get cheaper. A supplier may itself make one of its feeds on
+  // site, down to integration.maxDepth levels; a pathway never supplies itself, directly or through
+  // a chain. Byproducts made anywhere on the site feed neighbours that would otherwise buy that
+  // product (netInternalByproducts).
 
   // Dominant stored substance of an intermediate product, for buffer costing.
   const PRODUCT_SUBSTANCE = Object.freeze({ hydrogen: 'H2', ammonia: 'NH3', methanol: 'CH3OH' });
@@ -758,7 +784,7 @@
     const byProduct = new Map();
     if (!cfg.integration?.enabled) return byProduct;
     for (const pathway of pathways) {
-      if ((pathway.feeds || []).some(feed => feed.origin === 'intermediate' && feed.purchased)) continue;
+      if (!(cfg.integration.maxDepth > 1) && (pathway.feeds || []).some(feed => feed.origin === 'intermediate' && feed.purchased)) continue;
       if (!byProduct.has(pathway.product)) byProduct.set(pathway.product, []);
       byProduct.get(pathway.product).push(pathway);
     }
@@ -768,21 +794,33 @@
   function planIntegration(pathway, site, sizeKgPerDay, ctx) {
     const plan = [];
     const feedProducts = ctx.cfg.integration?.feedProducts || {};
-    if (!ctx.suppliers?.size) return plan;
+    const depth = ctx.integrationDepth || 0;
+    if (!ctx.suppliers?.size || depth >= (ctx.cfg.integration.maxDepth ?? 1)) return plan;
+    const chain = [...(ctx.integrationChain || []), pathway.id];
+    const unitCtx = { ...ctx, integrationDepth: depth + 1, integrationChain: chain };
+    // The plant's own byproducts come first: a supplier makes only what they leave short.
+    const own = new Map();
+    if (ctx.cfg.integration.internalByproducts) {
+      for (const co of pathway.coproducts || []) if (co.product) own.set(co.product, (own.get(co.product) || 0) + (Number(co.kgPerKg) || 0) * sizeKgPerDay);
+    }
     // A designed unit's feedFactors scale (or remove) a feed: the captive supplier makes what is needed.
     const { feedFactor } = designedOpex(pathway, ctx.cfg);
     for (const feed of pathway.feeds || []) {
       if (!feed.purchased || feed.origin !== 'intermediate') continue;
       const product = feedProducts[feed.id];
       const candidates = product ? ctx.suppliers.get(product) || [] : [];
-      const kgPerDay = (Number(feed.kgPerKg) || 0) * feedFactor(feed.id) * sizeKgPerDay;
-      if (!(kgPerDay > 0)) continue;
+      const needKgPerDay = (Number(feed.kgPerKg) || 0) * feedFactor(feed.id) * sizeKgPerDay;
+      const fromOwn = Math.min(needKgPerDay, own.get(product) || 0);
+      if (fromOwn > 0) own.set(product, own.get(product) - fromOwn);
+      const kgPerDay = needKgPerDay - fromOwn;
+      // Fully (or all but) covered by the plant's own byproduct: nothing to build.
+      if (!(kgPerDay > 1e-6 * needKgPerDay)) continue;
       const buyUsdPerKg = (Number(feed.usdPerKg) || 0) + (Number(feed.freightUsdPerKg) || 0);
       let best = null;
       for (const supplier of candidates) {
-        if (supplier.id === pathway.id) continue;
+        if (chain.includes(supplier.id)) continue;
         if (ctx.sitesById && !siteAllowsPathway(site, supplier, ctx.sitesById)) continue;
-        const unit = evaluatePlant(supplier, site, kgPerDay, { ...ctx, suppliers: null });
+        const unit = evaluatePlant(supplier, site, kgPerDay, unitCtx);
         // Cost of making the intermediate, net of the supplier's own coproduct sales.
         if (!best || unit.lcopUsdPerKg < best.unit.lcopUsdPerKg) best = { supplier, unit };
       }
@@ -793,6 +831,8 @@
           product,
           supplierId: best.supplier.id,
           kgPerDay,
+          // Share of the feed the supplier makes (the rest is the plant's own byproduct).
+          share: kgPerDay / needKgPerDay,
           makeUsdPerKg: best.unit.lcopUsdPerKg,
           makeGrossUsdPerKg: best.unit.grossCostUsdPerKg,
           buyUsdPerKg,
@@ -1175,11 +1215,16 @@
     const purchasedIntermediates = [];
     for (const feed of pathway.feeds || []) {
       const kgPerKg = (Number(feed.kgPerKg) || 0) * feedFactor(feed.id);
-      if (integrated.has(feed.id) || !(kgPerKg > 0)) continue; // a design can remove a feed (factor 0)
-      feedsKgPerYear.push({ id: feed.id, origin: feed.origin || 'unknown', kg: kgPerKg * annualKg });
+      // A captive supplier makes its share of an integrated feed; the rest (the plant's own byproduct,
+      // netted below) stays on the feed list.
+      const madeShare = integrated.has(feed.id) ? integration.find(item => item.feedId === feed.id).share ?? 1 : 0;
+      const openKgPerKg = kgPerKg * (1 - madeShare);
+      if (!(openKgPerKg > 1e-12)) continue; // a design can remove a feed (factor 0)
+      const usdPerKg = feed.purchased ? (Number(feed.usdPerKg) || 0) + (Number(feed.freightUsdPerKg) || 0) : 0;
+      feedsKgPerYear.push({ id: feed.id, origin: feed.origin || 'unknown', kg: openKgPerKg * annualKg, ...(feed.purchased ? { usdPerKg } : null) });
       if (!feed.purchased) continue;
       if (feed.origin === 'intermediate') purchasedIntermediates.push(feed.id);
-      feedUsdPerKg += kgPerKg * ((Number(feed.usdPerKg) || 0) + (Number(feed.freightUsdPerKg) || 0));
+      feedUsdPerKg += openKgPerKg * usdPerKg;
     }
     // Recipe fixed O&M applies to process equipment; stores carry their own O&M (below).
     const storageUsd = design ? design.storageUsd : 0;
@@ -1188,13 +1233,27 @@
     let storageOm = design ? design.storageFixedOmUsdPerYear : 0;
     let equipmentOm = (processCapex - storageUsd) * (Number(pathway.fixedOmFracPerYear) || 0);
     let feedCost = annualKg * feedUsdPerKg;
-    let otherVariable = annualKg * Math.max(0, (Number(pathway.variableOmUsdPerKg) || 0) + variableOmDelta);
+    // Upkeep: consumables per kg, and people counted over the site (staffedLabour); see DEFAULTS.upkeep.
+    const flatUpkeep = annualKg * Math.max(0, (Number(pathway.variableOmUsdPerKg) || 0) + variableOmDelta);
+    const staffed = cfg.upkeep?.model === 'staffed';
+    const consumablesShare = staffed ? Math.min(1, Math.max(0, Number(cfg.upkeep.consumablesShare) || 0)) : 1;
+    const ownSteps = (pathway.flowsheet?.nodes || []).filter(node => node.kind === 'converter').length || 1;
+    const upkeep = {
+      // Steps at their staffing weight: × sqrt(size / one train) above a train.
+      steps: ownSteps * Math.sqrt(Math.max(1, sizeKgPerDay / (Number(cfg.upkeep?.trainKgPerDay) || Infinity))),
+      allowanceUsd: flatUpkeep * (1 - consumablesShare),
+      consumablesUsd: flatUpkeep * consumablesShare,
+      labourUsd: 0,
+      operatorsPerShift: null,
+    };
+    let otherVariable = upkeep.consumablesUsd;
 
     // Inland sites haul their product, coproducts and bought feeds to and from a port (in other O&M).
     const haulUsdPerKg = (Number(site.portDistanceKm) || 0) * (cfg.logistics?.inlandUsdPerTKm ?? 0) / 1000;
     if (haulUsdPerKg > 0) {
       const boughtKgPerKg = feedsKgPerYear.reduce((t, f) => t + (f.origin === 'intermediate' || f.origin === 'crust' || f.origin === 'consumable' ? f.kg : 0), 0) / Math.max(annualKg, 1e-12);
-      const soldKgPerKg = 1 + (pathway.coproducts || []).reduce((t, co) => t + (Number(co.kgPerKg) || 0), 0);
+      // A captive supplier's product stays on site.
+      const soldKgPerKg = (ctx.integrationDepth > 0 ? 0 : 1) + (pathway.coproducts || []).reduce((t, co) => t + (Number(co.kgPerKg) || 0), 0);
       otherVariable += annualKg * haulUsdPerKg * (soldKgPerKg + boughtKgPerKg);
     }
 
@@ -1206,6 +1265,7 @@
       coproductRevenue += coKg * ctx.priceFor(co.product, co.usdPerKg, coKg);
       sales.push({ product: co.product || null, id: co.id, kgPerYear: coKg, fallbackUsdPerKg: co.usdPerKg });
     }
+    const internalUse = [];
 
     // Fold captive supplier units into this plant. The plant life is the capex-weighted life of its
     // equipment; stores are excluded because they are replaced on their own schedule (reserve below).
@@ -1227,10 +1287,16 @@
       storageOm += u.costParts.storageOm + u.costParts.storageReplacement;
       equipmentOm += u.costParts.equipmentOm;
       feedCost += u.costParts.feedCost;
-      otherVariable += u.costParts.otherVariable;
+      // The supplier's people join this site's crew (counted once, below).
+      otherVariable += u.costParts.otherVariable - u.upkeep.labourUsd;
+      upkeep.steps += u.upkeep.steps;
+      upkeep.allowanceUsd += u.upkeep.allowanceUsd;
+      upkeep.consumablesUsd += u.upkeep.consumablesUsd;
       coproductRevenue += u.coproductRevenue;
-      for (const sale of u.sales.slice(1)) sales.push(sale);
-      for (const feed of u.feedsKgPerYear) feedsKgPerYear.push(feed);
+      for (const sale of u.sales.slice(1)) sales.push({ ...sale });
+      for (const feed of u.feedsKgPerYear) feedsKgPerYear.push({ ...feed });
+      for (const id of u.purchasedIntermediates) if (!purchasedIntermediates.includes(id)) purchasedIntermediates.push(id);
+      for (const use of u.internalUse) internalUse.push(use);
       lifeCapexWeighted += u.capex.process * u.lifeYears;
       lifeWeight += u.capex.process;
       // A sun-following captive supplier feeding a steady consumer: buffer the intermediate
@@ -1250,6 +1316,42 @@
         processCapex += usd;
       }
     }
+    // Byproducts feed neighbours before either touches the market: the purchase and the sale both go.
+    if (cfg.integration?.enabled && cfg.integration.internalByproducts) {
+      const feedProducts = cfg.integration.feedProducts || {};
+      for (const feed of feedsKgPerYear) {
+        const product = feedProducts[feed.id];
+        if (!product || !(feed.usdPerKg >= 0) || !(feed.kg > 0)) continue;
+        for (let i = 1; i < sales.length && feed.kg > 0; i += 1) {
+          const sale = sales[i];
+          if (sale.product !== product || !(sale.kgPerYear > 0)) continue;
+          const kg = Math.min(feed.kg, sale.kgPerYear);
+          const saleUsdPerKg = ctx.priceFor(sale.product, sale.fallbackUsdPerKg, sale.kgPerYear);
+          // Unless the market pays more for it than the feed costs delivered (and buying is allowed).
+          if (saleUsdPerKg > feed.usdPerKg && !cfg.build.infiniteSourcesOnly) continue;
+          feedCost -= kg * feed.usdPerKg;
+          coproductRevenue -= kg * saleUsdPerKg;
+          // Neither is hauled to or from the port.
+          if (haulUsdPerKg > 0) otherVariable -= kg * haulUsdPerKg * (feed.origin === 'intermediate' || feed.origin === 'crust' || feed.origin === 'consumable' ? 2 : 1);
+          feed.kg -= kg;
+          sale.kgPerYear -= kg;
+          internalUse.push({ feedId: feed.id, product, kgPerYear: kg, savedUsdPerKg: feed.usdPerKg - saleUsdPerKg });
+        }
+      }
+      for (let i = feedsKgPerYear.length - 1; i >= 0; i -= 1) if (!(feedsKgPerYear[i].kg > 1e-9 * annualKg)) feedsKgPerYear.splice(i, 1);
+      for (let i = sales.length - 1; i >= 1; i -= 1) if (!(sales[i].kgPerYear > 1e-9 * annualKg)) sales.splice(i, 1);
+      for (let i = purchasedIntermediates.length - 1; i >= 0; i -= 1) {
+        if (!feedsKgPerYear.some(feed => feed.id === purchasedIntermediates[i] && feed.usdPerKg >= 0)) purchasedIntermediates.splice(i, 1);
+      }
+    }
+    // The site's people: one crew over every unit, never more than the recipes' own allowance.
+    upkeep.labourUsd = upkeep.allowanceUsd;
+    if (staffed && upkeep.allowanceUsd > 0) {
+      const k = cfg.upkeep;
+      upkeep.operatorsPerShift = Math.sqrt(k.baseTerm + k.stepTerm * upkeep.steps);
+      upkeep.labourUsd = Math.min(upkeep.allowanceUsd, upkeep.operatorsPerShift * k.operatorsPerPosition * k.operatorUsdPerYear * k.labourMultiplier);
+    }
+    otherVariable += upkeep.labourUsd;
     const capexTotal = processCapex + pvCapex + landCapex;
     const processLife = lifeWeight > 0 ? lifeCapexWeighted / lifeWeight : (Number(pathway.assetLifeYears) || cfg.pv.lifeYears);
     const life = Math.max(1, Math.min(processLife, cfg.pv.lifeYears));
@@ -1380,7 +1482,11 @@
       materialKgPerYear: sales.reduce((sum, sale) => sum + (!ctx.isMaterial || ctx.isMaterial(sale.product) ? sale.kgPerYear : 0), 0),
       feedsKgPerYear,
       purchasedIntermediates,
-      integration: integration.map(({ unit, ...item }) => item),
+      // Byproducts used on site instead of sold: { feedId, product, kgPerYear, savedUsdPerKg }.
+      internalUse,
+      // People and consumables behind the recipe's variable O&M (DEFAULTS.upkeep), captive suppliers included.
+      upkeep,
+      integration: integration.map(({ unit, ...item }) => ({ ...item, integration: unit.integration })),
       utilization: design ? {
         strategy: design.strategy,
         outputFactor: design.outputFactor,

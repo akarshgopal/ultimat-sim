@@ -133,7 +133,108 @@ function powerToBusEdge() {
   return { from: { node: 'power', port: 'out' }, to: { node: 'power-bus', port: 'in' } };
 }
 
+// A one-converter recipe on its own array at Mejillones: purchased feeds → one unit → product and
+// byproducts. spec = { id, name, unit, nodeId, kgPerDay, sec, productSubstance,
+//   feeds: [{ id, port, substance, phase, molPerProductMol, costKey, preset, margin, about }],
+//   product: { port, sinkId, saleKey }, byproducts: [{ port, sinkId, saleKey }] (no saleKey: vented),
+//   notes, evidence }.
+function singleUnitCase(spec) {
+  const REGION = 'Atacama/Chile';
+  const DAILY_PV_ED = 5.27;
+  const productMol = spec.kgPerDay * 1000 / SUBSTANCES[spec.productSubstance].molarMassG;
+  const feeds = spec.feeds.map(feed => ({
+    ...feed,
+    margin: feed.margin ?? 1.05,
+    kg: productMol * feed.molPerProductMol * SUBSTANCES[feed.substance].molarMassG / 1000 * (feed.margin ?? 1.05),
+  }));
+  const solarKWp = spec.kgPerDay * spec.sec / DAILY_PV_ED * 1.02;
+  const power = { kind: 'electricity', kWh: solarKWp * DAILY_PV_ED };
+  const sinks = [spec.product, ...(spec.byproducts || [])];
+  const definition = {
+    economics: projectEconomics(),
+    graph: {
+      nodes: [
+        ...feeds.map(feed => ({
+          id: feed.id, unit: 'material-source', sourcePreset: feed.preset,
+          params: { stream: material(feed.substance, feed.kg, feed.phase || 'solid') },
+          economics: tea.bindCost(feed.costKey || feed.id),
+        })),
+        solarPowerNode(power, solarKWp, REGION),
+        { id: 'power-bus', unit: 'electrical-bus' },
+        {
+          id: spec.nodeId, unit: spec.unit, capacity: spec.kgPerDay,
+          params: { electricityKWhPerKg: spec.sec },
+          economics: tea.bindCapexPack(spec.unit, { capacity: spec.kgPerDay, region: REGION }),
+        },
+        ...sinks.map(sink => ({
+          id: sink.sinkId, unit: 'material-sink',
+          economics: sink.saleKey ? tea.bindSale(sink.saleKey, sink === spec.product ? { region: REGION } : {}) : { disposition: 'vent' },
+        })),
+      ],
+      edges: [
+        ...feeds.map(feed => ({ from: { node: feed.id, port: 'out' }, to: { node: spec.nodeId, port: feed.port } })),
+        powerToBusEdge(),
+        { from: { node: 'power-bus', port: 'out' }, to: { node: spec.nodeId, port: 'electricity' } },
+        ...sinks.map(sink => ({ from: { node: spec.nodeId, port: sink.port }, to: { node: sink.sinkId, port: 'in' } })),
+      ],
+    },
+    operation: {
+      setpoints: { [spec.nodeId]: spec.kgPerDay },
+      priorities: { 'power-bus': [spec.nodeId] },
+    },
+  };
+  const node = nodeFinder(definition);
+  node('power').siteResource = 'electricity';
+  for (const feed of feeds) node(feed.id).siteResource = feed.id;
+  definition.site = {
+    id: `chile-mejillones-${spec.id}`,
+    name: 'Mejillones, Chile',
+    latitude: -23.1,
+    longitude: -70.448,
+    region: REGION,
+    solarKWp,
+    dailyPVKWhPerKWp: DAILY_PV_ED,
+    resources: {
+      electricity: {
+        stream: clone(node('power').params.stream),
+        quality: 'literature-estimate',
+        evidence: `PVGIS-ERA5 annual average 5.27 kWh/kWp·day (E_y 1923.52 from frozen data/pvgis-mejillones.json) × array sized to ${spec.kgPerDay} kg/day × ${spec.sec} kWh/kg with 2% margin. No electricity purchase. Not a SEN interconnection or port lease.`,
+      },
+      ...Object.fromEntries(feeds.map(feed => [feed.id, {
+        stream: clone(node(feed.id).params.stream),
+        quality: 'user-assumption',
+        evidence: `${feed.about} Feed margin ${feed.margin} on the stoichiometric ${feed.molPerProductMol} mol per mol of product. Not a contract.`,
+      }])),
+    },
+    meteo: {
+      dailyPVKWhPerKWp: DAILY_PV_ED,
+      quality: 'cited',
+      source: 'PVGIS-ERA5',
+      retrieved: '2026-09-14',
+      cite: {
+        label: 'PVGIS-ERA5, 2005–2023 monthly at Mejillones (−23.100, −70.448); frozen data/pvgis-mejillones.json E_y 1923.52, totals.fixed E_d 5.27',
+        url: MEJILLONES_PVGIS_URL,
+      },
+      notes: 'Frozen PVGIS-ERA5 totals.fixed E_d 5.27 kWh/kWp·day and E_y 1923.52 kWh/kWp from data/pvgis-mejillones.json, retrieved 2026-09-14. Not a plant pyranometer.',
+    },
+    rights: {
+      gridImport: right('grid', 'unverified', `Unverified grid access; zero authorized imports. Plant uses on-site PV sized to the ${spec.name} SEC.`, [
+        { label: 'Wikipedia: Mejillones (context, not an interconnection)', url: MEJILLONES_URL },
+      ]),
+      ...Object.fromEntries(feeds.map(feed => [`${feed.id}-purchase`, right('purchase', 'assumed', `${feed.about} Not a contract.`)])),
+    },
+    evidence: [
+      { label: 'Mejillones geography', url: MEJILLONES_URL },
+      { label: 'Solar: PVGIS-ERA5, 2005–2023 monthly at Mejillones (−23.100, −70.448); annual E_y 1923.52 kWh/kWp, totals.fixed E_d 5.27', url: MEJILLONES_PVGIS_URL },
+      ...(spec.evidence || []),
+    ],
+    notes: `${spec.notes} Cash sign whatever falls out. Not bankable. Chile CAPEX× 1.05 on the process island + solar-pv.`,
+  };
+  return definition;
+}
+
 module.exports = {
+  singleUnitCase,
   MEJILLONES_PVGIS_URL,
   MEJILLONES_URL,
   MILLERO_URL,

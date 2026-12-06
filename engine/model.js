@@ -11,6 +11,10 @@ const SUBSTANCES = Object.freeze({
   CH4: { elements: { C: 1, H: 4 }, molarMassG: 16.04246, charge: 0 },
   C2H4: { elements: { C: 2, H: 4 }, molarMassG: 28.0532, charge: 0 },
   C3H6: { elements: { C: 3, H: 6 }, molarMassG: 42.0797, charge: 0 },
+  // Propane: the light paraffins (LPG) a methanol-to-aromatics plant makes.
+  C3H8: { elements: { C: 3, H: 8 }, molarMassG: 44.09558, charge: 0 },
+  // Ethylene dichloride, also standing for the chlorinated by-products of a vinyl chloride plant.
+  C2H4Cl2: { elements: { C: 2, H: 4, Cl: 2 }, molarMassG: 98.9532, charge: 0 },
   // Polymers are counted per repeat unit: polyethylene (C₂H₄)ₙ.
   PE: { elements: { C: 2, H: 4 }, molarMassG: 28.0532, charge: 0 },
   PP: { elements: { C: 3, H: 6 }, molarMassG: 42.0797, charge: 0 },

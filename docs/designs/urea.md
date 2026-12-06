@@ -140,7 +140,7 @@ Frontier = idiot-index target 1.5 with `Bom.floors()`, every other design lean, 
 | Today, no other designs | blocked 1.75× (`urea`, $0.701); ammonia-feed 0.301, urea 0.225, co2-feed 0.095 | blocked 1.67× (`urea`, $0.669) | **blocked 1.14× (`urea`, $0.456)**; ammonia-feed 0.301, co2-feed 0.095, urea 0.032 |
 | Frontier, every other design lean | abundant 0.25× (`urea`, $0.101); ammonia-feed 0.082, other 0.027 | abundant 0.22× (`green-urea`, $0.087) | **abundant 0.15× (`green-urea`, $0.061)**; other 0.041, energy 0.038, urea 0.013, co2-feed 0.012 |
 
-With recipes only, the frontier urea row is feasible at 0.52× ($0.207). The feasible share of world tonnage does not change with this design (7.0% today, 70.0% at the frontier); it moves urea from 0.25× to 0.15× of price at the frontier, mostly through energy (0.51×) and variable O&M (0.18×), since the squeeze already caps equipment.
+With recipes only, the frontier urea row is feasible at 0.52× ($0.207). The feasible share of world tonnage does not change with this design (6.5% today, 72.1% at the frontier); it moves urea from 0.25× to 0.15× of price at the frontier, mostly through energy (0.51×) and variable O&M (0.18×), since the squeeze already caps equipment.
 
 **Next blocker:** at today's PV, the bought ammonia, 0.567 kg × ($0.45 + $0.08 freight) = $0.301/kg urea, 66% of the lean cost. At the frontier the largest items are other O&M ($0.041) and electricity for the in-house NH₃ chain ($0.038). CO₂ comes from the `dac-co2` recipe at $0.012/kg urea instead of 0.733 kg × ($0.05 + $0.08 freight) = $0.095 bought.
 

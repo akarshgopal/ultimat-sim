@@ -10,6 +10,34 @@ Every number here comes from `node scripts/colocation.cjs`, run at the frontier 
 
 **People.** Upkeep is no longer a flat constant per kg. 30% of each recipe's constant is kept as consumables per kg. The rest is an allowance for people, and the site pays the lesser of that allowance and one crew counted over every unit on the site (see "Overhead" below).
 
+## Polymers
+
+Nine recipes take the site's ethylene and methanol on to the plastics: polyethylene, propylene and polypropylene, PVC, ethanol, ethylene glycol, paraxylene, terephthalic acid and PET. Each is one unit that buys its feeds, and the company makes a feed on site when that is cheaper.
+
+| Product | Price | Today | Frontier | Frontier, oxygen unsold | Largest frontier cost |
+|---|---|---|---|---|---|
+| Polyethylene | $0.85/kg | $1.01 | $0.27 | $0.40 | ethylene |
+| Propylene | $0.78 | $1.58 | $0.47 | $0.47 | methanol |
+| Polypropylene | $0.83 | $1.00 | $0.49 | $0.49 | propylene |
+| PVC | $0.72 | $1.07 | $0.35 | $0.43 | bought chlorine |
+| Ethanol | $0.55 | $0.90 | $0.18 | $0.29 | ethylene |
+| Ethylene glycol | $0.45 | $0.71 | $0.15 | $0.25 | ethylene |
+| Paraxylene | $0.86 | $2.39 | $0.72 | $0.72 | methanol |
+| Terephthalic acid | $0.625 | $0.70 | $0.51 | $0.51 | paraxylene |
+| PET | $0.78 | $0.93 | $0.52 | $0.55 | terephthalic acid |
+
+None pays today. Polyethylene, polypropylene, terephthalic acid and PET are 12–20% above price on bought monomer; PVC, ethanol and glycol are 50–65% above; the monomers made from bought methanol cost two to three times their price. At the frontier all nine are below price.
+
+**Limits.**
+
+- The ethylene-based rows lean on ethylene's oxygen credit, about $0.11/kg of ethylene. The third column prices oxygen at nothing and is the safer reading.
+- The olefin recipes are stoichiometric and understate methanol by 15–25% against published methanol-to-olefins balances (2.6–3.2 kg per kg of olefins against 2.29 here).
+- Propylene costs twice ethylene because the ethylene route has an engineered synthesis design and the propylene route buys the screening methanol recipe.
+- PVC buys its chlorine at $0.30/kg. The site's chlor-alkali cells make chlorine as a coproduct, and the engine cannot yet size a supplier by its coproduct. The electric dichloroethane cracker is unproven.
+- Paraxylene's yield (57% of methanol carbon) is an estimate; no public mass balance was found. Its light paraffins (0.83 kg per kg) are burned on site for no credit.
+- The polymerization, glycol, aromatics and acid plant costs are screening estimates scaled from a few announced projects.
+- The markets overlap: polyethylene is counted beside the ethylene it is made from, and so are polypropylene and propylene, and PET and its three intermediates. The scoreboard's world tonnage counts each row.
+
 ## What the new neighbours do
 
 Scoreboard cost at the frontier, with the new units on site against buying their products:

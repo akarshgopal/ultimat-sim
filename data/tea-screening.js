@@ -400,6 +400,51 @@ const prices = {
     'USGS MCS 2026 soda ash average unit value of sales (natural source, f.o.b. mine or plant) 2025e $150/t → $0.15/kg ($169/t in 2024, $211/t in 2023). The same value as the soda-ash purchase row, so make-vs-buy compares like with like. Natural (trona) ash sets this price; synthetic ash and ash made from caustic cost more. Not a contract.',
     [{ label: 'USGS Mineral Commodity Summaries 2026 — Soda ash (f.o.b. mine/plant 2025e $150/t; 2024 $169.35/t)', url: USGS_SODA_ASH }]
   ),
+  polyethylene: row(
+    0.85, '$/kg', 'screening', 'Argus Global Polyethylene, 3 Oct 2025',
+    'Argus Global Polyethylene 3 Oct 2025: LLDPE $840–870/t and HDPE film $830–890/t, cfr China → $0.85/kg. Spot assessment, not a contract.',
+    [{ label: 'Argus Global Polyethylene sample report, 3 Oct 2025 — LLDPE $840–870/t, HDPE film $830–890/t cfr China', url: 'https://view.argusmedia.com/rs/584-BUW-606/images/CHE-Sample-Report-Argus%20Global%20Polyethylene%20%282025-10-03%29.pdf?version=0' }]
+  ),
+  propylene: row(
+    0.78, '$/kg', 'screening', 'polypropylene less the PP–propylene spread',
+    'Screening $0.78/kg: polypropylene raffia cfr China ~$830/t in late 2025 less the PP–propylene spread S&P Global reports ($75/t on 7 Nov 2025), rounded up. Not a contract.',
+    [{ label: 'S&P Global chemical trends H1 2026, propylene — PP raffia cfr China to propylene spread $75/t on 7 Nov 2025', url: 'https://www.spglobal.com/energy/en/news-research/special-reports/chemicals/chemical-trends-h1-2026/rationalisation/propylene' }]
+  ),
+  polypropylene: row(
+    0.83, '$/kg', 'screening', 'PP raffia cfr China, late 2025',
+    'Screening $0.83/kg: polypropylene raffia cfr China $820–840/t in October 2025 (trade-press assessments), $775/t fob China at the end of 2025. Not a contract.',
+    [{ label: 'S&P Global chemical trends H1 2026, propylene — PP raffia cfr China price family and spread to propylene', url: 'https://www.spglobal.com/energy/en/news-research/special-reports/chemicals/chemical-trends-h1-2026/rationalisation/propylene' }]
+  ),
+  pvc: row(
+    0.72, '$/kg', 'screening', 'S&P Global, PVC cfr India, Feb 2026',
+    'S&P Global: suspension PVC about $720/t cfr India on 25 Feb 2026 → $0.72/kg. Spot assessment, not a contract.',
+    [{ label: 'S&P Global, 27 Feb 2026 — India PVC duty probe; suspension PVC cfr India price', url: 'https://www.spglobal.com/energy/en/news-research/latest-news/chemicals/022726-india-initiates-countervailing-duty-probe-into-china-origin-pvc-suspension-resin-imports' }]
+  ),
+  ethanol: row(
+    0.55, '$/kg', 'screening', 'farmdoc daily, Iowa plant prices 2025',
+    'Fuel ethanol $1.50–1.70 per gallon at Iowa plants through 2025 (farmdoc daily) ≈ $0.50–0.57/kg at 2.99 kg per gallon. Screening $0.55/kg, not a contract.',
+    [{ label: 'farmdoc daily, University of Illinois, 4 Mar 2026 — ethanol plant prices and margins', url: 'https://farmdocdaily.illinois.edu/wp-content/uploads/2026/03/fdd030426.pdf' }]
+  ),
+  meg: row(
+    0.45, '$/kg', 'screening', 'ChemOrbis, MEG cfr China, Dec 2025',
+    'ChemOrbis, 31 Dec 2025: MEG $450/t cfr China → $0.45/kg. Spot assessment, not a contract.',
+    [{ label: 'ChemOrbis, 31 Dec 2025 — Asian PET chain: MEG $450/t, PTA $625/t, paraxylene $860/t cfr China', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' }]
+  ),
+  paraxylene: row(
+    0.86, '$/kg', 'screening', 'ChemOrbis, paraxylene cfr China, Dec 2025',
+    'ChemOrbis, 31 Dec 2025: spot paraxylene $860/t cfr China → $0.86/kg (2025 low about $735/t in April). Spot assessment, not a contract.',
+    [{ label: 'ChemOrbis, 31 Dec 2025 — Asian PET chain: paraxylene $860/t cfr China', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' }]
+  ),
+  pta: row(
+    0.625, '$/kg', 'screening', 'ChemOrbis, PTA cfr China, Dec 2025',
+    'ChemOrbis, 31 Dec 2025: PTA $625/t cfr China → $0.625/kg. Spot assessment, not a contract.',
+    [{ label: 'ChemOrbis, 31 Dec 2025 — Asian PET chain: PTA $625/t cfr China', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' }]
+  ),
+  pet: row(
+    0.78, '$/kg', 'screening', 'bottle-grade PET fob China, 2025',
+    'Screening $0.78/kg: bottle-grade PET $750–800/t fob China through 2025 (trade-press summaries; ChemOrbis year-end wrap for the chain). Not a contract.',
+    [{ label: 'ChemOrbis, 31 Dec 2025 — Asian PET bottle markets wrap up 2025', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' }]
+  ),
   carbon: row(
     0.50, '$/kg', 'screening', 'calcined petroleum coke band; same value as carbon-anode',
     'Solid carbon sold as a calcined-coke substitute (anodes, reductant, recarburizer) at $0.50/kg, the same value as the carbon-anode purchase row. Calcined petroleum coke traded at ~$418/t FOB in 2024 and ~$470/t in 2025 (trade-weighted, PRM Elements), $710/t in 2022. Carbon black is a dearer, smaller market (~$1–1.6/kg) that needs a grade this model does not make. Screening, not a contract and not a carbon-black price.',
@@ -612,6 +657,36 @@ const costs = {
     'Purchased chlorine at the same $0.30/kg as the chlorine sale price (Europe ~$0.45–0.50/kg, US ~$0.59–0.72/kg, China often near zero). Chlorine ships poorly: this assumes a chlor-alkali or magnesium cell nearby. Screening, not a contract.',
     [{ label: 'Intratec chlorine prices — Europe (CIF Germany) $503/t, US $723/t, April 2026', url: 'https://www.intratec.us/solutions/primary-commodity-prices/commodity/chlorine-prices' },
       { label: 'IMARC chlorine pricing report — Europe $0.45/kg, North America $0.59/kg, March 2026', url: 'https://www.imarcgroup.com/chlorine-pricing-report' }]
+  ),
+  'ethylene-feed': row(
+    0.8, '$/kg', 'screening', 'purchase at the ethylene screening price',
+    'Purchased polymer-grade ethylene at the same $0.80/kg as the ethylene sale price, so make-vs-buy compares like with like. Ethylene ships poorly: this assumes a cracker or methanol-to-olefins unit nearby. Screening, not a contract.',
+    [{ label: 'Same row as the ethylene sale price of this file', url: null }]
+  ),
+  'propylene-feed': row(
+    0.78, '$/kg', 'screening', 'purchase at the propylene screening price',
+    'Purchased polymer-grade propylene at the propylene sale price of this file. Screening, not a contract.',
+    [{ label: 'S&P Global chemical trends H1 2026, propylene — PP raffia cfr China to propylene spread $75/t on 7 Nov 2025', url: 'https://www.spglobal.com/energy/en/news-research/special-reports/chemicals/chemical-trends-h1-2026/rationalisation/propylene' }]
+  ),
+  'oxygen-feed': row(
+    0.05, '$/kg', 'screening', 'purchase at the oxygen screening price',
+    'Purchased oxygen at the same $0.05/kg as the oxygen sale price: over the fence from an air separation unit or an electrolyzer. Screening, not a merchant-gas contract.',
+    [{ label: 'Same row as the oxygen sale price of this file', url: null }]
+  ),
+  'paraxylene-feed': row(
+    0.86, '$/kg', 'screening', 'purchase at the paraxylene screening price',
+    'Purchased paraxylene at the paraxylene sale price of this file. Screening, not a contract.',
+    [{ label: 'ChemOrbis, 31 Dec 2025 — Asian PET chain: paraxylene $860/t cfr China', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' }]
+  ),
+  'pta-feed': row(
+    0.625, '$/kg', 'screening', 'purchase at the pta screening price',
+    'Purchased purified terephthalic acid at the PTA sale price of this file. Screening, not a contract.',
+    [{ label: 'ChemOrbis, 31 Dec 2025 — Asian PET chain: PTA $625/t cfr China', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' }]
+  ),
+  'meg-feed': row(
+    0.45, '$/kg', 'screening', 'purchase at the meg screening price',
+    'Purchased ethylene glycol at the MEG sale price of this file. Screening, not a contract.',
+    [{ label: 'ChemOrbis, 31 Dec 2025 — Asian PET chain: MEG $450/t, PTA $625/t, paraxylene $860/t cfr China', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' }]
   ),
   'carbon-feed': row(
     0.50, '$/kg', 'screening', 'purchase at the carbon screening price',
@@ -1005,6 +1080,81 @@ const packs = {
   }),
 
   // Utility CAPEX packs (screening). Capacity basis = installed duty (m³/day or Nm³/day).
+  'pe-polymerization': pack({
+    capexIntensity: 330, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
+    quality: 'screening', source: 'EU BREF Polymers 2007 plant costs, escalated; Unipetrol PE3',
+    note: 'installedCapex = 330 $/(kg PE/day) × capacity (scale exponent omitted) ≈ $900 per annual tonne. EU BREF Polymers 2007 Table 3.14 gives a 250 kt/y gas-phase LLDPE plant at $105–114M in 1996–2000 dollars ($440/t·y), roughly doubled to today; the 270 kt/y Unipetrol PE3 unit was a €213M contract (€790/t·y). Energy (the unit param) is the BREF survey of direct energy, 570–700 kWh/t, power and steam together; monomer 1.008–1.027 kg/kg. Variable O&M $0.03/kg is catalyst, comonomer and additives, an estimate.',
+    evidence: [{ label: 'EU BREF Polymers 2007 — Tables 3.11, 3.13, 3.14: monomer 1,008–1,027 kg/t, direct energy 570–700 kWh/t, gas-phase plant costs', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' },
+      { label: 'Univation UNIPOL PE process — below 25 bar, about 90 °C', url: 'https://www.oilngasprocess.com/petrochemical/polyethylene-process-by-univation-technologies-llc.html' }],
+  }),
+  'mtp': pack({
+    capexIntensity: 183, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
+    quality: 'screening', source: 'the mto pack of this file, per kg of light olefin',
+    note: 'installedCapex = 183 $/(kg propylene/day) × capacity: the same cost per kg of light olefin as the mto pack (Chen et al. 2022), since methanol-to-propylene and methanol-to-olefins are one kind of plant with a different catalyst and recycle. The IEA Future of Petrochemicals annex uses $1,000 per annual tonne ($365 per kg/day) for methanol-to-olefins; real plants use 2.6–3.0 kg methanol per kg of ethylene plus propylene (DMTO) and 3.5 for propylene alone (Lurgi MTP, with gasoline and LPG beside it), against the stoichiometric 2.28 here. Both olefin recipes understate methanol by 15–25%.',
+    evidence: [{ label: 'IEA, The Future of Petrochemicals, methodological annex — Tables A.3 and A.5: methanol-to-olefins $1,000 per t/y, fuel 11.4 GJ/t, electricity 0.2 GJ/t', url: 'https://iea.blob.core.windows.net/assets/bde8f9aa-d14e-412b-a8c2-fc90f6650eff/The_Future_of_Petrochemicals_Methodological_Annex.pdf' },
+      { label: 'DMTO technology summary — about 2.97 t methanol per t of ethylene and propylene, 2.6–2.7 for DMTO-II', url: 'https://portfolio-pplus.com/Technologies/Details/275' }],
+  }),
+  'pp-polymerization': pack({
+    capexIntensity: 450, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
+    quality: 'screening', source: 'Braskem La Porte 2017 and escalated EU BREF plant costs',
+    note: 'installedCapex = 450 $/(kg PP/day) × capacity (scale exponent omitted) ≈ $1,230 per annual tonne, between the escalated EU BREF Polymers 2007 polyolefin plants (~$900/t·y) and Braskem\'s 450 kt/y La Porte line at $675M ($1,500/t·y, US Gulf, 2017). Energy (the unit param) 0.55 kWh/kg: the Spheripol licensor figures of 80 kWh/t of power and 280 kg/t of steam for polymerization (0.30 kWh/kg all-electric) plus about 0.25 for extrusion. Propylene 1.001 kg/kg (licensor); 1.01 here.',
+    evidence: [{ label: 'LyondellBasell Spheripol process — propylene and comonomer 1.001 t/t, electricity 80 kWh/t, steam 280 kg/t', url: 'https://www.oilngasprocess.com/petrochemical/polypropylene-process-by-lyondellbasell.html' },
+      { label: 'ICIS, June 2017 — Braskem approves $675M, 450 kt/y polypropylene line at La Porte', url: 'https://www.icis.com/resources/news/2017/06/27/10119198/braskem-greenlights-675m-us-pp-project/' },
+      { label: 'EU BREF Polymers 2007 — loop reactors at about 70 °C and 4 MPa in liquid propylene', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' }],
+  }),
+  'vcm-pvc': pack({
+    capexIntensity: 650, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.04, assetLifeYears: 20,
+    quality: 'screening', source: 'Ta\'ziz and Shintech integrated PVC projects',
+    note: 'installedCapex = 650 $/(kg PVC/day) × capacity (scale exponent omitted) ≈ $1,800 per annual tonne for chlorination, oxychlorination, the EDC cracker, VCM distillation and suspension polymerization. Ta\'ziz (UAE, 2025): $1.99B EPC for 1.9 Mt/y of PVC, EDC, VCM and caustic together (~$1,050 per annual tonne of all products); Shintech Plaquemine phase 2: $1.29B for 380 kt/y more PVC with its upstream (~$3,400/t·y). Feeds per kg VCM (Vinnolit licensor): ethylene 0.459, chlorine 0.575, oxygen 0.139. Energy (the unit param) 2.4 kWh/kg as electricity: VCM 1.1–1.85 (cracker fuel 2.7–4.2 GJ/t, steam, power: Vinnolit and EU BREF LVOC 2017) and suspension PVC 0.75–1.1 (EU BREF Polymers 2007). An electric EDC cracker is assumed; none is in service.',
+    evidence: [{ label: 'Westlake Vinnolit EDC/VCM process — per t VCM: ethylene 459 kg, chlorine 575 kg, oxygen 139 kg, fuel gas 2.7 GJ', url: 'https://westlakevinnolit.com/en/licensing/edc-vcm-process/' },
+      { label: 'EU BREF Large Volume Organic Chemicals 2017 — Table 11.13 VCM energy; oxychlorination 220–300 °C, 0.4–0.6 MPa', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/JRC109279_LVOC_Bref.pdf' },
+      { label: 'EU BREF Polymers 2007 — Tables 5.9, 5.10: suspension PVC thermal 2–3 GJ/t, power 0.7–1.1 GJ/t', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' },
+      { label: 'Hydrocarbon Processing, Nov 2025 — Ta\'ziz $1.99B EPC contract for a 1.9 Mt/y PVC complex', url: 'https://hydrocarbonprocessing.com/news/2025/11/ta-ziz-awards-199-b-epc-contract-to-build-one-of-the-world-s-largest-pvc-complexes/' }],
+  }),
+  'ethylene-hydration': pack({
+    capexIntensity: 365, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.02, assetLifeYears: 20,
+    quality: 'screening', source: 'estimate; no published plant cost found',
+    note: 'installedCapex = 365 $/(kg ethanol/day) × capacity (scale exponent omitted) ≈ $1,000 per annual tonne: an estimate for a 70 bar reactor loop with a large recycle compressor and a distillation and dehydration train, set between the methanol island ($200) and the glycol plant ($550) of this file. No plant cost or published TEA was found. Energy (the unit param) 2.0 kWh/kg is also an estimate: conversion is about 4% a pass (ecoinvent: 300 °C, 70 bar), so the recycle is ~25 times the make, and the product is distilled from dilute solution to anhydrous (5–8 GJ/t of steam and 0.2–0.4 kWh/kg of power in a fired plant).',
+    evidence: [{ label: 'ecoinvent 3.11, ethylene hydration — 300 °C, 70 bar, 4% ethylene conversion per pass', url: 'https://ecoquery.ecoinvent.org/3.11/cutoff/dataset/9035/documentation' }],
+  }),
+  'meg-plant': pack({
+    capexIntensity: 550, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
+    quality: 'screening', source: 'MEGlobal Oyster Creek, 750 kt/y',
+    note: 'installedCapex = 550 $/(kg MEG/day) × capacity (scale exponent omitted) ≈ $1,500 per annual tonne. MEGlobal\'s 750 kt/y Oyster Creek plant was announced at "over $1 billion" ($1,330/t·y) and later described as $2 billion. Selectivity to ethylene oxide 85% (EU BREF LVOC 2017: 75–90% with oxygen at 8–10% conversion), which gives 0.53 kg ethylene per kg MEG; Shell quotes 0.59–0.65 for conventional plants, whose yield also goes to di- and triethylene glycol, and 0.51 for its OMEGA process. Energy (the unit param) 1.0 kWh/kg is an estimate: the oxide reactor raises steam, the glycol evaporators use more than it raises.',
+    evidence: [{ label: 'EU BREF Large Volume Organic Chemicals 2017 — EO selectivity 75–90% at 8–10% ethylene conversion; 200–300 °C, 15–25 bar', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/JRC109279_LVOC_Bref.pdf' },
+      { label: 'Shell OMEGA process — 1.95 t MEG per t ethylene against 1.53–1.70 conventional', url: 'https://www.shell.com/business-customers/catalysts-technologies/licensed-technologies/petrochemicals/ethylene-oxide-production/omega-process.html' },
+      { label: 'Chemistry World — MEGlobal to build a 750 kt/y glycol plant for over $1 billion', url: 'https://chemistryworld.com/news/meglobal-to-build-1bn-us-petrochemical-plant-/9598.article' }],
+  }),
+  'mta-px': pack({
+    capexIntensity: 500, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.04, assetLifeYears: 20,
+    quality: 'screening', source: 'IEA methanol-to-aromatics cost plus a xylene loop (estimate)',
+    note: 'installedCapex = 500 $/(kg paraxylene/day) × capacity (scale exponent omitted) ≈ $1,370 per annual tonne: the IEA Future of Petrochemicals annex figure of $1,000 per annual tonne of aromatics for methanol-to-aromatics (technology readiness 7), plus an estimate for toluene methylation, xylene isomerization and paraxylene crystallization. No commercial plant runs this route end to end. The yield (4.2 kg methanol per kg paraxylene, 57% of the carbon, the rest to LPG burned on site for no credit) is an estimate: no public mass balance was found; the published figures are about 3 t methanol per t of mixed aromatics. Energy (the unit param) 4 kWh/kg follows the IEA, which gives methanol-to-aromatics the methanol-to-olefins energy.',
+    evidence: [{ label: 'IEA, The Future of Petrochemicals, methodological annex — Tables A.3 and A.5: methanol-to-aromatics $1,000 per t/y of BTX, energy as methanol-to-olefins', url: 'https://iea.blob.core.windows.net/assets/bde8f9aa-d14e-412b-a8c2-fc90f6650eff/The_Future_of_Petrochemicals_Methodological_Annex.pdf' }],
+  }),
+  'pta-oxidation': pack({
+    capexIntensity: 180, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
+    quality: 'screening', source: 'estimate; only a revamp cost found',
+    note: 'installedCapex = 180 $/(kg PTA/day) × capacity (scale exponent omitted) ≈ $500 per annual tonne, an estimate for oxidation, solvent recovery and purification at the 1 Mt/y scale Chinese plants are built at; the only published figure found is a revamp (INEOS Merak, $70M for 75 kt/y more). Fed with oxygen in place of compressed air, so there is no air compressor and no off-gas expander. Energy (the unit param) 0.45 kWh/kg: a modern air-fed plant is about power-neutral (CNPC: a 1.4 Mt/y plant exports 35 kWh/t) and needs 1–2 GJ/t of heat. Variable O&M $0.03/kg is acetic acid make-up and catalyst.',
+    evidence: [{ label: 'CNPC PTA technology brochure — 1.4 Mt/y plant exports 35 kWh per t PTA', url: 'https://www.cnpc.com.cn/cnpc/lhpt/201407/8980b96f5b5d457197640bdb306aaa7c/files/db9f9b652f334a16bef087e0a2fa963f.pdf' },
+      { label: 'Zhengzhou Commodity Exchange PTA handbook — process and consumption factors', url: 'https://english.czce.com.cn/en/rootfiles/2023/03/30/1681344050124601-1681344050137474.pdf' }],
+  }),
+  'pet-polycondensation': pack({
+    capexIntensity: 220, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
+    quality: 'screening', source: 'estimate; Corpus Christi Polymers as the only public point',
+    note: 'installedCapex = 220 $/(kg PET/day) × capacity (scale exponent omitted) ≈ $600 per annual tonne, an estimate for esterification, melt polycondensation and solid-stating. The one public project, Corpus Christi Polymers (1.1 Mt/y PET with 1.3 Mt/y PTA), was planned at $1.1B, had $1.86B spent on it unfinished and is put at $3.3B by IEEFA, so it does not fix a number. Feeds per kg PET (Zhengzhou Commodity Exchange): PTA 0.855, MEG 0.335; here 0.865 and 0.335. Energy (the unit param) 1.1 kWh/kg as electricity: EU BREF Polymers 2007 melt phase 2.1–4.5 GJ/t plus solid-stating 0.9 GJ/t (0.83–1.5 kWh/kg).',
+    evidence: [{ label: 'EU BREF Polymers 2007 — Tables 10.4, 10.5: PTA 0.825–0.87, glycol 0.32–0.355 t/t; energy 2,087–4,500 MJ/t melt phase, 903–949 MJ/t solid state', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' },
+      { label: 'Zhengzhou Commodity Exchange PTA handbook — 0.855 t PTA and 0.335 t MEG per t PET', url: 'https://english.czce.com.cn/en/rootfiles/2023/03/30/1681344050124601-1681344050137474.pdf' },
+      { label: 'IEEFA, Aug 2024 — Corpus Christi Polymers: $1.1B planned, $1.86B spent, $3.3B estimate', url: 'https://ieefa.org/sites/default/files/2024-08/Corpus%20Christi%20Polymers%20IEEFA%200824.pdf' }],
+  }),
   'soda-ash-carbonation': pack({
     capexIntensity: 250, intensityUnit: '$/(kg Na2CO3/day)',
     fixedOmPercent: 4, variableOm: 0.01, assetLifeYears: 20,
@@ -1289,6 +1439,51 @@ const demand = {
     2e8, 'kg/year', 'screening', 'soda ash regional ceiling',
     `200 kt/y screening offtake ceiling, a small slice of the ~71 Mt/y world soda ash output (USGS MCS 2026, 2025e). Not a contract. ${DEMAND_REGION}`,
     [{ label: 'USGS MCS 2026 soda ash — world production 2025e 71 Mt (natural 19 Mt, synthetic 52 Mt); 200 kt/y ceiling is screening offtake', url: USGS_SODA_ASH }]
+  ),
+  polyethylene: row(
+    2e8, 'kg/year', 'screening', 'polyethylene regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~126 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'ICIS blog, March 2024 — global polyethylene demand about 126 Mt in 2024', url: 'https://www.icis.com/explore/resources/news/2024/03/25/10983673/blog-global-2024-pe-demand-could-have-been-74m-tonnes-lower-if-incomes-population-drive-market' }]
+  ),
+  propylene: row(
+    2e8, 'kg/year', 'screening', 'propylene regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~137 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'IMARC propylene pricing report — global propylene volume 137.1 Mt in 2025', url: 'https://www.imarcgroup.com/propylene-pricing-report' }]
+  ),
+  polypropylene: row(
+    2e8, 'kg/year', 'screening', 'polypropylene regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~88 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Braskem 450 kt/y polypropylene project, La Porte, $675M (ICIS, June 2017) — plant scale; the 88 Mt demand is a screening figure from market summaries of 85–91 Mt', url: 'https://www.icis.com/resources/news/2017/06/27/10119198/braskem-greenlights-675m-us-pp-project/' }]
+  ),
+  pvc: row(
+    2e8, 'kg/year', 'screening', 'pvc regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~50 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'IndexBox world PVC market overview — consumption 42 Mt in 2024', url: 'https://www.indexbox.io/blog/polyvinyl-chloride-world-market-overview-2024-10/' }]
+  ),
+  ethanol: row(
+    2e8, 'kg/year', 'screening', 'ethanol regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~93 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Renewable Fuels Association — world fuel ethanol production 31.1 billion gallons in 2024 (≈ 93 Mt)', url: 'https://ethanolrfa.org/markets-and-statistics/annual-ethanol-production' }]
+  ),
+  meg: row(
+    2e8, 'kg/year', 'screening', 'meg regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~32 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Zhengzhou Commodity Exchange PTA handbook — 0.335 t MEG per t PET', url: 'https://english.czce.com.cn/en/rootfiles/2023/03/30/1681344050124601-1681344050137474.pdf' }]
+  ),
+  paraxylene: row(
+    2e8, 'kg/year', 'screening', 'paraxylene regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~63 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Towards Chem and Materials via GlobeNewswire, July 2025 — paraxylene volume about 62.6 Mt in 2024', url: 'https://www.globenewswire.com/news-release/2025/07/08/3111956/0/en/paraxylene-market-volume-to-hit-96-40-million-tons-by-2034-say-towards-chem-and-materials.html' }]
+  ),
+  pta: row(
+    2e8, 'kg/year', 'screening', 'pta regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~80 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Zhengzhou Commodity Exchange PTA handbook — world PTA capacity 114.4 Mt in 2021; 0.855 t PTA per t PET', url: 'https://english.czce.com.cn/en/rootfiles/2023/03/30/1681344050124601-1681344050137474.pdf' }]
+  ),
+  pet: row(
+    2e8, 'kg/year', 'screening', 'pet regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~95 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Textile Exchange Materials Market Report 2025 — polyester fibre about 78 Mt in 2024, 12% of it recycled', url: 'https://textileexchange.org/knowledge-center/reports/materials-market-report-2025/' }]
   ),
   carbon: row(
     1e8, 'kg/year', 'screening', 'calcined-coke-grade carbon regional ceiling',

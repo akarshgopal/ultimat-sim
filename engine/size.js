@@ -1740,7 +1740,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'pe-polymerization', product: 'polyethylene', sinkLabel: 'polyethylene',
       reactionKey: 'polyethylene', sinkIds: ['polyethylene-product', 'polyethylene'],
     }),
-    sec: { 'pe-polymerization': perKg(0.45) },
+    sec: { 'pe-polymerization': perKg(0.6) },
   },
   propylene: {
     unitLabel: 'mtp',
@@ -1756,7 +1756,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'pp-polymerization', product: 'polypropylene', sinkLabel: 'polypropylene',
       reactionKey: 'polypropylene', sinkIds: ['polypropylene-product', 'polypropylene'],
     }),
-    sec: { 'pp-polymerization': perKg(0.45) },
+    sec: { 'pp-polymerization': perKg(0.55) },
   },
   pvc: {
     unitLabel: 'vcm-pvc',
@@ -1764,7 +1764,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'vcm-pvc', product: 'pvc', sinkLabel: 'pvc',
       reactionKey: 'pvc', sinkIds: ['pvc-product', 'pvc'],
     }),
-    sec: { 'vcm-pvc': perKg(2) },
+    sec: { 'vcm-pvc': perKg(2.4) },
   },
   ethanol: {
     unitLabel: 'ethylene-hydration',
@@ -1772,7 +1772,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'ethylene-hydration', product: 'ethanol', sinkLabel: 'ethanol',
       reactionKey: 'ethanol', sinkIds: ['ethanol-product', 'ethanol'],
     }),
-    sec: { 'ethylene-hydration': perKg(1.5) },
+    sec: { 'ethylene-hydration': perKg(2) },
   },
   meg: {
     unitLabel: 'meg-plant',
@@ -1796,7 +1796,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'pta-oxidation', product: 'pta', sinkLabel: 'pta',
       reactionKey: 'pta', sinkIds: ['pta-product', 'pta'],
     }),
-    sec: { 'pta-oxidation': perKg(0.5) },
+    sec: { 'pta-oxidation': perKg(0.45) },
   },
   pet: {
     unitLabel: 'pet-polycondensation',
@@ -1804,7 +1804,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'pet-polycondensation', product: 'pet', sinkLabel: 'pet',
       reactionKey: 'pet', sinkIds: ['pet-product', 'pet'],
     }),
-    sec: { 'pet-polycondensation': perKg(0.9) },
+    sec: { 'pet-polycondensation': perKg(1.1) },
   },
   carbon: {
     unitLabel: 'co2-carbon',

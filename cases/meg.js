@@ -1,9 +1,9 @@
 const { singleUnitCase } = require('./_shared.js');
 
 // Ethylene oxide over silver with pure oxygen, then hydration: C2H4 + ½ O2 → C2H4O; C2H4O + H2O → MEG.
-// Selectivity to oxide 90% on ethylene; the rest burns to CO2 and water in the reactor, so per mol of glycol:
-// 1.1111 C2H4 + 0.8333 O2 + 0.7778 H2O → MEG + 0.2222 CO2. Di- and triethylene glycol are not modelled.
-// Screening recipe: one unit on its own array, feeds bought. Yield losses are the feed margins.
+// Selectivity to oxide 85% on ethylene; the rest burns to CO2 and water in the reactor, so per mol of glycol:
+// 1.1765 C2H4 + 1.0294 O2 + 0.6471 H2O → MEG + 0.3529 CO2. Di- and triethylene glycol are not modelled.
+// Screening recipe: one unit on its own array, feeds bought. Yield losses are in the unit's reaction.
 function createMegCase() {
   return singleUnitCase({
     id: 'meg',
@@ -14,9 +14,9 @@ function createMegCase() {
     sec: 1,
     productSubstance: 'C2H6O2',
     feeds: [
-      { id: 'ethylene-feed', port: 'ethylene', substance: 'C2H4', phase: 'gas', molPerProductMol: 1.111111, margin: 1.02, preset: 'ethylene', about: 'Purchased ethylene at the ethylene screening price.' },
-      { id: 'oxygen-feed', port: 'oxygen', substance: 'O2', phase: 'gas', molPerProductMol: 0.833333, margin: 1.02, preset: 'oxygen', about: 'Purchased oxygen at the oxygen screening price.' },
-      { id: 'water', port: 'water', substance: 'H2O', phase: 'liquid', molPerProductMol: 0.777778, margin: 1.05, about: 'Process water at the screening water price.' },
+      { id: 'ethylene-feed', port: 'ethylene', substance: 'C2H4', phase: 'gas', molPerProductMol: 1.17647058824, margin: 1.02, preset: 'ethylene', about: 'Purchased ethylene at the ethylene screening price.' },
+      { id: 'oxygen-feed', port: 'oxygen', substance: 'O2', phase: 'gas', molPerProductMol: 1.02941176471, margin: 1.02, preset: 'oxygen', about: 'Purchased oxygen at the oxygen screening price.' },
+      { id: 'water', port: 'water', substance: 'H2O', phase: 'liquid', molPerProductMol: 0.647058823529, margin: 1.05, about: 'Process water at the screening water price.' },
     ],
     product: { port: 'meg', sinkId: 'meg-product', saleKey: 'meg' },
     byproducts: [{ port: 'carbonDioxide', sinkId: 'process-co2', saleKey: 'co2' }],
@@ -25,7 +25,12 @@ function createMegCase() {
   });
 }
 
-const NOTES = '__NOTES_meg__';
-const EVIDENCE = [];
+const NOTES = 'Purchased ethylene, oxygen and water → ethylene glycol at the Mejillones map point through ethylene oxide. 85% of the ethylene becomes oxide; the rest burns to CO₂, which is sold (or goes back to a methanol loop on the same site). Ethylene 0.53, oxygen 0.53 kg/kg. Heavier glycols are not modelled.';
+const EVIDENCE = [
+  { label: 'EU BREF Large Volume Organic Chemicals 2017 — EO selectivity 75–90% at 8–10% ethylene conversion; 200–300 °C, 15–25 bar', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/JRC109279_LVOC_Bref.pdf' },
+  { label: 'Shell OMEGA process — 1.95 t MEG per t ethylene against 1.53–1.70 conventional', url: 'https://www.shell.com/business-customers/catalysts-technologies/licensed-technologies/petrochemicals/ethylene-oxide-production/omega-process.html' },
+  { label: 'Chemistry World — MEGlobal to build a 750 kt/y glycol plant for over $1 billion', url: 'https://chemistryworld.com/news/meglobal-to-build-1bn-us-petrochemical-plant-/9598.article' },
+  { label: 'ChemOrbis, 31 Dec 2025 — Asian PET chain: MEG $450/t, PTA $625/t, paraxylene $860/t cfr China', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' },
+];
 
 module.exports = { createMegCase };

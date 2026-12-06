@@ -197,7 +197,7 @@
           el('div', { class: 'origin-grid' }, originBoxes.map(o => o.label)),
         ]),
         el('div', { class: 'form-section stack-tight' }, [
-          el('label', { class: 'check', for: 'co-make' }, [makeBox, el('span', {}, ['Make intermediates in-house', el('small', { text: 'Build a captive H₂/NH₃/methanol/glass unit when cheaper than buying.' })])]),
+          el('label', { class: 'check', for: 'co-make' }, [makeBox, el('span', {}, ['Make intermediates in-house', el('small', { text: 'Build a captive H₂/NH₃/methanol/ethylene/glass unit when cheaper than buying.' })])]),
           el('label', { class: 'check', for: 'co-infinite' }, [infiniteBox, el('span', {}, ['Infinite sources only', el('small', { text: 'Only plants fed by ocean, brine, air, rock, water or captive units.' })])]),
         ]),
         el('div', { class: 'form-section' }, [pathwayDetails]),

@@ -93,7 +93,7 @@ Today = default config. Frontier as above. Cell: status, cost ÷ price, $/kg, to
 | Frontier, every lean design except synthesis | abundant 0.46× ($0.184: energy 0.09, other 0.05) | blocked 2.08× ($0.328: energy 0.21, sabatier 0.04) | abundant 0.42× (green-mto, $0.335: energy 0.25, other 0.08) |
 | Frontier, every lean design | abundant 0.43× ($0.170: energy 0.08, other 0.05) | blocked 1.90× ($0.300: energy 0.18, sabatier 0.04) | abundant 0.30× (green-mto, $0.237: energy 0.15, other 0.07) |
 
-The synthesis design does not change the frontier feasible share (70.0%); its effect is ethylene's energy line ($0.278 → $0.180/kg), because batteries and the H₂ buffer disappear. Ethylene is abundant either way; its scoreboard cost carries $0.067/kg of O₂ credit the world oxygen market cannot absorb. Methane's bulk tier (92% of the tonnage) stays blocked; the Asian LNG tier ($1.00/kg) is abundant at 0.30×.
+The synthesis design does not change the frontier feasible share (72.1%); its effect is ethylene's energy line ($0.278 → $0.180/kg), because batteries and the H₂ buffer disappear. Ethylene is abundant either way; its scoreboard cost carries $0.067/kg of O₂ credit the world oxygen market cannot absorb. Methane's bulk tier (92% of the tonnage) stays blocked; the Asian LNG tier ($1.00/kg) is abundant at 0.30×.
 
 ## Architecture
 

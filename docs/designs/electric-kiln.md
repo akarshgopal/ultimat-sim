@@ -49,7 +49,7 @@ CemZero found the electrified plant's equipment cost about the same as a convent
 | Today electric kiln | $84/t | 1.04× (blocked) |
 | Lean electric kiln | $71/t | 0.89× (feasible) |
 
-At today's solar prices the lean kiln alone makes the 1.8 Gt India-and-rest-of-world tier feasible: the scoreboard goes from 7% to 23% of world tonnage.
+At today's solar prices the lean kiln alone makes the 1.8 Gt India-and-rest-of-world tier feasible: the scoreboard goes from 6% to 22% of world tonnage.
 
 ## Build plan
 

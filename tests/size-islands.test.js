@@ -21,6 +21,10 @@ const { createUreaCase } = require('../cases/urea');
 const { createGreenUreaCase } = require('../cases/green-urea');
 const { createTiKrollCase } = require('../cases/ti-kroll');
 const { createFloatGlassCase } = require('../cases/float-glass');
+const { createSodaAshCase } = require('../cases/soda-ash');
+const { createCo2CarbonCase } = require('../cases/co2-carbon');
+const { createMgElectrolysisCase } = require('../cases/mg-electrolysis');
+const { createTicl4Case } = require('../cases/ticl4');
 const { createCementCase } = require('../cases/cement');
 const { createCuEwCase } = require('../cases/cu-ew');
 const { createMaglutCase } = require('../cases/maglut');
@@ -64,6 +68,10 @@ const ISLANDS = [
     ],
   },
   { product: 'titanium', aliases: ['titanium', 'ti', 'sponge'], unit: 'titanium-kroll', cases: [[createTiKrollCase, 'titanium', ['titanium-kroll']]] },
+  { product: 'soda-ash', aliases: ['soda-ash', 'na2co3'], unit: 'soda-ash-carbonation', cases: [[createSodaAshCase, 'soda-ash-product', ['soda-ash-carbonation']]] },
+  { product: 'carbon', aliases: ['carbon', 'solid-carbon'], unit: 'co2-carbon', cases: [[createCo2CarbonCase, 'carbon-product', ['co2-carbon']]] },
+  { product: 'magnesium-metal', aliases: ['magnesium-metal', 'mg'], unit: 'magnesium-smelter', cases: [[createMgElectrolysisCase, 'magnesium-product', ['magnesium-smelter']]] },
+  { product: 'titanium-tetrachloride', aliases: ['titanium-tetrachloride', 'ticl4'], unit: 'ticl4-chlorination', cases: [[createTicl4Case, 'ticl4-product', ['ticl4-chlorination']]] },
   { product: 'float-glass', aliases: ['float-glass', 'glass', 'solar-glass'], unit: 'float-glass', cases: [[createFloatGlassCase, 'glass', ['float-glass']]] },
   { product: 'cement', aliases: ['cement', 'clinker', 'cem-i', 'portland'], unit: 'cement', cases: [[createCementCase, 'cement-product', ['cement']]] },
   { product: 'copper', aliases: ['copper', 'cu', 'cathode', 'cu-ew', 'copper-cathode'], unit: 'copper-ew', cases: [[createCuEwCase, 'cathode-product', ['copper-ew']]] },

@@ -72,6 +72,10 @@ const ROUTES = [
   { build: BY_NAME.createMtoCase, feeds: [['mto', 'methanol', 'material-source']], absent: ['electrolyzer'] },
   { build: BY_NAME.createGreenH2DriCase, feeds: [['hydrogen-dri', 'hydrogen', 'electrolyzer']] },
   { build: BY_NAME.createH2DriCase, feeds: [['hydrogen-dri', 'hydrogen', 'material-source']], absent: ['electrolyzer'] },
+  { build: BY_NAME.createSodaAshCase, feeds: [['soda-ash-carbonation', 'caustic', 'material-source'], ['soda-ash-carbonation', 'carbonDioxide', 'material-source']], absent: ['chlor-alkali'] },
+  { build: BY_NAME.createCo2CarbonCase, feeds: [['co2-carbon', 'hydrogen', 'material-source'], ['co2-carbon', 'co2', 'material-source']], absent: ['electrolyzer', 'sabatier'] },
+  { build: BY_NAME.createMgElectrolysisCase, feeds: [['magnesium-smelter', 'magnesiumChloride', 'material-source']], absent: ['brine-minerals'] },
+  { build: BY_NAME.createTicl4Case, feeds: [['ticl4-chlorination', 'rutile', 'material-source'], ['ticl4-chlorination', 'chlorine', 'material-source'], ['ticl4-chlorination', 'carbon', 'material-source']], absent: ['chlor-alkali'] },
 ];
 
 test('green variants feed on-site intermediates; purchased variants buy them', () => {
@@ -86,4 +90,74 @@ test('green variants feed on-site intermediates; purchased variants buy them', (
       assert.ok(!definition.graph.nodes.some(node => node.unit === unit), `${build.name} has no ${unit}`);
     }
   }
+});
+
+// The co-location recipes: what each sells, per kg of its main product, and at which price.
+const { streamMassKg } = require('../engine/model');
+const tea = require('../data/tea-screening.js');
+
+function sales(build) {
+  const definition = build();
+  const solved = solveOperation(definition);
+  const cash = evaluateEconomics(definition, solved);
+  const out = {};
+  for (const node of definition.graph.nodes) {
+    if (node.economics?.disposition !== 'sale') continue;
+    out[node.id] = { kg: streamMassKg(solved.nodes[node.id].received), price: node.economics.unitPrice };
+  }
+  return { definition, solved, cash, out };
+}
+
+test('soda ash, carbon, magnesium and TiCl4 recipes sell their stoichiometric products at the screening prices', () => {
+  const close = (actual, expected, label) => assert.ok(Math.abs(actual - expected) <= 1e-6 * Math.abs(expected), `${label}: ${actual} vs ${expected}`);
+
+  const soda = sales(BY_NAME.createSodaAshCase).out;
+  close(soda['soda-ash-product'].kg, 1000, 'soda ash');
+  assert.equal(soda['soda-ash-product'].price, tea.prices['soda-ash'].value);
+  // Sold and bought soda ash are one price, so make-vs-buy compares like with like.
+  assert.equal(tea.prices['soda-ash'].value, tea.costs['soda-ash'].value);
+
+  const carbon = sales(BY_NAME.createCo2CarbonCase);
+  close(carbon.out['carbon-product'].kg, 1000, 'carbon');
+  assert.equal(carbon.out['carbon-product'].price, tea.prices.carbon.value);
+  assert.equal(tea.costs['carbon-feed'].value, tea.prices.carbon.value);
+  // Net CO2 + 2 H2 → C + 2 H2O: 2 mol H2 and 1 mol CO2 per mol C drawn from the purchased feeds.
+  close(streamMassKg(carbon.solved.nodes['hydrogen-feed'].supplied), 1000 * 2 * 2.01588 / 12.011, 'hydrogen');
+  close(streamMassKg(carbon.solved.nodes['co2-feed'].supplied), 1000 * 44.0095 / 12.011, 'co2');
+
+  const mg = sales(BY_NAME.createMgElectrolysisCase).out;
+  close(mg['magnesium-product'].kg, 1000, 'magnesium');
+  close(mg['chlorine-product'].kg, 1000 * 70.9 / 24.305, 'chlorine');
+  assert.equal(mg['magnesium-product'].price, tea.prices['magnesium-metal'].value);
+  // Chlorine sells at the chlor-alkali price; the chloride feed costs what brine plants sell it for.
+  assert.equal(mg['chlorine-product'].price, sales(BY_NAME.createChlorAlkaliCase).out['chlorine-product'].price);
+  assert.equal(tea.costs['magnesium-chloride-feed'].value, tea.prices.magnesium.value);
+  assert.equal(tea.costs['chlorine-feed'].value, tea.prices.chlorine.value);
+  assert.equal(tea.costs['caustic-feed'].value, tea.prices.caustic.value);
+
+  const ticl4 = sales(BY_NAME.createTicl4Case);
+  close(ticl4.out['ticl4-product'].kg, 1000, 'TiCl4');
+  assert.equal(ticl4.out['ticl4-product'].price, tea.costs['titanium-tetrachloride'].value);
+  const vent = ticl4.definition.graph.nodes.find(node => node.id === 'process-co2');
+  assert.equal(vent.economics.disposition, 'vent');
+  close(streamMassKg(ticl4.solved.nodes['process-co2'].received), 1000 * 44.0095 / 189.679, 'vented CO2');
+});
+
+test('Kroll sells its MgCl2 by-product on the brine magnesium key and keeps titanium stoichiometry', () => {
+  const { definition, solved, out } = sales(BY_NAME.createTiKrollCase);
+  const ti = out.titanium.kg;
+  assert.ok(Math.abs(ti - 100) < 1e-6);
+  // TiCl4 + 2 Mg → Ti + 2 MgCl2
+  assert.ok(Math.abs(out['magnesium-chloride'].kg - ti * 2 * 95.205 / 47.867) < 1e-6);
+  assert.ok(Math.abs(streamMassKg(solved.nodes['ticl4-feed'].supplied) - ti * 189.679 / 47.867) < 1e-6);
+  assert.ok(Math.abs(streamMassKg(solved.nodes['magnesium-feed'].supplied) - ti * 2 * 24.305 / 47.867) < 1e-6);
+  assert.equal(out['magnesium-chloride'].price, tea.prices.magnesium.value);
+  // Same sale binding as the brine hub's magnesium coproduct (MgCl2).
+  const hub = siteDeadSeaAbundance();
+  const hubSink = hub.graph.nodes.find(node => node.id === 'magnesium' && node.economics?.disposition === 'sale');
+  assert.ok(hubSink, 'brine hub sells magnesium');
+  assert.equal(hubSink.economics.unitPrice, out['magnesium-chloride'].price);
+  assert.equal(Object.keys(solveOperation(hub).nodes.magnesium.received.mol).join(), 'MgCl2');
+  assert.equal(Object.keys(solved.nodes['magnesium-chloride'].received.mol).join(), 'MgCl2');
+  assert.ok(definition.graph.nodes.every(node => node.id !== 'magnesium-chloride' || node.economics.source === tea.prices.magnesium.source));
 });

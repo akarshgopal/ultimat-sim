@@ -73,6 +73,12 @@ const PVMAG_PVPS_TRENDS_2025 = 'https://www.pv-magazine.com/2025/10/17/thirty-fi
 const PVPS_TRENDS_2025 = 'https://iea-pvps.org/wp-content/uploads/2025/12/Trends-2025-FS.pdf';
 const MIDREX_DRI_2024 = 'https://www.midrex.com/company-news/140-8-mt-of-dri-produced-globally-in-2024';
 const FREEDONIA_FLAT_GLASS = 'https://www.freedoniagroup.com/World-Flat-Glass.html';
+const USGS_SODA_ASH_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-soda-ash.pdf';
+const USGS_MG_METAL_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-magnesium-metal.pdf';
+const USGS_TI_MINERALS_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium-minerals.pdf';
+const SMM_CALCINED_COKE = 'https://news.metal.com/newscontent/103281656-supply-demand-imbalance-analysis-of-calcined-coke-market-trends-smm-aluminum-industry-conference';
+const PRM_CALCINED_COKE = 'https://prmelements.io/calcined-petcoke-cpc-market-overview-2021-2025/';
+const CHEMANALYST_CARBON_BLACK = 'https://www.chemanalyst.com/industry-report/carbon-black-market-440';
 const WORLDSTEEL_SRO_2026 = 'https://worldsteel.org/media/press-releases/2026/worldsteel-short-range-outlook-april-2026/';
 
 // Unit conversions used below (stated so rows are reproducible).
@@ -541,6 +547,65 @@ const MARKETS = {
     quality: 'cited',
     sources: [{ label: 'USGS MCS 2026 Titanium and Titanium Dioxide — world sponge production 2025e 370,000 t (US withheld)', url: USGS_TI_2026 }],
     note: 'China ~70% of sponge output; aerospace-grade and Chinese industrial sponge are partly separate markets. Thin market; growth screening.',
+  },
+  'soda-ash': {
+    name: 'Soda ash (sodium carbonate)',
+    basis: 'Na₂CO₃',
+    worldDemandTPerYear: 71e6,
+    demandYear: 2025,
+    growthPerYear: 0.02,
+    priceUsdPerKg: 0.15,
+    priceBandUsdPerKg: [0.13, 0.21],
+    priceElasticity: 0.3,
+    quality: 'cited',
+    sources: [{ label: 'USGS MCS 2026 Soda Ash — world production 2025e 71 Mt (natural 19 Mt, synthetic 52 Mt; 70.6 Mt in 2024); f.o.b. value $133–211/t over 2021–25', url: USGS_SODA_ASH_2026 }],
+    note: 'World production of natural and synthetic ash; China ~38 Mt, mostly synthetic. Glass takes about half (45% of US use). Prices fell in 2025 on new natural-ash capacity in Inner Mongolia. Deep bulk market; growth screening.',
+  },
+  carbon: {
+    name: 'Solid carbon (calcined coke and carbon black uses)',
+    basis: 'carbon (calcined petroleum coke + carbon black)',
+    worldDemandTPerYear: 44e6,
+    demandYear: 2024,
+    growthPerYear: 0.03,
+    priceUsdPerKg: 0.5,
+    priceBandUsdPerKg: [0.4, 1.6],
+    priceElasticity: 0.5,
+    quality: 'screening',
+    sources: [
+      { label: 'SMM — calcined petroleum coke used for aluminium production 30.09 Mt in 2024 (+0.77 Mt)', url: SMM_CALCINED_COKE },
+      { label: 'ChemAnalyst carbon black market — about 14 Mt in 2024, +4.1%/y forecast', url: CHEMANALYST_CARBON_BLACK },
+      { label: 'PRM Elements — calcined petcoke trade-weighted FOB ~$418/t 2024, ~$470/t 2025', url: PRM_CALCINED_COKE },
+    ],
+    note: '30 Mt calcined petroleum coke for aluminium anodes (SMM) + ~14 Mt carbon black (market-research estimate), hence screening. Priced as calcined coke ($0.50/kg); carbon black sells for ~$1–1.6/kg but needs particle grades the recipe does not model. Metallurgical coke and coal reductants (hundreds of Mt) are a larger, cheaper market not counted.',
+  },
+  'magnesium-metal': {
+    name: 'Magnesium metal (primary)',
+    basis: 'Mg metal',
+    worldDemandTPerYear: 1.1e6,
+    demandYear: 2025,
+    growthPerYear: 0.03,
+    priceUsdPerKg: 2.5,
+    priceBandUsdPerKg: [2.3, 7],
+    priceElasticity: 0.7,
+    quality: 'cited',
+    sources: [{ label: 'USGS MCS 2026 Magnesium Metal — world primary smelter production 2025e 1,100 kt (China 950 kt); European free market 2025e $2,500/t, US spot Western $3.20/lb', url: USGS_MG_METAL_2026 }],
+    note: 'Primary smelter output; China makes ~86% of it, mostly by the Pidgeon (silicothermic) process. Die castings and aluminium alloying are the main uses; titanium sponge reduction recycles most of its magnesium. The US price sits far above the European one behind duties. Growth screening.',
+  },
+  'titanium-tetrachloride': {
+    name: 'Titanium tetrachloride (for titanium sponge)',
+    basis: 'TiCl₄',
+    worldDemandTPerYear: 370000 * 189.679 / 47.867, // ≈ 1.47 Mt TiCl₄ for 370 kt sponge
+    demandYear: 2025,
+    growthPerYear: 0.03,
+    priceUsdPerKg: 1.5,
+    priceBandUsdPerKg: [1, 2],
+    priceElasticity: 0.8,
+    quality: 'screening',
+    sources: [
+      { label: 'USGS MCS 2026 Titanium and Titanium Dioxide — world sponge production 2025e 370,000 t (× 3.96 kg TiCl₄ per kg Ti)', url: USGS_TI_2026 },
+      { label: 'USGS MCS 2026 Titanium Mineral Concentrates — rutile ≥ 95% TiO₂ f.o.b. Australia 2025e $1,140/t (feed cost)', url: USGS_TI_MINERALS_2026 },
+    ],
+    note: 'The TiCl₄ that world sponge output consumes (370 kt Ti × 189.68/47.87). Nearly all of it is made inside sponge plants, and chloride-route TiO₂ pigment plants make and burn several times more, so the merchant market is thin; tonnage and the $1.50/kg price are screening.',
   },
   'float-glass': {
     name: 'Flat (float) glass incl. solar glass',

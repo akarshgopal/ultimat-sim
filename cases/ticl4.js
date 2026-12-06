@@ -38,7 +38,8 @@ function createTicl4Case() {
           economics: tea.bindCapexPack('ticl4-chlorination', { capacity: TICL4_KG_PER_DAY, region: REGION }),
         },
         { id: 'ticl4-product', unit: 'material-sink', economics: tea.bindSale('titanium-tetrachloride', { region: REGION }) },
-        { id: 'process-co2', unit: 'material-sink', economics: { disposition: 'vent' } },
+        // The chlorinator's CO₂ is sold (or, beside a carbon cell, goes back to it: the carbon circulates).
+        { id: 'process-co2', unit: 'material-sink', economics: tea.bindSale('co2') },
       ],
       edges: [
         { from: { node: 'rutile-feed', port: 'out' }, to: { node: 'chlorinator', port: 'rutile' } },

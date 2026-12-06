@@ -661,7 +661,7 @@
     },
     {
       "id": "co2-carbon",
-      "name": "Solid carbon from purchased H2 + CO2 (Sabatier + methane pyrolysis)",
+      "name": "Solid carbon and oxygen from CO2 (molten-carbonate electrolysis)",
       "product": "carbon",
       "case": {
         "file": "cases/co2-carbon.js",
@@ -670,17 +670,9 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 6.2,
+      "electricityKWhPerKg": 18.5,
       "heatKWhPerKg": 0,
       "feeds": [
-        {
-          "id": "hydrogen-feed",
-          "kgPerKg": 0.3356723,
-          "usdPerKg": 2,
-          "freightUsdPerKg": 0,
-          "origin": "intermediate",
-          "purchased": true
-        },
         {
           "id": "co2-feed",
           "kgPerKg": 3.6641,
@@ -690,37 +682,42 @@
           "purchased": true
         }
       ],
-      "coproducts": [],
+      "coproducts": [
+        {
+          "id": "oxygen",
+          "product": "oxygen",
+          "kgPerKg": 2.664125,
+          "usdPerKg": 0.05
+        }
+      ],
       "capexByTechUsdPerKgDay": {
-        "process": 918.75,
+        "process": 2667,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
         "storage": 0
       },
       "fixedOmFracPerYear": 0.04,
-      "variableOmUsdPerKg": 0.02,
+      "variableOmUsdPerKg": 0.41,
       "assetLifeYears": 20,
       "infiniteSourceShare": 0,
       "quality": "screening",
-      "notes": "Buys hydrogen-feed, co2-feed.",
+      "notes": "Buys co2-feed.",
       "flowsheet": {
         "nodes": [
-          {"id":"hydrogen-feed","unit":"material-source","kind":"source","label":"Hydrogen feed","resource":"hydrogen"},
           {"id":"co2-feed","unit":"material-source","kind":"source","label":"CO₂ feed","resource":"co2"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"carbon-synthesis","unit":"co2-carbon","kind":"converter","label":"Methanation + pyrolysis","kWhPerKg":6.2,"capexUsdPerKgDay":919,"variableOmUsdPerKg":0.02},
+          {"id":"carbon-synthesis","unit":"co2-carbon","kind":"converter","label":"CO₂ electrolysis cells","kWhPerKg":18.5,"capexUsdPerKgDay":2670,"variableOmUsdPerKg":0.41},
           {"id":"carbon-product","unit":"material-sink","kind":"sink","label":"Carbon product","disposition":"product"},
-          {"id":"process-water","unit":"material-sink","kind":"sink","label":"Process water","disposition":"waste"}
+          {"id":"cell-oxygen","unit":"material-sink","kind":"sink","label":"Cell oxygen","disposition":"coproduct"}
         ],
         "edges": [
-          {"from":"hydrogen-feed","to":"carbon-synthesis","kind":"material","kgPerKg":0.336,"substances":[["H2",0.336]],"phase":"gas","T_C":18.1,"P_bar":30},
           {"from":"co2-feed","to":"carbon-synthesis","kind":"material","kgPerKg":3.66,"substances":[["CO2",3.66]],"phase":"gas","T_C":20,"P_bar":15},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":6.2},
-          {"from":"power-bus","to":"carbon-synthesis","kind":"electricity","kWhPerKg":6.2},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":18.5},
+          {"from":"power-bus","to":"carbon-synthesis","kind":"electricity","kWhPerKg":18.5},
           {"from":"carbon-synthesis","to":"carbon-product","kind":"material","kgPerKg":1,"substances":[["C",1]],"phase":"solid","T_C":60,"P_bar":1},
-          {"from":"carbon-synthesis","to":"process-water","kind":"material","kgPerKg":3,"substances":[["H2O",3]],"phase":"liquid","T_C":40,"P_bar":10}
+          {"from":"carbon-synthesis","to":"cell-oxygen","kind":"material","kgPerKg":2.66,"substances":[["O2",2.66]],"phase":"gas","T_C":60,"P_bar":1}
         ]
       }
     },
@@ -2808,7 +2805,14 @@
           "purchased": true
         }
       ],
-      "coproducts": [],
+      "coproducts": [
+        {
+          "id": "co2",
+          "product": "co2",
+          "kgPerKg": 0.2320209,
+          "usdPerKg": 0.05
+        }
+      ],
       "capexByTechUsdPerKgDay": {
         "process": 420,
         "electrolyzer": 0,
@@ -2831,7 +2835,7 @@
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
           {"id":"chlorinator","unit":"ticl4-chlorination","kind":"converter","label":"Rutile chlorinator","kWhPerKg":0.5,"capexUsdPerKgDay":420,"variableOmUsdPerKg":0.02},
           {"id":"ticl4-product","unit":"material-sink","kind":"sink","label":"TiCl₄ product","disposition":"product"},
-          {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"waste"}
+          {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"coproduct"}
         ],
         "edges": [
           {"from":"rutile-feed","to":"chlorinator","kind":"material","kgPerKg":0.421,"substances":[["TiO2",0.421]],"phase":"solid","T_C":18.1,"P_bar":1.01},
@@ -2911,7 +2915,7 @@
     }
   ],
   "GENERATED_FROM": {
-    "gitSha": "68acb64",
+    "gitSha": "24d7a60",
     "caseCount": 34,
     "skipped": [
       {

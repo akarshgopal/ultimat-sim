@@ -58,7 +58,7 @@ const CASES = [
   },
   { unit: 'titanium-kroll', product: 'titanium', sec: 8, inlets: { titaniumTetrachloride: material('TiCl4', 2e3, 'liquid'), magnesium: material('Mg', 5e3) } },
   { unit: 'soda-ash-carbonation', product: 'sodaAsh', sec: 0.4, inlets: { caustic: material('NaOH', 1e3, 'liquid'), carbonDioxide: material('CO2', 1e3, 'gas') } },
-  { unit: 'co2-carbon', product: 'carbon', sec: 6.2, inlets: { co2: material('CO2', 2e3, 'gas'), hydrogen: material('H2', 5e3, 'gas') } },
+  { unit: 'co2-carbon', product: 'carbon', sec: 18.5, inlets: { co2: material('CO2', 2e3, 'gas') } },
   { unit: 'magnesium-smelter', product: 'magnesium', sec: 18, inlets: { magnesiumChloride: material('MgCl2', 1e3) } },
   { unit: 'ticl4-chlorination', product: 'titaniumTetrachloride', sec: 0.5, inlets: { rutile: material('TiO2', 1e3), chlorine: material('Cl2', 1e3, 'gas'), carbon: material('C', 1e3) } },
   {
@@ -161,8 +161,8 @@ test('a short co-feed limits activity and is named in limitedBy', () => {
 const STOICHIOMETRY = [
   // 2 NaOH + CO2 → Na2CO3 + H2O
   { unit: 'soda-ash-carbonation', consumed: { caustic: 2 * 39.997 / 105.9883, carbonDioxide: 44.0095 / 105.9883 }, outlets: { sodaAsh: 1, water: 18.01528 / 105.9883 } },
-  // CO2 + 2 H2 → C + 2 H2O (Sabatier + methane pyrolysis, hydrogen recycled inside the unit)
-  { unit: 'co2-carbon', consumed: { co2: 44.0095 / 12.011, hydrogen: 2 * 2.01588 / 12.011 }, outlets: { carbon: 1, water: 2 * 18.01528 / 12.011 } },
+  // CO2 → C + O2 (molten-carbonate electrolysis)
+  { unit: 'co2-carbon', consumed: { co2: 44.0095 / 12.011 }, outlets: { carbon: 1, oxygen: 31.9988 / 12.011 } },
   // MgCl2 → Mg + Cl2
   { unit: 'magnesium-smelter', consumed: { magnesiumChloride: 95.205 / 24.305 }, outlets: { magnesium: 1, chlorine: 70.9 / 24.305 } },
   // TiO2 + 2 Cl2 + C → TiCl4 + CO2

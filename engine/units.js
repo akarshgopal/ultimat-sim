@@ -962,20 +962,18 @@ const sodaAshCarbonation = reaction({
     water: { substance: 'H2O', molPerProductMol: 1, phase: 'liquid' },
   },
 });
-// Net CO2 + 2 H2 → C + 2 H2O: Sabatier methanation (CO2 + 4 H2 → CH4 + 2 H2O) followed by methane
-// pyrolysis (CH4 → C + 2 H2) with the pyrolysis hydrogen returned to the methanator, as ONE combined
-// unit — the internal CH4 and recycle H2 (1.336 kg CH4 and 0.336 kg H2 per kg C) never leave it.
-// 6.2 kWh/kg C = pyrolysis 4.8 (Parkinson et al. 2018 molten-metal TEA: 327 MW electric-arc heat for
-// 68 t/h carbon, before their 90% sensible-heat recovery; the reaction minimum is 74.9 kJ/mol =
-// 1.73 kWh/kg C) + methanation ancillaries 1.4 (the Sabatier unit's 1 kWh/kg CH4 × 1.336). The
-// methanation heat (2.86 kWh/kg CH4 at ~250 °C) is too cold for the ~1000 °C pyrolysis and is not
-// credited. Carbon is counted as pure C; no carbon-black or graphite grade is modelled.
+// CO2 → C + O2 by electrolysis in molten carbonate at ~750 °C: CO2 dissolves as carbonate, carbon
+// plates on a steel cathode, oxygen leaves at the anode. One unit, no hydrogen and no water. Four
+// electrons per carbon: 8.93 kAh/kg, 9.1 kWh/kg at the reversible 1.02 V. 18.5 kWh/kg C = today's
+// cell (1.86 V at 0.2 A/cm², 95% faradaic efficiency) 17.5 + blower, harvest, wash and dry 1.0;
+// engine/designs/carbon.js holds the voltage, heat balance and bill of materials, and its lean preset.
+// Carbon is counted as pure C; no carbon-black or graphite grade is modelled.
 const co2ToCarbon = reaction({
-  product: 'C', electricityKWhPerKg: 6.2,
-  inputs: { co2: { substance: 'CO2', molPerProductMol: 1 }, hydrogen: { substance: 'H2', molPerProductMol: 2 } },
+  product: 'C', electricityKWhPerKg: 18.5,
+  inputs: { co2: { substance: 'CO2', molPerProductMol: 1 } },
   outputs: {
     carbon: { substance: 'C', molPerProductMol: 1, phase: 'solid' },
-    water: { substance: 'H2O', molPerProductMol: 2, phase: 'liquid' },
+    oxygen: { substance: 'O2', molPerProductMol: 1, phase: 'gas' },
   },
 });
 // MgCl2 → Mg + Cl2, molten-salt electrolysis at ~700 °C. 18 kWh/kg Mg = cell 13 (Norsk Hydro cell
@@ -1540,7 +1538,7 @@ const OUTLET_CONDITIONS = Object.freeze({
   'pellet-plant': { pellets: { T_C: 100, P_bar: 1 }, gangue: { T_C: 40, P_bar: 1 } }, // pellets off the cooler
   'titanium-kroll': { titanium: { T_C: 25, P_bar: 1 }, magnesiumChloride: { T_C: 750, P_bar: 1, phase: 'liquid' } }, // sponge cooled under argon; MgCl₂ tapped molten
   'soda-ash-carbonation': { sodaAsh: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // dense ash off the dryer; evaporator condensate
-  'co2-carbon': { carbon: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 10, phase: 'liquid' } }, // carbon cooled against the methane feed; methanator condensate
+  'co2-carbon': { carbon: { T_C: 60, P_bar: 1 }, oxygen: { T_C: 60, P_bar: 1 } }, // carbon pressed, washed and dried; anode oxygen cooled against the CO₂ feed
   'magnesium-smelter': { magnesium: { T_C: 40, P_bar: 1, phase: 'solid' }, chlorine: { T_C: 40, P_bar: 1 } }, // metal cast to ingot; cell chlorine cooled and dried
   'ticl4-chlorination': { titaniumTetrachloride: { T_C: 30, P_bar: 1, phase: 'liquid' }, carbonDioxide: { T_C: 40, P_bar: 1 } }, // distilled TiCl₄; scrubbed off-gas
   'iac-leach': Object.fromEntries(['ndpr', 'otherReo', 'residue', 'liquor'].map(k => [k, { T_C: 35, P_bar: 1 }])),
@@ -1954,8 +1952,8 @@ const UNIT_DEFS = {
   'co2-carbon': {
     kind: 'converter',
     ports: {
-      co2: { direction: 'in', kind: 'material', required: true }, hydrogen: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
-      carbon: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true },
+      co2: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      carbon: { direction: 'out', kind: 'material', required: true }, oxygen: { direction: 'out', kind: 'material', required: true },
     },
     evaluate: co2ToCarbon,
   },

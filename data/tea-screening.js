@@ -87,9 +87,6 @@ const USGS_TI_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium
 const USGS_MG_METAL = 'https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-magnesium-metal.pdf';
 const USGS_MG_METAL_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-magnesium-metal.pdf';
 const USGS_TI_MINERALS_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium-minerals.pdf';
-// Parkinson, Matthews, McConnaughy, Upham & McFarland, Techno-economic analysis of methane pyrolysis in
-// molten metals: decarbonizing natural gas (Chem. Eng. Technol. 2017; OSTI accepted manuscript).
-const PARKINSON_PYROLYSIS = 'https://www.osti.gov/servlets/purl/1533129';
 // Review on electrolytic processes for magnesium metal production, Mater. Trans. 66(7), 2025.
 const MG_ELECTROLYSIS_REVIEW = 'https://www.jstage.jst.go.jp/article/matertrans/66/7/66_MT-MB2024014/_html/-char/en';
 // Telgerafchi et al. 2023, Front. Chem. 11:1192202 (cites the Rutherford et al. 2021 20 kt/y TEA).
@@ -1016,13 +1013,13 @@ const packs = {
     evidence: [{ label: 'Screening CAPEX intensity $250/(kg Na₂CO₃/day) for caustic carbonation; no plant quote found', url: null }],
   }),
   'co2-carbon': pack({
-    capexIntensity: 875, intensityUnit: '$/(kg C/day)',
-    fixedOmPercent: 4, variableOm: 0.02, assetLifeYears: 20,
-    quality: 'screening', source: 'Sabatier pack + Parkinson 2018 methane-pyrolysis TCI',
-    note: 'installedCapex = 875 $/(kg C/day) × capacity (scale exponent omitted) = methanation 401 + pyrolysis 473. Methanation: the sabatier pack of this file, $300/(kg CH₄/day) × 1.336 kg CH₄ per kg C. Pyrolysis: Parkinson et al. molten-metal TEA, total capital investment $772M (purchased equipment $64.4M × Lang factor 10, plus working capital and start-up) for 800 kt/y methane → 200 kt/y H₂ + 68 t/h carbon = 1.632e6 kg C/day → $473/(kg C/day). That plant is world scale and nth-of-a-kind; a small unit costs more per kg. No commercial plant runs the two steps as one loop. Not a vendor quote.',
+    capexIntensity: 2540, intensityUnit: '$/(kg C/day)',
+    fixedOmPercent: 4, variableOm: 0.41, assetLifeYears: 20,
+    quality: 'screening', source: "engine/designs/carbon.js, 'today' cell bill of materials",
+    note: "installedCapex = 2,540 $/(kg C/day) × capacity (scale exponent omitted): the bill of materials of today's molten-carbonate cell in engine/designs/carbon.js (0.2 A/cm², 5.1 kg C per m² of cathode a day; pure Li₂CO₃ melt at $14/kg is two thirds of it), at 5× raw materials and a 1.5 install factor. Variable O&M $0.41/kg C is melt lost with the carbon (0.01 kg/kg) and nickel anodes replaced every 2 years. No plant exists; laboratory and pilot cells only.",
     evidence: [
-      { label: 'Parkinson et al., Techno-economic analysis of methane pyrolysis in molten metals (OSTI 1533129) — TCI $772M, 327 MW electric-arc heat, 68 t/h carbon from 800 kt/y CH₄', url: PARKINSON_PYROLYSIS },
-      { label: 'Thema, Bauer & Sterner 2019 Power-to-Gas status review (methanation 300–500 €/kW family; DOI)', url: THEMA_2019, doi: '10.1016/j.rser.2019.06.030' },
+      { label: '"Electrochemical conversion of CO₂ into value-added carbon with desirable structures via molten carbonates electrolysis" — cell energy 12.8–20.5 kWh/kg C at 50–300 mA/cm²', url: 'https://www.scienceopen.com/document_file/03b78e09-3c4c-4bc6-88c0-aba165890036/PubMedCentral/03b78e09-3c4c-4bc6-88c0-aba165890036.pdf' },
+      { label: 'Licht group 2024 — 0.6 A/cm² at 770 °C in a strontium-diluted melt', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11408528/' },
     ],
   }),
   'magnesium-smelter': pack({

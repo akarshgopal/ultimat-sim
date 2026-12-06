@@ -1722,7 +1722,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'co2-carbon', product: 'carbon', sinkLabel: 'carbon',
       reactionKey: 'carbon', sinkIds: ['carbon', 'carbon-product'],
     }),
-    sec: { 'co2-carbon': perKg(6.2) },
+    sec: { 'co2-carbon': perKg(18.5) },
   },
   'magnesium-metal': {
     unitLabel: 'magnesium-smelter',

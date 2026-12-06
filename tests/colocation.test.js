@@ -99,7 +99,7 @@ test('upkeep: people are counted over the site, never above the recipe allowance
   assert.ok(site.upkeep.labourUsd < big.upkeep.labourUsd + alone.upkeep.labourUsd);
 });
 
-test('the titanium loop closes on one site: magnesium and chlorine circulate, only rutile is bought', () => {
+test('the titanium loop closes on one site: magnesium, chlorine and carbon circulate; rutile and a little CO2 are bought', () => {
   const { loadApp } = require('../scripts/lib/node-app.cjs');
   const app = loadApp();
   const config = structuredClone(app.Store.toConfig({ ...app.Store.defaults(), ...app.Store.FRONTIER }));
@@ -107,10 +107,13 @@ test('the titanium loop closes on one site: magnesium and chlorine circulate, on
   const input = { pathways: app.FoundryPathways.PATHWAYS, markets: app.FoundryMarkets.MARKETS, sites: app.FoundrySites.SITES, config };
   const ev = app.FoundryCompany.evaluateAtYear(input, 'ti-kroll', 'chile-mejillones', 10000);
   assert.equal(ev.integration.map(i => i.supplierId).sort().join(), 'mg-electrolysis,ticl4');
-  assert.equal(ev.purchasedIntermediates.length, 0);
-  assert.equal(ev.internalUse.map(u => u.product).sort().join(), 'chlorine,magnesium');
-  assert.ok(!ev.sales.some(s => s.product === 'chlorine' || s.product === 'magnesium'));
-  assert.equal(ev.feedsKgPerYear.filter(f => f.usdPerKg >= 0).map(f => f.id).join(), 'rutile');
+  // Carbon circulates too: the chlorinator's CO2 goes back to the carbon cell, less the feed margins.
+  assert.equal(ev.purchasedIntermediates.join(), 'co2-feed');
+  assert.ok(ev.feedsKgPerYear.find(f => f.id === 'co2-feed').kg / ev.annualKg < 0.12);
+  assert.equal(ev.integration.find(i => i.supplierId === 'ticl4').integration.map(i => i.supplierId).join(), 'co2-carbon');
+  assert.equal(ev.internalUse.map(u => u.product).sort().join(), 'chlorine,co2,magnesium');
+  assert.ok(!ev.sales.some(s => s.product === 'chlorine' || s.product === 'magnesium' || s.product === 'co2'));
+  assert.equal(ev.feedsKgPerYear.filter(f => f.usdPerKg >= 0).map(f => f.id).sort().join(), 'co2-feed,rutile');
   // The cost breakdown of the nested tree adds up to the plant's gross cost.
   const row = app.FoundryCompany.abundanceScoreboard(input, { sizeMultiple: 100 }).rows.find(r => r.key === 'titanium');
   const sum = row.costItems.reduce((t, i) => t + i.usdPerKg, 0);

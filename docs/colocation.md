@@ -16,17 +16,17 @@ Scoreboard cost at the frontier, with the new units on site against buying their
 
 | Product | Buying the feed | Made on site | Units added |
 |---|---|---|---|
-| Titanium | $8.46/kg | $2.92/kg | TiCl₄ chlorinator, magnesium cells, carbon from CO₂ |
+| Titanium | $8.46/kg | $2.87/kg | TiCl₄ chlorinator, magnesium cells, CO₂ electrolysis cell for carbon |
 | Float glass | $0.157/kg | $0.099/kg | soda ash from caustic and captured CO₂ |
-| Silicon metal | $0.742/kg | $0.669/kg | carbon from CO₂ and hydrogen |
-| PV module | $0.829/kg | $0.790/kg | glass and silicon upstream |
-| Polysilicon | $2.343/kg | $2.305/kg | carbon |
+| Silicon metal | $0.742/kg | $0.561/kg | CO₂ electrolysis cell for carbon |
+| PV module | $0.829/kg | $0.787/kg | glass and silicon upstream |
+| Polysilicon | $2.343/kg | $2.169/kg | carbon |
 
 Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.962 → $0.872/kg.
 
-**The titanium loop closes.** The Kroll reactor turns TiCl₄ and magnesium into titanium and magnesium chloride. On one site the magnesium chloride (3.98 kg per kg of titanium) goes back to the magnesium cells, and the cells' chlorine (2.96 kg) goes back to the chlorinator. Magnesium and chlorine circulate; the site buys no intermediate, only rutile (1.67 kg per kg of titanium), and sells titanium and a little oxygen. At 10 t/d at Mejillones that is $3.00/kg against $8.47 when TiCl₄ and magnesium are bought.
+**The titanium loop closes.** The Kroll reactor turns TiCl₄ and magnesium into titanium and magnesium chloride. On one site the magnesium chloride (3.98 kg per kg of titanium) goes back to the magnesium cells, and the cells' chlorine (2.96 kg) goes back to the chlorinator. The chlorinator's CO₂ (0.92 kg) goes back to the carbon cell, which returns it as the carbon the chlorinator burns. Magnesium, chlorine and carbon all circulate. The site buys rutile (1.67 kg per kg of titanium) and 0.07 kg of CO₂ to cover losses, and sells titanium and 0.72 kg of oxygen. At 10 t/d at Mejillones that is $2.95/kg against $8.47 when TiCl₄ and magnesium are bought.
 
-**Limits of the new recipes.** All four are screening recipes. The soda-ash and TiCl₄ capex figures are order-of-magnitude with no plant quote behind them. Carbon from CO₂ is Sabatier methane cracked to carbon with the hydrogen recycled; it is credited as reductant and chlorinator carbon but not as baked aluminium anodes, which need a paste and baking plant that is not modelled. Aluminium still buys its anodes (20% of its cost).
+**Limits of the new recipes.** All four are screening recipes. The soda-ash and TiCl₄ capex figures are order-of-magnitude with no plant quote behind them. Carbon comes from a molten-carbonate cell that splits CO₂ into carbon and oxygen, with no hydrogen or methane step ([design](designs/carbon.md)); no such plant exists, and the frontier cell assumes a resistance and a melt loss that have not been measured. Stand-alone it costs $0.20/kg before any oxygen credit. It is credited as reductant and chlorinator carbon but not as baked aluminium anodes, which need a paste and baking plant that is not modelled. Aluminium still buys its anodes (20% of its cost).
 
 ## Where byproducts run out of buyers
 
@@ -34,7 +34,7 @@ Building every frontier product to world demand makes far more of some byproduct
 
 | Byproduct | Made | World market | Ratio |
 |---|---|---|---|
-| Oxygen | 1,982 Mt/yr | 300 Mt | 6.6× |
+| Oxygen | 2,110 Mt/yr | 300 Mt | 7.0× |
 | Magnesium (from sea salts) | 1,673 Mt/yr | 21 Mt | 80× |
 | Salt | 1,036 Mt/yr | 270 Mt | 3.8× |
 | Potash | 201 Mt/yr | 82 Mt | 2.5× |
@@ -77,7 +77,7 @@ Ammonia at 1,000 t/d falls from $0.068 to $0.025/kg.
 
 Three things follow:
 
-- **At 100 t/d almost nothing changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100× their reference size (100 t/d for most, 1,000 t/d for aluminium and silicon metal), and only four rows move: aluminium $0.892 → $0.872, silicon $0.679 → $0.669, ethylene $0.238 → $0.237 and magnesium metal. The overhead stack comes down with plant size, not with co-location at small size.
+- **At 100 t/d almost nothing changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100× their reference size (100 t/d for most, 1,000 t/d for aluminium and silicon metal), and only four rows move: aluminium $0.892 → $0.872, silicon $0.564 → $0.561, ethylene $0.238 → $0.237 and magnesium metal. The overhead stack comes down with plant size, not with co-location at small size.
 - **Below about 100 t/d the allowance is smaller than a crew.** The model charges the allowance, which means small plants are assumed to run unattended on a remote-operations budget. That is a design requirement for the $10k to $1M rungs, not a result.
 - **The crew counts are lean and coarse.** 15 operators for a 1,000 t/d ammonia plant with its electrolyzers is below current practice, and the correlation is fed one step per recipe unit where it was fitted on equipment counts. The 70% people share is one setting for every recipe; a reagent-heavy recipe is protected only by its solids crew being large. The wage, the 4.5 and the 2.73 are settings (`upkeep` in the engine defaults); `upkeep.model: 'flat'` restores the constants.
 
@@ -91,6 +91,6 @@ The designs already reuse heat inside a unit (synthesis reactors feed their rebo
 2. Only a product's own recipe can supply it. Chlorine and magnesium salts are byproducts, so a plant that needs chlorine cannot yet call up a chlor-alkali unit for it.
 3. Spares, catalysts and site services are still inside the per-kg consumables share.
 4. Anode baking, nitric acid, EVA and a magnesium sink (table above).
-5. A captive unit and its host each run on their own output factor, so a supplier can make a few percent more than its host uses (hydrogen for the carbon unit: about 8%). The excess is paid for and its byproducts are sold.
+5. A captive unit and its host each run on their own output factor, so a supplier can make a few percent more than its host uses. The excess is paid for and its byproducts are sold.
 6. No buffer tank is costed for a byproduct passed between a sun-following unit and a steady one.
 7. Magnesium chloride is priced at $0.08/kg, a brine-compound price applied to the anhydrous salt. Inside the titanium loop it circulates and the price does not matter; stand-alone magnesium metal from bought chloride is too cheap by roughly $0.35/kg.

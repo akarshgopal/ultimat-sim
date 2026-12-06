@@ -53,7 +53,7 @@ const NAMES = {
   'oxygen-asu.js': 'Oxygen by cryogenic air separation on solar',
   'sea-salt.js': 'Solar sea salt from evaporation ponds',
   'chlor-alkali.js': 'Caustic soda + chlorine by membrane chlor-alkali on solar',
-  'co2-carbon.js': 'Solid carbon from purchased H2 + CO2 (Sabatier + methane pyrolysis)',
+  'co2-carbon.js': 'Solid carbon and oxygen from CO2 (molten-carbonate electrolysis)',
   'coastal.js': 'Coastal e-methane (DAC + SWRO + PEM + Sabatier), Almeria',
   'cu-ew.js': 'Copper cathode by SX-EW from purchased PLS',
   'dac-co2.js': 'CO2 from air by solid-sorbent DAC on PV, Mejillones',
@@ -227,7 +227,7 @@ const NODE_LABELS = {
   gluconic: 'Gluconic acid', mto: 'Methanol→olefins', 'mto-water': 'MTO water',
   asu: 'Air separation', swro: 'Desalination', dac: 'Direct air capture',
   dri: 'DRI shaft furnace', 'ft-liquids': 'Fischer–Tropsch', 'copper-ew': 'Electrowinning',
-  'carbon-synthesis': 'Methanation + pyrolysis', carbonation: 'Caustic carbonation', chlorinator: 'Rutile chlorinator',
+  'carbon-synthesis': 'CO₂ electrolysis cells', carbonation: 'Caustic carbonation', chlorinator: 'Rutile chlorinator',
   'magnesium-cells': 'Magnesium cells',
   'pls-feed': 'Copper leach (PLS)', minerals: 'Brine minerals', 'chlor-alkali': 'Chlor-alkali',
 };

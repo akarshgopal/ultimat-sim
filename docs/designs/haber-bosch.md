@@ -96,7 +96,7 @@ Green-ammonia $/kg on the abundance scoreboard (best site, 100 t/day plants), wi
 | Today, lean loop only | blocked $0.88 (energy 0.50, electrolyzer 0.36, other 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.0% |
 | Today, lean electrolyzer | blocked $1.17 (energy 0.65, ammonia 0.45, asu 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.0% |
 | Today, lean electrolyzer + loop | blocked $0.56 (energy 0.50, other 0.07, ammonia 0.05) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.0% |
-| Frontier, recipes | abundant $0.106 (other 0.07, energy 0.07, ammonia 0.03) | feasible $0.207 (`green-urea`: co2-feed 0.10, other 0.07) | 66.0% |
+| Frontier, recipes | abundant $0.106 (other 0.07, energy 0.07, ammonia 0.03) | feasible $0.207 (`green-urea`: co2-feed 0.10, other 0.07) | 65.5% |
 | Frontier, every lean design except this | abundant $0.109 (energy 0.08, other 0.07, ammonia 0.04) | abundant $0.086 (`green-urea`: energy 0.05, other 0.04) | 70.0% |
 | Frontier, every lean design | abundant $0.060 (other 0.07, energy 0.06, ammonia 0.009) | abundant $0.061 (`green-urea`: other 0.04, energy 0.04) | 70.0% |
 

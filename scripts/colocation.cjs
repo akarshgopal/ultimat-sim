@@ -81,7 +81,7 @@ console.log('\n6. The titanium loop at Mejillones (Kroll reduction, 10 t/d of sp
 for (const [label, patch] of [['buying TiCl4 and magnesium', noNew], ['loop closed on site', null]]) {
   const ev = C.evaluateAtYear(input(frontier(patch)), 'ti-kroll', 'chile-mejillones', 10000);
   console.log(`   ${label.padEnd(28)} ${usd(ev.lcopUsdPerKg, 2)}/kg   units: ${ev.integration.map(tree).join(', ') || 'none'}`);
-  for (const u of ev.internalUse) console.log(`      uses its own ${u.product}: ${(u.kgPerYear / ev.annualKg).toFixed(2)} kg per kg titanium (saves ${usd(u.savedUsdPerKg, 2)}/kg of it)`);
+  for (const u of ev.internalUse) console.log(`      uses its own ${u.product}: ${(u.kgPerYear / ev.annualKg).toFixed(2)} kg per kg titanium`);
   console.log(`      still bought: ${ev.feedsKgPerYear.filter(f => f.usdPerKg >= 0 && f.kg / ev.annualKg > 0.01).map(f => `${f.id} ${(f.kg / ev.annualKg).toFixed(2)} kg`).join(', ')}`);
   console.log(`      sold beside the titanium: ${ev.sales.slice(1).filter(s => s.kgPerYear / ev.annualKg > 0.01).map(s => `${s.product} ${(s.kgPerYear / ev.annualKg).toFixed(2)} kg`).join(', ') || 'nothing'}`);
 }

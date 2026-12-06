@@ -73,7 +73,7 @@ const ROUTES = [
   { build: BY_NAME.createGreenH2DriCase, feeds: [['hydrogen-dri', 'hydrogen', 'electrolyzer']] },
   { build: BY_NAME.createH2DriCase, feeds: [['hydrogen-dri', 'hydrogen', 'material-source']], absent: ['electrolyzer'] },
   { build: BY_NAME.createSodaAshCase, feeds: [['soda-ash-carbonation', 'caustic', 'material-source'], ['soda-ash-carbonation', 'carbonDioxide', 'material-source']], absent: ['chlor-alkali'] },
-  { build: BY_NAME.createCo2CarbonCase, feeds: [['co2-carbon', 'hydrogen', 'material-source'], ['co2-carbon', 'co2', 'material-source']], absent: ['electrolyzer', 'sabatier'] },
+  { build: BY_NAME.createCo2CarbonCase, feeds: [['co2-carbon', 'co2', 'material-source']], absent: ['electrolyzer', 'sabatier'] },
   { build: BY_NAME.createMgElectrolysisCase, feeds: [['magnesium-smelter', 'magnesiumChloride', 'material-source']], absent: ['brine-minerals'] },
   { build: BY_NAME.createTicl4Case, feeds: [['ticl4-chlorination', 'rutile', 'material-source'], ['ticl4-chlorination', 'chlorine', 'material-source'], ['ticl4-chlorination', 'carbon', 'material-source']], absent: ['chlor-alkali'] },
 ];
@@ -121,8 +121,9 @@ test('soda ash, carbon, magnesium and TiCl4 recipes sell their stoichiometric pr
   close(carbon.out['carbon-product'].kg, 1000, 'carbon');
   assert.equal(carbon.out['carbon-product'].price, tea.prices.carbon.value);
   assert.equal(tea.costs['carbon-feed'].value, tea.prices.carbon.value);
-  // Net CO2 + 2 H2 → C + 2 H2O: 2 mol H2 and 1 mol CO2 per mol C drawn from the purchased feeds.
-  close(streamMassKg(carbon.solved.nodes['hydrogen-feed'].supplied), 1000 * 2 * 2.01588 / 12.011, 'hydrogen');
+  // CO2 → C + O2: 1 mol CO2 per mol C from the purchased feed, no hydrogen, and the oxygen is sold.
+  assert.equal(carbon.solved.nodes['hydrogen-feed'], undefined);
+  close(carbon.out['cell-oxygen'].kg, 1000 * 31.9988 / 12.011, 'oxygen');
   close(streamMassKg(carbon.solved.nodes['co2-feed'].supplied), 1000 * 44.0095 / 12.011, 'co2');
 
   const mg = sales(BY_NAME.createMgElectrolysisCase).out;
@@ -138,9 +139,9 @@ test('soda ash, carbon, magnesium and TiCl4 recipes sell their stoichiometric pr
   const ticl4 = sales(BY_NAME.createTicl4Case);
   close(ticl4.out['ticl4-product'].kg, 1000, 'TiCl4');
   assert.equal(ticl4.out['ticl4-product'].price, tea.costs['titanium-tetrachloride'].value);
-  const vent = ticl4.definition.graph.nodes.find(node => node.id === 'process-co2');
-  assert.equal(vent.economics.disposition, 'vent');
-  close(streamMassKg(ticl4.solved.nodes['process-co2'].received), 1000 * 44.0095 / 189.679, 'vented CO2');
+  // The chlorinator's CO2 is a byproduct: sold, or returned to a carbon cell on the same site.
+  close(ticl4.out['process-co2'].kg, 1000 * 44.0095 / 189.679, 'CO2');
+  assert.equal(ticl4.out['process-co2'].price, tea.prices.co2.value);
 });
 
 test('Kroll sells its MgCl2 by-product on the brine magnesium key and keeps titanium stoichiometry', () => {

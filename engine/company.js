@@ -809,7 +809,9 @@
     const chain = [...(ctx.integrationChain || []), pathway.id];
     const unitCtx = { ...ctx, integrationDepth: depth + 1, integrationChain: chain };
     // The plant's own byproducts come first: a supplier makes only what they leave short.
-    const own = new Map();
+    // The byproducts of the plants above come first too (a snapshot: the netting in evaluatePlant does
+    // the accounting, so a stream promised to two units is used once and the other buys).
+    const own = new Map([...(ctx.byproductPool || [])].map(([product, v]) => [product, { ...v }]));
     if (ctx.cfg.integration.internalByproducts) {
       for (const co of pathway.coproducts || []) {
         const kg = (Number(co.kgPerKg) || 0) * sizeKgPerDay;
@@ -818,6 +820,7 @@
         own.set(co.product, { kg: kg + (had?.kg || 0), usdPerKg: ctx.priceFor(co.product, co.usdPerKg, kg * 365) });
       }
     }
+    unitCtx.byproductPool = own;
     // A designed unit's feedFactors scale (or remove) a feed: the captive supplier makes what is needed.
     const { feedFactor } = designedOpex(pathway, ctx.cfg);
     for (const feed of pathway.feeds || []) {

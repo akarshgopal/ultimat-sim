@@ -102,7 +102,8 @@
     'dytb-oxide': 'rare earth magnet dysprosium terbium', 'other-reo': 'rare earth', 'light-reo': 'rare earth',
     lithium: 'battery lithium carbonate', 'copper-cathode': 'copper wire', aluminium: 'aluminum',
     titanium: 'titanium metal aerospace', salt: 'sodium chloride', caustic: 'sodium hydroxide lye',
-    magnesium: 'magnesium chloride', gluconic: 'food chemical', 'hydrogen-peroxide': 'bleach h2o2',
+    magnesium: 'magnesium chloride', 'magnesium-metal': 'mg light metal alloy', 'soda-ash': 'sodium carbonate glass',
+    carbon: 'coke carbon black anode graphite', 'titanium-tetrachloride': 'ticl4 titanium chloride', gluconic: 'food chemical', 'hydrogen-peroxide': 'bleach h2o2',
   };
   const searchText = key => `${key} ${productName(key)} ${KEYWORDS[key] || ''}`.toLowerCase();
   // True when every word of the query appears in the text (case-insensitive).

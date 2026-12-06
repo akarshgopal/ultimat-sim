@@ -236,6 +236,14 @@
         'co2-feed': 'co2',
         // Bayer-process caustic from a chlor-alkali cell room on the same site (its chlorine and hydrogen are sold).
         'caustic-makeup': 'caustic',
+        'soda-ash': 'soda-ash',
+        'caustic-feed': 'caustic',
+        'carbon-reductant': 'carbon',
+        'carbon-feed': 'carbon',
+        'titanium-tetrachloride': 'titanium-tetrachloride',
+        'magnesium-metal': 'magnesium-metal',
+        'chlorine-feed': 'chlorine',
+        'magnesium-chloride-feed': 'magnesium',
       }),
     }),
     // Products that draw on the same world market (see data/markets.js notes): shares and

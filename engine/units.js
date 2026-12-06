@@ -950,6 +950,64 @@ const titaniumKroll = reaction({
   inputs: { titaniumTetrachloride: { substance: 'TiCl4', molPerProductMol: 1 }, magnesium: { substance: 'Mg', molPerProductMol: 2 } },
   outputs: { titanium: { substance: 'Ti', molPerProductMol: 1, phase: 'solid' }, magnesiumChloride: { substance: 'MgCl2', molPerProductMol: 2, phase: 'solid' } },
 });
+// Caustic carbonation: 2 NaOH + CO2 → Na2CO3 + H2O. The reaction is exothermic (ΔH ≈ −170 kJ/mol
+// with aqueous NaOH); 0.4 kWh/kg is a screening electricity-as-total-energy figure for evaporating
+// the liquor water (~0.9 kg per kg product from 50% caustic, mostly by vapour recompression),
+// crystallizing the monohydrate and drying to dense ash. Not a Solvay (ammonia-soda) or trona plant.
+const sodaAshCarbonation = reaction({
+  product: 'Na2CO3', electricityKWhPerKg: 0.4,
+  inputs: { caustic: { substance: 'NaOH', molPerProductMol: 2 }, carbonDioxide: { substance: 'CO2', molPerProductMol: 1 } },
+  outputs: {
+    sodaAsh: { substance: 'Na2CO3', molPerProductMol: 1, phase: 'solid' },
+    water: { substance: 'H2O', molPerProductMol: 1, phase: 'liquid' },
+  },
+});
+// Net CO2 + 2 H2 → C + 2 H2O: Sabatier methanation (CO2 + 4 H2 → CH4 + 2 H2O) followed by methane
+// pyrolysis (CH4 → C + 2 H2) with the pyrolysis hydrogen returned to the methanator, as ONE combined
+// unit — the internal CH4 and recycle H2 (1.336 kg CH4 and 0.336 kg H2 per kg C) never leave it.
+// 6.2 kWh/kg C = pyrolysis 4.8 (Parkinson et al. 2018 molten-metal TEA: 327 MW electric-arc heat for
+// 68 t/h carbon, before their 90% sensible-heat recovery; the reaction minimum is 74.9 kJ/mol =
+// 1.73 kWh/kg C) + methanation ancillaries 1.4 (the Sabatier unit's 1 kWh/kg CH4 × 1.336). The
+// methanation heat (2.86 kWh/kg CH4 at ~250 °C) is too cold for the ~1000 °C pyrolysis and is not
+// credited. Carbon is counted as pure C; no carbon-black or graphite grade is modelled.
+const co2ToCarbon = reaction({
+  product: 'C', electricityKWhPerKg: 6.2,
+  inputs: { co2: { substance: 'CO2', molPerProductMol: 1 }, hydrogen: { substance: 'H2', molPerProductMol: 2 } },
+  outputs: {
+    carbon: { substance: 'C', molPerProductMol: 1, phase: 'solid' },
+    water: { substance: 'H2O', molPerProductMol: 2, phase: 'liquid' },
+  },
+});
+// MgCl2 → Mg + Cl2, molten-salt electrolysis at ~700 °C. 18 kWh/kg Mg = cell 13 (Norsk Hydro cell
+// 12–13 kWh/kg; I.G. Farben 15–18, Alcan multipolar 10.5–11.5: Mater. Trans. 66(7) 2025 review)
+// + 5 screening for drying the bought magnesium chloride to anhydrous cell feed and melting it
+// (6 mol H2O per mol of hexahydrate ≈ 4.4 kg water per kg Mg, the last two waters under HCl).
+// Feed mass is counted as MgCl2. Not a Pidgeon (silicothermic) plant.
+const magnesiumElectrolysis = reaction({
+  product: 'Mg', electricityKWhPerKg: 18,
+  inputs: { magnesiumChloride: { substance: 'MgCl2', molPerProductMol: 1 } },
+  outputs: {
+    magnesium: { substance: 'Mg', molPerProductMol: 1, phase: 'solid' },
+    chlorine: { substance: 'Cl2', molPerProductMol: 1, phase: 'gas' },
+  },
+});
+// TiO2 + 2 Cl2 + C → TiCl4 + CO2: fluidized-bed carbochlorination of rutile at ~1000 °C (the
+// chloride process). The reaction is exothermic and runs without external heat; 0.5 kWh/kg TiCl4 is
+// screening electricity for gas handling, condensation and the distillation that removes vanadium
+// and other chlorides. Real chlorinator off-gas is a CO/CO2 mix (more coke per kg); all-CO2 is the
+// stoichiometric floor. Rutile is counted as TiO2; iron and other chloride wastes are not modelled.
+const ticl4Chlorination = reaction({
+  product: 'TiCl4', electricityKWhPerKg: 0.5,
+  inputs: {
+    rutile: { substance: 'TiO2', molPerProductMol: 1 },
+    chlorine: { substance: 'Cl2', molPerProductMol: 2 },
+    carbon: { substance: 'C', molPerProductMol: 1 },
+  },
+  outputs: {
+    titaniumTetrachloride: { substance: 'TiCl4', molPerProductMol: 1, phase: 'liquid' },
+    carbonDioxide: { substance: 'CO2', molPerProductMol: 1, phase: 'gas' },
+  },
+});
 // Glucose oxidase: C6H12O6 + O2 + H2O → C6H12O7 + H2O2.
 // 0.05 kWh/kg is screening evaporation-order electricity inside the Vogelbusch MVR
 // bioprocess table (glucose pre-concentration 19, citric pre-concentration 24, citric
@@ -1481,6 +1539,10 @@ const OUTLET_CONDITIONS = Object.freeze({
   'hydrogen-dri': { steel: { T_C: 50, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // cold-discharged DRI; top-gas condensate
   'pellet-plant': { pellets: { T_C: 100, P_bar: 1 }, gangue: { T_C: 40, P_bar: 1 } }, // pellets off the cooler
   'titanium-kroll': { titanium: { T_C: 25, P_bar: 1 }, magnesiumChloride: { T_C: 750, P_bar: 1, phase: 'liquid' } }, // sponge cooled under argon; MgCl₂ tapped molten
+  'soda-ash-carbonation': { sodaAsh: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // dense ash off the dryer; evaporator condensate
+  'co2-carbon': { carbon: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 10, phase: 'liquid' } }, // carbon cooled against the methane feed; methanator condensate
+  'magnesium-smelter': { magnesium: { T_C: 40, P_bar: 1, phase: 'solid' }, chlorine: { T_C: 40, P_bar: 1 } }, // metal cast to ingot; cell chlorine cooled and dried
+  'ticl4-chlorination': { titaniumTetrachloride: { T_C: 30, P_bar: 1, phase: 'liquid' }, carbonDioxide: { T_C: 40, P_bar: 1 } }, // distilled TiCl₄; scrubbed off-gas
   'iac-leach': Object.fromEntries(['ndpr', 'otherReo', 'residue', 'liquor'].map(k => [k, { T_C: 35, P_bar: 1 }])),
   'ree-chromatography': Object.fromEntries(['ndpr', 'dytb', 'lightReo', 'raffinate'].map(k => [k, { T_C: 35, P_bar: 1 }])),
   'ree-sx': Object.fromEntries(['ndpr', 'dytb', 'lightReo', 'raffinate'].map(k => [k, { T_C: 35, P_bar: 1 }])),
@@ -1880,6 +1942,38 @@ const UNIT_DEFS = {
       pellets: { direction: 'out', kind: 'material', required: true }, gangue: { direction: 'out', kind: 'material', required: true },
     },
     evaluate: pelletPlant,
+  },
+  'soda-ash-carbonation': {
+    kind: 'converter',
+    ports: {
+      caustic: { direction: 'in', kind: 'material', required: true }, carbonDioxide: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      sodaAsh: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: sodaAshCarbonation,
+  },
+  'co2-carbon': {
+    kind: 'converter',
+    ports: {
+      co2: { direction: 'in', kind: 'material', required: true }, hydrogen: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      carbon: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: co2ToCarbon,
+  },
+  'magnesium-smelter': {
+    kind: 'converter',
+    ports: {
+      magnesiumChloride: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      magnesium: { direction: 'out', kind: 'material', required: true }, chlorine: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: magnesiumElectrolysis,
+  },
+  'ticl4-chlorination': {
+    kind: 'converter',
+    ports: {
+      rutile: { direction: 'in', kind: 'material', required: true }, chlorine: { direction: 'in', kind: 'material', required: true }, carbon: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      titaniumTetrachloride: { direction: 'out', kind: 'material', required: true }, carbonDioxide: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: ticl4Chlorination,
   },
   'titanium-kroll': {
     kind: 'converter',

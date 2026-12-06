@@ -86,6 +86,16 @@ const USGS_TI = 'https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-titanium.pdf'
 const USGS_TI_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium.pdf';
 const USGS_MG_METAL = 'https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-magnesium-metal.pdf';
 const USGS_MG_METAL_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-magnesium-metal.pdf';
+const USGS_TI_MINERALS_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium-minerals.pdf';
+// Parkinson, Matthews, McConnaughy, Upham & McFarland, Techno-economic analysis of methane pyrolysis in
+// molten metals: decarbonizing natural gas (Chem. Eng. Technol. 2017; OSTI accepted manuscript).
+const PARKINSON_PYROLYSIS = 'https://www.osti.gov/servlets/purl/1533129';
+// Review on electrolytic processes for magnesium metal production, Mater. Trans. 66(7), 2025.
+const MG_ELECTROLYSIS_REVIEW = 'https://www.jstage.jst.go.jp/article/matertrans/66/7/66_MT-MB2024014/_html/-char/en';
+// Telgerafchi et al. 2023, Front. Chem. 11:1192202 (cites the Rutherford et al. 2021 20 kt/y TEA).
+const TELGERAFCHI_MG_2023 = 'https://doi.org/10.3389/fchem.2023.1192202';
+const SMM_CALCINED_COKE = 'https://news.metal.com/newscontent/103281656-supply-demand-imbalance-analysis-of-calcined-coke-market-trends-smm-aluminum-industry-conference';
+const PRM_CALCINED_COKE = 'https://prmelements.io/calcined-petcoke-cpc-market-overview-2021-2025/';
 const NREL_DLE = 'https://doi.org/10.2172/1782801';
 const NREL_ATB = 'https://atb.nrel.gov/';
 const NREL_ATB_DOI = 'https://doi.org/10.25984/2377191';
@@ -388,6 +398,32 @@ const prices = {
       { label: 'USGS MCS 2026 copper — LME grade A cash 2025e 440 ¢/lb; screening $9.70/kg, not a COMEX+premium contract', url: USGS_COPPER },
     ]
   ),
+  'soda-ash': row(
+    0.15, '$/kg', 'cited', 'USGS MCS 2026 soda ash 2025e',
+    'USGS MCS 2026 soda ash average unit value of sales (natural source, f.o.b. mine or plant) 2025e $150/t → $0.15/kg ($169/t in 2024, $211/t in 2023). The same value as the soda-ash purchase row, so make-vs-buy compares like with like. Natural (trona) ash sets this price; synthetic ash and ash made from caustic cost more. Not a contract.',
+    [{ label: 'USGS Mineral Commodity Summaries 2026 — Soda ash (f.o.b. mine/plant 2025e $150/t; 2024 $169.35/t)', url: USGS_SODA_ASH }]
+  ),
+  carbon: row(
+    0.50, '$/kg', 'screening', 'calcined petroleum coke band; same value as carbon-anode',
+    'Solid carbon sold as a calcined-coke substitute (anodes, reductant, recarburizer) at $0.50/kg, the same value as the carbon-anode purchase row. Calcined petroleum coke traded at ~$418/t FOB in 2024 and ~$470/t in 2025 (trade-weighted, PRM Elements), $710/t in 2022. Carbon black is a dearer, smaller market (~$1–1.6/kg) that needs a grade this model does not make. Screening, not a contract and not a carbon-black price.',
+    [
+      { label: 'PRM Elements — calcined petcoke market overview 2021–2025 (trade-weighted FOB ~$710/t 2022, ~$418/t 2024, ~$470/t 2025)', url: PRM_CALCINED_COKE },
+      { label: 'DOE aluminium industry roadmap (anode-carbon family; the carbon-anode purchase row uses the same $0.50/kg)', url: DOE_AL },
+    ]
+  ),
+  'magnesium-metal': row(
+    2.50, '$/kg', 'cited', 'USGS MCS 2026 magnesium metal, European free market 2025e',
+    'USGS MCS 2026 magnesium metal, European free market annual average 2025e $2,500/t → $2.50/kg ($2,850/t in 2024, $3,240/t in 2023). The same value as the magnesium-metal purchase row. US spot Western is far higher (2025e $3.20/lb ≈ $7.05/kg) behind duties. Mg metal, not the brine magnesium-chloride sale at $0.08/kg. Not a contract.',
+    [{ label: 'USGS Mineral Commodity Summaries 2026 — Magnesium metal (European free market 2025e $2,500/t; US spot Western $3.20/lb)', url: USGS_MG_METAL_2026 }]
+  ),
+  'titanium-tetrachloride': row(
+    1.50, '$/kg', 'screening', 'TiCl4 intermediate; same value as the purchase row',
+    'Sale at the same screening $1.50/kg the Kroll case pays for purchased TiCl₄, so make-vs-buy compares like with like. No public price series was found: most TiCl₄ is made and used inside chloride-pigment and sponge plants. The feed cost floor is ~$0.74/kg (0.42 kg rutile at $1.14/kg + 0.75 kg chlorine at $0.30/kg + coke). Screening, not a contract.',
+    [
+      { label: 'USGS MCS 2026 titanium mineral concentrates (rutile f.o.b. Australia 2025e $1,140/t — feed cost floor, not a TiCl₄ price)', url: USGS_TI_MINERALS_2026 },
+      { label: 'USGS MCS 2026 titanium (sponge family context; TiCl₄ is mostly captive)', url: USGS_TI_2026 },
+    ]
+  ),
 };
 
 const costs = {
@@ -568,6 +604,32 @@ const costs = {
       { label: 'USGS MCS 2026 magnesium metal (European free market 2025e ~$2,500/t → $2.50/kg; Kroll reductant, not brine Mg-compound)', url: USGS_MG_METAL_2026 },
       { label: 'USGS MCS 2025 magnesium metal (family; screening metal purchase, not the brine compound sale)', url: USGS_MG_METAL },
     ]
+  ),
+  'caustic-feed': row(
+    0.45, '$/kg', 'screening', 'purchase at the caustic screening price',
+    'Purchased caustic soda (counted as 100% NaOH) at the same $0.45/kg as the caustic sale price and the Bayer caustic-makeup row (NaOH ~$300–600/t band). Screening, not a caustic contract.',
+    [{ label: 'NaOH ~$300–600/t commodity band (screening mid $0.45/kg); same row as caustic product price', url: null }]
+  ),
+  'chlorine-feed': row(
+    0.30, '$/kg', 'screening', 'purchase at the chlorine screening price',
+    'Purchased chlorine at the same $0.30/kg as the chlorine sale price (Europe ~$0.45–0.50/kg, US ~$0.59–0.72/kg, China often near zero). Chlorine ships poorly: this assumes a chlor-alkali or magnesium cell nearby. Screening, not a contract.',
+    [{ label: 'Intratec chlorine prices — Europe (CIF Germany) $503/t, US $723/t, April 2026', url: 'https://www.intratec.us/solutions/primary-commodity-prices/commodity/chlorine-prices' },
+      { label: 'IMARC chlorine pricing report — Europe $0.45/kg, North America $0.59/kg, March 2026', url: 'https://www.imarcgroup.com/chlorine-pricing-report' }]
+  ),
+  'carbon-feed': row(
+    0.50, '$/kg', 'screening', 'purchase at the carbon screening price',
+    'Purchased calcined petroleum coke for the chlorinator at the same $0.50/kg as the carbon sale price and the carbon-anode row (calcined coke ~$418/t FOB 2024, ~$470/t 2025). Screening, not a coke contract.',
+    [{ label: 'PRM Elements — calcined petcoke market overview 2021–2025 (trade-weighted FOB ~$418/t 2024, ~$470/t 2025)', url: PRM_CALCINED_COKE }]
+  ),
+  'magnesium-chloride-feed': row(
+    0.08, '$/kg', 'screening', 'purchase at the brine magnesium-compound sale price',
+    'Purchased magnesium chloride at the same $0.08/kg the brine and sea-salt plants sell their magnesium coproduct for (brine Mg compound / MgCl₂ hexahydrate band), counted per kg of MgCl₂. Drying it to anhydrous cell feed is inside the magnesium unit, not this price. Screening; not Mg metal and not a contract.',
+    [{ label: 'USGS MCS magnesium compounds (family; brine compound screening mid $0.08/kg — not Mg-metal)', url: USGS_MG }]
+  ),
+  rutile: row(
+    1.14, '$/kg', 'cited', 'USGS MCS 2026 rutile f.o.b. Australia 2025e',
+    'USGS MCS 2026 titanium mineral concentrates: rutile, bulk, minimum 95% TiO₂, f.o.b. Australia, 2025e $1,140/t → $1.14/kg ($1,300/t in 2024, $1,460/t in 2023; Fastmarkets annual average). Applied per kg of TiO₂, so the ≤ 5% gangue is ignored. Titanium slag (80–95% TiO₂, $880/t) and synthetic rutile are cheaper feeds not modelled. Not a mine contract.',
+    [{ label: 'USGS Mineral Commodity Summaries 2026 — Titanium mineral concentrates (rutile ≥ 95% TiO₂ f.o.b. Australia 2025e $1,140/t)', url: USGS_TI_MINERALS_2026 }]
   ),
 };
 
@@ -946,6 +1008,40 @@ const packs = {
   }),
 
   // Utility CAPEX packs (screening). Capacity basis = installed duty (m³/day or Nm³/day).
+  'soda-ash-carbonation': pack({
+    capexIntensity: 250, intensityUnit: '$/(kg Na2CO3/day)',
+    fixedOmPercent: 4, variableOm: 0.01, assetLifeYears: 20,
+    quality: 'screening', source: 'carbonation + crystallizer + dryer OOM',
+    note: 'installedCapex = 250 $/(kg Na₂CO₃/day) × capacity (scale exponent omitted). ≈ $685 per annual tonne: a carbonation column, evaporative crystallizer and dryer, placed between the methanol synthesis island ($200) and the float-glass line ($300) of this file. No plant quote or published TEA was found for caustic carbonation, which is not how soda ash is made commercially (trona, Solvay and Hou processes are). Screening order of magnitude, not a vendor quote.',
+    evidence: [{ label: 'Screening CAPEX intensity $250/(kg Na₂CO₃/day) for caustic carbonation; no plant quote found', url: null }],
+  }),
+  'co2-carbon': pack({
+    capexIntensity: 875, intensityUnit: '$/(kg C/day)',
+    fixedOmPercent: 4, variableOm: 0.02, assetLifeYears: 20,
+    quality: 'screening', source: 'Sabatier pack + Parkinson 2018 methane-pyrolysis TCI',
+    note: 'installedCapex = 875 $/(kg C/day) × capacity (scale exponent omitted) = methanation 401 + pyrolysis 473. Methanation: the sabatier pack of this file, $300/(kg CH₄/day) × 1.336 kg CH₄ per kg C. Pyrolysis: Parkinson et al. molten-metal TEA, total capital investment $772M (purchased equipment $64.4M × Lang factor 10, plus working capital and start-up) for 800 kt/y methane → 200 kt/y H₂ + 68 t/h carbon = 1.632e6 kg C/day → $473/(kg C/day). That plant is world scale and nth-of-a-kind; a small unit costs more per kg. No commercial plant runs the two steps as one loop. Not a vendor quote.',
+    evidence: [
+      { label: 'Parkinson et al., Techno-economic analysis of methane pyrolysis in molten metals (OSTI 1533129) — TCI $772M, 327 MW electric-arc heat, 68 t/h carbon from 800 kt/y CH₄', url: PARKINSON_PYROLYSIS },
+      { label: 'Thema, Bauer & Sterner 2019 Power-to-Gas status review (methanation 300–500 €/kW family; DOI)', url: THEMA_2019, doi: '10.1016/j.rser.2019.06.030' },
+    ],
+  }),
+  'magnesium-smelter': pack({
+    capexIntensity: 4000, intensityUnit: '$/(kg Mg/day)',
+    fixedOmPercent: 4, variableOm: 0.10, assetLifeYears: 20,
+    quality: 'screening', source: 'Rutherford 2021 magnesium potline TEA via Telgerafchi 2023',
+    note: 'installedCapex = 4000 $/(kg Mg/day) × capacity (scale exponent omitted). $11,000 per annual tonne × 365/1000 = $4,015, rounded: the capital estimate of the Rutherford et al. 2021 TEA for a 20,000 t/y potline of 46 cells at 180 kA, as quoted by Telgerafchi et al. 2023. That TEA is for electrolysis of MgO in a fluoride melt with carbon anodes, used here as the nearest published figure for a chloride potline with its feed dryer and chlorine handling. Variable O&M $0.10/kg covers graphite anodes, flux and cell relining (screening). Not a US Magnesium or Dead Sea Magnesium quote.',
+    evidence: [
+      { label: 'Telgerafchi et al. 2023, Front. Chem. 11:1192202 — cites the Rutherford et al. 2021 TEA: 20,000 t/y, 46 cells at 180 kA, capital $11,000 per t/a, operating $2,060–3,690/t', url: TELGERAFCHI_MG_2023, doi: '10.3389/fchem.2023.1192202' },
+      { label: 'Review on electrolytic processes for magnesium metal production, Mater. Trans. 66(7) 2025 — Norsk Hydro cell 12–13 kWh/kg, I.G. Farben 15–18, Alcan multipolar 10.5–11.5 (energy is the unit param, not this pack)', url: MG_ELECTROLYSIS_REVIEW },
+    ],
+  }),
+  'ticl4-chlorination': pack({
+    capexIntensity: 400, intensityUnit: '$/(kg TiCl4/day)',
+    fixedOmPercent: 4, variableOm: 0.02, assetLifeYears: 20,
+    quality: 'screening', source: 'chlorinator + TiCl4 purification OOM',
+    note: 'installedCapex = 400 $/(kg TiCl₄/day) × capacity (scale exponent omitted). ≈ $1,100 per annual tonne of TiCl₄ (≈ $4,300 per annual tonne of contained Ti): a fluidized-bed chlorinator, condensers, vanadium removal and distillation, with chlorine-rated materials. No published plant cost was found for the chlorination section alone (chloride-pigment plant costs are sold as paid reports); this is a screening order of magnitude set at a fifth of the Kroll island of this file per kg of Ti. Not a vendor quote.',
+    evidence: [{ label: 'Screening CAPEX intensity $400/(kg TiCl₄/day) for rutile carbochlorination; no plant quote found', url: null }],
+  }),
   'intake-pump': pack({
     capexIntensity: 350, intensityUnit: '$/(m³/day)',
     fixedOmPercent: 3, variableOm: 0, assetLifeYears: 20,
@@ -1191,6 +1287,26 @@ const demand = {
       { label: 'USGS MCS 2026 copper (commodity-family context; 50 kt/y cathode ceiling is screening offtake, not production)', url: USGS_COPPER },
       { label: 'Marimaca Oxide DFS — 50 kt/y cathode nameplate (capacity family; offtake cap is screening)', url: MARIMACA_DFS_2025 },
     ]
+  ),
+  'soda-ash': row(
+    2e8, 'kg/year', 'screening', 'soda ash regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~71 Mt/y world soda ash output (USGS MCS 2026, 2025e). Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'USGS MCS 2026 soda ash — world production 2025e 71 Mt (natural 19 Mt, synthetic 52 Mt); 200 kt/y ceiling is screening offtake', url: USGS_SODA_ASH }]
+  ),
+  carbon: row(
+    1e8, 'kg/year', 'screening', 'calcined-coke-grade carbon regional ceiling',
+    `100 kt/y screening offtake ceiling, a small slice of the ~30 Mt/y of calcined petroleum coke used for aluminium anodes (SMM, 2024). Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'SMM — calcined petroleum coke used for aluminium 30.09 Mt in 2024; 100 kt/y ceiling is screening offtake', url: SMM_CALCINED_COKE }]
+  ),
+  'magnesium-metal': row(
+    2e7, 'kg/year', 'screening', 'Mg metal regional ceiling',
+    `20 kt/y screening offtake ceiling, a small slice of the ~1.1 Mt/y world primary magnesium output (USGS MCS 2026, 2025e). Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'USGS MCS 2026 magnesium metal — world primary production 2025e 1,100 kt (China 950 kt); 20 kt/y ceiling is screening offtake', url: USGS_MG_METAL_2026 }]
+  ),
+  'titanium-tetrachloride': row(
+    8e7, 'kg/year', 'screening', 'TiCl4 regional ceiling',
+    `80 kt/y screening offtake ceiling: the TiCl₄ that the 20 kt/y titanium-sponge ceiling of this table consumes (3.96 kg TiCl₄ per kg Ti). Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'USGS MCS 2026 titanium (world sponge 2025e 370 kt; 80 kt/y TiCl₄ ceiling is screening offtake)', url: USGS_TI_2026 }]
   ),
 };
 

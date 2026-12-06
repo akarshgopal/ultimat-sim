@@ -69,6 +69,14 @@ const PRODUCT_ALIASES = {
   titanium: 'titanium',
   ti: 'titanium',
   sponge: 'titanium',
+  'soda-ash': 'soda-ash',
+  na2co3: 'soda-ash',
+  carbon: 'carbon',
+  'solid-carbon': 'carbon',
+  'magnesium-metal': 'magnesium-metal',
+  mg: 'magnesium-metal',
+  'titanium-tetrachloride': 'titanium-tetrachloride',
+  ticl4: 'titanium-tetrachloride',
   'float-glass': 'float-glass',
   glass: 'float-glass',
   'solar-glass': 'float-glass',
@@ -1700,6 +1708,38 @@ const RATIO_ISLANDS = Object.freeze({
     }),
     sec: { 'titanium-kroll': perKg(8) },
   },
+  'soda-ash': {
+    unitLabel: 'soda-ash-carbonation',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'soda-ash-carbonation', product: 'soda-ash', sinkLabel: 'soda-ash',
+      reactionKey: 'sodaAsh', sinkIds: ['soda-ash', 'soda-ash-product'],
+    }),
+    sec: { 'soda-ash-carbonation': perKg(0.4) },
+  },
+  carbon: {
+    unitLabel: 'co2-carbon',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'co2-carbon', product: 'carbon', sinkLabel: 'carbon',
+      reactionKey: 'carbon', sinkIds: ['carbon', 'carbon-product'],
+    }),
+    sec: { 'co2-carbon': perKg(6.2) },
+  },
+  'magnesium-metal': {
+    unitLabel: 'magnesium-smelter',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'magnesium-smelter', product: 'magnesium-metal', sinkLabel: 'magnesium',
+      reactionKey: 'magnesium', sinkIds: ['magnesium-product', 'magnesium-metal'],
+    }),
+    sec: { 'magnesium-smelter': perKg(18) },
+  },
+  'titanium-tetrachloride': {
+    unitLabel: 'ticl4-chlorination',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'ticl4-chlorination', product: 'titanium-tetrachloride', sinkLabel: 'TiCl4',
+      reactionKey: 'titaniumTetrachloride', sinkIds: ['ticl4-product', 'titanium-tetrachloride'],
+    }),
+    sec: { 'ticl4-chlorination': perKg(0.5) },
+  },
   'float-glass': {
     unitLabel: 'float-glass',
     chain: definition => singleConverterChain(definition, {
@@ -1903,7 +1943,7 @@ function normalizeProduct(product) {
   const key = String(product ?? '').trim().toLowerCase();
   const normalized = PRODUCT_ALIASES[key];
   if (!normalized) {
-    throw new Error('Unknown product. Use CH4, H2, methanol, ammonia, lithium, salt, module, steel, ethylene, diesel, urea, titanium, float-glass, cement, copper, or ndpr');
+    throw new Error('Unknown product. Use CH4, H2, methanol, ammonia, lithium, salt, module, steel, ethylene, diesel, urea, titanium, soda-ash, carbon, magnesium-metal, titanium-tetrachloride, float-glass, cement, copper, or ndpr');
   }
   return normalized;
 }

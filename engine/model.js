@@ -37,6 +37,8 @@ const SUBSTANCES = Object.freeze({
   CO: { elements: { C: 1, O: 1 }, molarMassG: 28.0104, charge: 0 },
   Fe2O3: { elements: { Fe: 2, O: 3 }, molarMassG: 159.687, charge: 0 },
   Fe: { elements: { Fe: 1 }, molarMassG: 55.845, charge: 0 },
+  // Rutile feed, counted as its TiO₂ content (natural rutile is ≥ 95% TiO₂).
+  TiO2: { elements: { Ti: 1, O: 2 }, molarMassG: 79.866, charge: 0 },
   TiCl4: { elements: { Ti: 1, Cl: 4 }, molarMassG: 189.679, charge: 0 },
   Ti: { elements: { Ti: 1 }, molarMassG: 47.867, charge: 0 },
   Mg: { elements: { Mg: 1 }, molarMassG: 24.305, charge: 0 },

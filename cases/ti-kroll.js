@@ -36,7 +36,9 @@ function createTiKrollCase() {
           economics: tea.bindCapexPack('titanium-kroll', { capacity: TI_KG_PER_DAY, region: REGION }),
         },
         { id: 'titanium', unit: 'material-sink', economics: tea.bindSale('titanium', { region: REGION }) },
-        { id: 'magnesium-chloride', unit: 'material-sink', economics: { disposition: 'vent' } },
+        // The MgCl₂ tapped from the retort is sold on the same product key as the brine plants' magnesium
+        // coproduct (MgCl₂, $0.08/kg), so a magnesium cell on the same site can take it back.
+        { id: 'magnesium-chloride', unit: 'material-sink', economics: tea.bindSale('magnesium', { region: REGION }) },
       ],
       edges: [
         { from: { node: 'ticl4-feed', port: 'out' }, to: { node: 'kroll', port: 'titaniumTetrachloride' } },
@@ -111,7 +113,7 @@ function createTiKrollCase() {
       { label: 'USGS MCS 2026 magnesium metal (European free market 2025e ~$2,500/t; Kroll reductant, not brine compound)', url: USGS_MG_METAL_2026 },
       { label: 'USGS MCS 2025 magnesium metal (family; screening metal purchase)', url: USGS_MG_METAL },
     ],
-    notes: 'Purchased TiCl₄ + purchased Mg metal → screening Kroll Ti at Mejillones. Stoich TiCl₄ + 2 Mg → Ti + 2 MgCl₂ with FEED_MARGIN 1.05 on purchases. MgCl₂ vented, no credit this tranche. Not a chloride rutile train. Not an Mg recycle electrolysis cell. SEC 8 kWh/kg is process electricity with purchased feeds. Cash sign whatever falls out. Not TIMET. Not bankable. Chile CAPEX× 1.05 applies to the Kroll island and solar.',
+    notes: 'Purchased TiCl₄ + purchased Mg metal → screening Kroll Ti at Mejillones. Stoich TiCl₄ + 2 Mg → Ti + 2 MgCl₂ with FEED_MARGIN 1.05 on purchases. The 3.98 kg MgCl₂ per kg Ti tapped from the retort is sold at the brine magnesium-compound screening price ($0.08/kg, the same product key as the sea-salt and brine magnesium coproduct), not vented. Not a chloride rutile train (see cases/ticl4.js). Not an Mg recycle electrolysis cell (see cases/mg-electrolysis.js). SEC 8 kWh/kg is process electricity with purchased feeds. Cash sign whatever falls out. Not TIMET. Not bankable. Chile CAPEX× 1.05 applies to the Kroll island and solar.',
   };
   return definition;
 }

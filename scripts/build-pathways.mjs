@@ -53,6 +53,7 @@ const NAMES = {
   'oxygen-asu.js': 'Oxygen by cryogenic air separation on solar',
   'sea-salt.js': 'Solar sea salt from evaporation ponds',
   'chlor-alkali.js': 'Caustic soda + chlorine by membrane chlor-alkali on solar',
+  'co2-carbon.js': 'Solid carbon from purchased H2 + CO2 (Sabatier + methane pyrolysis)',
   'coastal.js': 'Coastal e-methane (DAC + SWRO + PEM + Sabatier), Almeria',
   'cu-ew.js': 'Copper cathode by SX-EW from purchased PLS',
   'dac-co2.js': 'CO2 from air by solid-sorbent DAC on PV, Mejillones',
@@ -66,15 +67,18 @@ const NAMES = {
   'green-urea.js': 'Green urea (SWRO + PEM + ASU + NH3, purchased CO2)',
   'h2-dri.js': 'H2-DRI iron from purchased H2 + iron ore',
   'maglut.js': 'Separated NdPr oxide by chromatography (purchased REO concentrate)',
+  'mg-electrolysis.js': 'Magnesium metal by electrolysis of purchased magnesium chloride',
   'methanol.js': 'Coastal e-methanol (DAC + SWRO + PEM), Mejillones',
   'mto.js': 'Ethylene from purchased methanol (MTO)',
   'ree-sx.js': 'Separated NdPr oxide by solvent extraction (purchased REO concentrate)',
   'ree.js': 'Mixed REO + NdPr from ionic-clay heap leach (Minacu)',
   'sabatier.js': 'Reference e-methane (DAC + SWRO + PEM + Sabatier) on grid power',
+  'soda-ash.js': 'Soda ash from purchased caustic soda + CO2',
   'silicon-metal.js': 'Silicon metal (MG-Si) from quartz in a submerged-arc furnace',
   'polysilicon.js': 'Solar-grade polysilicon from quartz (MG-Si + Siemens)',
   'silicon.js': 'PV modules from quartz + bauxite chain (MG-Si, polysilicon, Al)',
   'ti-kroll.js': 'Titanium sponge by Kroll from purchased TiCl4 + Mg',
+  'ticl4.js': 'Titanium tetrachloride from rutile, chlorine + coke (carbochlorination)',
   'urea.js': 'Urea from purchased NH3 + CO2',
 };
 
@@ -84,6 +88,7 @@ const SIZE_ALIAS = {
   salt: 'salt', 'pv-module': 'pv-module', steel: 'steel', ethylene: 'ethylene', diesel: 'diesel',
   urea: 'urea', titanium: 'titanium', 'float-glass': 'float-glass', cement: 'cement',
   'copper-cathode': 'copper-cathode', 'ndpr-oxide-separated': 'ndpr-oxide-separated', 'ndpr-oxide': 'ndpr-oxide',
+  'soda-ash': 'soda-ash', carbon: 'carbon', 'magnesium-metal': 'magnesium-metal', 'titanium-tetrachloride': 'titanium-tetrachloride',
 };
 const PRIMARY_MIN_REVENUE_SHARE = 0.02;
 
@@ -93,7 +98,7 @@ const ORIGIN = {
   brine: 'brine',
   air: 'air', oxygen: 'air',
   water: 'water',
-  limestone: 'crust', 'kiln-clay': 'crust', 'quarried-limestone': 'crust', 'quarried-clay': 'crust', 'silica-sand': 'crust', 'soda-ash': 'crust', 'iron-ore': 'crust',
+  limestone: 'crust', 'kiln-clay': 'crust', 'quarried-limestone': 'crust', 'quarried-clay': 'crust', 'silica-sand': 'crust', 'iron-ore': 'crust', rutile: 'crust',
   ironore: 'crust', quartz: 'crust', bauxite: 'crust', 'ionic-clay': 'crust', salt: 'crust', 'salt-feed': 'crust',
 };
 const INFINITE_ORIGINS = new Set(['ocean', 'brine', 'air', 'crust', 'water']);
@@ -222,6 +227,8 @@ const NODE_LABELS = {
   gluconic: 'Gluconic acid', mto: 'Methanol→olefins', 'mto-water': 'MTO water',
   asu: 'Air separation', swro: 'Desalination', dac: 'Direct air capture',
   dri: 'DRI shaft furnace', 'ft-liquids': 'Fischer–Tropsch', 'copper-ew': 'Electrowinning',
+  'carbon-synthesis': 'Methanation + pyrolysis', carbonation: 'Caustic carbonation', chlorinator: 'Rutile chlorinator',
+  'magnesium-cells': 'Magnesium cells',
   'pls-feed': 'Copper leach (PLS)', minerals: 'Brine minerals', 'chlor-alkali': 'Chlor-alkali',
 };
 

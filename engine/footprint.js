@@ -74,6 +74,10 @@ const PROCESS_LABELS = Object.freeze({
   'hydrogen-dri': 'Hydrogen DRI',
   'pellet-plant': 'Iron-ore pellet plant',
   'titanium-kroll': 'Titanium Kroll',
+  'soda-ash-carbonation': 'Soda ash carbonation',
+  'co2-carbon': 'Methanation + pyrolysis',
+  'magnesium-smelter': 'Magnesium cells',
+  'ticl4-chlorination': 'Rutile chlorination',
   'iac-leach': 'Ionic-clay REE',
   'ree-chromatography': 'ARC-1 chromatography',
   'ree-sx': 'REE SX (peer)',
@@ -551,6 +555,61 @@ const PROCESS_INTENSITIES = Object.freeze({
       }),
     ]),
   }),
+  'soda-ash-carbonation': Object.freeze({
+    id: 'soda-ash-carbonation',
+    label: PROCESS_LABELS['soda-ash-carbonation'],
+    basis: 'kgPerHour',
+    intensity: 2,
+    unitLabel: 'm²/(kg Na₂CO₃/h)',
+    range: Object.freeze([0.5, 6]),
+    floorM2: 40,
+    quality: 'screening',
+    evidence: Object.freeze([
+      Object.freeze({ label: 'Screening carbonation, crystallizer and dryer pad 2 m²/(kg soda ash/h) (range 0.5–6), set beside the urea and methanol islands of this file; not a plot survey.', url: null }),
+    ]),
+  }),
+  'co2-carbon': Object.freeze({
+    id: 'co2-carbon',
+    label: PROCESS_LABELS['co2-carbon'],
+    basis: 'kgPerHour',
+    intensity: 25,
+    unitLabel: 'm²/(kg C/h)',
+    range: Object.freeze([5, 30]),
+    floorM2: 40,
+    quality: 'screening',
+    evidence: Object.freeze([
+      Object.freeze({ label: 'Screening methanation + pyrolysis pad 25 m²/(kg C/h) (range 5–30): the Sabatier island of this file, 15 m²/(kg CH₄/h) × 1.336 kg CH₄ per kg C = 20, plus 5 for the pyrolysis reactor and carbon handling; not a plot survey.', url: null }),
+    ]),
+  }),
+  'magnesium-smelter': Object.freeze({
+    id: 'magnesium-smelter',
+    label: PROCESS_LABELS['magnesium-smelter'],
+    basis: 'kgPerHour',
+    intensity: 8,
+    unitLabel: 'm²/(kg Mg/h)',
+    range: Object.freeze([2, 20]),
+    floorM2: 40,
+    quality: 'screening',
+    evidence: Object.freeze([
+      Object.freeze({
+        label: 'Screening magnesium cell house, feed dryer and casthouse pad 8 m²/(kg Mg/h) (range 2–20), the same as the Kroll island; not a plot survey. USGS MCS magnesium metal is commodity context, not a measured layout.',
+        url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-magnesium-metal.pdf',
+      }),
+    ]),
+  }),
+  'ticl4-chlorination': Object.freeze({
+    id: 'ticl4-chlorination',
+    label: PROCESS_LABELS['ticl4-chlorination'],
+    basis: 'kgPerHour',
+    intensity: 2,
+    unitLabel: 'm²/(kg TiCl₄/h)',
+    range: Object.freeze([0.5, 6]),
+    floorM2: 40,
+    quality: 'screening',
+    evidence: Object.freeze([
+      Object.freeze({ label: 'Screening chlorinator, condensation and distillation pad 2 m²/(kg TiCl₄/h) (range 0.5–6), equal to the Kroll island per kg of titanium; not a plot survey.', url: null }),
+    ]),
+  }),
   'iac-leach': Object.freeze({
     id: 'iac-leach',
     label: PROCESS_LABELS['iac-leach'],
@@ -855,6 +914,7 @@ function padBuffer(node) {
 const PER_HOUR_UNITS = [
   'sabatier', 'methanol', 'urea', 'mto', 'ft-liquids', 'mg-si', 'polysilicon', 'pv-module',
   'float-glass', 'cement', 'copper-ew', 'hydrogen-dri', 'pellet-plant', 'titanium-kroll',
+  'soda-ash-carbonation', 'co2-carbon', 'magnesium-smelter', 'ticl4-chlorination',
   'bayer-alumina', 'aluminium-smelter', 'iac-leach', 'ree-chromatography', 'ree-sx', 'bioforge',
 ];
 

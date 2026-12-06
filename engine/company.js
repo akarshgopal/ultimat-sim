@@ -1697,11 +1697,20 @@
   function candidateGroups(cfg, pathway, suppliers) {
     const groups = productGroups(cfg, pathway);
     const feedProducts = cfg.integration?.feedProducts || {};
-    for (const feed of pathway.feeds || []) {
-      for (const supplier of suppliers.get(feedProducts[feed.id]) || []) {
-        for (const group of productGroups(cfg, supplier)) groups.add(group);
+    const seen = new Set([pathway.id]);
+    // Every level of captive supply: a supplier's supplier sells its byproducts beside the plant too.
+    const walk = (p, depth) => {
+      if (depth >= (cfg.integration?.maxDepth ?? 1)) return;
+      for (const feed of p.feeds || []) {
+        for (const supplier of suppliers.get(feedProducts[feed.id]) || []) {
+          if (seen.has(supplier.id)) continue;
+          seen.add(supplier.id);
+          for (const group of productGroups(cfg, supplier)) groups.add(group);
+          walk(supplier, depth + 1);
+        }
       }
-    }
+    };
+    walk(pathway, 0);
     return groups;
   }
 

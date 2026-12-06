@@ -1807,10 +1807,23 @@
           if (!entry) {
             // The plant on the scenario's array and on each other array on offer (ctx.arrays): separate
             // options, so the score below weighs a tracker's longer day against the land it takes.
-            entry = { evs: arrayCtxs.map((a, i) => onArray(evaluatePlant(pathway, site, size, a.ctx), a, i)), stamp };
+            // A plant that makes a feed on site also comes as the plant that buys it: the captive unit's
+            // byproducts may have no room left in their markets when the plant's own product still does.
+            const evs = [];
+            arrayCtxs.forEach((a, i) => {
+              const ev = onArray(evaluatePlant(pathway, site, size, a.ctx), a, i);
+              ev.ctxIndex = i;
+              evs.push(ev);
+              if (ev.integration.length && a.ctx.cfg.integration.mode !== 'always' && !cfg.build.infiniteSourcesOnly) {
+                const bought = onArray(evaluatePlant(pathway, site, size, { ...a.ctx, suppliers: null }), a, i);
+                bought.ctxIndex = i;
+                evs.push(bought);
+              }
+            });
+            entry = { evs, stamp };
             pathwayCache.set(key, entry);
           } else if (entry.stamp !== stamp) {
-            entry = { evs: entry.evs.map((ev, i) => repriceEval(ev, arrayCtxs[i].ctx)), stamp };
+            entry = { evs: entry.evs.map(ev => Object.assign(repriceEval(ev, arrayCtxs[ev.ctxIndex].ctx), { ctxIndex: ev.ctxIndex })), stamp };
             pathwayCache.set(key, entry);
           }
           let fits = false;

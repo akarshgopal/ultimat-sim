@@ -6,7 +6,7 @@ Status: concept design + build plan. Model: `engine/designs/smelter.js` (tested 
 
 ## Why this unit
 
-Primary aluminium is a 78 Mt/yr market at $2.87/kg. On the recipe it is **blocked at 1.29× price today** ($3.70/kg), and its largest item is energy: $2.40/kg for 20.6 kWh/kg (14 for the smelter, 6.6 for Bayer alumina). Most of that energy cost is storage: a 1,000 t/day recipe plant carries **9.6 GWh of batteries** (≈ $3.4 billion, ~4× the $0.95 billion smelter) plus 4.0 GWh of heat store for Bayer. A potline is the textbook baseload load: the pots keep a ~960 °C cryolite bath molten with their own ohmic heat, and a frozen ledge protects the side walls. Cut the current and the ledge grows until the bath freezes.
+Primary aluminium is a 78 Mt/yr market at $2.87/kg. On the recipe it is **blocked at 1.27× price today** ($3.63/kg), and its largest item is energy: $2.40/kg for 20.6 kWh/kg (14 for the smelter, 6.6 for Bayer alumina). Most of that energy cost is storage: a 1,000 t/day recipe plant carries **9.6 GWh of batteries** (≈ $3.4 billion, ~4× the $0.95 billion smelter) plus 4.0 GWh of heat store for Bayer. A potline is the textbook baseload load: the pots keep a ~960 °C cryolite bath molten with their own ohmic heat, and a frozen ledge protects the side walls. Cut the current and the ledge grows until the bath freezes.
 
 The questions: how far can a pot ride the sun, what does the hardware that lets it do that cost, and what is left of the unit's capex and kWh/kg once it is designed lean?
 
@@ -81,27 +81,27 @@ Shell heat exchangers buy roughly **−27% / +32% around nominal** on a daily cy
 
 | Lever | $ per kg/day | kWh/kg | Band × nominal | Engine t | $/kg today | $/kg frontier |
 |---|---|---|---|---|---|---|
-| Anode current density 0.60 A/cm² | 462 | 12.47 | 0.85–1.30 | 0.77 | 3.28 | 0.995 |
-| 0.65 | 450 | 12.70 | 0.78–1.30 | 0.73 | 3.31 | 0.996 |
-| **0.70 (lean)** | **440** | **12.94** | **0.73–1.30** | **0.71** | **3.30** | **0.993** |
-| 0.80 | 433 | 13.64 | 0.74–1.25 | 0.73 | 3.44 | 1.002 |
-| 0.90 | 427 | 14.44 | 0.76–1.21 | 0.75 | 3.55 | 1.019 |
-| Boost rating 1.0 / 1.15 / 1.3 | 506 / 467 / 440 | 12.51 / 12.57 / 12.94 | — | 0.82 / 0.76 / 0.71 | 3.30 / 3.29 / 3.30 | 1.004 / 0.997 / 0.993 |
-| Pot amperage 300 / 400 / 500 kA | 464 / 448 / 440 | 12.95 / 12.94 / 12.94 | — | 0.72 / 0.71 / 0.71 | 3.35 / 3.30 / 3.30 | 0.993 / 0.993 / 0.993 |
-| Max ACD 5.5 / 7 / 9 cm | 440 | 12.68 / 12.94 / 13.23 | from 0.80 / 0.73 / 0.66 | 0.74 / 0.71 / 0.67 | 3.30 / 3.30 / 3.34 | 0.992 / 0.993 / 0.998 |
-| Busbar 0.25 / 0.4 / 0.6 A/mm² | 471 / 440 / 423 | 12.77 / 12.94 / 13.16 | — | 0.71 | 3.32 / 3.30 / 3.32 | 1.002 / 0.993 / 0.990 |
-| AC rectiformers instead of DC/DC | 481 | 13.13 | — | 0.71 | 3.38 | 0.997 |
-| Deep-modulation shell | 451 | 12.95 | 0.70–1.35 | 0.68 | 3.31 | 0.995 |
-| Drained TiB₂ cathode (carbon anode) | 448 | **12.00** | 0.73–1.30 | 0.71 | **3.20** | 0.979 |
-| Inert anode + drained cathode | 1,013 | 14.56 | 0.81–1.30 | 0.75 | 3.62 | **0.931** |
-| *Recipe / today preset* | *947 / 963* | *14.0 / 14.15* | | *0.7 / 0.86* | *3.70 / 3.72* | *0.960 / 1.036* |
+| Anode current density 0.60 A/cm² | 462 | 12.47 | 0.85–1.30 | 0.77 | 3.21 | 0.926 |
+| 0.65 | 450 | 12.70 | 0.78–1.30 | 0.73 | 3.24 | 0.927 |
+| **0.70 (lean)** | **440** | **12.94** | **0.73–1.30** | **0.71** | **3.23** | **0.924** |
+| 0.80 | 433 | 13.64 | 0.74–1.25 | 0.73 | 3.37 | 0.934 |
+| 0.90 | 427 | 14.44 | 0.76–1.21 | 0.75 | 3.48 | 0.950 |
+| Boost rating 1.0 / 1.15 / 1.3 | 506 / 467 / 440 | 12.51 / 12.57 / 12.94 | — | 0.82 / 0.76 / 0.71 | 3.23 / 3.23 / 3.23 | 0.935 / 0.928 / 0.924 |
+| Pot amperage 300 / 400 / 500 kA | 464 / 448 / 440 | 12.95 / 12.94 / 12.94 | — | 0.72 / 0.71 / 0.71 | 3.28 / 3.23 / 3.23 | 0.925 / 0.924 / 0.924 |
+| Max ACD 5.5 / 7 / 9 cm | 440 | 12.68 / 12.94 / 13.23 | from 0.80 / 0.73 / 0.66 | 0.74 / 0.71 / 0.67 | 3.23 / 3.23 / 3.27 | 0.923 / 0.924 / 0.929 |
+| Busbar 0.25 / 0.4 / 0.6 A/mm² | 471 / 440 / 423 | 12.77 / 12.94 / 13.16 | — | 0.71 | 3.26 / 3.23 / 3.25 | 0.933 / 0.924 / 0.921 |
+| AC rectiformers instead of DC/DC | 481 | 13.13 | — | 0.71 | 3.31 | 0.929 |
+| Deep-modulation shell | 451 | 12.95 | 0.70–1.35 | 0.68 | 3.24 | 0.926 |
+| Drained TiB₂ cathode (carbon anode) | 448 | **12.00** | 0.73–1.30 | 0.71 | **3.13** | 0.910 |
+| Inert anode + drained cathode | 1,013 | 14.56 | 0.81–1.30 | 0.75 | 3.55 | **0.862** |
+| *Recipe / today preset* | *947 / 963* | *14.0 / 14.15* | | *0.7 / 0.86* | *3.63 / 3.66* | *0.892 / 0.967* |
 
 - **At today's PV, kWh/kg is the lever, not capex.** Once the unit is lean, 1 kWh/kg is $0.11/kg. Current density moves toward 0.6–0.7 A/cm² (more, longer pots at lower voltage) until the insulation wall stops it; below ~0.65 ACD is set by heat, not stability, and the band closes (0.85 floor at 0.60).
 - **Boost lowers capex, but not $/kg at today's PV.** At 1.3× the line is 13% cheaper per kg/day, but the extra heat is dumped at 14 K superheat, so peak kWh/kg rises.
 - **Amperage:** 400–500 kA is flat. Fewer, bigger pots save pot-tending machines, controllers and superstructure; busbar per kA grows with MHD compensation. Pot length is capped at a 24 m cavity, so at 0.7 A/cm² a pot carries at most ~520 kA.
 - **Drained cathodes** are the biggest single kWh lever: −0.94 kWh/kg, mostly from running at 2.2 cm ACD by day with no metal-pad waves, plus +1 point CE. Their night floor matches the flat cell's, since nights are still ACD- and insulation-limited.
 - **Inert anodes** need +1.0 V of reversible voltage and +2.9 kWh/kg of reaction enthalpy, and ~18 t of Cu–Ni–Fe anode per pot replaced every 3 years costs ~$430 per kg/day (initial charge + PV of replacements). At today's PV they do not pay. At the frontier they are the cheapest option, because `feedFactors` removes the purchased carbon anode ($0.177/kg Al: 0.334 kg at $0.53) and energy is cheap; they also remove 1.22 kg CO₂/kg.
-- **At the frontier the rankings compress to ±4%**, and the designed smelter is squeezed to 1.5× its own materials (see the scoreboard).
+- **At the frontier the rankings compress to ±5%**, and the designed smelter is squeezed to 1.5× its own materials (see the scoreboard).
 
 ### Deeper modulation vs battery kWh
 
@@ -109,10 +109,10 @@ Forcing the lean override's `minTurndown` over the range the engine allows:
 
 | Engine t | 0.86 | 0.75 | **0.71 (lean)** | 0.6 | 0.5 | 0.4 | 0.3 | 0.2 |
 |---|---|---|---|---|---|---|---|---|
-| $/kg today | 3.34 | 3.34 | **3.30** | 3.30 | 3.30 | 3.30 | 3.30 | 3.30 |
+| $/kg today | 3.27 | 3.27 | **3.23** | 3.23 | 3.23 | 3.23 | 3.23 | 3.23 |
 | Output factor today | 0.97 | 0.97 | **0.89** | 0.89 | 0.89 | 0.89 | 0.89 | 0.89 |
 | Battery today (GWh per 1,000 t/day) | 8.9 | 8.9 | **8.1** | 8.1 | 8.1 | 8.1 | 8.1 | 8.1 |
-| $/kg frontier | 0.997 | 0.997 | **0.993** | 0.993 | 0.993 | 0.993 | 0.993 | 0.993 |
+| $/kg frontier | 0.928 | 0.928 | **0.924** | 0.924 | 0.924 | 0.924 | 0.924 | 0.924 |
 | Output factor frontier | 0.98 | 0.98 | **0.93** | 0.93 | 0.93 | 0.93 | 0.93 | 0.93 |
 
 `minTurndown` is only a floor: the engine picks each month's steady rate itself, trading storage against idle plant (every GWh of battery saved is paid for by running the whole plant, PV, Bayer, potline and the remaining store, below its rating at night). It runs the lean line at an output factor of 0.89 today and 0.93 at the frontier, well above its 0.71 floor, so any floor below that changes nothing. A floor above it costs a little today and nothing at the frontier. **Deeper modulation is worth nothing in either scenario.** The lean design stops at EnPot-type shells (the deep shell costs ~$11 per kg/day more and returns nothing); the money is in kWh/kg and capex.
@@ -123,22 +123,22 @@ Forcing the lean override's `minTurndown` over the range the engine allows:
 
 | Scenario | Smelter | Status | Cost ÷ price | $/kg | kWh/kg | Top cost items ($/kg) |
 |---|---|---|---|---|---|---|
-| Today | recipe | blocked | 1.29× | 3.70 | 20.6 | energy 2.40, smelter 0.38, bauxite 0.26, Bayer 0.20, carbon anode 0.18 |
-| Today | today design | blocked | 1.30× | 3.72 | 20.8 | energy 2.42, smelter 0.39, bauxite 0.26 |
-| Today | **lean** | blocked | **1.15×** | 3.30 | 19.6 | energy 2.18, bauxite 0.26, Bayer 0.22, smelter 0.19 |
-| Today | lean + drained | blocked | 1.12× | 3.20 | 18.6 | energy 2.10, bauxite 0.26, Bayer 0.20, smelter 0.18 |
-| Today | inert + drained | blocked | 1.26× | 3.62 | 21.2 | energy 2.48, smelter 0.41, bauxite 0.26 |
-| Frontier | recipe | abundant | 0.34× | 0.960 | 20.6 | energy 0.29, bauxite 0.26, carbon anode 0.18, other 0.11, caustic 0.08, smelter 0.03 |
-| Frontier | today design | abundant | 0.36× | 1.036 | 20.8 | energy 0.30, smelter 0.07 |
-| Frontier | lean | abundant | 0.35× | 0.993 | 19.6 | energy 0.27, bauxite 0.26, carbon anode 0.18, other 0.11 |
-| Frontier | lean + drained | abundant | 0.34× | 0.979 | 18.6 | bauxite 0.26, energy 0.26, carbon anode 0.18 |
-| Frontier | **inert + drained** | abundant | **0.32×** | 0.931 | 21.2 | energy 0.31, bauxite 0.26, smelter 0.11, other 0.11 |
+| Today | recipe | blocked | 1.27× | 3.63 | 20.6 | energy 2.40, smelter 0.38, bauxite 0.26, Bayer 0.20, carbon anode 0.18 |
+| Today | today design | blocked | 1.28× | 3.66 | 20.8 | energy 2.42, smelter 0.39, bauxite 0.26 |
+| Today | **lean** | blocked | **1.13×** | 3.23 | 19.6 | energy 2.18, bauxite 0.26, Bayer 0.22, smelter 0.19 |
+| Today | lean + drained | blocked | 1.09× | 3.13 | 18.6 | energy 2.10, bauxite 0.26, Bayer 0.20, smelter 0.18 |
+| Today | inert + drained | blocked | 1.24× | 3.55 | 21.2 | energy 2.48, smelter 0.41, bauxite 0.26 |
+| Frontier | recipe | abundant | 0.31× | 0.892 | 20.6 | energy 0.29, bauxite 0.26, carbon anode 0.18, other 0.04, caustic 0.08, smelter 0.03 |
+| Frontier | today design | abundant | 0.34× | 0.967 | 20.8 | energy 0.30, smelter 0.07 |
+| Frontier | lean | abundant | 0.32× | 0.924 | 19.6 | energy 0.27, bauxite 0.26, carbon anode 0.18, other 0.04 |
+| Frontier | lean + drained | abundant | 0.32× | 0.910 | 18.6 | bauxite 0.26, energy 0.26, carbon anode 0.18 |
+| Frontier | **inert + drained** | abundant | **0.30×** | 0.862 | 21.2 | energy 0.31, bauxite 0.26, smelter 0.11, other 0.04 |
 
-With recipes only the frontier row is the same as "Frontier, recipe" (abundant 0.33×). The design does not change the feasible share of world tonnage (7.0% today, 69.6% at the frontier).
+With recipes only the frontier row is the same as "Frontier, recipe" (abundant 0.31×). The design does not change the feasible share of world tonnage (7.0% today, 70.0% at the frontier).
 
-**Today.** The lean smelter removes the unit as a cost item ($0.38 → $0.19/kg) and cuts batteries from 9.6 to 8.1 GWh per plant, but aluminium **stays blocked (1.15×)**: 19.6 kWh/kg at an effective $0.112/kWh is $2.18/kg on its own. No smelter design unblocks it at today's PV.
+**Today.** The lean smelter removes the unit as a cost item ($0.38 → $0.19/kg) and cuts batteries from 9.6 to 8.1 GWh per plant, but aluminium **stays blocked (1.13×)**: 19.6 kWh/kg at an effective $0.112/kWh is $2.18/kg on its own. No smelter design unblocks it at today's PV.
 
-**Frontier.** Aluminium is already abundant on the recipe (0.34×), and the lean carbon-anode smelter is slightly *dearer* (0.35×). The engine squeezes a designed unit to its *own* materials × 1.5 (0.130 × 1.5 = 0.195 of recipe), while recipe units are squeezed to the generic process-class floor (0.045 × 1.5 = 0.067). A potline is materials-heavy (aluminium busbars, graphite cathodes: $123 per kg/day, 13% of the recipe), so the generic floor understates it ~3×; the design's own number is the honest one. Removing the carbon anode is what moves the frontier cost.
+**Frontier.** Aluminium is already abundant on the recipe (0.31×), and the lean carbon-anode smelter is slightly *dearer* (0.32×). The engine squeezes a designed unit to its *own* materials × 1.5 (0.130 × 1.5 = 0.195 of recipe), while recipe units are squeezed to the generic process-class floor (0.045 × 1.5 = 0.067). A potline is materials-heavy (aluminium busbars, graphite cathodes: $123 per kg/day, 13% of the recipe), so the generic floor understates it ~3×; the design's own number is the honest one. Removing the carbon anode is what moves the frontier cost.
 
 **What blocks aluminium next** is energy, and most of it is not the smelter: Bayer is 6.6 of the 19.6 kWh/kg (firmed on the heat store). The smelter rejects ~5.2 kWh/kg of heat, about half through the shell heat exchangers as 150–300 °C air that could supply part of the Bayer digestion heat (145–250 °C). After energy come bauxite ($0.26/kg), the purchased carbon anode ($0.18/kg) and Bayer capex.
 

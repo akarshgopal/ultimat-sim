@@ -586,7 +586,7 @@
           `The ${UI.pct(cfg.build.maxMarketShare)} market-share ceiling and each market’s price elasticity are assumptions; price relief scales with both.`,
           'Plant TEA is screening-grade: per-kg recipes reduced from one flowsheet case at one reference site.',
           cfg.integration.enabled
-            ? 'Make-in-house is one level deep and only for H₂, NH₃, methanol and glass; other intermediates are bought.'
+            ? 'Make-in-house covers the intermediates that have a recipe here (H₂, NH₃, CO₂, methanol, glass, caustic, soda ash, carbon, magnesium, TiCl₄), up to three levels deep; the rest are bought.'
             : 'Purchased intermediates stay purchased (make-in-house is off).',
           'Net assets compound because surplus is reinvested with debt and no dividends; read multiples as “the recipe compounds”, not as a valuation.',
         ];

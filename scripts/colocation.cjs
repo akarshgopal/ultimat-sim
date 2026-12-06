@@ -37,7 +37,7 @@ for (const key of ['hydrogen', 'ethylene']) {
   console.log(`   ${key}: ${usd(r.unsellableCoproductUsdPerKg || 0, 2)}/kg of byproduct revenue has no buyer at world scale`);
 }
 
-console.log('\n2. Feed lines over 5% of cost (hydrogen, ammonia, methanol, glass, CO2 and caustic are made on site when that is cheaper; the rest are bought)');
+console.log('\n2. Feed lines over 5% of cost (hydrogen, ammonia, methanol, glass, CO2, caustic, soda ash, carbon, magnesium and TiCl4 are made on site when that is cheaper; the rest are bought)');
 const upkeep = [];
 for (const r of made.sort((x, y) => y.worldDemandT - x.worldDemandT)) {
   const p = P.find(x => x.id === r.pathwayId);
@@ -50,9 +50,52 @@ for (const r of made.sort((x, y) => y.worldDemandT - x.worldDemandT)) {
   console.log(`   ${String(r.key).padEnd(18)} ${usd(r.lcopUsdPerKg)}/kg  ` + bought.map(i => `${i.id} ${usd(i.usdPerKg)} (${Math.round(100 * i.usdPerKg / gross)}%)`).join(', '));
 }
 
-console.log('\n3. Flat upkeep ("other O&M": recipe constants per kg) as a share of gross cost');
+console.log('\n3. Upkeep ("other O&M") as a share of gross cost at scoreboard size');
 for (const u of upkeep.filter(x => x.share > 0.15).sort((x, y) => y.share - x.share)) console.log(`   ${String(u.key).padEnd(18)} ${usd(u.usdPerKg)}/kg  ${Math.round(u.share * 100)}%`);
 
 console.log('\n4. Aluminium with and without caustic from a chlor-alkali unit on the same site');
 const without = board(c => { c.integration = { ...c.integration, feedProducts: { ...C.DEFAULTS.integration.feedProducts, 'caustic-makeup': null } }; });
 for (const key of ['aluminium', 'pv-module']) console.log(`   ${key.padEnd(12)} bought caustic ${usd(without.rows.find(r => r.key === key).lcopUsdPerKg)}/kg   made on site ${usd(b.rows.find(r => r.key === key).lcopUsdPerKg)}/kg`);
+
+// ---------------------------------------------------------------- neighbours added: soda ash, carbon, magnesium, TiCl4
+const NEW_FEEDS = ['soda-ash', 'caustic-feed', 'carbon-reductant', 'carbon-feed', 'titanium-tetrachloride', 'magnesium-metal', 'chlorine-feed', 'magnesium-chloride-feed'];
+const frontier = patch => {
+  const config = structuredClone(S.toConfig({ ...S.defaults(), ...S.FRONTIER }));
+  config.build.allowPathways = null;
+  if (patch) patch(config);
+  return config;
+};
+const input = config => ({ pathways: P, markets: app.FoundryMarkets.MARKETS, sites: app.FoundrySites.SITES, config });
+const noNew = c => { c.integration = { ...c.integration, feedProducts: { ...C.DEFAULTS.integration.feedProducts, ...Object.fromEntries(NEW_FEEDS.map(id => [id, null])) } }; };
+const tree = i => i.supplierId + (i.integration?.length ? ' [' + i.integration.map(tree).join(', ') + ']' : '');
+
+console.log('\n5. Products with the new neighbours on site, against buying those feeds (scoreboard, $/kg)');
+const old = board(noNew);
+for (const row of b.rows) {
+  const before = old.rows.find(r => r.key === row.key);
+  if (!before || !Number.isFinite(row.lcopUsdPerKg) || Math.abs(row.lcopUsdPerKg - before.lcopUsdPerKg) < 0.0005) continue;
+  console.log(`   ${String(row.key).padEnd(24)} bought ${usd(before.lcopUsdPerKg)}   on site ${usd(row.lcopUsdPerKg)}   ${row.integration?.length ? row.integration.map(tree).join(', ') : ''}`);
+}
+
+console.log('\n6. The titanium loop at Mejillones (Kroll reduction, 10 t/d of sponge)');
+for (const [label, patch] of [['buying TiCl4 and magnesium', noNew], ['loop closed on site', null]]) {
+  const ev = C.evaluateAtYear(input(frontier(patch)), 'ti-kroll', 'chile-mejillones', 10000);
+  console.log(`   ${label.padEnd(28)} ${usd(ev.lcopUsdPerKg, 2)}/kg   units: ${ev.integration.map(tree).join(', ') || 'none'}`);
+  for (const u of ev.internalUse) console.log(`      uses its own ${u.product}: ${(u.kgPerYear / ev.annualKg).toFixed(2)} kg per kg titanium (saves ${usd(u.savedUsdPerKg, 2)}/kg of it)`);
+  console.log(`      still bought: ${ev.feedsKgPerYear.filter(f => f.usdPerKg >= 0 && f.kg / ev.annualKg > 0.01).map(f => `${f.id} ${(f.kg / ev.annualKg).toFixed(2)} kg`).join(', ')}`);
+  console.log(`      sold beside the titanium: ${ev.sales.slice(1).filter(s => s.kgPerYear / ev.annualKg > 0.01).map(s => `${s.product} ${(s.kgPerYear / ev.annualKg).toFixed(2)} kg`).join(', ') || 'nothing'}`);
+}
+
+console.log('\n7. Upkeep with people counted (staffed) against the flat constant, $/kg of "other O&M", at Mejillones');
+const K = C.DEFAULTS.upkeep;
+console.log(`   one crew: sqrt(${K.baseTerm} + ${K.stepTerm} x steps) operators a shift x ${K.operatorsPerPosition} x $${K.operatorUsdPerYear} x ${K.labourMultiplier}; smallest crew $${(Math.sqrt(K.baseTerm + K.stepTerm) * K.operatorsPerPosition * K.operatorUsdPerYear * K.labourMultiplier / 1e6).toFixed(2)}M a year`);
+for (const id of ['green-ammonia', 'green-urea', 'methanol', 'chlor-alkali', 'float-glass', 'green-mto']) {
+  const cells = [];
+  for (const tpd of [100, 1000, 10000]) {
+    const flat = C.evaluateAtYear(input(frontier(c => { c.upkeep = { model: 'flat' }; })), id, 'chile-mejillones', tpd * 1000);
+    const staffed = C.evaluateAtYear(input(frontier()), id, 'chile-mejillones', tpd * 1000);
+    if (!flat || !staffed) continue;
+    cells.push(`${tpd} t/d: ${usd(flat.costBreakdownUsdPerKg.other)} -> ${usd(staffed.costBreakdownUsdPerKg.other)} (cost ${usd(flat.lcopUsdPerKg)} -> ${usd(staffed.lcopUsdPerKg)}, ${(staffed.upkeep.operatorsPerShift * K.operatorsPerPosition).toFixed(0)} operators)`);
+  }
+  console.log(`   ${id.padEnd(14)} ${cells.join('   ')}`);
+}

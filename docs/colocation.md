@@ -2,11 +2,31 @@
 
 Every number here comes from `node scripts/colocation.cjs`, run at the frontier (every design lean, costs at 1.5× raw materials).
 
-## What the simulator already shares
+## What one site shares
 
-A plant that needs hydrogen, ammonia, methanol, CO₂, float glass or caustic builds the unit that makes it on the same site, on the same array, whenever that is cheaper than buying. The intermediate never meets a market, a margin or a truck. That is why diesel at the frontier is $0.20/kg with $0.26 of on-site hydrogen in it, not hydrogen bought at $2.00.
+**Intermediates.** A plant that needs hydrogen, ammonia, methanol, CO₂, float glass, caustic, soda ash, carbon, magnesium metal or titanium tetrachloride builds the unit that makes it on the same site, on the same array, whenever that is cheaper than buying. A supplier can have its own supplier, three levels deep (`integration.maxDepth`). The intermediate never meets a market, a margin or a truck. That is why diesel at the frontier is $0.20/kg with $0.26 of on-site hydrogen in it, not hydrogen bought at $2.00.
 
-New in this pass: aluminium's Bayer caustic now comes from a chlor-alkali cell room on the same site, whose chlorine and hydrogen are sold. Aluminium falls from $0.993 to $0.892/kg (−10%) and PV modules from $0.842 to $0.829.
+**Byproducts.** A byproduct made anywhere on the site feeds a neighbour that would otherwise buy that product. The purchase and the sale both disappear, along with the haul to port, and neither depends on a market having room. If the market pays more for the byproduct than the feed costs delivered, it is sold instead.
+
+**People.** Upkeep is no longer a flat constant per kg. 30% of each recipe's constant is kept as consumables per kg. The rest is an allowance for people, and the site pays the lesser of that allowance and one crew counted over every unit on the site (see "Overhead" below).
+
+## What the new neighbours do
+
+Scoreboard cost at the frontier, with the new units on site against buying their products:
+
+| Product | Buying the feed | Made on site | Units added |
+|---|---|---|---|
+| Titanium | $8.46/kg | $2.92/kg | TiCl₄ chlorinator, magnesium cells, carbon from CO₂ |
+| Float glass | $0.157/kg | $0.099/kg | soda ash from caustic and captured CO₂ |
+| Silicon metal | $0.733/kg | $0.653/kg | carbon from CO₂ and hydrogen |
+| PV module | $0.829/kg | $0.790/kg | glass and silicon upstream |
+| Polysilicon | $2.343/kg | $2.305/kg | carbon |
+
+Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.924 → $0.818/kg.
+
+**The titanium loop closes.** The Kroll reactor turns TiCl₄ and magnesium into titanium and magnesium chloride. On one site the magnesium chloride (3.98 kg per kg of titanium) goes back to the magnesium cells, and the cells' chlorine (2.96 kg) goes back to the chlorinator. Magnesium and chlorine circulate; the site buys only rutile (1.67 kg per kg of titanium) and sells titanium and a little oxygen. At 10 t/d at Mejillones that is $3.00/kg against $8.47 when TiCl₄ and magnesium are bought.
+
+**Limits of the new recipes.** All four are screening recipes. The soda-ash and TiCl₄ capex figures are order-of-magnitude with no plant quote behind them. Carbon from CO₂ is Sabatier methane cracked to carbon with the hydrogen recycled; it is credited as reductant and chlorinator carbon but not as baked aluminium anodes, which need a paste and baking plant that is not modelled. Aluminium still buys its anodes (20% of its cost).
 
 ## Where byproducts run out of buyers
 
@@ -22,44 +42,48 @@ Building every frontier product to world demand makes far more of some byproduct
 
 The scoreboard already docks revenue that has no buyer: $0.24/kg of hydrogen's oxygen credit and $0.07/kg of ethylene's. Selling byproducts pays for the first plants and then stops. Past that point a byproduct is only worth something as the feed of a neighbour.
 
-## Neighbours worth adding
-
-None of these is in the catalogue yet. Each turns a stranded stream or a bought feed into an on-site one.
+## Neighbours still worth adding
 
 | Neighbour | Takes | Replaces | Size of the prize |
 |---|---|---|---|
-| Soda ash from caustic and captured CO₂ | caustic, CO₂ (both made on site) | bought soda ash | 29% of float glass cost |
-| Carbon from methane pyrolysis | Sabatier methane; returns its hydrogen | bought carbon anodes and reductant | 19% of aluminium, 32% of silicon |
-| Magnesium metal and titanium tetrachloride | sea magnesium salts, chlorine | bought Mg and TiCl₄ | all but 3% of titanium's cost |
+| Anode paste and baking for carbon from CO₂ | site carbon | bought carbon anodes | 20% of aluminium |
 | Nitric acid and ammonium nitrate burning pure oxygen | ammonia, oxygen | air compressor, tail-gas train | 1 kg O₂ per kg acid: a small oxygen sink |
 | Magnesium oxide cements, or carbonate as a CO₂ sink | sea magnesium | cement, or nothing | the only sink at magnesium's scale |
 | EVA from ethylene, methanol and oxygen | ethylene, methanol, oxygen | bought encapsulant | 17% of PV module cost |
 
 Oxygen has no neighbour at its own scale. Steel, nitric acid, smelting and water treatment together are already inside the 300 Mt market. Most of the oxygen is vented, and the plan should price it that way.
 
-## Overhead: the stack nobody has engineered
+## Overhead: people
 
-At the frontier the largest remaining cost of several products is a flat screening constant per kg ("other O&M": labour, maintenance, catalysts, site services), not energy or equipment:
+At the frontier the largest remaining cost of several products was a flat constant per kg ("other O&M"): 50% of ammonia, 38% of urea, 31% of methanol, 26% of caustic. A constant cannot shrink with size or with neighbours, so the people are now counted.
 
-| Product | Flat upkeep | Share of cost |
-|---|---|---|
-| Ammonia | $0.072/kg | 50% |
-| Urea | $0.041/kg | 38% |
-| Methanol | $0.053/kg | 31% |
-| Cement | $0.005/kg | 29% |
-| Caustic | $0.050/kg | 26% |
-| Ethylene | $0.075/kg | 22% |
-| Float glass | $0.030/kg | 19% |
+One crew runs the whole site. Operators per shift are √(6.29 + 0.23 × steps) (Turton's correlation), where steps are the site's process units and a unit larger than 100 t/d counts as √(size ÷ 100 t/d) steps, so staff grow with the quarter power of capacity. Each shift position takes 4.5 people at $60,000 a year, times 2.73 for supervision, laboratory and overhead. The smallest crew is 11.5 operators and $1.9M a year.
 
-These constants do not shrink with plant size, with lean designs or with neighbours, and each captive unit brings its own. This is where co-location should pay most: one control room, one maintenance crew, one water plant, one substation-free DC bus and one fence for a dozen units. The simulator cannot show it yet because upkeep is a constant per recipe.
+"Other O&M" per kg at Mejillones, flat constant → staffed:
+
+| Plant | 100 t/d | 1,000 t/d | 10,000 t/d |
+|---|---|---|---|
+| Ammonia | $0.072 → $0.072 | $0.072 → $0.028 | $0.072 → $0.022 |
+| Urea | $0.046 → $0.046 | $0.046 → $0.022 | $0.046 → $0.015 |
+| Methanol | $0.053 → $0.053 | $0.053 → $0.023 | $0.053 → $0.017 |
+| Caustic | $0.050 → $0.050 | $0.050 → $0.020 | $0.050 → $0.016 |
+| Float glass | $0.039 → $0.039 | $0.040 → $0.018 | $0.040 → $0.013 |
+
+Ammonia at 1,000 t/d falls from $0.068 to $0.024/kg.
+
+Three things follow:
+
+- **At 100 t/d nothing changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100 t/d, so its numbers do not move. The overhead stack comes down with plant size, not with co-location at small size.
+- **Below about 100 t/d the allowance is smaller than a crew.** The model charges the allowance, which means small plants are assumed to run unattended on a remote-operations budget. That is a design requirement for the $10k to $1M rungs, not a result.
+- **The crew counts are lean.** 14 operators for a 1,000 t/d ammonia plant with its electrolyzers is below current practice. The wage, the 4.5 and the 2.73 are settings (`upkeep` in the engine defaults); `upkeep.model: 'flat'` restores the constants.
 
 ## Heat
 
 The designs already reuse heat inside a unit (synthesis reactors feed their reboilers, the Haber loop regenerates its sorbent, the pellet plant dries on the shaft's off-gas). Passing heat between units is worth little at the frontier: with energy under a cent per kWh, the whole Sabatier exotherm is about two cents per kg of methane.
 
-## Next steps, in order of value
+## What is still missing
 
-1. Replace the flat upkeep constants with a staffed, shared-site model (people, spares, catalysts, services per site and per unit).
-2. Add the soda-ash and methane-pyrolysis carbon recipes; both use only streams the site already makes.
-3. Add magnesium metal and titanium tetrachloride to close the Kroll loop on sea salts and chlorine.
-4. Let a plant use a neighbour's byproduct as a feed directly, so stranded streams are priced at their value on site, not at a market they cannot reach.
+1. Make-or-buy is decided on the supplier's stand-alone cost, before byproduct reuse. In the default mode this can leave a loop open that would pay if judged as a whole.
+2. Only a product's own recipe can supply it. Chlorine and magnesium salts are byproducts, so a plant that needs chlorine cannot yet call up a chlor-alkali unit for it.
+3. Spares, catalysts and site services are still inside the per-kg consumables share.
+4. Anode baking, nitric acid, EVA and a magnesium sink (table above).

@@ -19,9 +19,9 @@ It also makes ~152 kJ/mol of 210 °C steam in the FT reactor, which a turbine ca
   - 4.0 kWh;
   - 0.525 kg H₂ and 3.67 kg CO₂, against the recipe's 0.438 and 3.10.
 - **Today's design:** a fired furnace burns 15% of the carbon, for 82% carbon efficiency; all its naphtha is sold; 2.5× the recipe's capex.
-- **Frontier diesel:** $0.208/kg on the abundance scoreboard, −24.6% against the same frontier with the recipe's FT unit ($0.276).
+- **Frontier diesel:** $0.202/kg on the abundance scoreboard, −25.4% against the same frontier with the recipe's FT unit ($0.271).
 - **The scoreboard picks the recycle share.** How much naphtha to reform rather than sell depends on how much the world naphtha market absorbs, which only the world-scale scoreboard sees. So the design declares the share as a scoreboard choice (`SCOREBOARD_CHOICE`: 0, 20, 40, 60, 80 or 100%), and the scoreboard ranks the diesel recipes at each and keeps the cheapest. At the IEA's 293 Mt market it picks 40%; at the 203 Mt trade-press figure, 60%. The preset (60%) is what the company's own plants are built with, and what the scoreboard uses when the user sets the share.
-- **Sun-following still wins** over the same loop firmed by storage, at today's PV and at the frontier: frontier diesel $0.208/kg sun-following against $0.276 firmed by storage; at today's PV $1.77 against $1.94.
+- **Sun-following still wins** over the same loop firmed by storage, at today's PV and at the frontier: frontier diesel $0.202/kg sun-following against $0.269 firmed by storage; at today's PV $1.77 against $1.94.
 - Today's scoreboard does not change (designs are off there).
 
 ## Requirements
@@ -118,12 +118,12 @@ Frontier diesel ($/kg on the scoreboard) against the share of naphtha recycled, 
 
 | Recycled | IEA 293 Mt/yr | Trade press 203 Mt/yr |
 |---|---|---|
-| 0% (sell it all) | 0.243 | 0.288 |
-| 20% | 0.226 | 0.270 |
-| 40% | 0.208 | 0.253 |
-| **60% (lean preset)** | **0.236** | **0.236** |
-| 80% | 0.270 | 0.270 |
-| 100% (diesel only) | 0.303 | 0.303 |
+| 0% (sell it all) | 0.236 | 0.281 |
+| 20% | 0.219 | 0.264 |
+| 40% | 0.202 | 0.247 |
+| **60% (lean preset)** | **0.231** | **0.231** |
+| 80% | 0.264 | 0.264 |
+| 100% (diesel only) | 0.298 | 0.298 |
 
 - **Too little recycle:** naphtha the market cannot take earns nothing, and the cost depends on how big that market is.
 - **Too much:** reformer heat and a bigger loop cost more than the naphtha was worth.

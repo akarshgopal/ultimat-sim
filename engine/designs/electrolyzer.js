@@ -47,7 +47,7 @@
     // Activation is the lumped Tafel line of published zero-gap cells with a 0.5 mm Zirfon separator at
     // 80 °C and 1 bar (de Groot & Vreman, Electrochim. Acta 2021, Table 3: E = E_e + b·log₁₀(j/j₀) + R·j),
     // written η = (b/ln 10)·asinh(j / 2j₀) so it stays finite at low current; j₀ follows an Arrhenius law
-    // and b the absolute temperature (their 30 → 80 °C pair: j₀ ×44, R 0.55 → 0.25 Ω·cm²).
+    // and b the absolute temperature (their 30 → 80 °C pair: j₀ ×44, R 0.55 → 0.25 Ω·cm²; the 60 kJ/mol used here gives ×29).
     operatingTempC: 80, // lye temperature the cooler holds at full load
     electrodes: 'activated',
     electrodeTypes: Object.freeze({
@@ -64,7 +64,7 @@
     // ---- current that makes no product
     // Parasitic current through the lye manifolds of a bipolar stack, as a leak current density. An
     // industrial 16 bar stack loses 11% of its power this way (Sakas et al. 2022); long, narrow lye
-    // channels in a purpose-built atmospheric stack are taken to hold it to 2% at full load.
+    // channels in a purpose-built atmospheric stack are taken to hold it to 1.3% of the current at full load.
     shuntACm2: 0.008,
     // Hydrogen reaching the oxygen side, mostly dissolved gas carried over by the mixed lye, as an
     // equivalent current density at 1 bar: H₂ in O₂ reaches 2% at 0.05 A/cm² (Haug et al. 2017, via Brauns
@@ -85,6 +85,10 @@
     // ---- wear: cell voltage rises with operating hours and with each start-stop cycle
     // Hours: a stack is spent at ~10% voltage rise after 60,000–80,000 h (IRENA 2020; EPRI): ~2 µV/h.
     wearMicroVPerHour: 2,
+    // The stack is refurbished (new electrodes, separators and gaskets in the old plates) whenever wear
+    // reaches this share of a new cell's voltage; the plant life is split into equal stack lives.
+    refurbishAtWearFraction: 0.10,
+    discountRate: 0.08, // for the present value of the refurbishments
     // Cycles: when a stack stops, its electrodes discharge through the lye manifolds and the cathode
     // oxidizes. Nickel electrodes degrade significantly after 5,000–10,000 start-stop cycles (Brauns &
     // Turek 2020), and a solar stack sees 9,000 in 25 years: unprotected, ~0.3 V over that many cycles.
@@ -104,16 +108,18 @@
     // ---- the PV string a direct-coupled stack hangs on (a 600 W TOPCon module: datasheet values)
     pvModule: Object.freeze({ voc: 53.3, isc: 14.19, vmp: 44.45, imp: 13.5, vocPerK: -0.0025, iscPerK: 0.00045, cellsInSeries: 72 }),
     cellsPerModule: null, // stack cells in series per PV module in the string; null = the best match
-    retapOverLife: true, // re-match the strings as wear raises the stack's voltage (else one match for the whole life)
+    // One match for the stack's whole life, or re-matched as wear raises its voltage. With refurbishment
+    // holding wear under 10%, re-matching gains under 1% and is left out.
+    retapOverLife: false,
     separator: 'pps',
     separators: Object.freeze({
       // ohmCm2At30C: area resistance in 30% KOH at 30 °C; crossoverFactor: gas passed against Zirfon.
       // Zirfon PERL UTP 500 (Agfa datasheet 2020): 0.28 Ω·cm² at 30 °C, 0.10 at 80–90 °C. Price: one weak
       // quote of ~$200/m²; diaphragms are ~40% of an alkaline stack's manufacturing cost (IEA 2026).
-      zirfon: Object.freeze({ label: 'Zirfon-type (PPS mesh + ZrO₂)', usdPerM2: 200, extraOhmCm2: 0, ohmCm2At30C: 0.28, crossoverFactor: 1 }),
+      zirfon: Object.freeze({ label: 'Zirfon-type (PPS mesh + ZrO₂)', usdPerM2: 200, ohmCm2At30C: 0.28, crossoverFactor: 1 }),
       // PPS cloth, as Chinese stacks use: 0.46 Ω·cm² at 30 °C for a 1 mm filled grade (Henkensmeier et al.
       // 2024); larger pores pass more gas. No public price: $8/m² is this model's assumption.
-      pps: Object.freeze({ label: 'PPS cloth (cheap, more resistive, leakier)', usdPerM2: 8, extraOhmCm2: 0.09, ohmCm2At30C: 0.46, crossoverFactor: 3 }),
+      pps: Object.freeze({ label: 'PPS cloth (cheap, more resistive, leakier)', usdPerM2: 8, ohmCm2At30C: 0.46, crossoverFactor: 3 }),
     }),
     cellAreaM2: 2.5, // active area per cell
     cellsPerStack: 250,
@@ -133,7 +139,7 @@
     }),
     coupling: 'direct-dc', // 'direct-dc' | 'dc-dc' | 'rectifier'
     couplings: Object.freeze({
-      'direct-dc': Object.freeze({ label: 'PV strings wired straight to stacks', usdPerKW: 0, loss: 0.05, copperKgPerKW: 0.3 }),
+      'direct-dc': Object.freeze({ label: 'PV strings wired straight to stacks', usdPerKW: 0, loss: 0, copperKgPerKW: 0.3 }), // its mismatch loss is computed by the year model
       'dc-dc': Object.freeze({ label: 'MPPT DC-DC converter', usdPerKW: 40, loss: 0.02, copperKgPerKW: 0.4 }),
       rectifier: Object.freeze({ label: 'Grid-style AC rectifier (transformer + thyristors)', usdPerKW: 120, loss: 0.04, copperKgPerKW: 1.0 }),
     }),
@@ -156,7 +162,6 @@
     kohFillUsdPerKW: 1,
     installFactor: 1.15, // site install, commissioning, controls on top of equipment
     fixedOmFracPerYear: 0.02,
-    stackLifeHours: 80000, // at ~2,600 sun-hours a year this outlives the plant
     lifeYears: 25,
   });
 
@@ -199,9 +204,17 @@
     }),
   });
 
+  const MERGED = new WeakSet();
   function merge(params = {}) {
+    if (MERGED.has(params)) return params;
     const p = { ...DEFAULTS, ...params };
     p.manufacturing = { ...DEFAULTS.manufacturing, ...(params.manufacturing || {}) };
+    for (const table of ['separators', 'electrodeTypes', 'couplings', 'shutdownProtections']) {
+      p[table] = { ...DEFAULTS[table] };
+      for (const [k, v] of Object.entries(params[table] || {})) p[table][k] = { ...(DEFAULTS[table][k] || {}), ...v };
+    }
+    p.pvModule = { ...DEFAULTS.pvModule, ...(params.pvModule || {}) };
+    MERGED.add(p);
     p.bop = {
       atmospheric: { ...DEFAULTS.bop.atmospheric, ...(params.bop?.atmospheric || {}) },
       pressurized: { ...DEFAULTS.bop.pressurized, ...(params.bop?.pressurized || {}) },
@@ -281,7 +294,8 @@
     const jMin = minCurrentDensity(p);
     const peak = months.reduce((m, x) => Math.max(m, ...x.profile), 0);
     // Electrode area per module so that the year's best half hour runs at the nameplate current density.
-    const vNom = cellVoltage(p.currentDensityAPerCm2, p, p.operatingTempC, wearV);
+    // The stack is built once: its area and nameplate are a new stack's, whatever the wear.
+    const vNom = cellVoltage(p.currentDensityAPerCm2, p, p.operatingTempC, 0);
     const areaCm2 = direct
       ? mod.imp * peak / p.currentDensityAPerCm2
       : (mod.vmp * mod.imp * peak * (1 - coupling.loss)) / (cellsPerModule * vNom * p.currentDensityAPerCm2);
@@ -357,13 +371,14 @@
   // life; a direct-coupled stack keeps the cells-per-module match that makes the most hydrogen overall.
   const yearCache = new Map();
   function solarYear(params = {}, site = REFERENCE_SITE) {
-    const p = params.electrodeTypes ? params : merge(params);
+    const p = merge(params);
     const key = JSON.stringify([p.currentDensityAPerCm2, p.operatingTempC, p.electrodes, p.electrodeTypes, p.separator, p.separators, p.pressure, p.coupling, p.couplings,
       p.activationEaJPerMol, p.gapOhmCm2, p.contactOhmCm2, p.shuntACm2, p.crossoverACm2, p.crossoverPerBar, p.lyeCycles, p.separatedLyeFactor, p.h2InO2Limit, p.shutdownProtection, p.shutdownProtections,
-      p.heatCapacityKJPerKPerKW, p.heatLossWPerKPerKW, p.ambientDayC, p.ambientNightC, p.wearMicroVPerHour, p.pvModule, p.cellsPerModule, p.retapOverLife, p.lifeYears,
+      p.heatCapacityKJPerKPerKW, p.heatLossWPerKPerKW, p.ambientDayC, p.ambientNightC, p.wearMicroVPerHour, p.pvModule, p.cellsPerModule, p.retapOverLife, p.lifeYears, p.refurbishAtWearFraction,
       site.id, site.latitude, site.pvKWhPerKWpDay]);
     if (yearCache.has(key)) return yearCache.get(key);
     const months = Utilization.siteSolar(site, Utilization.mergeCfg()).months;
+    const sitePeak = months.reduce((m, x) => Math.max(m, ...x.profile), 0);
     const direct = p.coupling === 'direct-dc';
     const perCycle = (p.shutdownProtections[p.shutdownProtection] || p.shutdownProtections.none).microVPerCycle;
     // The best cells-per-module match at a given wear: whole cells per pair of modules (half-cell steps),
@@ -385,7 +400,11 @@
     // New, mid-life and end of life (Simpson's rule), wear from the new stack's hours. The strings are
     // re-tapped as the stack ages (p.retapOverLife): a worn stack needs fewer cells per module.
     const fresh = stageAt(0, p.cellsPerModule);
-    const endWear = (p.wearMicroVPerHour * fresh.run.hours + perCycle * fresh.run.cyclesPerYear) * p.lifeYears / 1e6;
+    const lifeWear = (p.wearMicroVPerHour * fresh.run.hours + perCycle * fresh.run.cyclesPerYear) * p.lifeYears / 1e6;
+    // Refurbished whenever wear reaches the limit: the plant life is that many equal stack lives.
+    const wearLimit = p.refurbishAtWearFraction * cellVoltage(p.currentDensityAPerCm2, p);
+    const stackLives = wearLimit > 0 ? Math.max(1, Math.ceil(lifeWear / wearLimit - 1e-9)) : 1;
+    const endWear = lifeWear / stackLives;
     const keep = p.cellsPerModule || null; // a given match is kept for life; otherwise each stage is re-tapped
     let mid;
     let end;
@@ -424,9 +443,14 @@
       meanTempC: best.tempHours / best.hours,
       peakCurrentDensity: best.jMax,
       peakKWPerKWp: best.fresh.peakKW / (p.pvModule.vmp * p.pvModule.imp / 1000),
+      // Stack nameplate per kW of the array's best half hour at the bus: what the plant has to buy.
+      stackKWPerBusKW: best.fresh.peakKW / (sitePeak * p.pvModule.vmp * p.pvModule.imp / 1000),
+      stackLives,
+      stackLifeYears: p.lifeYears / stackLives,
       minCurrentDensity: minCurrentDensity(p),
     };
     if (yearCache.size > 400) yearCache.delete(yearCache.keys().next().value);
+    Object.freeze(result);
     yearCache.set(key, result);
     return result;
   }
@@ -455,7 +479,11 @@
     const kWhPerKg = (year.busKWhPerKg + p.auxKWhPerKg + holdKWhPerKg) / (1 - p.purificationLoss);
     const activeM2PerKW = 0.1 / (V * j); // 1 kW = V·j·1e4 W/m² × area
     const plateM2PerKW = activeM2PerKW * p.frameFactor;
-    const kgH2PerDayPerKW = 24 / stackKWhPerKg;
+    // Stack nameplate per kg/day of 24 h output, the basis the plant models size on: they oversize it by
+    // peak over average bus power, so it is the bus energy that reaches the stack, at the stack's share
+    // of the array's peak. (24 / stackKWhPerKg would be a new stack held at full load.)
+    const stackKWPerKgDay = (year.busKWhPerKg / (1 - p.purificationLoss) / 24) * year.stackKWPerBusKW;
+    const kgH2PerDayPerKW = 1 / stackKWPerKgDay;
     const stackKW = p.cellsPerStack * p.cellAreaM2 * V * j * 10; // kW per stack
     const steelDensity = 7850;
     const niDensity = 8900;
@@ -490,7 +518,12 @@
     const lyeUsdPerKW = p.lyeCycles === 'separated' ? p.separatedLyeUsdPerKW : 0;
     const extrasUsdPerKW = coatingUsdPerKW + p.auxiliariesUsdPerKW + p.kohFillUsdPerKW + holdUsdPerKW + lyeUsdPerKW;
     const manufacturedUsdPerKW = bom.reduce((s, x) => s + x.usd, 0) + separatorUsdPerKW + electronicsUsdPerKW + labourUsdPerKW + extrasUsdPerKW;
-    const installedUsdPerKW = manufacturedUsdPerKW * p.installFactor;
+    // Refurbishments: electrodes, activation, separators, gaskets and the labour to restack, at present value.
+    const partUsd = name => bom.find(r => r.part === name).usd;
+    const refurbishUsdPerKW = (partUsd('Electrodes (Ni mesh)') + partUsd('Gaskets / frames') + coatingUsdPerKW + separatorUsdPerKW + labourUsdPerKW) * p.installFactor;
+    let refurbishPvUsdPerKW = 0;
+    for (let k = 1; k < year.stackLives; k += 1) refurbishPvUsdPerKW += refurbishUsdPerKW / (1 + p.discountRate) ** (k * year.stackLifeYears);
+    const installedUsdPerKW = manufacturedUsdPerKW * p.installFactor + refurbishPvUsdPerKW;
     // Idiot-index floor: raw materials + the separator's own materials (~2 kg/m² polymer).
     const separatorMaterialsUsdPerKW = plateM2PerKW * 2 * commodity('polymer');
     const floorUsdPerKW = materialsUsdPerKW + separatorMaterialsUsdPerKW;
@@ -504,7 +537,8 @@
     bought('Separate lye cycles', lyeUsdPerKW, 'second pump, tank and level control');
     bought('Power electronics', electronicsUsdPerKW, coupling.label);
     bought('Assembly labour', labourUsdPerKW, `${Math.round(stackKW)} kW stacks`);
-    bought('Install (× factor)', installedUsdPerKW - manufacturedUsdPerKW, `× ${p.installFactor}`);
+    bought('Install (× factor)', manufacturedUsdPerKW * (p.installFactor - 1), `× ${p.installFactor}`);
+    bought('Stack refurbishments (present value)', refurbishPvUsdPerKW, year.stackLives > 1 ? `${year.stackLives - 1} in ${p.lifeYears} years, every ${year.stackLifeYears.toFixed(1)} years` : 'none: one stack lasts the plant');
     return {
       params: p,
       basis: 'per kW',
@@ -528,8 +562,11 @@
       stackKW,
       cellsPerKW,
       kgH2PerDayPerKW,
+      stackKWPerKgDay,
+      refurbishUsdPerKW,
       materialsUsdPerKW: floorUsdPerKW,
       installedUsdPerKW,
+      firstCostUsdPerKW: manufacturedUsdPerKW * p.installFactor, // without the refurbishments
       idiotIndex: installedUsdPerKW / floorUsdPerKW,
       // Per kg H₂/day of 24 h nameplate, the basis the plant models use.
       installedUsdPerKgDay: installedUsdPerKW * kWPerKgDay,
@@ -548,8 +585,7 @@
     const energyKWhYr = d.kWhPerKg * kgPerYear;
     const solar = Utilization.siteSolar(site, Utilization.mergeCfg());
     // Equipment at 24 h nameplate for this throughput, then the flexible design oversizes it.
-    const avgKW = energyKWhYr / 8760;
-    const k24 = avgKW * d.installedUsdPerKW;
+    const k24 = (kgPerYear / 365) * d.installedUsdPerKgDay;
     const flex = Utilization.flexDesign(solar, energyKWhYr, k24, pvUsdPerKWp + landUsdPerKWp);
     const stackCapex = k24 * flex.nameplateFactor;
     const pvCapex = flex.pvKWp * (pvUsdPerKWp + landUsdPerKWp);
@@ -558,7 +594,6 @@
       + stackCapex * d.params.fixedOmFracPerYear
       + flex.pvKWp * pvUsdPerKWp * pvOmFrac
       + kgPerYear * waterUsdPerKg;
-    const fullLoadHoursPerYear = flex.fullLoadHoursPerDay * 365;
     return {
       design: d,
       usdPerKg: annual / kgPerYear,
@@ -569,7 +604,7 @@
       },
       fullLoadHoursPerDay: flex.fullLoadHoursPerDay,
       nameplateFactor: flex.nameplateFactor,
-      stackLifeYears: d.params.stackLifeHours / fullLoadHoursPerYear,
+      stackLifeYears: d.year.stackLifeYears,
       pvKWpPerKgDay: flex.pvKWp / (kgPerYear / 365),
     };
   }
@@ -582,7 +617,8 @@
       const j = Number(step.toFixed(2));
       const r = lcoh({ ...params, currentDensityAPerCm2: j }, site, opts);
       curve.push({ j, usdPerKg: r.usdPerKg, kWhPerKg: r.design.kWhPerKg, usdPerKW: r.design.installedUsdPerKW });
-      if (!best || r.usdPerKg < best.usdPerKg) best = { j, ...r };
+      // A stack that never reaches its minimum load makes nothing: no finite cost.
+      if (Number.isFinite(r.usdPerKg) && (!best || r.usdPerKg < best.usdPerKg)) best = { j, ...r };
     }
     return { best, curve };
   }
@@ -616,7 +652,7 @@
     { key: 'shutdownProtection', label: 'Night-time protection', options: Object.entries(DEFAULTS.shutdownProtections).map(([k, v]) => [k, v.label]) },
     { key: 'operatingTempC', label: 'Lye temperature at full load', unit: '°C', min: 50, max: 95, step: 1 },
     { key: 'separator', label: 'Separator', options: Object.entries(DEFAULTS.separators).map(([k, v]) => [k, `${v.label} — $${v.usdPerM2}/m²`]) },
-    { key: 'coupling', label: 'Power coupling', options: Object.entries(DEFAULTS.couplings).map(([k, v]) => [k, `${v.label} — $${v.usdPerKW}/kW, ${Math.round(v.loss * 100)}% loss`]) },
+    { key: 'coupling', label: 'Power coupling', options: Object.entries(DEFAULTS.couplings).map(([k, v]) => [k, `${v.label} — $${v.usdPerKW}/kW` + (k === 'direct-dc' ? ', mismatch computed' : `, ${Math.round(v.loss * 100)}% loss`)]) },
     { key: 'pressure', label: 'Pressure', options: [['atmospheric', 'Atmospheric (lean BoP; compress later if needed)'], ['pressurized', '~30 bar (heavier BoP)']] },
   ]);
 

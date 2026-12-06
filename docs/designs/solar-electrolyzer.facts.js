@@ -78,28 +78,31 @@ function facts({ board, fmt }) {
   const Z = { separator: 'zirfon', lyeCycles: 'mixed' };
   const dear = { manufacturing: { plates: 4, electrodes: 5, gaskets: 6, endHardware: 4, bop: 6, civil: 3 } };
   const heavy = { bop: { atmospheric: { steelKgPerKW: 12, stainlessKgPerKW: 2.4, copperKgPerKW: 0.15, polymerKgPerKW: 0.9 } } };
-  const pessimistic = { electrodes: 'plain', shutdownProtection: 'none', retapOverLife: false, heatLossWPerKPerKW: 7, shuntACm2: 0.024, crossoverACm2: 0.002, gapOhmCm2: 0.34, installFactor: 1.5, ...dear, ...heavy };
+  const pessimistic = { electrodes: 'plain', shutdownProtection: 'none', heatLossWPerKPerKW: 7, shuntACm2: 0.024, crossoverACm2: 0.002, gapOhmCm2: 0.34, installFactor: 1.5, ...dear, ...heavy };
   const todayDirect = { ...D.PRESETS.today.params, coupling: 'direct-dc', shutdownProtection: 'hold' };
   const yearFacts = () => [
     ['| Share of the array\'s available energy the stack takes | {}% | {}% |', pct(yT.capture), pct(yL.capture)],
-    ['| Stack cells in series per 600 W PV module, new → end of life | — | {} → {} |', fmt(yL.cellsPerModule, 1), fmt(yL.endOfLifeCellsPerModule, 1)],
+    ['| Stack cells in series per 600 W PV module | — | {} |', fmt(yL.cellsPerModule, 1)],
+    ['| Stack nameplate per kW of the array\'s peak | {} kW | {} kW |', fmt(yT.stackKWPerBusKW, 2), fmt(yL.stackKWPerBusKW, 2)],
     ['| Mean lye temperature while running | {} °C | {} °C |', fmt(yT.meanTempC, 0), fmt(yL.meanTempC, 0)],
     ['| Minimum load | {}% of nameplate | {}% |', pct(yT.minCurrentDensity / T.params.currentDensityAPerCm2, 0), pct(yL.minCurrentDensity / L.params.currentDensityAPerCm2, 0)],
     ['| Energy below minimum load | {}% of the year | {}% |', pct(yT.belowMinLoad), pct(yL.belowMinLoad)],
     ['| Hours a year | {} | {} |', fmt.int(Math.round(yT.hoursPerYear / 100) * 100), fmt.int(Math.round(yL.hoursPerYear / 100) * 100)],
-    ['| Voltage rise by end of life | {} mV | {} mV |', fmt(yT.endOfLifeWearV * 1000, 0), fmt(yL.endOfLifeWearV * 1000, 0)],
-    ['| Stack energy, new → end of life | {} → {} kWh/kg | {} → {} kWh/kg |', fmt(yT.newStackKWhPerKg, 1), fmt(yT.endOfLifeStackKWhPerKg, 1), fmt(yL.newStackKWhPerKg, 1), fmt(yL.endOfLifeStackKWhPerKg, 1)],
+    ['| Refurbished (at 10% voltage rise) | every {} years | every {} years |', fmt(yT.stackLifeYears, 1), fmt(yL.stackLifeYears, 1)],
+    ['| Voltage rise when refurbished | {} mV | {} mV |', fmt(yT.endOfLifeWearV * 1000, 0), fmt(yL.endOfLifeWearV * 1000, 0)],
+    ['| Stack energy, new → worn | {} → {} kWh/kg | {} → {} kWh/kg |', fmt(yT.newStackKWhPerKg, 1), fmt(yT.endOfLifeStackKWhPerKg, 1), fmt(yL.newStackKWhPerKg, 1), fmt(yL.endOfLifeStackKWhPerKg, 1)],
     ['**Direct coupling loses about {}%, not 5%, when the string matches the stack**', pct(1 - yL.capture, 0)],
     ['a cell too few per module costs {}%; a cell too many costs {}%, and two cost {}%', off(-1), off(1), off(2)],
     ['a new stack averages {} kWh/kg over the year against {} at its nameplate point', fmt(yL.newStackKWhPerKg, 1), fmt(L.stackKWhPerKg, 1)],
-    ['At 30 bar gas crossover sets its minimum load at {}%, it loses {}% of the year below that, and unprotected nightly discharge adds {} mV by end of life: {} kWh/kg against {}.',
-      pct(yT.minCurrentDensity / T.params.currentDensityAPerCm2, 0), pct(yT.belowMinLoad), fmt(yT.endOfLifeWearV * 1000, 0), fmt(T.kWhPerKg, 1), fmt(L.kWhPerKg, 1)],
+    ['At 30 bar gas crossover sets its minimum load at {}%, it loses {}% of the year below that, and unprotected nightly discharge wears out its electrodes every {} years: {} kWh/kg against {}.',
+      pct(yT.minCurrentDensity / T.params.currentDensityAPerCm2, 0), pct(yT.belowMinLoad), fmt(yT.stackLifeYears, 1), fmt(T.kWhPerKg, 1), fmt(L.kWhPerKg, 1)],
     ['| Lean design | {} | {} | {} | — |', fmt(L.installedUsdPerKW, 0), fmt(L.kWhPerKg, 1), fmt(base, 2)],
     sens('Bare nickel electrodes (no activation)', { electrodes: 'plain' }),
     sens('Zirfon separator at $200/m², mixed lye', Z),
     sens('PPS cloth with mixed lye (one loop)', { lyeCycles: 'mixed' }),
     sens('No night-time protection', { shutdownProtection: 'none' }),
-    sens('No protection and no re-tapping', { shutdownProtection: 'none', retapOverLife: false }),
+    sens('Strings re-matched as the stack wears', { retapOverLife: true }),
+    sens('Never refurbished (one stack for 25 years)', { refurbishAtWearFraction: 0 }),
     sens('Hour wear ×3 (6 µV/h)', { wearMicroVPerHour: 6 }),
     sens('DC-DC converter instead of direct coupling', { coupling: 'dc-dc' }),
     sens('Rectifier instead of direct coupling', { coupling: 'rectifier' }),
@@ -125,7 +128,8 @@ function facts({ board, fmt }) {
     ['sized to its own duty; the simulator prices it from the {} bar outlet |', fmt(oL.outletP_bar, 2)],
 
     ['## Model results (Mejillones, Chile: {} kWh/kWp·day)', fmt(SITE.pvKWhPerKWpDay, 2)],
-    ['| Installed | **${}/kW** (${} per kg/day) | **${}/kW** (${} per kg/day) |', fmt(T.installedUsdPerKW, 0), fmt(T.installedUsdPerKgDay, 0), fmt(L.installedUsdPerKW, 0), fmt(L.installedUsdPerKgDay, 0)],
+    ['| Installed, with refurbishments | **${}/kW** (${} per kg/day) | **${}/kW** (${} per kg/day) |', fmt(T.installedUsdPerKW, 0), fmt(T.installedUsdPerKgDay, 0), fmt(L.installedUsdPerKW, 0), fmt(L.installedUsdPerKgDay, 0)],
+    ['| First cost / each refurbishment | ${} / ${} per kW | ${} / ${} per kW |', fmt(T.firstCostUsdPerKW, 0), fmt(T.refurbishUsdPerKW, 0), fmt(L.firstCostUsdPerKW, 0), fmt(L.refurbishUsdPerKW, 0)],
     ['| Raw materials | ${}/kW | ${}/kW |', fmt(T.materialsUsdPerKW, 0), fmt(L.materialsUsdPerKW, 1)],
     ['| Idiot index | {}× | {}× |', fmt(T.idiotIndex, 1), fmt(L.idiotIndex, 1)],
     ['| Energy | {} kWh/kg ({} A/cm², {} V) | {} kWh/kg ({} A/cm², {} V) |', fmt(T.kWhPerKg, 1), fmt(T.params.currentDensityAPerCm2, 1), fmt(T.cellVoltage, 2), fmt(L.kWhPerKg, 1), fmt(L.params.currentDensityAPerCm2, 1), fmt(L.cellVoltage, 2)],
@@ -161,7 +165,8 @@ function facts({ board, fmt }) {
     ['Separator: PPS cloth at an assumed ${}/m² (no public price); Zirfon-type at ~${}/m²', fmt(L.params.separators.pps.usdPerM2, 0), fmt(L.params.separators.zirfon.usdPerM2, 0)],
     ['{} mm stamped carbon steel, {} µm Ni plating both faces', fmt(L.params.plateThicknessMm, 1), fmt(L.params.nickelPlatingUm, 0)],
     ['which is one reason the lye runs at {} °C on average', fmt(L.year.meanTempC, 0)],
-    ['{} cells in series per 600 W module when new', fmt(L.year.cellsPerModule, 1)],
+    ['{} cells in series per 600 W module, so a {}-cell stack hangs on strings of {} modules', fmt(L.year.cellsPerModule, 1), fmt(L.params.cellsPerStack, 0), fmt(Math.ceil(L.params.cellsPerStack / L.year.cellsPerModule), 0)],
+    ['**Shunt currents** are taken at {}% of nameplate current', fmt.pct(L.params.shuntACm2 / L.params.currentDensityAPerCm2, 1)],
     ['keep the trip point at {}% of nameplate', fmt.pct(L.year.minCurrentDensity / L.params.currentDensityAPerCm2, 0)],
     ['burns about {}% of the hydrogen', fmt.pct(L.params.purificationLoss, 1)],
 
@@ -180,17 +185,18 @@ function facts({ board, fmt }) {
     bought('Assembly labour', 'Assembly labour'),
     bought('Water treatment, gas drying, analysers, contactors', 'Water treatment, gas drying, analysers, contactors'),
     bought('Shutdown protection', 'Shutdown protection'),
+    bought('Stack refurbishments (present value)', 'Stack refurbishments (present value)'),
     bought('Separate lye cycles', 'Separate lye cycles'),
     bought('Electrode activation', 'Electrode activation'),
     bought('KOH fill', 'KOH fill'),
     bomRow('Gaskets / frames', 'Gaskets / frames', 'polymer'),
     ['| **Total installed** | | | **{} (materials incl. separator)** | | **{}** |', fmt(L.materialsUsdPerKW, 1), fmt(L.installedUsdPerKW, 1)],
-    ['Where today\'s ${}/kW goes instead: rectifier (${}), pressurized BoP fabricated at {}× materials (${}), thick electrodes at {}× (${}), {} mm plates at {}× (${}), assembly ~{} h/stack (${}), install {}×.',
+    ['Where today\'s ${}/kW goes instead: rectifier (${}), pressurized BoP fabricated at {}× materials (${}), thick electrodes at {}× (${}), {} mm plates at {}× (${}), assembly ~{} h/stack (${}), install {}×, and {} refurbishments (${} at present value).',
       fmt(T.installedUsdPerKW, 0), fmt(part(T, 'Power electronics').usd, 0), mfg(T.params.manufacturing.bop),
       fmt(['BoP vessels, piping, skid', 'BoP stainless (lye/gas)', 'BoP pumps, instruments (Cu)', 'BoP polymer'].reduce((s, n) => s + part(T, n).usd, 0), 0),
       mfg(T.params.manufacturing.electrodes), fmt(part(T, 'Electrodes (Ni mesh)').usd, 0),
       fmt(T.params.plateThicknessMm, 0), mfg(T.params.manufacturing.plates), fmt(part(T, 'Bipolar plates').usd, 0),
-      fmt(T.params.assemblyHoursPerStack, 0), fmt(part(T, 'Assembly labour').usd, 0), fmt(T.params.installFactor, 1)],
+      fmt(T.params.assemblyHoursPerStack, 0), fmt(part(T, 'Assembly labour').usd, 0), fmt(T.params.installFactor, 1), fmt(T.year.stackLives - 1, 0), fmt(part(T, 'Stack refurbishments (present value)').usd, 0)],
   ];
 }
 

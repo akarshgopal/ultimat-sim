@@ -55,27 +55,44 @@ test('a year on sunlight: direct coupling, warm-up, minimum load and wear', () =
   assert.ok(y.capture > 0.97 && y.capture <= 1, `capture ${y.capture}`);
   const at = cells => E.solarYear({ cellsPerModule: cells }).kgPerKWpYear;
   // Too many cells is far worse than too few: the string cannot reach the stack's voltage.
-  assert.ok(at(y.cellsPerModule + 2) < 0.9 * at(y.cellsPerModule) && at(y.cellsPerModule - 2) > at(y.cellsPerModule + 2));
-  // A worn stack needs fewer cells per module; re-tapping beats one match for the whole life.
-  assert.ok(y.endOfLifeCellsPerModule < y.cellsPerModule);
-  assert.ok(E.solarYear({ retapOverLife: false }).kgPerKWpYear <= y.kgPerKWpYear);
+  assert.ok(at(y.cellsPerModule + 2) < 0.94 * at(y.cellsPerModule) && at(y.cellsPerModule - 2) > 0.95 * at(y.cellsPerModule));
+  // A worn stack needs fewer cells per module; re-matching never makes less hydrogen than one match for life.
+  const retap = E.solarYear({ retapOverLife: true, refurbishAtWearFraction: 0 });
+  assert.ok(retap.endOfLifeCellsPerModule < retap.cellsPerModule);
+  assert.ok(E.solarYear({ refurbishAtWearFraction: 0 }).kgPerKWpYear <= retap.kgPerKWpYear);
+  assert.equal(y.endOfLifeCellsPerModule, y.cellsPerModule);
   // The stack never reaches its setpoint on average: cold mornings and evaporative cooling.
   assert.ok(y.meanTempC > 50 && y.meanTempC < P.operatingTempC);
   assert.ok(E.solarYear({ heatLossWPerKPerKW: 7 }).meanTempC < y.meanTempC - 10, 'an uninsulated stack runs cold');
   // Wear: end of life needs more energy than new; no wear needs less than the life average.
   assert.ok(y.endOfLifeStackKWhPerKg > y.newStackKWhPerKg);
-  // 25 years of ~3,700 h at 2 µV/h and 365 protected starts a year at 5 µV: about 0.23 V.
-  within(y.endOfLifeWearV, (P.wearMicroVPerHour * y.hoursPerYear + P.shutdownProtections.hold.microVPerCycle * 365) * P.lifeYears / 1e6, 0.05, 'end-of-life wear');
+  // 25 years of ~3,900 h at 2 µV/h and 365 protected starts a year at 5 µV: about 0.24 V, past the 10%
+  // (0.18 V) at which a stack is refurbished. So two stack lives, each ending at half of it.
+  const lifeWear = (P.wearMicroVPerHour * y.hoursPerYear + P.shutdownProtections.hold.microVPerCycle * 365) * P.lifeYears / 1e6;
+  assert.equal(y.stackLives, 2);
+  close(y.stackLifeYears, P.lifeYears / 2, 1e-12);
+  within(y.endOfLifeWearV, lifeWear / 2, 0.05, 'wear when refurbished');
+  assert.ok(y.endOfLifeWearV <= P.refurbishAtWearFraction * E.cellVoltage(P.currentDensityAPerCm2, P) + 1e-9);
+  const never = E.solarYear({ refurbishAtWearFraction: 0 });
+  assert.ok(never.stackLives === 1 && never.endOfLifeWearV > 0.2 && never.busKWhPerKg > y.busKWhPerKg);
   assert.ok(E.solarYear({ wearMicroVPerHour: 0 }).busKWhPerKg < y.busKWhPerKg);
-  // Unprotected, every night's discharge adds wear: ~0.3 V more by the end of life.
+  // Unprotected, every night's discharge adds wear (~0.3 V more in 25 years): the stack is refurbished more often.
   const bare = E.solarYear({ shutdownProtection: 'none' });
-  assert.ok(bare.busKWhPerKg > y.busKWhPerKg && bare.endOfLifeWearV > y.endOfLifeWearV + 0.25);
+  assert.ok(bare.stackLives > y.stackLives);
+  assert.ok(E.solarYear({ shutdownProtection: 'none', refurbishAtWearFraction: 0 }).endOfLifeWearV > never.endOfLifeWearV + 0.25);
   // More crossover raises the minimum load and strands low-sun energy.
   const leaky = E.solarYear({ lyeCycles: 'mixed' });
   assert.ok(leaky.belowMinLoad > y.belowMinLoad + 0.02 && leaky.kgPerKWpYear < y.kgPerKWpYear);
   // A converter gives up its own loss but needs no matching.
   const dcdc = E.solarYear({ coupling: 'dc-dc' });
   within(dcdc.capture, 1 - P.couplings['dc-dc'].loss, 0.01, 'DC-DC capture');
+  // The stack to buy per kW of the array's peak: a converter's is its output; a matched string's a little less.
+  close(dcdc.stackKWPerBusKW, 1 - P.couplings['dc-dc'].loss, 1e-9);
+  assert.ok(y.stackKWPerBusKW > 0.85 && y.stackKWPerBusKW < 1);
+  // The stack is built once: behind a converter a worn stack takes the same power at a lower current.
+  assert.ok(dcdc.peakCurrentDensity <= P.currentDensityAPerCm2 + 1e-6);
+  // The cached year cannot be changed by a caller.
+  assert.ok(Object.isFrozen(y));
   // Energy: everything the stack drew made hydrogen at the day's voltages; bus energy ≥ stack energy.
   assert.ok(y.busKWhPerKg >= y.stackKWhPerKg && y.stackKWhPerKg > 39.41);
 });
@@ -87,14 +104,22 @@ test('design: energy from the year, capex from geometry', () => {
   assert.ok(d.kWhPerKg < (d.year.busKWhPerKg + d.params.auxKWhPerKg + 0.5) / (1 - d.params.purificationLoss));
   close(d.activeM2PerKW, 0.1 / (d.cellVoltage * 0.5), 1e-12);
   assert.ok(E.design({ currentDensityAPerCm2: 1 }).activeM2PerKW < d.activeM2PerKW, 'higher j → less area per kW');
-  close(d.installedUsdPerKgDay, d.installedUsdPerKW * d.stackKWhPerKg / 24, 1e-9);
+  // Per kg/day the plant models size on: bus energy to the stack, at the stack's share of the array's peak.
+  close(d.installedUsdPerKgDay, d.installedUsdPerKW * (d.year.busKWhPerKg / (1 - d.params.purificationLoss) / 24) * d.year.stackKWPerBusKW, 1e-9);
+  // Refurbishments are in the installed cost at present value.
+  const pv = Array.from({ length: d.year.stackLives - 1 }, (_, k) => d.refurbishUsdPerKW / 1.08 ** ((k + 1) * d.year.stackLifeYears)).reduce((a, b) => a + b, 0);
+  close(d.installedUsdPerKW, d.firstCostUsdPerKW + pv, 1e-9);
+  // A partial option table changes only what it names.
+  const dear = E.design({ currentDensityAPerCm2: 0.5, separators: { pps: { usdPerM2: 20 } }, pvModule: { vmp: 44 } });
+  assert.ok(dear.installedUsdPerKW > d.installedUsdPerKW && Number.isFinite(dear.kWhPerKg));
+  assert.ok(Number.isFinite(E.solarYear({ electrodeTypes: { activated: { coatingUsdPerM2: 20 } } }).kgPerKWpYear));
   close(d.bom.reduce((t, r) => t + r.usd, 0), d.installedUsdPerKW, 1e-9);
 });
 
 test('presets: today is calibrated to ~$300–500/kW alkaline; the lean target is far cheaper but never below its materials', () => {
   const today = E.design(E.PRESETS.today.params);
   const lean = E.design(E.PRESETS.lean.params);
-  assert.ok(today.installedUsdPerKW > 300 && today.installedUsdPerKW < 600, `today $${today.installedUsdPerKW}/kW`);
+  assert.ok(today.firstCostUsdPerKW > 300 && today.firstCostUsdPerKW < 500 && today.installedUsdPerKW < 600, `today $${today.installedUsdPerKW}/kW`);
   assert.ok(lean.installedUsdPerKW < today.installedUsdPerKW / 3);
   for (const d of [today, lean]) assert.ok(d.idiotIndex > 1);
   assert.ok(today.idiotIndex > lean.idiotIndex);
@@ -109,6 +134,9 @@ test('the optimal current density rises as PV gets cheaper, and cheaper PV lower
   const cheap = at(76);
   assert.ok(cheap.j > dear.j, `${cheap.j} vs ${dear.j}`);
   assert.ok(cheap.usdPerKg < dear.usdPerKg);
+  // A pressurized stack rated below its minimum load makes nothing; the scan passes over it.
+  const today = E.optimizeCurrentDensity(E.PRESETS.today.params, site, { pvUsdPerKWp: 76 }).best;
+  assert.ok(today.j > 0.3 && Number.isFinite(today.usdPerKg), `today best ${today.j}`);
   const rectifier = E.lcoh({ coupling: 'rectifier' }, site, { pvUsdPerKWp: 76 }).usdPerKg;
   const direct = E.lcoh({}, site, { pvUsdPerKWp: 76 }).usdPerKg;
   assert.ok(rectifier > direct, 'a rectifier costs more than direct DC coupling');

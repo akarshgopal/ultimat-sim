@@ -75,7 +75,7 @@ So the shaft is marked `thermal: true`, not `flexible`.
 | Today | **lean, heat store** | blocked | h2-dri | **1.08×** | concentrate 0.207, H₂ 0.113, energy 0.044, other 0.039, unit 0.016 |
 | Frontier | recipe | feasible | green-h2-dri | 0.68× | concentrate 0.207, other 0.038, energy 0.031, unit 0.016 |
 | Frontier | today design | feasible | green-h2-dri | 0.66× | |
-| Frontier | lean, battery-firmed | feasible | green-h2-dri | 0.65× | |
+| Frontier | lean, battery-firmed | feasible | green-h2-dri | 0.64× | |
 | Frontier | lean, sun-following | feasible | green-h2-dri | 0.63× | |
 | Frontier | **lean, heat store** | feasible | green-h2-dri | **0.63×** | concentrate 0.207, other 0.038, energy 0.023, unit 0.004 |
 

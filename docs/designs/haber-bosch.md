@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/haber-bosch.js` (tes
 
 ## Why this unit
 
-The recipe basis is $1,900 (loop) + $313 (ASU) per kg NH₃/day and 0.6 + 0.206 kWh/kg: a *small-plant* price in which almost nothing is steel. The engine scales it with a 0.85 exponent and a 0.4 floor, so a world-scale plant still pays $760/kg/day for the loop. At today's PV with the lean electrolyzer, green ammonia (200 Mt/yr) costs $1.18/kg against $0.45, and the `ammonia` unit is its largest item after energy ($0.45/kg). Recipe loops are also baseload, so a solar plant firms them with batteries and an H₂ buffer.
+The recipe basis is $1,900 (loop) + $313 (ASU) per kg NH₃/day and 0.6 + 0.206 kWh/kg: a *small-plant* price in which almost nothing is steel. The engine scales it with a 0.85 exponent and a 0.4 floor, so a world-scale plant still pays $760/kg/day for the loop. At today's PV with the lean electrolyzer, green ammonia (200 Mt/yr) costs $1.17/kg against $0.45, and the `ammonia` unit is its largest item after energy ($0.45/kg). Recipe loops are also baseload, so a solar plant firms them with batteries and an H₂ buffer.
 
 ## Requirements
 
@@ -75,11 +75,11 @@ Green-ammonia $/kg on the abundance scoreboard (best site, 100 t/day plants), wi
 
 | Design | Mode | Today's PV ($758/kWp) | Frontier |
 |---|---|---|---|
-| Recipe | baseload | $1.18 | $0.111 |
-| Today preset | **baseload** | **$0.81** | $0.084 |
-| Today preset | sun-following | $0.98 | $0.076 |
-| Lean preset | baseload | $0.67 | $0.076 |
-| Lean preset | **sun-following** | **$0.57** | **$0.062** |
+| Recipe | baseload | $1.17 | $0.109 |
+| Today preset | **baseload** | **$0.80** | $0.082 |
+| Today preset | sun-following | $0.97 | $0.074 |
+| Lean preset | baseload | $0.65 | $0.074 |
+| Lean preset | **sun-following** | **$0.56** | **$0.060** |
 
 - **Today's loop must be baseload at today's PV.** At $230/kg/day (100 t/day), oversizing it ~3.2× costs far more than the 77 MWh battery and 12.1 t H₂ buffer ($34M of storage) that firm a 100 t/day plant.
 - **The lean loop wins sun-following in both scenarios.** Sun-following removes the battery (60 MWh) and H₂ buffer (11.4 t); the engine oversizes the loop and PSA ~3.5–3.6× on ~7 full-load h/day. The crossover is roughly loop + N₂ capex < (battery + buffer) ÷ (nameplate factor − 1), which the lean design clears and today's does not.
@@ -94,15 +94,15 @@ Green-ammonia $/kg on the abundance scoreboard (best site, 100 t/day plants), wi
 |---|---|---|---|
 | Today, recipe | blocked $1.46 (energy 0.65, ammonia 0.57, electrolyzer 0.16) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.0% |
 | Today, lean loop only | blocked $0.88 (energy 0.50, electrolyzer 0.36, other 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.1% |
-| Today, lean electrolyzer | blocked $1.18 (energy 0.66, ammonia 0.45, asu 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.0% |
-| Today, lean electrolyzer + loop | blocked $0.57 (energy 0.51, other 0.07, ammonia 0.05) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.1% |
+| Today, lean electrolyzer | blocked $1.17 (energy 0.65, ammonia 0.45, asu 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 7.0% |
+| Today, lean electrolyzer + loop | blocked $0.56 (energy 0.50, other 0.07, ammonia 0.05) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 10.1% |
 | Frontier, recipes | abundant $0.106 (other 0.07, energy 0.07, ammonia 0.03) | feasible $0.207 (`green-urea`: co2-feed 0.10, other 0.07) | 65.6% |
-| Frontier, every lean design except this | abundant $0.111 (energy 0.08, other 0.07, ammonia 0.04) | abundant $0.087 (`green-urea`: energy 0.05, other 0.04) | 69.6% |
-| Frontier, every lean design | abundant $0.062 (other 0.07, energy 0.06, ammonia 0.009) | abundant $0.062 (`green-urea`: other 0.04, energy 0.04) | 69.6% |
+| Frontier, every lean design except this | abundant $0.109 (energy 0.08, other 0.07, ammonia 0.04) | abundant $0.086 (`green-urea`: energy 0.05, other 0.04) | 69.6% |
+| Frontier, every lean design | abundant $0.060 (other 0.07, energy 0.06, ammonia 0.009) | abundant $0.061 (`green-urea`: other 0.04, energy 0.04) | 69.6% |
 
-- **At today's PV no loop makes green ammonia feasible**: electricity alone is $0.51/kg against $0.45. The lean loop removes the equipment blocker ($0.45 → $0.05), so ammonia becomes purely an energy problem.
-- **At the frontier ammonia is abundant even on the recipe**, because the idiot-index squeeze already caps the recipe loop at its class floor. The lean loop takes it from $0.111 to $0.062/kg; what remains is energy and other O&M.
-- At today's PV urea is made from bought ammonia (`urea` pathway), so the loop does not move it; at the frontier `green-urea` makes its own ammonia, and the lean loop takes it from $0.087 to $0.062/kg (see `docs/designs/urea.md`).
+- **At today's PV no loop makes green ammonia feasible**: electricity alone is $0.50/kg against $0.45. The lean loop removes the equipment blocker ($0.45 → $0.05), so ammonia becomes purely an energy problem.
+- **At the frontier ammonia is abundant even on the recipe**, because the idiot-index squeeze already caps the recipe loop at its class floor. The lean loop takes it from $0.109 to $0.060/kg; what remains is energy and other O&M.
+- At today's PV urea is made from bought ammonia (`urea` pathway), so the loop does not move it; at the frontier `green-urea` makes its own ammonia, and the lean loop takes it from $0.086 to $0.061/kg (see `docs/designs/urea.md`).
 
 ## Architecture
 

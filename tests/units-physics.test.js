@@ -59,6 +59,15 @@ const CASES = [
   { unit: 'titanium-kroll', product: 'titanium', sec: 8, inlets: { titaniumTetrachloride: material('TiCl4', 2e3, 'liquid'), magnesium: material('Mg', 5e3) } },
   { unit: 'soda-ash-carbonation', product: 'sodaAsh', sec: 0.4, inlets: { caustic: material('NaOH', 1e3, 'liquid'), carbonDioxide: material('CO2', 1e3, 'gas') } },
   { unit: 'co2-carbon', product: 'carbon', sec: 18.5, inlets: { co2: material('CO2', 2e3, 'gas') } },
+  { unit: 'pe-polymerization', product: 'polyethylene', sec: 0.45, inlets: { ethylene: material('C2H4', 5e4, 'gas') } },
+  { unit: 'mtp', product: 'propylene', sec: 4, inlets: { methanol: material('CH3OH', 5e4, 'liquid') } },
+  { unit: 'pp-polymerization', product: 'polypropylene', sec: 0.45, inlets: { propylene: material('C3H6', 5e4, 'liquid') } },
+  { unit: 'vcm-pvc', product: 'pvc', sec: 2, inlets: { ethylene: material('C2H4', 5e4, 'gas'), chlorine: material('Cl2', 5e4, 'gas'), oxygen: material('O2', 5e4, 'gas') } },
+  { unit: 'ethylene-hydration', product: 'ethanol', sec: 1.5, inlets: { ethylene: material('C2H4', 5e4, 'gas'), water: material('H2O', 5e4, 'liquid') } },
+  { unit: 'meg-plant', product: 'meg', sec: 1, inlets: { ethylene: material('C2H4', 5e4, 'gas'), oxygen: material('O2', 5e4, 'gas'), water: material('H2O', 5e4, 'liquid') } },
+  { unit: 'mta-px', product: 'paraxylene', sec: 4, inlets: { methanol: material('CH3OH', 5e4, 'liquid') } },
+  { unit: 'pta-oxidation', product: 'pta', sec: 0.5, inlets: { paraxylene: material('C8H10', 5e4, 'liquid'), oxygen: material('O2', 5e4, 'gas') } },
+  { unit: 'pet-polycondensation', product: 'pet', sec: 0.9, inlets: { pta: material('C8H6O4', 5e4), meg: material('C2H6O2', 5e4, 'liquid') } },
   { unit: 'magnesium-smelter', product: 'magnesium', sec: 18, inlets: { magnesiumChloride: material('MgCl2', 1e3) } },
   { unit: 'ticl4-chlorination', product: 'titaniumTetrachloride', sec: 0.5, inlets: { rutile: material('TiO2', 1e3), chlorine: material('Cl2', 1e3, 'gas'), carbon: material('C', 1e3) } },
   {
@@ -163,6 +172,16 @@ const STOICHIOMETRY = [
   { unit: 'soda-ash-carbonation', consumed: { caustic: 2 * 39.997 / 105.9883, carbonDioxide: 44.0095 / 105.9883 }, outlets: { sodaAsh: 1, water: 18.01528 / 105.9883 } },
   // CO2 → C + O2 (molten-carbonate electrolysis)
   { unit: 'co2-carbon', consumed: { co2: 44.0095 / 12.011 }, outlets: { carbon: 1, oxygen: 31.9988 / 12.011 } },
+  // The polymer chain (engine/units.js): kg per kg of product from the molar masses.
+  { unit: 'pe-polymerization', consumed: { ethylene: 1 * 28.0532 / 28.0532 }, outlets: { polyethylene: 1 * 28.0532 / 28.0532 } },
+  { unit: 'mtp', consumed: { methanol: 3 * 32.04186 / 42.0797 }, outlets: { propylene: 1 * 42.0797 / 42.0797, water: 3 * 18.01528 / 42.0797 } },
+  { unit: 'pp-polymerization', consumed: { propylene: 1 * 42.0797 / 42.0797 }, outlets: { polypropylene: 1 * 42.0797 / 42.0797 } },
+  { unit: 'vcm-pvc', consumed: { ethylene: 1 * 28.0532 / 62.4952, chlorine: 0.5 * 70.9 / 62.4952, oxygen: 0.25 * 31.9988 / 62.4952 }, outlets: { pvc: 1 * 62.4952 / 62.4952, water: 0.5 * 18.01528 / 62.4952 } },
+  { unit: 'ethylene-hydration', consumed: { ethylene: 1 * 28.0532 / 46.06844, water: 1 * 18.01528 / 46.06844 }, outlets: { ethanol: 1 * 46.06844 / 46.06844 } },
+  { unit: 'meg-plant', consumed: { ethylene: 1.111111 * 28.0532 / 62.06784, oxygen: 0.833333 * 31.9988 / 62.06784, water: 0.777778 * 18.01528 / 62.06784 }, outlets: { meg: 1 * 62.06784 / 62.06784, carbonDioxide: 0.222222 * 44.0095 / 62.06784 } },
+  { unit: 'mta-px', consumed: { methanol: 11 * 32.04186 / 106.165 }, outlets: { paraxylene: 1 * 106.165 / 106.165, lightGas: 3 * 16.04246 / 106.165, water: 11 * 18.01528 / 106.165 } },
+  { unit: 'pta-oxidation', consumed: { paraxylene: 1 * 106.165 / 166.1308, oxygen: 3 * 31.9988 / 166.1308 }, outlets: { pta: 1 * 166.1308 / 166.1308, water: 2 * 18.01528 / 166.1308 } },
+  { unit: 'pet-polycondensation', consumed: { pta: 1 * 166.1308 / 192.1681, meg: 1 * 62.06784 / 192.1681 }, outlets: { pet: 1 * 192.1681 / 192.1681, water: 2 * 18.01528 / 192.1681 } },
   // MgCl2 → Mg + Cl2
   { unit: 'magnesium-smelter', consumed: { magnesiumChloride: 95.205 / 24.305 }, outlets: { magnesium: 1, chlorine: 70.9 / 24.305 } },
   // TiO2 + 2 Cl2 + C → TiCl4 + CO2

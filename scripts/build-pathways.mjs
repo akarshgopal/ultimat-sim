@@ -73,6 +73,15 @@ const NAMES = {
   'ree-sx.js': 'Separated NdPr oxide by solvent extraction (purchased REO concentrate)',
   'ree.js': 'Mixed REO + NdPr from ionic-clay heap leach (Minacu)',
   'sabatier.js': 'Reference e-methane (DAC + SWRO + PEM + Sabatier) on grid power',
+  'polyethylene.js': 'Polyethylene from purchased ethylene (gas-phase polymerization)',
+  'propylene.js': 'Propylene from purchased methanol (methanol-to-propylene)',
+  'polypropylene.js': 'Polypropylene from purchased propylene',
+  'pvc.js': 'PVC from purchased ethylene, chlorine + oxygen (balanced VCM)',
+  'ethanol.js': 'Ethanol from purchased ethylene + water (direct hydration)',
+  'meg.js': 'Ethylene glycol from purchased ethylene + oxygen (via ethylene oxide)',
+  'paraxylene.js': 'Paraxylene from purchased methanol (methanol-to-aromatics)',
+  'pta.js': 'Terephthalic acid from purchased paraxylene + oxygen',
+  'pet.js': 'PET from purchased terephthalic acid + ethylene glycol',
   'soda-ash.js': 'Soda ash from purchased caustic soda + CO2',
   'silicon-metal.js': 'Silicon metal (MG-Si) from quartz in a submerged-arc furnace',
   'polysilicon.js': 'Solar-grade polysilicon from quartz (MG-Si + Siemens)',
@@ -89,6 +98,7 @@ const SIZE_ALIAS = {
   urea: 'urea', titanium: 'titanium', 'float-glass': 'float-glass', cement: 'cement',
   'copper-cathode': 'copper-cathode', 'ndpr-oxide-separated': 'ndpr-oxide-separated', 'ndpr-oxide': 'ndpr-oxide',
   'soda-ash': 'soda-ash', carbon: 'carbon', 'magnesium-metal': 'magnesium-metal', 'titanium-tetrachloride': 'titanium-tetrachloride',
+  polyethylene: 'polyethylene', propylene: 'propylene', polypropylene: 'polypropylene', pvc: 'pvc', ethanol: 'ethanol', meg: 'meg', paraxylene: 'paraxylene', pta: 'pta', pet: 'pet',
 };
 const PRIMARY_MIN_REVENUE_SHARE = 0.02;
 
@@ -229,6 +239,7 @@ const NODE_LABELS = {
   dri: 'DRI shaft furnace', 'ft-liquids': 'Fischer–Tropsch', 'copper-ew': 'Electrowinning',
   'carbon-synthesis': 'CO₂ electrolysis cells', carbonation: 'Caustic carbonation', chlorinator: 'Rutile chlorinator',
   'magnesium-cells': 'Magnesium cells',
+  'pe-reactor': 'PE reactor', mtp: 'Methanol→propylene', 'pp-reactor': 'PP reactor', 'vcm-pvc': 'VCM + PVC', hydration: 'Ethylene hydration', 'eo-meg': 'EO + glycol', mta: 'Methanol→aromatics', 'px-oxidation': 'PX oxidation', polycondensation: 'PET polycondensation',
   'pls-feed': 'Copper leach (PLS)', minerals: 'Brine minerals', 'chlor-alkali': 'Chlor-alkali',
 };
 

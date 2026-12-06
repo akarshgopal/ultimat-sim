@@ -10,6 +10,20 @@ const SUBSTANCES = Object.freeze({
   CO2: { elements: { C: 1, O: 2 }, molarMassG: 44.0095, charge: 0 },
   CH4: { elements: { C: 1, H: 4 }, molarMassG: 16.04246, charge: 0 },
   C2H4: { elements: { C: 2, H: 4 }, molarMassG: 28.0532, charge: 0 },
+  C3H6: { elements: { C: 3, H: 6 }, molarMassG: 42.0797, charge: 0 },
+  // Polymers are counted per repeat unit: polyethylene (C₂H₄)ₙ.
+  PE: { elements: { C: 2, H: 4 }, molarMassG: 28.0532, charge: 0 },
+  PP: { elements: { C: 3, H: 6 }, molarMassG: 42.0797, charge: 0 },
+  PVC: { elements: { C: 2, H: 3, Cl: 1 }, molarMassG: 62.4952, charge: 0 },
+  C2H5OH: { elements: { C: 2, H: 6, O: 1 }, molarMassG: 46.06844, charge: 0 },
+  // Monoethylene glycol.
+  C2H6O2: { elements: { C: 2, H: 6, O: 2 }, molarMassG: 62.06784, charge: 0 },
+  // Paraxylene.
+  C8H10: { elements: { C: 8, H: 10 }, molarMassG: 106.165, charge: 0 },
+  // Terephthalic acid.
+  C8H6O4: { elements: { C: 8, H: 6, O: 4 }, molarMassG: 166.1308, charge: 0 },
+  // Polyethylene terephthalate repeat unit.
+  PET: { elements: { C: 10, H: 8, O: 4 }, molarMassG: 192.1681, charge: 0 },
   // n=12 paraffin diesel/syncrude proxy (dodecane). Not a full FT slate.
   C12H26: { elements: { C: 12, H: 26 }, molarMassG: 170.33484, charge: 0 },
   CH3OH: { elements: { C: 1, H: 4, O: 1 }, molarMassG: 32.04186, charge: 0 },

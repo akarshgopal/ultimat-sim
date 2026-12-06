@@ -71,6 +71,24 @@ const PRODUCT_ALIASES = {
   sponge: 'titanium',
   'soda-ash': 'soda-ash',
   na2co3: 'soda-ash',
+  polyethylene: 'polyethylene',
+  pe: 'polyethylene',
+  hdpe: 'polyethylene',
+  propylene: 'propylene',
+  c3h6: 'propylene',
+  polypropylene: 'polypropylene',
+  pp: 'polypropylene',
+  pvc: 'pvc',
+  ethanol: 'ethanol',
+  etoh: 'ethanol',
+  meg: 'meg',
+  'ethylene-glycol': 'meg',
+  paraxylene: 'paraxylene',
+  px: 'paraxylene',
+  pta: 'pta',
+  'terephthalic-acid': 'pta',
+  pet: 'pet',
+  polyester: 'pet',
   carbon: 'carbon',
   'solid-carbon': 'carbon',
   'magnesium-metal': 'magnesium-metal',
@@ -1716,6 +1734,78 @@ const RATIO_ISLANDS = Object.freeze({
     }),
     sec: { 'soda-ash-carbonation': perKg(0.4) },
   },
+  polyethylene: {
+    unitLabel: 'pe-polymerization',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'pe-polymerization', product: 'polyethylene', sinkLabel: 'polyethylene',
+      reactionKey: 'polyethylene', sinkIds: ['polyethylene-product', 'polyethylene'],
+    }),
+    sec: { 'pe-polymerization': perKg(0.45) },
+  },
+  propylene: {
+    unitLabel: 'mtp',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'mtp', product: 'propylene', sinkLabel: 'propylene',
+      reactionKey: 'propylene', sinkIds: ['propylene-product', 'propylene'],
+    }),
+    sec: { 'mtp': perKg(4) },
+  },
+  polypropylene: {
+    unitLabel: 'pp-polymerization',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'pp-polymerization', product: 'polypropylene', sinkLabel: 'polypropylene',
+      reactionKey: 'polypropylene', sinkIds: ['polypropylene-product', 'polypropylene'],
+    }),
+    sec: { 'pp-polymerization': perKg(0.45) },
+  },
+  pvc: {
+    unitLabel: 'vcm-pvc',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'vcm-pvc', product: 'pvc', sinkLabel: 'pvc',
+      reactionKey: 'pvc', sinkIds: ['pvc-product', 'pvc'],
+    }),
+    sec: { 'vcm-pvc': perKg(2) },
+  },
+  ethanol: {
+    unitLabel: 'ethylene-hydration',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'ethylene-hydration', product: 'ethanol', sinkLabel: 'ethanol',
+      reactionKey: 'ethanol', sinkIds: ['ethanol-product', 'ethanol'],
+    }),
+    sec: { 'ethylene-hydration': perKg(1.5) },
+  },
+  meg: {
+    unitLabel: 'meg-plant',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'meg-plant', product: 'meg', sinkLabel: 'meg',
+      reactionKey: 'meg', sinkIds: ['meg-product', 'meg'],
+    }),
+    sec: { 'meg-plant': perKg(1) },
+  },
+  paraxylene: {
+    unitLabel: 'mta-px',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'mta-px', product: 'paraxylene', sinkLabel: 'paraxylene',
+      reactionKey: 'paraxylene', sinkIds: ['paraxylene-product', 'paraxylene'],
+    }),
+    sec: { 'mta-px': perKg(4) },
+  },
+  pta: {
+    unitLabel: 'pta-oxidation',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'pta-oxidation', product: 'pta', sinkLabel: 'pta',
+      reactionKey: 'pta', sinkIds: ['pta-product', 'pta'],
+    }),
+    sec: { 'pta-oxidation': perKg(0.5) },
+  },
+  pet: {
+    unitLabel: 'pet-polycondensation',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'pet-polycondensation', product: 'pet', sinkLabel: 'pet',
+      reactionKey: 'pet', sinkIds: ['pet-product', 'pet'],
+    }),
+    sec: { 'pet-polycondensation': perKg(0.9) },
+  },
   carbon: {
     unitLabel: 'co2-carbon',
     chain: definition => singleConverterChain(definition, {
@@ -1943,7 +2033,7 @@ function normalizeProduct(product) {
   const key = String(product ?? '').trim().toLowerCase();
   const normalized = PRODUCT_ALIASES[key];
   if (!normalized) {
-    throw new Error('Unknown product. Use CH4, H2, methanol, ammonia, lithium, salt, module, steel, ethylene, diesel, urea, titanium, soda-ash, carbon, magnesium-metal, titanium-tetrachloride, float-glass, cement, copper, or ndpr');
+    throw new Error('Unknown product. Use CH4, H2, methanol, ammonia, lithium, salt, module, steel, ethylene, diesel, urea, titanium, soda-ash, carbon, magnesium-metal, titanium-tetrachloride, polyethylene, propylene, polypropylene, pvc, ethanol, meg, paraxylene, pta, pet, float-glass, cement, copper, or ndpr');
   }
   return normalized;
 }

@@ -244,6 +244,13 @@
         'magnesium-metal': 'magnesium-metal',
         'chlorine-feed': 'chlorine',
         'magnesium-chloride-feed': 'magnesium',
+        // The polymer chain: olefins, oxygen and the PET intermediates.
+        'ethylene-feed': 'ethylene',
+        'propylene-feed': 'propylene',
+        'oxygen-feed': 'oxygen',
+        'paraxylene-feed': 'paraxylene',
+        'pta-feed': 'pta',
+        'meg-feed': 'meg',
       }),
     }),
     // Products that draw on the same world market (see data/markets.js notes): shares and

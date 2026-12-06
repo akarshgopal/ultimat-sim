@@ -976,6 +976,96 @@ const co2ToCarbon = reaction({
     oxygen: { substance: 'O2', molPerProductMol: 1, phase: 'gas' },
   },
 });
+// Gas-phase polymerization, n C2H4 → (C2H4)n, exothermic (−3.4 MJ/kg) and cooled by the recycle gas.
+const pePolymerization = reaction({
+  product: 'PE', electricityKWhPerKg: 0.45,
+  inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 1 } },
+  outputs: {
+    polyethylene: { substance: 'PE', molPerProductMol: 1, phase: 'solid' },
+  },
+});
+// Methanol to propylene, 3 CH3OH → C3H6 + 3 H2O, counted as all-propylene the way the mto unit is
+// all-ethylene: the two are one light-olefins plant whose split (MTO ~1:1, MTP mostly propylene) is set
+// by catalyst and recycle. Same 4 kWh/kg and cost per kg of olefin as the mto unit.
+const methanolToPropylene = reaction({
+  product: 'C3H6', electricityKWhPerKg: 4,
+  inputs: { methanol: { substance: 'CH3OH', molPerProductMol: 3 } },
+  outputs: {
+    propylene: { substance: 'C3H6', molPerProductMol: 1, phase: 'gas' },
+    water: { substance: 'H2O', molPerProductMol: 3, phase: 'liquid' },
+  },
+});
+// Bulk-loop or gas-phase polymerization, n C3H6 → (C3H6)n, exothermic (−2.0 MJ/kg).
+const ppPolymerization = reaction({
+  product: 'PP', electricityKWhPerKg: 0.45,
+  inputs: { propylene: { substance: 'C3H6', molPerProductMol: 1 } },
+  outputs: {
+    polypropylene: { substance: 'PP', molPerProductMol: 1, phase: 'solid' },
+  },
+});
+// Balanced vinyl chloride process and suspension polymerization as one unit:
+// C2H4 + Cl2 → EDC; C2H4 + 2 HCl + ½ O2 → EDC + H2O; EDC → VCM + HCl (cracked at ~500 °C); VCM → PVC.
+// Net C2H4 + ½ Cl2 + ¼ O2 → C2H3Cl + ½ H2O: all the chlorine ends in the polymer, 57% of its mass.
+const vcmPvc = reaction({
+  product: 'PVC', electricityKWhPerKg: 2,
+  inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 1 }, chlorine: { substance: 'Cl2', molPerProductMol: 0.5 }, oxygen: { substance: 'O2', molPerProductMol: 0.25 } },
+  outputs: {
+    pvc: { substance: 'PVC', molPerProductMol: 1, phase: 'solid' },
+    water: { substance: 'H2O', molPerProductMol: 0.5, phase: 'liquid' },
+  },
+});
+// Direct hydration of ethylene over supported phosphoric acid, C2H4 + H2O → C2H5OH (−45 kJ/mol).
+// Conversion is ~4–5% a pass, so the energy is the recycle compressor and the distillation to anhydrous.
+const ethyleneHydration = reaction({
+  product: 'C2H5OH', electricityKWhPerKg: 1.5,
+  inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 1 }, water: { substance: 'H2O', molPerProductMol: 1 } },
+  outputs: {
+    ethanol: { substance: 'C2H5OH', molPerProductMol: 1, phase: 'liquid' },
+  },
+});
+// Ethylene oxide over silver with pure oxygen, then hydration: C2H4 + ½ O2 → C2H4O; C2H4O + H2O → MEG.
+// Selectivity to oxide 90% on ethylene; the rest burns to CO2 and water in the reactor, so per mol of glycol:
+// 1.1111 C2H4 + 0.8333 O2 + 0.7778 H2O → MEG + 0.2222 CO2. Di- and triethylene glycol are not modelled.
+const megPlant = reaction({
+  product: 'C2H6O2', electricityKWhPerKg: 1,
+  inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 1.111111 }, oxygen: { substance: 'O2', molPerProductMol: 0.833333 }, water: { substance: 'H2O', molPerProductMol: 0.777778 } },
+  outputs: {
+    meg: { substance: 'C2H6O2', molPerProductMol: 1, phase: 'liquid' },
+    carbonDioxide: { substance: 'CO2', molPerProductMol: 0.222222, phase: 'gas' },
+  },
+});
+// Methanol to aromatics over a metal-modified zeolite, with the benzene and toluene methylated and the
+// xylenes isomerized to paraxylene: 11 CH3OH → C8H10 + 3 CH4 + 11 H2O. 73% of the carbon reaches the
+// aromatic ring; the light paraffins that take the spare hydrogen are counted as methane.
+const methanolToParaxylene = reaction({
+  product: 'C8H10', electricityKWhPerKg: 4,
+  inputs: { methanol: { substance: 'CH3OH', molPerProductMol: 11 } },
+  outputs: {
+    paraxylene: { substance: 'C8H10', molPerProductMol: 1, phase: 'liquid' },
+    lightGas: { substance: 'CH4', molPerProductMol: 3, phase: 'gas' },
+    water: { substance: 'H2O', molPerProductMol: 11, phase: 'liquid' },
+  },
+});
+// Liquid-phase oxidation of paraxylene in acetic acid (Co/Mn/Br), then hydrogenation and
+// recrystallization: C8H10 + 3 O2 → C8H6O4 + 2 H2O, strongly exothermic (−1,300 kJ/mol).
+const ptaOxidation = reaction({
+  product: 'C8H6O4', electricityKWhPerKg: 0.5,
+  inputs: { paraxylene: { substance: 'C8H10', molPerProductMol: 1 }, oxygen: { substance: 'O2', molPerProductMol: 3 } },
+  outputs: {
+    pta: { substance: 'C8H6O4', molPerProductMol: 1, phase: 'solid' },
+    water: { substance: 'H2O', molPerProductMol: 2, phase: 'liquid' },
+  },
+});
+// Direct esterification and melt polycondensation, then solid-stating:
+// C8H6O4 + C2H6O2 → (C10H8O4) + 2 H2O.
+const petPolycondensation = reaction({
+  product: 'PET', electricityKWhPerKg: 0.9,
+  inputs: { pta: { substance: 'C8H6O4', molPerProductMol: 1 }, meg: { substance: 'C2H6O2', molPerProductMol: 1 } },
+  outputs: {
+    pet: { substance: 'PET', molPerProductMol: 1, phase: 'solid' },
+    water: { substance: 'H2O', molPerProductMol: 2, phase: 'liquid' },
+  },
+});
 // MgCl2 → Mg + Cl2, molten-salt electrolysis at ~700 °C. 18 kWh/kg Mg = cell 13 (Norsk Hydro cell
 // 12–13 kWh/kg; I.G. Farben 15–18, Alcan multipolar 10.5–11.5: Mater. Trans. 66(7) 2025 review)
 // + 5 screening for drying the bought magnesium chloride to anhydrous cell feed and melting it
@@ -1538,6 +1628,15 @@ const OUTLET_CONDITIONS = Object.freeze({
   'pellet-plant': { pellets: { T_C: 100, P_bar: 1 }, gangue: { T_C: 40, P_bar: 1 } }, // pellets off the cooler
   'titanium-kroll': { titanium: { T_C: 25, P_bar: 1 }, magnesiumChloride: { T_C: 750, P_bar: 1, phase: 'liquid' } }, // sponge cooled under argon; MgCl₂ tapped molten
   'soda-ash-carbonation': { sodaAsh: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // dense ash off the dryer; evaporator condensate
+  'pe-polymerization': { polyethylene: { T_C: 40, P_bar: 1 } }, // pellets off the extruder and cooler
+  'mtp': { propylene: { T_C: 30, P_bar: 16, phase: 'liquid' }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // propylene off the splitter as pressurized liquid; process water
+  'pp-polymerization': { polypropylene: { T_C: 40, P_bar: 1 } }, // pellets off the extruder and cooler
+  'vcm-pvc': { pvc: { T_C: 40, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // dried resin; oxychlorination water
+  'ethylene-hydration': { ethanol: { T_C: 30, P_bar: 1, phase: 'liquid' } }, // anhydrous ethanol off the dehydration step
+  'meg-plant': { meg: { T_C: 40, P_bar: 1, phase: 'liquid' }, carbonDioxide: { T_C: 40, P_bar: 1 } }, // fibre-grade glycol; CO₂ off the carbonate wash
+  'mta-px': { paraxylene: { T_C: 30, P_bar: 1, phase: 'liquid' }, lightGas: { T_C: 40, P_bar: 5 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // paraxylene off the crystallizer; light gas; process water
+  'pta-oxidation': { pta: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // dried purified acid; reaction water
+  'pet-polycondensation': { pet: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // chips off the solid-state reactor; esterification water
   'co2-carbon': { carbon: { T_C: 60, P_bar: 1 }, oxygen: { T_C: 60, P_bar: 1 } }, // carbon pressed, washed and dried; anode oxygen cooled against the CO₂ feed
   'magnesium-smelter': { magnesium: { T_C: 40, P_bar: 1, phase: 'solid' }, chlorine: { T_C: 40, P_bar: 1 } }, // metal cast to ingot; cell chlorine cooled and dried
   'ticl4-chlorination': { titaniumTetrachloride: { T_C: 30, P_bar: 1, phase: 'liquid' }, carbonDioxide: { T_C: 40, P_bar: 1 } }, // distilled TiCl₄; scrubbed off-gas
@@ -1940,6 +2039,78 @@ const UNIT_DEFS = {
       pellets: { direction: 'out', kind: 'material', required: true }, gangue: { direction: 'out', kind: 'material', required: true },
     },
     evaluate: pelletPlant,
+  },
+  'pe-polymerization': {
+    kind: 'converter',
+    ports: {
+      ethylene: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      polyethylene: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: pePolymerization,
+  },
+  'mtp': {
+    kind: 'converter',
+    ports: {
+      methanol: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      propylene: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: methanolToPropylene,
+  },
+  'pp-polymerization': {
+    kind: 'converter',
+    ports: {
+      propylene: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      polypropylene: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: ppPolymerization,
+  },
+  'vcm-pvc': {
+    kind: 'converter',
+    ports: {
+      ethylene: { direction: 'in', kind: 'material', required: true }, chlorine: { direction: 'in', kind: 'material', required: true }, oxygen: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      pvc: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: vcmPvc,
+  },
+  'ethylene-hydration': {
+    kind: 'converter',
+    ports: {
+      ethylene: { direction: 'in', kind: 'material', required: true }, water: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      ethanol: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: ethyleneHydration,
+  },
+  'meg-plant': {
+    kind: 'converter',
+    ports: {
+      ethylene: { direction: 'in', kind: 'material', required: true }, oxygen: { direction: 'in', kind: 'material', required: true }, water: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      meg: { direction: 'out', kind: 'material', required: true }, carbonDioxide: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: megPlant,
+  },
+  'mta-px': {
+    kind: 'converter',
+    ports: {
+      methanol: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      paraxylene: { direction: 'out', kind: 'material', required: true }, lightGas: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: methanolToParaxylene,
+  },
+  'pta-oxidation': {
+    kind: 'converter',
+    ports: {
+      paraxylene: { direction: 'in', kind: 'material', required: true }, oxygen: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      pta: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: ptaOxidation,
+  },
+  'pet-polycondensation': {
+    kind: 'converter',
+    ports: {
+      pta: { direction: 'in', kind: 'material', required: true }, meg: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      pet: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: petPolycondensation,
   },
   'soda-ash-carbonation': {
     kind: 'converter',

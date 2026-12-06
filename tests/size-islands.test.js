@@ -25,6 +25,15 @@ const { createSodaAshCase } = require('../cases/soda-ash');
 const { createCo2CarbonCase } = require('../cases/co2-carbon');
 const { createMgElectrolysisCase } = require('../cases/mg-electrolysis');
 const { createTicl4Case } = require('../cases/ticl4');
+const { createPolyethyleneCase } = require('../cases/polyethylene');
+const { createPropyleneCase } = require('../cases/propylene');
+const { createPolypropyleneCase } = require('../cases/polypropylene');
+const { createPvcCase } = require('../cases/pvc');
+const { createEthanolCase } = require('../cases/ethanol');
+const { createMegCase } = require('../cases/meg');
+const { createParaxyleneCase } = require('../cases/paraxylene');
+const { createPtaCase } = require('../cases/pta');
+const { createPetCase } = require('../cases/pet');
 const { createCementCase } = require('../cases/cement');
 const { createCuEwCase } = require('../cases/cu-ew');
 const { createMaglutCase } = require('../cases/maglut');
@@ -69,6 +78,15 @@ const ISLANDS = [
   },
   { product: 'titanium', aliases: ['titanium', 'ti', 'sponge'], unit: 'titanium-kroll', cases: [[createTiKrollCase, 'titanium', ['titanium-kroll']]] },
   { product: 'soda-ash', aliases: ['soda-ash', 'na2co3'], unit: 'soda-ash-carbonation', cases: [[createSodaAshCase, 'soda-ash-product', ['soda-ash-carbonation']]] },
+  { product: 'polyethylene', aliases: ['polyethylene', 'pe', 'hdpe'], unit: 'pe-polymerization', cases: [[createPolyethyleneCase, 'polyethylene-product', ['pe-polymerization']]] },
+  { product: 'propylene', aliases: ['propylene', 'c3h6'], unit: 'mtp', cases: [[createPropyleneCase, 'propylene-product', ['mtp']]] },
+  { product: 'polypropylene', aliases: ['polypropylene', 'pp'], unit: 'pp-polymerization', cases: [[createPolypropyleneCase, 'polypropylene-product', ['pp-polymerization']]] },
+  { product: 'pvc', aliases: ['pvc'], unit: 'vcm-pvc', cases: [[createPvcCase, 'pvc-product', ['vcm-pvc']]] },
+  { product: 'ethanol', aliases: ['ethanol', 'etoh'], unit: 'ethylene-hydration', cases: [[createEthanolCase, 'ethanol-product', ['ethylene-hydration']]] },
+  { product: 'meg', aliases: ['meg', 'ethylene-glycol'], unit: 'meg-plant', cases: [[createMegCase, 'meg-product', ['meg-plant']]] },
+  { product: 'paraxylene', aliases: ['paraxylene', 'px'], unit: 'mta-px', cases: [[createParaxyleneCase, 'paraxylene-product', ['mta-px']]] },
+  { product: 'pta', aliases: ['pta', 'terephthalic-acid'], unit: 'pta-oxidation', cases: [[createPtaCase, 'pta-product', ['pta-oxidation']]] },
+  { product: 'pet', aliases: ['pet', 'polyester'], unit: 'pet-polycondensation', cases: [[createPetCase, 'pet-product', ['pet-polycondensation']]] },
   { product: 'carbon', aliases: ['carbon', 'solid-carbon'], unit: 'co2-carbon', cases: [[createCo2CarbonCase, 'carbon-product', ['co2-carbon']]] },
   { product: 'magnesium-metal', aliases: ['magnesium-metal', 'mg'], unit: 'magnesium-smelter', cases: [[createMgElectrolysisCase, 'magnesium-product', ['magnesium-smelter']]] },
   { product: 'titanium-tetrachloride', aliases: ['titanium-tetrachloride', 'ticl4'], unit: 'ticl4-chlorination', cases: [[createTicl4Case, 'ticl4-product', ['ticl4-chlorination']]] },

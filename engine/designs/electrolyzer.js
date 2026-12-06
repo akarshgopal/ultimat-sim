@@ -283,7 +283,7 @@
     // Electrode area per module so that the year's best half hour runs at the nameplate current density.
     const vNom = cellVoltage(p.currentDensityAPerCm2, p, p.operatingTempC, wearV);
     const areaCm2 = direct
-      ? mod.imp * peak / (1 - PVGIS_LOSS) * (1 - PVGIS_LOSS) / p.currentDensityAPerCm2
+      ? mod.imp * peak / p.currentDensityAPerCm2
       : (mod.vmp * mod.imp * peak * (1 - coupling.loss)) / (cellsPerModule * vNom * p.currentDensityAPerCm2);
     const nomKW = cellsPerModule * areaCm2 * p.currentDensityAPerCm2 * vNom / 1000;
     const heatCap = p.heatCapacityKJPerKPerKW * nomKW;
@@ -386,7 +386,7 @@
     // re-tapped as the stack ages (p.retapOverLife): a worn stack needs fewer cells per module.
     const fresh = stageAt(0, p.cellsPerModule);
     const endWear = (p.wearMicroVPerHour * fresh.run.hours + perCycle * fresh.run.cyclesPerYear) * p.lifeYears / 1e6;
-    const keep = p.cellsPerModule || (p.retapOverLife ? null : null);
+    const keep = p.cellsPerModule || null; // a given match is kept for life; otherwise each stage is re-tapped
     let mid;
     let end;
     if (direct && !p.cellsPerModule && !p.retapOverLife) {

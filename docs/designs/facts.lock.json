@@ -1,5 +1,5 @@
 {
-  "inputsHash": "70e721afb3bd92c90bba3d0bbf1fd792cbcf651ceacf6b56655969366c4e9b74",
+  "inputsHash": "84bcc517f5ccdf1d9fda61d852b826d62ce2a2486e561b6fb693954a1830947d",
   "docs": {
     "dac.md": [
       "e-methanol costs $0.44/kg against $0.40 (1.09×), and e-methane $0.82/kg, 0.97× European gas ($0.84) and 5.18× bulk pipeline gas ($0.16).",
@@ -758,6 +758,9 @@
       "| Capital at 2% | 34 | 35 | 50.9 | 0.06 + 0.03 | **0.10** |",
       "The best site is Salar de Uyuni, Potosí, Bolivia (2,180 kWh per kWp a year at the bus)",
       "the same array would make hydrogen at $0.055/kg",
+      "Oxygen comes off at 7.9 kg per kg of hydrogen. At the $0.05/kg the simulator pays for it that is $0.40 per kg of hydrogen; at $0.02, the low end of its price band, $0.16.",
+      "hydrogen nets $0.10/kg from the row \"Capital at 4%\" ($0.42 − $0.40), and with oxygen at the low price from the row \"30% tandem modules, 1 g/W silicon, no silver, 1.6 mm glass\"",
+      "The world uses about 300 Mt of oxygen a year, the oxygen of 38 Mt of hydrogen",
       "about $11 per m² of module at 8% over 25 years, and $36 at 2% over 40",
       "the lean array costs $32 per m² and its raw materials $13",
       "| Scenario | Hydrogen (106 Mt, $2.00) | Ammonia (200 Mt, $0.45) | Ethylene (157 Mt, $0.80) | Diesel (1.36 Gt, $0.90) |",

@@ -138,7 +138,15 @@ What the ladder says:
 - **Plant life and site are free levers.** A 40-year plant and the best desert together are worth as much as the lean array.
 - **Three things on the ladder are engineering bets, not deletions:** 30% tandem modules at silicon's cost, cells without bubble resistance, and factories that add only half again to their materials.
 
-Not on the ladder, and each could change it: oxygen and heat sold (excluded by choice), hydrogen from rock (iron-bearing rock reducing water underground, with no collector at all), and light-driven cells without wiring, which today convert about a tenth of what PV and a stack do.
+**Selling the oxygen.** The ladder counts hydrogen alone. Oxygen comes off at 7.9 kg per kg of hydrogen. At the $0.05/kg the simulator pays for it that is $0.40 per kg of hydrogen; at $0.02, the low end of its price band, $0.16. With oxygen sold at the market price hydrogen nets $0.10/kg from the row "Capital at 4%" ($0.42 − $0.40), and with oxygen at the low price from the row "30% tandem modules, 1 g/W silicon, no silver, 1.6 mm glass". This is real revenue with three limits:
+
+- **It needs a buyer at the fence.** Oxygen is cheap to make and dear to move; the price holds for a smelter, steelworks or water works beside the plant, not for a desert plant with none.
+- **It does not scale with hydrogen.** The world uses about 300 Mt of oxygen a year, the oxygen of 38 Mt of hydrogen; past that the price falls toward nothing.
+- **Cheap power cheapens the competition.** An air separation plant on the same array makes oxygen for well under today's price, so the low end of the band is the safer number.
+
+The stack delivers its oxygen wet at atmospheric pressure; drying and compressing it for a buyer is not in the stack's cost. The stack's waste heat (about 10 kWh per kg of hydrogen at 60–80 °C) has no market, but can heat a neighbouring unit.
+
+Not on the ladder, and each could change it: hydrogen from rock (iron-bearing rock reducing water underground, with no collector at all), and light-driven cells without wiring, which today convert about a tenth of what PV and a stack do.
 
 ## Abundance scoreboard
 

@@ -3,6 +3,7 @@ const D = require('../../engine/designs/electrolyzer.js');
 const Bom = require('../../data/bom.js');
 const Arr = require('../../engine/designs/solar-array.js');
 const SITES = require('../../data/sites.js').SITES;
+const O2 = require('../../data/markets.js').MARKETS.oxygen;
 
 const E = 'electrolyzer';
 const SITE = require('../../data/sites.js').SITES.find(s => s.id === 'chile-mejillones');
@@ -115,13 +116,21 @@ function facts({ board, fmt }) {
     const floor = (39.41 / y) * last.usdPerKWp * (crf(0.02, 40) + 0.5 * last.a.omUsdPerKWpYear / last.usdPerKWp) + 0.005;
     // What the whole plant may cost per m² of module for $0.10/kg.
     const budget = (r, n, eff, kWhPerKg) => (0.10 * y * eff / kWhPerKg) / crf(r, n);
-    return { steps, site, floor, y, budget, last };
+    // Oxygen sold beside the hydrogen: 8 kg per kg, at the market's price and at the low end of its band.
+    const o2KgPerKg = 15.999 / 2.01588;
+    const firstUnder = usdPerKgO2 => steps.find(s => s.l.usdPerKg - o2KgPerKg * usdPerKgO2 <= 0.10);
+    return { steps, site, floor, y, budget, last, o2KgPerKg, firstUnder };
   })();
   const roadRow = s => [`| ${s.label} | {} | {} | {} | {} + {} | **{}** |`, fmt(s.usdPerKWp, 0), fmt(s.l.design.installedUsdPerKW, 0), fmt(s.l.design.kWhPerKg, 1), fmt(s.l.parts.pv, 2), fmt(s.l.parts.stack, 2), fmt(s.l.usdPerKg, 2)];
   const roadFacts = () => [
     ...road.steps.map(roadRow),
     [`The best site is ${road.site.name} ({} kWh per kWp a year at the bus)`, fmt.int(Math.round(road.y / 10) * 10)],
     ['the same array would make hydrogen at ${}/kg', fmt(road.floor, 3)],
+    ['Oxygen comes off at {} kg per kg of hydrogen. At the ${}/kg the simulator pays for it that is ${} per kg of hydrogen; at ${}, the low end of its price band, ${}.',
+      fmt(road.o2KgPerKg, 1), fmt(O2.priceUsdPerKg, 2), fmt(road.o2KgPerKg * O2.priceUsdPerKg, 2), fmt(O2.priceBandUsdPerKg[0], 2), fmt(road.o2KgPerKg * O2.priceBandUsdPerKg[0], 2)],
+    [`hydrogen nets $0.10/kg from the row "${road.firstUnder(O2.priceUsdPerKg).label}" (\${} − \${}), and with oxygen at the low price from the row "${road.firstUnder(O2.priceBandUsdPerKg[0]).label}"`,
+      fmt(road.firstUnder(O2.priceUsdPerKg).l.usdPerKg, 2), fmt(road.o2KgPerKg * O2.priceUsdPerKg, 2)],
+    ['The world uses about {} Mt of oxygen a year, the oxygen of {} Mt of hydrogen', fmt(O2.worldDemandTPerYear / 1e6, 0), fmt(O2.worldDemandTPerYear / 1e6 / road.o2KgPerKg, 0)],
     ['about ${} per m² of module at 8% over 25 years, and ${} at 2% over 40', fmt(road.budget(0.08, 25, 0.245, 51.5), 0), fmt(road.budget(0.02, 40, 0.30, 50), 0)],
     ['the lean array costs ${} per m² and its raw materials ${}', fmt(Arr.design(Arr.PRESETS.lean.params).installedUsdPerKWp * 0.245, 0), fmt(Arr.design(Arr.PRESETS.lean.params).materialsUsdPerKWp * 0.245, 0)],
   ];

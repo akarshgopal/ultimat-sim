@@ -18,13 +18,13 @@ Scoreboard cost at the frontier, with the new units on site against buying their
 |---|---|---|---|
 | Titanium | $8.46/kg | $2.92/kg | TiCl₄ chlorinator, magnesium cells, carbon from CO₂ |
 | Float glass | $0.157/kg | $0.099/kg | soda ash from caustic and captured CO₂ |
-| Silicon metal | $0.733/kg | $0.653/kg | carbon from CO₂ and hydrogen |
+| Silicon metal | $0.742/kg | $0.669/kg | carbon from CO₂ and hydrogen |
 | PV module | $0.829/kg | $0.790/kg | glass and silicon upstream |
 | Polysilicon | $2.343/kg | $2.305/kg | carbon |
 
-Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.924 → $0.818/kg.
+Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.962 → $0.872/kg.
 
-**The titanium loop closes.** The Kroll reactor turns TiCl₄ and magnesium into titanium and magnesium chloride. On one site the magnesium chloride (3.98 kg per kg of titanium) goes back to the magnesium cells, and the cells' chlorine (2.96 kg) goes back to the chlorinator. Magnesium and chlorine circulate; the site buys only rutile (1.67 kg per kg of titanium) and sells titanium and a little oxygen. At 10 t/d at Mejillones that is $3.00/kg against $8.47 when TiCl₄ and magnesium are bought.
+**The titanium loop closes.** The Kroll reactor turns TiCl₄ and magnesium into titanium and magnesium chloride. On one site the magnesium chloride (3.98 kg per kg of titanium) goes back to the magnesium cells, and the cells' chlorine (2.96 kg) goes back to the chlorinator. Magnesium and chlorine circulate; the site buys no intermediate, only rutile (1.67 kg per kg of titanium), and sells titanium and a little oxygen. At 10 t/d at Mejillones that is $3.00/kg against $8.47 when TiCl₄ and magnesium are bought.
 
 **Limits of the new recipes.** All four are screening recipes. The soda-ash and TiCl₄ capex figures are order-of-magnitude with no plant quote behind them. Carbon from CO₂ is Sabatier methane cracked to carbon with the hydrogen recycled; it is credited as reductant and chlorinator carbon but not as baked aluminium anodes, which need a paste and baking plant that is not modelled. Aluminium still buys its anodes (20% of its cost).
 
@@ -38,7 +38,8 @@ Building every frontier product to world demand makes far more of some byproduct
 | Magnesium (from sea salts) | 1,673 Mt/yr | 21 Mt | 80× |
 | Salt | 1,036 Mt/yr | 270 Mt | 3.8× |
 | Potash | 201 Mt/yr | 82 Mt | 2.5× |
-| Chlorine | 76 Mt/yr | 77 Mt | 1.0× |
+| Bromine | 92 Mt/yr | 0.4 Mt | 213× |
+| Chlorine | 80 Mt/yr | 77 Mt | 1.0× |
 
 The scoreboard already docks revenue that has no buyer: $0.24/kg of hydrogen's oxygen credit and $0.07/kg of ethylene's. Selling byproducts pays for the first plants and then stops. Past that point a byproduct is only worth something as the feed of a neighbour.
 
@@ -57,25 +58,28 @@ Oxygen has no neighbour at its own scale. Steel, nitric acid, smelting and water
 
 At the frontier the largest remaining cost of several products was a flat constant per kg ("other O&M"): 50% of ammonia, 38% of urea, 31% of methanol, 26% of caustic. A constant cannot shrink with size or with neighbours, so the people are now counted.
 
-One crew runs the whole site. Operators per shift are √(6.29 + 0.23 × steps) (Turton's correlation), where steps are the site's process units and a unit larger than 100 t/d counts as √(size ÷ 100 t/d) steps, so staff grow with the quarter power of capacity. Each shift position takes 4.5 people at $60,000 a year, times 2.73 for supervision, laboratory and overhead. The smallest crew is 11.5 operators and $1.9M a year.
+One crew runs the whole site. Operators per shift are √(6.29 + 31.7 × solids steps² + 0.23 × steps) (Turton's correlation). Steps are the site's process units; units of a recipe fed from rock or brine count as solids steps. A plant shipping more than 100 t/d counts each step as √(size ÷ 100 t/d) steps and each solids step as the fourth root, so staff grow with about the quarter power of capacity. Each shift position takes 4.5 people at $60,000 a year, times 2.73 for supervision, laboratory and overhead. The smallest crew is 11.5 operators and $1.9M a year.
 
-"Other O&M" per kg at Mejillones, flat constant → staffed:
+30% of each recipe constant stays as consumables per kg. The rest is the allowance for people, and the site pays the lesser of the allowance and the crew.
+
+"Other O&M" per kg at Mejillones, flat constant → staffed (operators in brackets):
 
 | Plant | 100 t/d | 1,000 t/d | 10,000 t/d |
 |---|---|---|---|
-| Ammonia | $0.072 → $0.072 | $0.072 → $0.028 | $0.072 → $0.022 |
-| Urea | $0.046 → $0.046 | $0.046 → $0.022 | $0.046 → $0.015 |
-| Methanol | $0.053 → $0.053 | $0.053 → $0.023 | $0.053 → $0.017 |
-| Caustic | $0.050 → $0.050 | $0.050 → $0.020 | $0.050 → $0.016 |
-| Float glass | $0.039 → $0.039 | $0.040 → $0.018 | $0.040 → $0.013 |
+| Ammonia | $0.072 → $0.072 (13) | $0.072 → $0.028 (15) | $0.072 → $0.022 (21) |
+| Urea | $0.046 → $0.046 (13) | $0.046 → $0.023 (16) | $0.046 → $0.015 (23) |
+| Methanol | $0.053 → $0.053 (13) | $0.053 → $0.023 (15) | $0.053 → $0.017 (22) |
+| Caustic | $0.050 → $0.050 (32) | $0.050 → $0.039 (54) | $0.050 → $0.019 (95) |
+| Float glass | $0.039 → $0.039 (52) | $0.040 → $0.040 (79) | $0.040 → $0.019 (140) |
+| Aluminium | $0.114 → $0.114 (77) | $0.115 → $0.094 (124) | $0.115 → $0.045 (220) |
 
-Ammonia at 1,000 t/d falls from $0.068 to $0.024/kg.
+Ammonia at 1,000 t/d falls from $0.068 to $0.025/kg.
 
 Three things follow:
 
-- **At 100 t/d nothing changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100 t/d, so its numbers do not move. The overhead stack comes down with plant size, not with co-location at small size.
+- **At 100 t/d almost nothing changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100× their reference size (100 t/d for most, 1,000 t/d for aluminium and silicon metal), and only four rows move: aluminium $0.892 → $0.872, silicon $0.679 → $0.669, ethylene $0.238 → $0.237 and magnesium metal. The overhead stack comes down with plant size, not with co-location at small size.
 - **Below about 100 t/d the allowance is smaller than a crew.** The model charges the allowance, which means small plants are assumed to run unattended on a remote-operations budget. That is a design requirement for the $10k to $1M rungs, not a result.
-- **The crew counts are lean.** 14 operators for a 1,000 t/d ammonia plant with its electrolyzers is below current practice. The wage, the 4.5 and the 2.73 are settings (`upkeep` in the engine defaults); `upkeep.model: 'flat'` restores the constants.
+- **The crew counts are lean and coarse.** 15 operators for a 1,000 t/d ammonia plant with its electrolyzers is below current practice, and the correlation is fed one step per recipe unit where it was fitted on equipment counts. The 70% people share is one setting for every recipe; a reagent-heavy recipe is protected only by its solids crew being large. The wage, the 4.5 and the 2.73 are settings (`upkeep` in the engine defaults); `upkeep.model: 'flat'` restores the constants.
 
 ## Heat
 
@@ -87,3 +91,6 @@ The designs already reuse heat inside a unit (synthesis reactors feed their rebo
 2. Only a product's own recipe can supply it. Chlorine and magnesium salts are byproducts, so a plant that needs chlorine cannot yet call up a chlor-alkali unit for it.
 3. Spares, catalysts and site services are still inside the per-kg consumables share.
 4. Anode baking, nitric acid, EVA and a magnesium sink (table above).
+5. A captive unit and its host each run on their own output factor, so a supplier can make a few percent more than its host uses (hydrogen for the carbon unit: about 8%). The excess is paid for and its byproducts are sold.
+6. No buffer tank is costed for a byproduct passed between a sun-following unit and a steady one.
+7. Magnesium chloride is priced at $0.08/kg, a brine-compound price applied to the anhydrous salt. Inside the titanium loop it circulates and the price does not matter; stand-alone magnesium metal from bought chloride is too cheap by roughly $0.35/kg.

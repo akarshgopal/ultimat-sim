@@ -98,3 +98,21 @@ test('upkeep: people are counted over the site, never above the recipe allowance
   assert.ok(Math.abs(site.upkeep.labourUsd - crew(site.upkeep.steps)) < 1e-6);
   assert.ok(site.upkeep.labourUsd < big.upkeep.labourUsd + alone.upkeep.labourUsd);
 });
+
+test('the titanium loop closes on one site: magnesium and chlorine circulate, only rutile is bought', () => {
+  const { loadApp } = require('../scripts/lib/node-app.cjs');
+  const app = loadApp();
+  const config = structuredClone(app.Store.toConfig({ ...app.Store.defaults(), ...app.Store.FRONTIER }));
+  config.build.allowPathways = null;
+  const input = { pathways: app.FoundryPathways.PATHWAYS, markets: app.FoundryMarkets.MARKETS, sites: app.FoundrySites.SITES, config };
+  const ev = app.FoundryCompany.evaluateAtYear(input, 'ti-kroll', 'chile-mejillones', 10000);
+  assert.equal(ev.integration.map(i => i.supplierId).sort().join(), 'mg-electrolysis,ticl4');
+  assert.equal(ev.purchasedIntermediates.length, 0);
+  assert.equal(ev.internalUse.map(u => u.product).sort().join(), 'chlorine,magnesium');
+  assert.ok(!ev.sales.some(s => s.product === 'chlorine' || s.product === 'magnesium'));
+  assert.equal(ev.feedsKgPerYear.filter(f => f.usdPerKg >= 0).map(f => f.id).join(), 'rutile');
+  // The cost breakdown of the nested tree adds up to the plant's gross cost.
+  const row = app.FoundryCompany.abundanceScoreboard(input, { sizeMultiple: 100 }).rows.find(r => r.key === 'titanium');
+  const sum = row.costItems.reduce((t, i) => t + i.usdPerKg, 0);
+  assert.ok(row.costItems.every(i => i.usdPerKg >= 0) && sum > row.lcopUsdPerKg && sum < row.lcopUsdPerKg * 1.05, `${sum} vs ${row.lcopUsdPerKg}`);
+});

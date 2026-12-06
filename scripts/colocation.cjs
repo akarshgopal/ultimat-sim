@@ -74,7 +74,7 @@ const old = board(noNew);
 for (const row of b.rows) {
   const before = old.rows.find(r => r.key === row.key);
   if (!before || !Number.isFinite(row.lcopUsdPerKg) || Math.abs(row.lcopUsdPerKg - before.lcopUsdPerKg) < 0.0005) continue;
-  console.log(`   ${String(row.key).padEnd(24)} bought ${usd(before.lcopUsdPerKg)}   on site ${usd(row.lcopUsdPerKg)}   ${row.integration?.length ? row.integration.map(tree).join(', ') : ''}`);
+  console.log(`   ${String(row.key).padEnd(24)} bought ${usd(before.lcopUsdPerKg)}   on site ${usd(row.lcopUsdPerKg)}`);
 }
 
 console.log('\n6. The titanium loop at Mejillones (Kroll reduction, 10 t/d of sponge)');
@@ -89,7 +89,7 @@ for (const [label, patch] of [['buying TiCl4 and magnesium', noNew], ['loop clos
 console.log('\n7. Upkeep with people counted (staffed) against the flat constant, $/kg of "other O&M", at Mejillones');
 const K = C.DEFAULTS.upkeep;
 console.log(`   one crew: sqrt(${K.baseTerm} + ${K.stepTerm} x steps) operators a shift x ${K.operatorsPerPosition} x $${K.operatorUsdPerYear} x ${K.labourMultiplier}; smallest crew $${(Math.sqrt(K.baseTerm + K.stepTerm) * K.operatorsPerPosition * K.operatorUsdPerYear * K.labourMultiplier / 1e6).toFixed(2)}M a year`);
-for (const id of ['green-ammonia', 'green-urea', 'methanol', 'chlor-alkali', 'float-glass', 'green-mto']) {
+for (const id of ['green-ammonia', 'green-urea', 'methanol', 'chlor-alkali', 'float-glass', 'aluminium']) {
   const cells = [];
   for (const tpd of [100, 1000, 10000]) {
     const flat = C.evaluateAtYear(input(frontier(c => { c.upkeep = { model: 'flat' }; })), id, 'chile-mejillones', tpd * 1000);
@@ -98,4 +98,11 @@ for (const id of ['green-ammonia', 'green-urea', 'methanol', 'chlor-alkali', 'fl
     cells.push(`${tpd} t/d: ${usd(flat.costBreakdownUsdPerKg.other)} -> ${usd(staffed.costBreakdownUsdPerKg.other)} (cost ${usd(flat.lcopUsdPerKg)} -> ${usd(staffed.lcopUsdPerKg)}, ${(staffed.upkeep.operatorsPerShift * K.operatorsPerPosition).toFixed(0)} operators)`);
   }
   console.log(`   ${id.padEnd(14)} ${cells.join('   ')}`);
+}
+
+console.log('\n8. Scoreboard rows that move with people counted (flat -> staffed, $/kg)');
+const flatBoard = board(c => { c.upkeep = { model: 'flat' }; });
+for (const row of b.rows) {
+  const f = flatBoard.rows.find(r => r.key === row.key);
+  if (f && Number.isFinite(row.lcopUsdPerKg) && Math.abs(row.lcopUsdPerKg - f.lcopUsdPerKg) > 0.002 * Math.abs(f.lcopUsdPerKg)) console.log(`   ${String(row.key).padEnd(18)} ${usd(f.lcopUsdPerKg)} -> ${usd(row.lcopUsdPerKg)}`);
 }

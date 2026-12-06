@@ -229,6 +229,8 @@
         'methanol-feed': 'methanol',
         'float-glass': 'float-glass',
         'co2-feed': 'co2',
+        // Bayer-process caustic from a chlor-alkali cell room on the same site (its chlorine and hydrogen are sold).
+        'caustic-makeup': 'caustic',
       }),
     }),
     // Products that draw on the same world market (see data/markets.js notes): shares and

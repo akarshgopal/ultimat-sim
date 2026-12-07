@@ -69,8 +69,11 @@ test('lines: sized for velocity and a pressure-drop budget; Darcy–Weisbach dro
 test('the simulator prices the pressure drop as energy, and heat tracing per traced metre of run', () => {
   const site = 'chile-mejillones';
   const ev = c => Company.evaluateAtYear({ ...input, config: c }, 'green-mto', site, size('green-mto'), 0);
-  const on = ev({});
-  const off = ev({ piping: { enabled: false } });
+  // With batteries at $350/kWh the plant follows the sun (at 2025 battery prices it is firmed on batteries),
+  // so its lines carry nameplate flows.
+  const sun = { utilization: { battery: { usdPerKWh: 350 } } };
+  const on = ev(sun);
+  const off = ev({ ...sun, piping: { enabled: false } });
   const P = on.piping;
   assert.ok(P && P.kWhPerKg > 0);
   close(P.energyKWhPerYear, P.kWhPerKg * on.annualKg, 1e-12);

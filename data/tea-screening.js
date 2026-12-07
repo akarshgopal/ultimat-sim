@@ -778,8 +778,12 @@ const freightBands = {
   ),
 };
 
+// sourcePlantKgPerDay: the size of the plant the capex intensity was quoted for, in the intensity's own
+// capacity unit per day. The simulator carries the cost to other plant sizes from there (engine/company.js
+// classScaleFactors); without it the cost is taken to apply at the recipe's reference size.
 function pack({
   capexIntensity, capexIntensityBand, intensityUnit, scaleExponent, refCapacity, precompute,
+  sourcePlantKgPerDay,
   fixedOmPercent, variableOm, assetLifeYears, fixedOmPerCapacity,
   quality, source, note, evidence,
 }) {
@@ -789,6 +793,7 @@ function pack({
     intensityUnit,
     scaleExponent: scaleExponent ?? null,
     refCapacity: refCapacity ?? null,
+    sourcePlantKgPerDay: sourcePlantKgPerDay ?? null,
     precompute: Boolean(precompute),
     fixedOmPercent: fixedOmPercent ?? 4,
     variableOm: variableOm ?? 0,
@@ -971,6 +976,7 @@ const packs = {
   }),
   polysilicon: pack({
     capexIntensity: 31755, intensityUnit: '$/(kg poly-Si/day)',
+    sourcePlantKgPerDay: 6.5e6 / 365, // the 6,500 t/y Siemens plant
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'TCS Siemens plant TEA order',
     note: 'installedCapex = 31755 × capacity. Derived from ~$87 per annual kg installed for a 6,500 t/y TCS Siemens plant ($565M / 6.5e6 kg-y ≈ $87/kg-y; Renewable Energy World / Ceccaroli–Lohne family) × 365 ≈ 31755 $/(kg/day). Linear small-plant intensity; China nth-of-kind is lower — do not retune to force cash+. Not a vendor quote. Not a full TCS/HCl complex.',
@@ -1024,6 +1030,7 @@ const packs = {
   }),
   'float-glass': pack({
     capexIntensity: 300, intensityUnit: '$/(kg glass/day)',
+    sourcePlantKgPerDay: 700000, // a 700 t/day line
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'float-line TIC / capacity peer band',
     note: 'installedCapex = 300 × capacity. Burrows & Fthenakis 2015: new Europe/NA float plant typically $150–200M for a 500–700 t/day line → $214–400/(kg/day); mid ~$300. World-scale 1000 t/day is cheaper (~$141–188/(kg/day) from their 192×1000 tpd / $27–36B doubling band). Linear small-plant intensity; not a Guardian/Xinyi quote and not a tin-bath detail. SEC is the unit param 2.5 kWh/kg (GfE 9.0 MJ/kg total-energy-as-electricity), not this pack.',
@@ -1054,6 +1061,7 @@ const packs = {
   }),
   'copper-ew': pack({
     capexIntensity: 750, intensityUnit: '$/(kg Cu/day)',
+    sourcePlantKgPerDay: 76e6 / 365, // the 76 kt/y design
     capexIntensityBand: { low: 600, mid: 750, high: 900 },
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'SX-EW plant line-item TIC / cathode capacity peer band',
@@ -1105,6 +1113,7 @@ const packs = {
   }),
   bioforge: pack({
     capexIntensity: 438, intensityUnit: '$/(kg gluconic/day)',
+    sourcePlantKgPerDay: 75e6 / 365, // the 75,000 t/y Marshall facility
     fixedOmPercent: 4, variableOm: 0, assetLifeYears: 20,
     quality: 'screening', source: 'C&EN 8 Nov 2023 Solugen Marshall investment floor',
     note: 'installedCapex = 438 × capacity. C&EN 8 Nov 2023 "at least $90 million" for the then-75,000 t/y Marshall facility. $90e6/75e6 kg/y = $1.20/(kg·y) × 365 = $438/(kg/day). Stated investment floor, not a TIC. DOE LPO $213.6M conditional commitment (Jun 2024) is a loan guarantee, NOT installed CAPEX — do not use it as the intensity. ADM Apr 2024 "up to 120 kta" has no new dollar figure — do not recompute. Linear small-plant intensity. Not bankable. US Midwest aliases to texas so CAPEX× stays 1.0 (Texas/US Gulf baseline); not a Minnesota location factor and not an Xcel tariff.',
@@ -1120,6 +1129,7 @@ const packs = {
   // Utility CAPEX packs (screening). Capacity basis = installed duty (m³/day or Nm³/day).
   'pe-polymerization': pack({
     capexIntensity: 330, intensityUnit: '$/(kg/day)',
+    sourcePlantKgPerDay: 260e6 / 365, // the BREF 250 kt/y plant and Unipetrol's 270 kt/y PE3
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'EU BREF Polymers 2007 plant costs, escalated; Unipetrol PE3',
     note: 'installedCapex = 330 $/(kg PE/day) × capacity ≈ $900 per annual tonne. EU BREF Polymers 2007 Table 3.14 gives a 250 kt/y gas-phase LLDPE plant at $105–114M in 1996–2000 dollars ($440/t·y), roughly doubled to today; the 270 kt/y Unipetrol PE3 unit was a €213M contract (€790/t·y). Energy (the unit param) is the BREF survey of direct energy, 570–700 kWh/t, power and steam together (Hydrocarbon Processing 2010: Hostalen 450 kWh/t of power with extrusion, Spherilene 410); monomer 1.008–1.027 kg/kg. Variable O&M $0.03/kg: catalyst and chemicals $2–10/t for slurry-loop PE (Phillips, 2001 dollars) and $23/t for LDPE (EniChem), plus stabilizers, for which no figure was found (an estimate).',
@@ -1138,6 +1148,7 @@ const packs = {
   }),
   'pp-polymerization': pack({
     capexIntensity: 450, intensityUnit: '$/(kg/day)',
+    sourcePlantKgPerDay: 350e6 / 365, // between the BREF polyolefin plants (~250 kt/y) and La Porte's 450 kt/y
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'Braskem La Porte 2017 and escalated EU BREF plant costs',
     note: 'installedCapex = 450 $/(kg PP/day) × capacity ≈ $1,230 per annual tonne, between the escalated EU BREF Polymers 2007 polyolefin plants (~$900/t·y) and Braskem\'s 450 kt/y La Porte line at $675M ($1,500/t·y, US Gulf, 2017). Energy (the unit param) 0.55 kWh/kg: the Spheripol licensor figures of 80 kWh/t of power and 280 kg/t of steam for polymerization (0.30 kWh/kg all-electric) plus 0.25 for finishing (ExxonMobil: 150–200 kWh/t; whole-plant licence figures less polymerization give 0.2–0.3). Propylene 1.001 kg/kg (licensor); 1.01 here. Variable O&M $0.03/kg: catalyst 0.016–0.025 kg/t (Spheripol) and stabilizers, an estimate.',
@@ -1148,6 +1159,7 @@ const packs = {
   }),
   'vcm-pvc': pack({
     capexIntensity: 650, intensityUnit: '$/(kg/day)',
+    sourcePlantKgPerDay: 850e6 / 365, // between Ta'ziz's 1.9 Mt/y and Shintech's 380 kt/y (geometric mean)
     fixedOmPercent: 4, variableOm: 0.04, assetLifeYears: 20,
     quality: 'screening', source: 'Ta\'ziz and Shintech integrated PVC projects',
     note: 'installedCapex = 650 $/(kg PVC/day) × capacity (scale exponent omitted) ≈ $1,800 per annual tonne for chlorination, oxychlorination, the EDC cracker, VCM distillation and suspension polymerization. Ta\'ziz (UAE, 2025): $1.99B EPC for 1.9 Mt/y of PVC, EDC, VCM and caustic together (~$1,050 per annual tonne of all products); Shintech Plaquemine phase 2: $1.29B for 380 kt/y more PVC with its upstream (~$3,400/t·y). Feeds per kg VCM (Vinnolit licensor): ethylene 0.459, chlorine 0.575, oxygen 0.139. Energy (the unit param) 2.4 kWh/kg as electricity: VCM 1.1–1.85 (cracker fuel 2.7–4.2 GJ/t, steam, power: Vinnolit and EU BREF LVOC 2017) and suspension PVC 0.75–1.1 (EU BREF Polymers 2007). An electric EDC cracker is assumed; none is in service.',
@@ -1167,6 +1179,7 @@ const packs = {
   }),
   'meg-plant': pack({
     capexIntensity: 550, intensityUnit: '$/(kg/day)',
+    sourcePlantKgPerDay: 750e6 / 365, // MEGlobal's 750 kt/y Oyster Creek plant
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'MEGlobal Oyster Creek, 750 kt/y',
     note: 'installedCapex = 550 $/(kg MEG/day) × capacity ≈ $1,500 per annual tonne. MEGlobal\'s 750 kt/y Oyster Creek plant was announced at "over $1 billion" ($1,330/t·y) and later described as $2 billion. Other points: Saudi Kayan, about $500M for 700 kt/y in 2008 ($714/t·y); IndianOil Paradip, Rs 5,654 crore for 357 kt/y of glycol with ethylene recovery from refinery gas (2021, about $2,300/t·y). Feeds and energy are the top grade of China\'s cleaner-production standard for EO/EG plants (HJ/T 190-2006): ethylene ≤600 kg, oxygen ≤680 kg and energy ≤213 kg oil equivalent per t (2.48 kWh/kg); China\'s 2023 benchmark is 375 kg coal equivalent (3.05 kWh/kg). Shell gives 0.59–0.65 kg ethylene per kg for conventional plants, 0.51 for OMEGA.',
@@ -1188,6 +1201,7 @@ const packs = {
   }),
   'pta-oxidation': pack({
     capexIntensity: 150, intensityUnit: '$/(kg/day)',
+    sourcePlantKgPerDay: 2500e6 / 365, // one 2.5 Mt/y line at Huizhou
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'Hengli Huizhou 2 × 2.5 Mt/y PTA, 2020 filing',
     note: 'installedCapex = 150 $/(kg PTA/day) × capacity ≈ $415 per annual tonne on the US basis: Hengli\'s 2 × 2.5 Mt/y Huizhou plant was filed at CNY 11,494.91M with working capital (2020; CNY 2,299/t·y, about $333, ÷ this file\'s 0.8 China factor). Hengli\'s 2.5 Mt/y expansion at Dalian was CNY 3 bn ($174/t·y, an existing site). Fed with oxygen in place of compressed air, so there is no air compressor and no off-gas expander. Paraxylene 0.66 kg/kg (Zhengzhou Commodity Exchange rule 0.655). Energy (the unit param) 0.65 kWh/kg is China\'s 2023 benchmark for PTA, 80 kg coal equivalent per t (IEA 2009 best practice 0.81). Variable O&M $0.03/kg is acetic acid make-up and catalyst: a thesis mass balance loses 0.06 t of acetic acid per t of PTA (search snippet only), which at $0.45/kg would be $0.027/kg alone.',
@@ -1199,6 +1213,7 @@ const packs = {
   }),
   'pet-polycondensation': pack({
     capexIntensity: 180, intensityUnit: '$/(kg/day)',
+    sourcePlantKgPerDay: 150e6 / 365, // Engee's 150 kt/y plant
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'IFC Engee PET 2020; Indorama Decatur 2013; Wankai Chongqing 2021',
     note: 'installedCapex = 180 $/(kg PET/day) × capacity ≈ $490 per annual tonne, for esterification, melt polycondensation and solid-stating. IFC put Engee\'s 150 kt/y continuous-polymerisation plant in Nigeria at about $74M (2020, $493/t·y); Indorama announced its 500 kt/y Decatur plant at $190M (2013, $380/t·y); Wankai\'s 600 kt/y bottle-grade line in Chongqing was budgeted at CNY 1,153.92M with working capital (2021, CNY 1,923/t·y, about $280, $350 on the US basis). Corpus Christi Polymers (1.1 Mt/y PET with 1.3 Mt/y PTA: $1.1B planned, $1.86B spent unfinished, $3.3B estimated by IEEFA) is a stalled megaproject and does not set the number. Feeds per kg PET (Zhengzhou Commodity Exchange): PTA 0.855, MEG 0.335; here 0.865 and 0.335. Energy (the unit param) 1.1 kWh/kg as electricity: EU BREF Polymers 2007 melt phase 2.1–4.5 GJ/t plus solid-stating 0.9 GJ/t (0.83–1.5 kWh/kg).',
@@ -1211,6 +1226,7 @@ const packs = {
   }),
   'acetic-acid': pack({
     capexIntensity: 260, intensityUnit: '$/(kg/day)',
+    sourcePlantKgPerDay: 800e6 / 365, // Celanese's 800 kt/y plant
     fixedOmPercent: 4, variableOm: 0.02, assetLifeYears: 20,
     quality: 'screening', source: 'Celanese 2019 proposal plus an estimate for the shift reactor',
     note: 'installedCapex = 260 $/(kg acid/day) × capacity ≈ $710 per annual tonne. Celanese proposed an 800 kt/y carbonylation plant for about $425M in 2019 ($530/t·y), buying its CO; a third is added for the reverse water-gas shift that makes CO from CO₂ and hydrogen. That third (about $350 per annual tonne of CO) is an estimate: no installed cost for a stand-alone thermal shift was found; published figures run from tens of euros per t/y (equipment only, scaled up 55× in Concawe\'s e-fuels report) to €510–3,250 for novel routes. Chinese plants are cheaper: Grand Resource\'s 1.5 Mt/y Jieyang plant with CO purification is filed at up to CNY 2.13 bn (about $200/t·y, $250 on the US basis); a 600 kt/y Hainan proposal is CNY 2.6 bn ($670/t·y). Energy (the unit param) 1.4 kWh/kg: Chiyoda Acetica 129 kWh/t of power and 1.6 t/t of 7 bar steam (IEA 2009 best practice 1.28 kWh/kg, Western European average 1.86) plus 0.2 for the shift\'s reaction heat. Variable O&M $0.02/kg is catalyst and methyl iodide make-up, an estimate: no figure was found (ecoinvent leaves the catalyst out).',
@@ -1223,6 +1239,7 @@ const packs = {
   }),
   'vam': pack({
     capexIntensity: 250, intensityUnit: '$/(kg/day)',
+    sourcePlantKgPerDay: 275e6 / 365, // between INEOS's 300 kt/y and Lotte INEOS's 250 kt/y
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'INEOS Hull 2019 and Lotte INEOS Ulsan 2024 plant budgets',
     note: 'installedCapex = 250 $/(kg VAM/day) × capacity ≈ $685 per annual tonne. INEOS budgeted £150M for a 300 kt/y plant at Hull in 2019 (about $640/t·y; later cancelled); Lotte INEOS budgeted $171.8M for a 250 kt/y third unit at Ulsan in 2024 ($690/t·y, an existing site; on hold since 2025); BP built 250 kt/y at Hull for $100M in 1998 ($400/t·y). A market report puts a 300 kt/y plant at $280–500M. Feeds per kg (the unit reaction): ethylene 0.36, acetic acid 0.71, from the same report (stoichiometric 0.33 and 0.70; a Celanese-era patent gives 0.35 t ethylene per t); the lost ethylene and acid are counted as burned, which takes 0.32 kg oxygen against the report\'s 0.25. No licensor or handbook per-tonne figures were found, so these feed ratios stay a market-report estimate. Energy (the unit param) 1.6 kWh/kg is the IEA 2009 best practice, 3.0 GJ/t of power and 2.8 of steam (Western European average then 2.3 kWh/kg).',
@@ -1235,6 +1252,7 @@ const packs = {
   }),
   'eva-film': pack({
     capexIntensity: 970, intensityUnit: '$/(kg/day)',
+    sourcePlantKgPerDay: 280e6 / 365, // 300 kt/y resin plants and 230 kt/y of film lines, weighted by cost
     fixedOmPercent: 4, variableOm: 0.07, assetLifeYears: 20,
     quality: 'screening', source: 'Hanwha/GS Energy and Jiangsu Sopo EVA plants; First Applied film lines',
     note: 'installedCapex = 970 $/(kg film/day) × capacity ≈ $2,660 per annual tonne on the US basis. Resin plant $1,850/t·y: the mean of Hanwha Solutions and GS Energy\'s 300 kt/y plant in Korea (590 bn KRW, $423M, 2022: $1,410/t·y) and Jiangsu Sopo\'s 300 kt/y tubular PV-grade plant (CNY 3.902 bn, 2023: $1,840/t·y at 7.0809 CNY/USD, $2,300 after this file\'s 0.8 China factor). Film plant $810/t·y: First Applied\'s lines under construction, CNY 1,070M for 500M m²/y with civil works (2.14 CNY per m²/y; Chinese peers 1.65–3.3), at 0.46 kg/m², 7.1875 CNY/USD and ÷ 0.8. Energy (the unit param) 1.6 kWh/kg: 1.15 for the resin (Versalis tubular licence: 0.95 MWh/t of power and 250 kg/t of high-pressure steam; the 1 t/t of low-pressure steam it raises earns nothing here) and 0.45 for the film line (HIUV, audited: 0.19–0.25 kWh/m², 2017–2020). Variable O&M $0.07/kg: 1.17 wt% of peroxide, silane, HALS and UV absorber (Betterial\'s permitted formulation) at about 30 CNY/kg (HIUV purchases, 27.8–51.3) is $0.05/kg; $0.02 for packaging and resin initiator is an estimate.',
@@ -1266,6 +1284,7 @@ const packs = {
   }),
   'magnesium-smelter': pack({
     capexIntensity: 4000, intensityUnit: '$/(kg Mg/day)',
+    sourcePlantKgPerDay: 20e6 / 365, // the 20,000 t/y potline
     fixedOmPercent: 4, variableOm: 0.10, assetLifeYears: 20,
     quality: 'screening', source: 'Rutherford 2021 magnesium potline TEA via Telgerafchi 2023',
     note: 'installedCapex = 4000 $/(kg Mg/day) × capacity (scale exponent omitted). $11,000 per annual tonne × 365/1000 = $4,015, rounded: the capital estimate of the Rutherford et al. 2021 TEA for a 20,000 t/y potline of 46 cells at 180 kA, as quoted by Telgerafchi et al. 2023. That TEA is for electrolysis of MgO in a fluoride melt with carbon anodes, used here as the nearest published figure for a chloride potline with its feed dryer and chlorine handling. Variable O&M $0.10/kg covers graphite anodes, flux and cell relining (screening). Not a US Magnesium or Dead Sea Magnesium quote.',
@@ -2428,6 +2447,7 @@ function bindCapexPack(processKey, extra = {}) {
     variableOM: extra.variableOM ?? item.variableOm,
   };
   if (item.capexIntensityBand) fields.capexIntensityBand = item.capexIntensityBand;
+  if (item.sourcePlantKgPerDay > 0) fields.sourcePlantKgPerDay = item.sourcePlantKgPerDay;
   if (merged.scaleExponent != null) {
     fields.scaleExponent = merged.scaleExponent;
     fields.refCapacity = merged.refCapacity;

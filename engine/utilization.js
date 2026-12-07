@@ -50,8 +50,17 @@
     // the recipes' 52: { electrolyzer: 49 / 52 }).
     unitEnergyScale: Object.freeze({}),
     battery: Object.freeze({
-      usdPerKWh: 350, roundTrip: 0.88, depthOfDischarge: 0.9, lifeYears: 15, fixedOmFrac: 0.025,
-      source: 'NREL ATB 2024 utility-scale battery (4-h, moderate) cost order; screening',
+      // Ember, "How cheap is battery storage?" (11 Dec 2025): a utility battery of 4 hours or more outside
+      // China and the US cost ~$125 per usable kWh all-in in October 2025, ~$75 of core equipment shipped
+      // from China (enclosures, PCS, EMS) and ~$50 to install and connect it (EPC and grid connection; the
+      // grid connection is negligible at an existing solar plant or behind the meter). Usable is 90% of
+      // nameplate here, so $112.5 per nameplate kWh. 90% round trip AC to AC and a 20-year design life
+      // (Ember). Upkeep is Ember's 2% of capex a year plus 1.2% to buy back the 2%/yr capacity fade at the
+      // $75 core-equipment price, so the store holds its rating (Ember's LCOS lets it fade instead).
+      // BloombergNEF's 2026 survey (1 Dec 2026) has stationary racks up 23% to $89/kWh in 2026, a rise it
+      // expects to reverse in 2027.
+      usdPerKWh: 112.5, roundTrip: 0.9, depthOfDischarge: 0.9, lifeYears: 20, fixedOmFrac: 0.032,
+      source: 'Ember 2025, How cheap is battery storage?: ~$125/kWh usable all-in (Oct 2025, 4 h+, outside China and the US)',
     }),
     thermal: Object.freeze({
       // Brattle (2023), Thermal Batteries, for C2ES and the Renewable Thermal Collaborative: installed cost

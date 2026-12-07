@@ -1,0 +1,136 @@
+// What the still-estimated numbers move: the sensitivity tables in docs/assumptions.md.
+//
+// Part 1 moves an engine-wide setting and re-runs the abundance scoreboard (year 0, today and the
+// frontier), reporting the feasible share of world tonnage and the rows whose status changes.
+// Part 2 moves one recipe-level estimate (a plant cost, a yield, an O&M line) on a copy of the
+// pathways and re-evaluates the affected products at their scoreboard site and size.
+//
+// Usage: node scripts/assumptions.cjs [--part=1|2]
+'use strict';
+const { loadApp } = require('./lib/node-app.cjs');
+
+const app = loadApp();
+const C = app.FoundryCompany;
+const S = app.Store;
+const PATHWAYS = app.FoundryPathways.PATHWAYS;
+const MARKETS = app.FoundryMarkets.MARKETS;
+const SITES = app.FoundrySites.SITES;
+const part = (process.argv.find(a => a.startsWith('--part=')) || '').slice(7);
+
+const baseConfig = which => {
+  const c = structuredClone(S.toConfig({ ...S.defaults(), ...(which === 'frontier' ? S.FRONTIER : {}) }));
+  c.build.allowPathways = null;
+  return c;
+};
+const board = (config, pathways = PATHWAYS) =>
+  C.abundanceScoreboard({ pathways, markets: MARKETS, sites: SITES, config }, { sizeMultiple: S.RANK_SIZE_MULTIPLE });
+const pct = v => `${(100 * v).toFixed(1)}%`;
+
+// ---------------------------------------------------------------- part 1: engine-wide settings
+// Each patch edits a fresh copy of the scenario's engine config.
+const SETTINGS = [
+  { label: 'Discount rate 8% → 6%', patch: c => { c.finance.discountRate = 0.06; } },
+  { label: 'Discount rate 8% → 10%', patch: c => { c.finance.discountRate = 0.10; } },
+  { label: 'PV $758/kWp (IRENA 2023) → $691 (IRENA 2024)', patch: c => { c.pv.capexUsdPerKWp *= 691 / 758; } },
+  { label: 'PV upkeep $20 → $10.3/kWp·yr (IRENA 2023 database mean)', patch: c => { c.pv.fixedOmFracPerYear *= 10.3 / 20; } },
+  { label: 'Battery $125 → $142 per usable kWh (2026 rack rise passed through)', patch: c => { c.utilization = { ...c.utilization, battery: { ...c.utilization.battery, usdPerKWh: c.utilization.battery.usdPerKWh * 142 / 125 } }; } },
+  { label: 'Heat store $150 → $85/kWh_th (bottom of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 85 } }; } },
+  { label: 'Heat store $150 → $210/kWh_th (top of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 210 } }; } },
+  { label: 'Steady units turn down to 70% → 90%', patch: c => { c.utilization = { ...c.utilization, baseloadMinTurndown: 0.9 }; } },
+];
+
+function settingsTable() {
+  const bases = ['today', 'frontier'];
+  const ref = Object.fromEntries(bases.map(b => [b, board(baseConfig(b))]));
+  const lines = ['| Setting | Feasible share today | Frontier | Rows that change status (today; frontier) |', '|---|---|---|---|'];
+  lines.push(`| *As set* | ${pct(ref.today.totals.feasibleShare)} | ${pct(ref.frontier.totals.feasibleShare)} | |`);
+  for (const s of SETTINGS) {
+    const cells = [];
+    const flips = [];
+    for (const b of bases) {
+      const c = baseConfig(b);
+      s.patch(c);
+      const r = board(c);
+      cells.push(pct(r.totals.feasibleShare));
+      const was = new Map(ref[b].rows.map(row => [row.key, row.status]));
+      const changed = r.rows.filter(row => was.get(row.key) !== row.status).map(row => `${row.key} ${was.get(row.key)} → ${row.status}`);
+      flips.push(changed.length ? changed.join(', ') : 'none');
+    }
+    lines.push(`| ${s.label} | ${cells[0]} | ${cells[1]} | ${flips.join('; ')} |`);
+  }
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------- part 2: recipe-level estimates
+const find = (P, id) => { const p = P.find(x => x.id === id); if (!p) throw new Error(`no pathway ${id}`); return p; };
+const capex = (id, f) => P => {
+  const p = find(P, id);
+  for (const k of Object.keys(p.capexByTechUsdPerKgDay || {})) if (k === 'process') p.capexByTechUsdPerKgDay[k] *= f;
+  for (const n of p.flowsheet?.nodes || []) if (n.kind === 'converter' && Number(n.capexUsdPerKgDay) > 0 && n.unit !== 'electricity-source') n.capexUsdPerKgDay *= f;
+};
+const energy = (id, f) => P => { const p = find(P, id); p.electricityKWhPerKg *= f; p.heatKWhPerKg = (p.heatKWhPerKg || 0) * f; };
+const feed = (id, feedId, f) => P => { const fd = find(P, id).feeds.find(x => x.id === feedId); if (!fd) throw new Error(`no feed ${feedId} on ${id}`); fd.kgPerKg *= f; };
+const vom = (id, usd) => P => { find(P, id).variableOmUsdPerKg = usd; };
+const all = (...fs) => P => fs.forEach(f => f(P));
+// The 1 t/day anchor: pathways whose plant cost was quoted for a plant of 150 kt/y or more.
+const LARGE_PLANT = ['methanol', 'mto', 'green-mto', 'polyethylene', 'polypropylene', 'propylene', 'meg', 'paraxylene', 'pta', 'pet', 'acetic-acid', 'vinyl-acetate', 'eva'];
+
+const ESTIMATES = [
+  { label: 'Plant costs anchored at 1 t/day (anchored at their 150 kt–3 Mt/y source plants: process capex ×2.8 at 100 t/day)',
+    products: ['polyethylene', 'pet', 'eva', 'methanol'], variants: [['×2.8', P => LARGE_PLANT.forEach(id => capex(id, 2.8)(P))]] },
+  { label: 'Ethanol (ethylene hydration) plant $365/(kg/day): no quote found', products: ['ethanol'],
+    variants: [['×0.5', capex('ethanol', 0.5)], ['×1.5', capex('ethanol', 1.5)]] },
+  { label: 'Paraxylene yield 4.2 kg methanol/kg: pilot data only', products: ['paraxylene', 'pet'],
+    variants: [['3.5', feed('paraxylene', 'methanol-feed', 3.5 / 4.2)], ['5.6', feed('paraxylene', 'methanol-feed', 5.6 / 4.2)]] },
+  { label: 'Paraxylene plant $500/(kg/day): IEA MTA cost plus an estimate', products: ['paraxylene'],
+    variants: [['×0.7', capex('paraxylene', 0.7)], ['×1.5', capex('paraxylene', 1.5)]] },
+  { label: 'Reverse water-gas shift for acetic acid\'s CO, a third of its plant cost', products: ['acetic-acid'],
+    variants: [['none', capex('acetic-acid', 0.75)], ['double', capex('acetic-acid', 1.25)]] },
+  { label: 'Vinyl acetate feed ratios from a market report', products: ['vinyl-acetate'],
+    variants: [['stoichiometric', all(feed('vinyl-acetate', 'ethylene-feed', 0.326 / 0.36), feed('vinyl-acetate', 'acetic-acid-feed', 0.698 / 0.71))],
+      ['+10%', all(feed('vinyl-acetate', 'ethylene-feed', 1.1), feed('vinyl-acetate', 'acetic-acid-feed', 1.1))]] },
+  { label: 'PTA\'s acetic acid loss inside its $0.03/kg O&M (0.06 t/t priced explicitly)', products: ['pta'],
+    variants: [['$0.057/kg', vom('pta', 0.057)]] },
+  { label: 'MTO by-products (0.30 kg C₄+ per kg) burned for no credit', products: ['ethylene', 'polyethylene'],
+    variants: [['credit $0.20/kg', all(vom('mto', 0.03 - 0.30 * 0.2), vom('green-mto', 0.1059603 - 0.30 * 0.2))]] },
+  { label: 'Process steam counted 1:1 as electricity (heat pumps at 0.6×)', products: ['meg', 'acetic-acid', 'ethanol'],
+    variants: [['×0.6', all(energy('meg', 0.6), energy('acetic-acid', 0.6), energy('ethanol', 0.6))]] },
+  { label: 'China location factor 0.8 on Chinese plant quotes (0.6)', products: ['pta', 'eva'],
+    variants: [['0.6', all(capex('pta', 0.8 / 0.6), capex('eva', ((1410 + 1837 / 0.6) / 2 + 647 / 0.6) / ((1410 + 1837 / 0.8) / 2 + 647 / 0.8)))]] },
+];
+
+function estimatesTable() {
+  const bases = ['today', 'frontier'];
+  const cfg = Object.fromEntries(bases.map(b => [b, baseConfig(b)]));
+  const ref = Object.fromEntries(bases.map(b => [b, board(cfg[b])]));
+  const evalRow = (P, b, row) => {
+    const size = find(PATHWAYS, row.pathwayId).refOutputKgPerDay * S.RANK_SIZE_MULTIPLE;
+    const ev = C.evaluateAtYear({ pathways: P, markets: MARKETS, sites: SITES, config: cfg[b] }, row.pathwayId, row.siteId, size, 0);
+    return ev ? ev.lcopUsdPerKg : NaN;
+  };
+  const lines = ['| Estimate | Product | Today $/kg (× price) | Moved | Frontier $/kg (× price) | Moved |', '|---|---|---|---|---|---|'];
+  for (const e of ESTIMATES) {
+    for (const key of e.products) {
+      const cells = [];
+      for (const b of bases) {
+        const row = ref[b].rows.find(r => r.key === key);
+        if (!row) { cells.push('—', '—'); continue; }
+        const p0 = evalRow(PATHWAYS, b, row);
+        const moved = e.variants.map(([name, patch]) => {
+          const P = structuredClone(PATHWAYS);
+          patch(P);
+          const v = evalRow(P, b, row);
+          return `${name}: ${v.toFixed(3)} (${(v / row.priceUsdPerKg).toFixed(2)}×)`;
+        });
+        cells.push(`${p0.toFixed(3)} (${(p0 / row.priceUsdPerKg).toFixed(2)}×)`, moved.join('; '));
+      }
+      lines.push(`| ${e.label} | ${key} | ${cells.join(' | ')} |`);
+    }
+  }
+  return lines.join('\n');
+}
+
+const t0 = Date.now();
+if (part !== '2') console.log(`${settingsTable()}\n`);
+if (part !== '1') console.log(`${estimatesTable()}\n`);
+console.error(`${((Date.now() - t0) / 1000).toFixed(0)} s`);

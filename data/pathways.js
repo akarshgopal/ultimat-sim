@@ -412,7 +412,7 @@
           {"id":"hydrogen-feed","unit":"material-source","kind":"source","label":"Hydrogen feed","resource":"hydrogen-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"carbonylation","unit":"acetic-acid","kind":"converter","label":"Carbonylation","kWhPerKg":1.4,"capexUsdPerKgDay":273,"variableOmUsdPerKg":0.02},
+          {"id":"carbonylation","unit":"acetic-acid","kind":"converter","label":"Carbonylation","kWhPerKg":1.4,"capexUsdPerKgDay":273,"capexRefKgPerDay":2190000,"variableOmUsdPerKg":0.02},
           {"id":"acetic-acid-product","unit":"material-sink","kind":"sink","label":"Acetic acid product","disposition":"product"},
           {"id":"shift-water","unit":"material-sink","kind":"sink","label":"Shift water","disposition":"waste"},
           {"id":"vent-co2","unit":"material-sink","kind":"sink","label":"Vent CO₂","disposition":"waste"},
@@ -580,7 +580,7 @@
           {"id":"oxygen","unit":"material-source","kind":"source","label":"Oxygen","resource":"oxygen"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"electrical-bus","unit":"electrical-bus","kind":"bus","label":"Electrical bus"},
-          {"id":"bioforge","unit":"bioforge","kind":"converter","label":"Bioforge","kWhPerKg":0.05,"capexUsdPerKgDay":438},
+          {"id":"bioforge","unit":"bioforge","kind":"converter","label":"Bioforge","kWhPerKg":0.05,"capexUsdPerKgDay":438,"capexRefKgPerDay":205000},
           {"id":"gluconic","unit":"material-sink","kind":"sink","label":"Gluconic acid","disposition":"product"},
           {"id":"hydrogenPeroxide","unit":"material-sink","kind":"sink","label":"Hydrogen peroxide","disposition":"coproduct"}
         ],
@@ -954,7 +954,7 @@
           {"id":"pls-feed","unit":"material-source","kind":"source","label":"Copper leach (PLS)","resource":"pls-copper"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"copper-ew","unit":"copper-ew","kind":"converter","label":"Electrowinning","kWhPerKg":2.2,"capexUsdPerKgDay":788,"variableOmUsdPerKg":0.03},
+          {"id":"copper-ew","unit":"copper-ew","kind":"converter","label":"Electrowinning","kWhPerKg":2.2,"capexUsdPerKgDay":788,"capexRefKgPerDay":208000,"variableOmUsdPerKg":0.03},
           {"id":"cathode-product","unit":"material-sink","kind":"sink","label":"Cathode product","disposition":"product"}
         ],
         "edges": [
@@ -1143,7 +1143,7 @@
           {"id":"vinyl-acetate-feed","unit":"material-source","kind":"source","label":"Vinyl acetate feed","resource":"vinyl-acetate-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"eva-line","unit":"eva-film","kind":"converter","label":"EVA + film line","kWhPerKg":1.6,"capexUsdPerKgDay":1020,"variableOmUsdPerKg":0.07},
+          {"id":"eva-line","unit":"eva-film","kind":"converter","label":"EVA + film line","kWhPerKg":1.6,"capexUsdPerKgDay":1020,"capexRefKgPerDay":767000,"variableOmUsdPerKg":0.07},
           {"id":"eva-product","unit":"material-sink","kind":"sink","label":"Eva product","disposition":"product"},
           {"id":"purge-gas","unit":"material-sink","kind":"sink","label":"Purge gas","disposition":"waste"},
           {"id":"waste-monomer","unit":"material-sink","kind":"sink","label":"Waste monomer","disposition":"waste"}
@@ -1219,7 +1219,7 @@
           {"id":"limestone-feed","unit":"material-source","kind":"source","label":"Limestone feed","resource":"limestone"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"float-glass","unit":"float-glass","kind":"converter","label":"Float glass","kWhPerKg":2.5,"capexUsdPerKgDay":315,"variableOmUsdPerKg":0.03},
+          {"id":"float-glass","unit":"float-glass","kind":"converter","label":"Float glass","kWhPerKg":2.5,"capexUsdPerKgDay":315,"capexRefKgPerDay":700000,"variableOmUsdPerKg":0.03},
           {"id":"glass","unit":"material-sink","kind":"sink","label":"Glass","disposition":"product"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"waste"}
         ],
@@ -2034,7 +2034,7 @@
           {"id":"water","unit":"material-source","kind":"source","label":"Water","resource":"water"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"eo-meg","unit":"meg-plant","kind":"converter","label":"EO + glycol","kWhPerKg":2.48,"capexUsdPerKgDay":577,"variableOmUsdPerKg":0.03},
+          {"id":"eo-meg","unit":"meg-plant","kind":"converter","label":"EO + glycol","kWhPerKg":2.48,"capexUsdPerKgDay":577,"capexRefKgPerDay":2050000,"variableOmUsdPerKg":0.03},
           {"id":"meg-product","unit":"material-sink","kind":"sink","label":"Meg product","disposition":"product"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"coproduct"}
         ],
@@ -2208,7 +2208,7 @@
           {"id":"magnesium-chloride-feed","unit":"material-source","kind":"source","label":"Magnesium chloride feed","resource":"magnesiumChloride"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"magnesium-cells","unit":"magnesium-smelter","kind":"converter","label":"Magnesium cells","kWhPerKg":18,"capexUsdPerKgDay":4200,"variableOmUsdPerKg":0.1},
+          {"id":"magnesium-cells","unit":"magnesium-smelter","kind":"converter","label":"Magnesium cells","kWhPerKg":18,"capexUsdPerKgDay":4200,"capexRefKgPerDay":54800,"variableOmUsdPerKg":0.1},
           {"id":"magnesium-product","unit":"material-sink","kind":"sink","label":"Magnesium product","disposition":"product"},
           {"id":"chlorine-product","unit":"material-sink","kind":"sink","label":"Chlorine product","disposition":"coproduct"}
         ],
@@ -2452,7 +2452,7 @@
           {"id":"meg-feed","unit":"material-source","kind":"source","label":"Meg feed","resource":"meg-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"polycondensation","unit":"pet-polycondensation","kind":"converter","label":"PET polycondensation","kWhPerKg":1.1,"capexUsdPerKgDay":189,"variableOmUsdPerKg":0.03},
+          {"id":"polycondensation","unit":"pet-polycondensation","kind":"converter","label":"PET polycondensation","kWhPerKg":1.1,"capexUsdPerKgDay":189,"capexRefKgPerDay":411000,"variableOmUsdPerKg":0.03},
           {"id":"pet-product","unit":"material-sink","kind":"sink","label":"Pet product","disposition":"product"},
           {"id":"esterification-water","unit":"material-sink","kind":"sink","label":"Esterification water","disposition":"waste"},
           {"id":"glycol-loss","unit":"material-sink","kind":"sink","label":"Glycol loss","disposition":"waste"}
@@ -2510,7 +2510,7 @@
           {"id":"ethylene-feed","unit":"material-source","kind":"source","label":"Ethylene feed","resource":"ethylene-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"pe-reactor","unit":"pe-polymerization","kind":"converter","label":"PE reactor","kWhPerKg":0.6,"capexUsdPerKgDay":346,"variableOmUsdPerKg":0.03},
+          {"id":"pe-reactor","unit":"pe-polymerization","kind":"converter","label":"PE reactor","kWhPerKg":0.6,"capexUsdPerKgDay":346,"capexRefKgPerDay":712000,"variableOmUsdPerKg":0.03},
           {"id":"polyethylene-product","unit":"material-sink","kind":"sink","label":"Polyethylene product","disposition":"product"},
           {"id":"purge-gas","unit":"material-sink","kind":"sink","label":"Purge gas","disposition":"waste"}
         ],
@@ -2565,7 +2565,7 @@
           {"id":"propylene-feed","unit":"material-source","kind":"source","label":"Propylene feed","resource":"propylene-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"pp-reactor","unit":"pp-polymerization","kind":"converter","label":"PP reactor","kWhPerKg":0.55,"capexUsdPerKgDay":473,"variableOmUsdPerKg":0.03},
+          {"id":"pp-reactor","unit":"pp-polymerization","kind":"converter","label":"PP reactor","kWhPerKg":0.55,"capexUsdPerKgDay":473,"capexRefKgPerDay":959000,"variableOmUsdPerKg":0.03},
           {"id":"polypropylene-product","unit":"material-sink","kind":"sink","label":"Polypropylene product","disposition":"product"},
           {"id":"purge-gas","unit":"material-sink","kind":"sink","label":"Purge gas","disposition":"waste"}
         ],
@@ -2632,7 +2632,7 @@
           {"id":"mg-si","unit":"mg-si","kind":"converter","label":"Silicon smelting","kWhPerKg":12.6,"capexUsdPerKgDay":3310,"variableOmUsdPerKg":0.021},
           {"id":"poly-product","unit":"material-sink","kind":"sink","label":"Polysilicon","disposition":"product"},
           {"id":"carbonMonoxide","unit":"material-sink","kind":"sink","label":"Carbon monoxide","disposition":"waste"},
-          {"id":"polysilicon","unit":"polysilicon","kind":"converter","label":"Polysilicon","kWhPerKg":65,"capexUsdPerKgDay":33300,"variableOmUsdPerKg":0.03},
+          {"id":"polysilicon","unit":"polysilicon","kind":"converter","label":"Polysilicon","kWhPerKg":65,"capexUsdPerKgDay":33300,"capexRefKgPerDay":17800,"variableOmUsdPerKg":0.03},
           {"id":"siliconBleed","unit":"material-sink","kind":"sink","label":"Silicon bleed","disposition":"waste"}
         ],
         "edges": [
@@ -2763,7 +2763,7 @@
           {"id":"oxygen-feed","unit":"material-source","kind":"source","label":"Oxygen feed","resource":"oxygen-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"px-oxidation","unit":"pta-oxidation","kind":"converter","label":"PX oxidation","kWhPerKg":0.65,"capexUsdPerKgDay":158,"variableOmUsdPerKg":0.03},
+          {"id":"px-oxidation","unit":"pta-oxidation","kind":"converter","label":"PX oxidation","kWhPerKg":0.65,"capexUsdPerKgDay":158,"capexRefKgPerDay":6850000,"variableOmUsdPerKg":0.03},
           {"id":"pta-product","unit":"material-sink","kind":"sink","label":"Pta product","disposition":"product"},
           {"id":"oxidation-water","unit":"material-sink","kind":"sink","label":"Oxidation water","disposition":"waste"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"coproduct"}
@@ -2839,7 +2839,7 @@
           {"id":"oxygen-feed","unit":"material-source","kind":"source","label":"Oxygen feed","resource":"oxygen-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"vcm-pvc","unit":"vcm-pvc","kind":"converter","label":"VCM + PVC","kWhPerKg":2.4,"capexUsdPerKgDay":683,"variableOmUsdPerKg":0.04},
+          {"id":"vcm-pvc","unit":"vcm-pvc","kind":"converter","label":"VCM + PVC","kWhPerKg":2.4,"capexUsdPerKgDay":683,"capexRefKgPerDay":2330000,"variableOmUsdPerKg":0.04},
           {"id":"pvc-product","unit":"material-sink","kind":"sink","label":"Pvc product","disposition":"product"},
           {"id":"oxychlorination-water","unit":"material-sink","kind":"sink","label":"Oxychlorination water","disposition":"waste"},
           {"id":"vent-co2","unit":"material-sink","kind":"sink","label":"Vent CO₂","disposition":"waste"},
@@ -3281,7 +3281,7 @@
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
           {"id":"mg-si","unit":"mg-si","kind":"converter","label":"Silicon smelting","kWhPerKg":0.344,"capexUsdPerKgDay":90.3,"variableOmUsdPerKg":0.000573},
-          {"id":"polysilicon","unit":"polysilicon","kind":"converter","label":"Polysilicon","kWhPerKg":1.77,"capexUsdPerKgDay":910,"variableOmUsdPerKg":0.000819},
+          {"id":"polysilicon","unit":"polysilicon","kind":"converter","label":"Polysilicon","kWhPerKg":1.77,"capexUsdPerKgDay":910,"capexRefKgPerDay":652000,"variableOmUsdPerKg":0.000819},
           {"id":"bayer-alumina","unit":"bayer-alumina","kind":"converter","label":"Bayer alumina","kWhPerKg":0.842,"capexUsdPerKgDay":126,"variableOmUsdPerKg":0.00722},
           {"id":"aluminium-smelter","unit":"aluminium-smelter","kind":"converter","label":"Aluminium smelter","kWhPerKg":1.78,"capexUsdPerKgDay":241,"variableOmUsdPerKg":0.00636},
           {"id":"pv-module","unit":"pv-module","kind":"converter","label":"PV module","kWhPerKg":0.05,"capexUsdPerKgDay":735,"variableOmUsdPerKg":0.03},
@@ -3725,7 +3725,7 @@
           {"id":"oxygen-feed","unit":"material-source","kind":"source","label":"Oxygen feed","resource":"oxygen-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"vam-reactor","unit":"vam","kind":"converter","label":"VAM reactor","kWhPerKg":1.6,"capexUsdPerKgDay":263,"variableOmUsdPerKg":0.03},
+          {"id":"vam-reactor","unit":"vam","kind":"converter","label":"VAM reactor","kWhPerKg":1.6,"capexUsdPerKgDay":263,"capexRefKgPerDay":753000,"variableOmUsdPerKg":0.03},
           {"id":"vinyl-acetate-product","unit":"material-sink","kind":"sink","label":"Vinyl acetate product","disposition":"product"},
           {"id":"reaction-water","unit":"material-sink","kind":"sink","label":"Reaction water","disposition":"waste"},
           {"id":"vent-co2","unit":"material-sink","kind":"sink","label":"Vent CO₂","disposition":"waste"}
@@ -3744,7 +3744,7 @@
     }
   ],
   "GENERATED_FROM": {
-    "gitSha": "02b88db",
+    "gitSha": "5e47664",
     "caseCount": 46,
     "skipped": [
       {

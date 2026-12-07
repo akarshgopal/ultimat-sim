@@ -80,12 +80,16 @@ test('the override lowers H₂-DRI cost in the company simulator and leaves othe
   close(o['hydrogen-dri'].energyFactor, d.kWhPerKg / D.RECIPE['hydrogen-dri'].kWhPerKg, 1e-12);
   const recipe = rank({});
   assert.equal(o['hydrogen-dri'].thermal, true, 'the lean shaft is firmed on a heat store');
-  const designed = rank({ designs: { units: { 'hydrogen-dri': { ...o['hydrogen-dri'], thermal: false } } } });
+  const batteryFirmed = { 'hydrogen-dri': { ...o['hydrogen-dri'], thermal: false } };
+  const designed = rank({ designs: { units: batteryFirmed } });
   const heatStore = rank({ designs: { units: o } });
+  const dearBattery = rank({ utilization: { battery: { usdPerKWh: 350 } }, designs: { units: batteryFirmed } });
   for (const id of ['h2-dri', 'green-h2-dri']) {
     assert.ok(lcop(designed, id) < lcop(recipe, id) - 0.05, `${id}: ${lcop(designed, id)} vs ${lcop(recipe, id)}`);
-    // Firming the shaft's heat with a PV-charged heat store instead of batteries is cheaper still.
-    assert.ok(lcop(heatStore, id) < lcop(designed, id), `${id} heat store`);
+    // Firming the shaft's heat with a PV-charged heat store ($150/kWh_th) or with batteries ($125 per usable
+    // kWh) costs about the same at 2025 prices; against batteries at the earlier $350/kWh the store wins.
+    assert.ok(Math.abs(lcop(heatStore, id) / lcop(designed, id) - 1) < 0.01, `${id} heat store ${lcop(heatStore, id)} vs ${lcop(designed, id)}`);
+    assert.ok(lcop(heatStore, id) < lcop(dearBattery, id), `${id} heat store vs $350 batteries`);
   }
   // Energy per kg of h2-dri (shaft + pellet plant) follows the design's kWh/kg on the shaft's share.
   const e = id => designed.find(r => r.pathwayId === id).energyKWhPerKg / recipe.find(r => r.pathwayId === id).energyKWhPerKg;

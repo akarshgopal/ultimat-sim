@@ -73,6 +73,8 @@ const FRAUNHOFER_PV_REPORT = 'https://www.ise.fraunhofer.de/content/dam/ise/de/d
 const ITRPV16_TAIYANG = 'https://taiyangnews.info/technology/vdma-releases-itrpv-16-edition';
 const ITRPV17_PVTECH = 'https://www.pv-tech.org/itrpv-2026-solar-industry-maintains-historic-learning-curve-despite-market-turbulence/';
 const NREL_ATB_BATT_2024 = 'https://atb.nrel.gov/electricity/2024/utility-scale_battery_storage';
+const EMBER_BESS_2025 = 'https://ember-energy.org/latest-insights/how-cheap-is-battery-storage/';
+const BNEF_BATT_2026 = 'https://about.bnef.com/?p=28436';
 const BATTERYDESIGN_LFP = 'https://www.batterydesign.net/chemistry/lithium-ion-chemistry/lithium-iron-phosphate/';
 const SMM_LFP_2024 = 'https://news.metal.com/newscontent/103135433/LFP-to-Hit-a-New-High-Again-in-2024!-A-Quick-Overview-of-the-Annual-Industry-Analysis-[SMM-Analysis]';
 const NREL_PEM = 'https://www.nrel.gov/docs/fy24osti/87625.pdf';
@@ -348,8 +350,8 @@ const CLASSES = {
   },
   battery: {
     unit: 'kWh',
-    todayUsdPerUnit: 350,
-    todaySource: 'NREL ATB 2024 utility-scale battery (4-h) order (engine/utilization.js DEFAULTS.battery.usdPerKWh)',
+    todayUsdPerUnit: 112.5,
+    todaySource: 'Ember 2025: ~$125 per usable kWh all-in (Oct 2025, 4 h+, outside China and the US) × 0.9 usable per nameplate kWh (engine/utilization.js DEFAULTS.battery.usdPerKWh)',
     lines: [
       { material: 'lithium-carbonate', kgPerUnit: 0.53, note: '2.05 kg LFP/kWh × 0.234 kg Li₂CO₃/kg LFP (½·73.9/157.8) + ~10% electrolyte LiPF₆/losses' },
       { material: 'iron-phosphate', kgPerUnit: 1.96, note: '2.05 kg LFP/kWh × 0.956 kg FePO₄/kg LFP (150.8/157.8)' },
@@ -363,11 +365,13 @@ const CLASSES = {
     ],
     quality: 'screening',
     sources: [
-      { label: 'NREL ATB 2024: utility-scale battery storage', url: NREL_ATB_BATT_2024 },
+      { label: 'Ember (11 Dec 2025): How cheap is battery storage? ($125/kWh all-in, Oct 2025)', url: EMBER_BESS_2025 },
+      { label: 'BloombergNEF (1 Dec 2026): 2026 battery price survey (stationary racks $89/kWh, +23%)', url: BNEF_BATT_2026 },
+      { label: 'NREL ATB 2024: utility-scale battery storage (US basis, the earlier default)', url: NREL_ATB_BATT_2024 },
       { label: 'Battery Design: LFP chemistry (2.05 kg LFP per kWh; 186 Wh/kg cell 2024)', url: BATTERYDESIGN_LFP },
       { label: 'SMM: LFP 2024 annual industry analysis', url: SMM_LFP_2024 },
     ],
-    note: 'Utility LFP system, 4-h, materials ≈ $27/kWh: lithium carbonate ≈ $7.4, copper ≈ $8.7, FePO₄ ≈ $2.9, graphite ≈ $2.7. II ≈ 13 — at the top of the expected 6–14 band because the $350/kWh ATB-order default is high vs 2024–25 Chinese turnkey bids (~$100–150/kWh); at 2025 lithium ($9/kg) materials fall to ≈ $24/kWh.',
+    note: 'Utility LFP system, 4-h, materials ≈ $27/kWh: lithium carbonate ≈ $7.4, copper ≈ $8.7, FePO₄ ≈ $2.9, graphite ≈ $2.7. II ≈ 4.1 at Ember\'s all-in price (the earlier $350/kWh US-basis default gave ≈ 13); the Chinese core equipment alone (~$75 per usable kWh) is ≈ 2.5× materials; at 2025 lithium ($9/kg) materials fall to ≈ $24/kWh.',
   },
   electrolyzer: {
     unit: 'kg H2/day',

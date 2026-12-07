@@ -60,20 +60,28 @@ test('baseload block: stored through the night, never below the turndown floor',
   assert.equal(U.baseDesign(solar, 0, 0, 1000, store(300)).outputFactor, 1);
 });
 
-test('plant designs: electrolysis follows the sun with an H₂ buffer; kilns are firmed on heat storage', () => {
+test('plant designs: cheap stacks follow the sun, dear ones run on batteries; kilns are firmed on heat storage', () => {
   const mej = site('chile-mejillones');
-  const design = id => {
+  // stackScale: the electrolyzer's price as a share of the recipe's ($1,500/kW).
+  const design = (id, costs = {}, stackScale = 1) => {
     const p = pathway(id);
     const k24 = {};
-    for (const [cls, v] of Object.entries(p.capexByTechUsdPerKgDay)) if (cls !== 'storage') k24[cls] = v * 1e5;
-    return U.designPlant(U.operatingProfile(p, cfg), mej, 1e5, { pvUsdPerKWp: 1000, capex24ByClass: k24 }, cfg);
+    for (const [cls, v] of Object.entries(p.capexByTechUsdPerKgDay)) if (cls !== 'storage') k24[cls] = v * 1e5 * (cls === 'electrolyzer' ? stackScale : 1);
+    return U.designPlant(U.operatingProfile(p, cfg), mej, 1e5, { pvUsdPerKWp: 1000, capex24ByClass: k24, ...costs }, cfg);
   };
-  const h2 = design('green-hydrogen');
+  // Stacks at ~$900/kW: oversizing them to follow the sun beats storing a night's power in batteries.
+  const h2 = design('green-hydrogen', {}, 0.6);
   assert.equal(h2.strategy, 'sun-following');
   assert.equal(h2.outputFactor, 1);
   assert.ok(h2.flexFullLoadHoursPerDay > 5 && h2.flexFullLoadHoursPerDay < 12);
   assert.equal(h2.batteryKWh, 0);
-  const nh3 = design('green-ammonia');
+  // At $1,500/kW, batteries at 2025 prices ($125 per usable kWh) firm them more cheaply; at $350/kWh they did not.
+  assert.equal(design('green-hydrogen').strategy, 'firmed');
+  assert.equal(design('green-hydrogen', { batteryUsdPerKWh: 350 }).strategy, 'sun-following');
+  // Haber-Bosch runs steady, so it needs batteries in any case: at 2025 prices the whole plant is firmed;
+  // with $350 batteries the stacks followed the sun into an H₂ buffer.
+  assert.equal(design('green-ammonia').strategy, 'firmed');
+  const nh3 = design('green-ammonia', { batteryUsdPerKWh: 350 });
   assert.equal(nh3.strategy, 'sun-following');
   assert.ok(nh3.buffers.some(b => b.substance === 'H2' && b.kg > 0), 'H₂ buffered into Haber-Bosch');
   const cement = design('cement');

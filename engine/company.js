@@ -353,6 +353,32 @@
     return Math.max(scaleCfg.floorFactor ?? 0, Math.min(1, f));
   }
 
+  // Scale factor per cost class. A recipe unit whose plant cost was quoted for a plant of known size
+  // (flowsheet node capexRefKgPerDay, in kg/day of the product) follows the scale law from that size, so
+  // a smaller plant costs more per unit than the quote and a larger one less; the class's other capex
+  // follows it from the recipe's reference size (sf). Designed units are priced by their designs.
+  function classScaleFactors(pathway, cfg, sizeKgPerDay, perKgDay, sf) {
+    const out = {};
+    const designed = cfg.designs?.units || {};
+    const e = cfg.scale.exponent ?? 1;
+    const anchored = {};
+    for (const n of pathway.flowsheet?.nodes || []) {
+      const usd = Number(n.capexUsdPerKgDay);
+      const ref = Number(n.capexRefKgPerDay);
+      if (n.kind !== 'converter' || !(usd > 0) || !(ref > 0) || Number(designed[n.unit]?.capexFactor) > 0) continue;
+      const cls = Utilization.UNIT_TECH[n.unit] || 'process';
+      const f = Math.max(cfg.scale.floorFactor ?? 0, (sizeKgPerDay / ref) ** (e - 1));
+      const a = anchored[cls] || (anchored[cls] = { usd: 0, scaled: 0 });
+      a.usd += usd;
+      a.scaled += usd * f;
+    }
+    for (const [cls, a] of Object.entries(anchored)) {
+      const total = Number(perKgDay[cls]) || 0;
+      if (total > 0) out[cls] = (Math.max(0, total - a.usd) * sf + a.scaled) / total;
+    }
+    return out;
+  }
+
   // A site's solar ceiling (kWp): its suitable land × build.landUseShare at pv.landHaPerKWp, and at
   // most build.maxPvGWpPerSite when set. Sites without land data have only the flat cap.
   function sitePvCapKWp(site, cfg) {
@@ -1070,6 +1096,7 @@
     const pathway = asBuiltPathway(recipePathway, cfg, integration, supplierLookup(ctx.suppliers));
     const sf = scaleFactor(cfg.scale, sizeKgPerDay, pathway.refOutputKgPerDay);
     const perKgDay = capexByTech(pathway, cfg);
+    const sfByClass = classScaleFactors(pathway, cfg, sizeKgPerDay, perKgDay, sf);
     const siteMult = Number(site.capexMultiplier) || 1;
 
     const processByTech = {};
@@ -1094,12 +1121,15 @@
       // Designed units take learning × equipment only, squeezed to their own materials floor.
       const d = perKgDay.designed?.[cls];
       // $ per kg/day at this plant size, before the site multiplier.
-      let usdPerKgDay = perKgDay[cls] * (ctx.costFactors[cls] ?? 1) * sf;
+      let usdPerKgDay = perKgDay[cls] * (ctx.costFactors[cls] ?? 1) * (sfByClass[cls] ?? sf);
       let recipePart = usdPerKgDay;
       const designedById = {};
       if (d && cls !== 'storage') {
         const raw = ctx.rawFactors?.[cls] ?? ctx.costFactors[cls] ?? 1;
-        usdPerKgDay = Math.max(0, perKgDay[cls] - d.usd) * (ctx.costFactors[cls] ?? 1) * sf;
+        const rest = Math.max(0, perKgDay[cls] - d.usd);
+        // The class's recipe capex after the designed units: its anchored units keep their own law.
+        const restSf = sfByClass[cls] != null && rest > 0 ? (sfByClass[cls] * perKgDay[cls] - sf * d.usd) / rest : sf;
+        usdPerKgDay = rest * (ctx.costFactors[cls] ?? 1) * Math.max(0, restSf);
         recipePart = usdPerKgDay;
         for (const n of d.nodes) {
           let designed = n.usd * raw;
@@ -1527,6 +1557,7 @@
       sizeKgPerDay,
       annualKg,
       scaleFactor: sf,
+      scaleFactorByClass: sfByClass,
       capex: { total: capexTotal, process: processCapex, byTech: processByTech, pv: pvCapex, land: landCapex },
       refCapexByTech,
       // Installed $ per flowsheet unit (id → $), summing with 'balance:<class>' entries to the process
@@ -1583,7 +1614,20 @@
       internalUse,
       // People and consumables behind the recipe's variable O&M (DEFAULTS.upkeep), captive suppliers included.
       upkeep,
-      integration: integration.map(({ unit, ...item }) => ({ ...item, integration: unit.integration })),
+      // supplierPlant: the captive unit as this plant folded it in (a captive unit can differ from the same
+      // pathway built on its own: it takes no coproduct supplier of its own).
+      integration: integration.map(({ unit, ...item }) => ({
+        ...item,
+        integration: unit.integration,
+        supplierPlant: {
+          sizeKgPerDay: unit.sizeKgPerDay,
+          annualKg: unit.annualKg,
+          lcopUsdPerKg: unit.lcopUsdPerKg,
+          pvKWp: unit.pvKWp,
+          landHa: unit.landHa,
+          capex: { ...unit.capex, byTech: { ...unit.capex.byTech } },
+        },
+      })),
       utilization: design ? {
         strategy: design.strategy,
         outputFactor: design.outputFactor,

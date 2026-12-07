@@ -206,7 +206,10 @@
     // ---- captive suppliers (make instead of buy)
     const captive = [];
     for (const item of ev.integration || []) {
-      const sup = opts.evaluate ? opts.evaluate(item.supplierId, item.kgPerDay) : null;
+      // The unit as the simulator folded it in; else evaluated on its own, a coproduct supplier at its own
+      // product's size (a cell room by its caustic), not by the stream it gives.
+      const sup = item.supplierPlant
+        || (opts.evaluate ? opts.evaluate(item.supplierId, item.supplierKgPerDay ?? item.kgPerDay) : null);
       seq += 1;
       const tag = `PK-${seq}`;
       const nodeId = sourceNodeFor(fs, item.feedId);
@@ -1048,8 +1051,11 @@
   function sourceNodeFor(fs, feedId) {
     const sources = (fs.nodes || []).filter(n => n.kind === 'source');
     const id = String(feedId).toLowerCase();
+    // Letters and digits only, so 'titanium-tetrachloride' matches the resource 'titaniumTetrachloride'.
+    const bare = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const hit = sources.find(n => n.id === feedId)
-      || sources.find(n => id.includes(n.id.toLowerCase()) || n.id.toLowerCase().includes(id));
+      || sources.find(n => id.includes(n.id.toLowerCase()) || n.id.toLowerCase().includes(id))
+      || sources.find(n => n.resource && bare(n.resource) === bare(feedId));
     return hit ? hit.id : null;
   }
 

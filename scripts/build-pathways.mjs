@@ -277,7 +277,7 @@ function topSubstances(stream) {
     .sort((a, b) => b[1] - a[1]);
 }
 
-function flowsheetFor(definition, solved, nodeCapex, primarySinks, saleSinks, kg, nodeVarOm = new Map()) {
+function flowsheetFor(definition, solved, nodeCapex, primarySinks, saleSinks, kg, nodeVarOm = new Map(), nodeSource = new Map()) {
   const nodes = definition.graph.nodes;
   const edgesByKey = new Map();
   for (const item of solved.streams || []) {
@@ -334,6 +334,10 @@ function flowsheetFor(definition, solved, nodeCapex, primarySinks, saleSinks, kg
       if (kWh / kg > FLOW_MIN_PER_KG) out.kWhPerKg = roundFlow(kWh / kg);
       const capex = nodeCapex.get(node.id) || 0;
       if (capex > 0) out.capexUsdPerKgDay = roundFlow(capex / kg);
+      // The plant size its cost was quoted for, in kg/day of this product (the pack's sourcePlantKgPerDay
+      // over the unit's own capacity basis at this case's size).
+      const src = nodeSource.get(node.id);
+      if (capex > 0 && src) out.capexRefKgPerDay = roundFlow(src.sourcePlant * kg / src.basis);
       const varOm = nodeVarOm.get(node.id) || 0;
       if (varOm / kg > FLOW_MIN_PER_KG) out.variableOmUsdPerKg = roundFlow(varOm / kg);
     }
@@ -395,6 +399,7 @@ function analyseCase(file, factoryName, factory) {
   const converters = [];
   const nodeCapex = new Map();
   const nodeVarOm = new Map(); // $/day of variable O&M per converter
+  const nodeSource = new Map(); // converter → { sourcePlant, basis }: the quoted plant size and this case's capacity, in the pack's unit
   let pvCapex = 0;
   for (const node of nodes) {
     const one = evaluateEconomics({ ...definition, graph: { nodes: [node], edges: [] } }, solved);
@@ -405,6 +410,9 @@ function analyseCase(file, factoryName, factory) {
     nodeCapex.set(node.id, one.installedCapex);
     if (variableOM > 0) nodeVarOm.set(node.id, variableOM / econ.periodDays);
     const ec = nodeEconomics(node, config);
+    if (Number(ec.sourcePlantKgPerDay) > 0 && Number(ec.capexRate) > 0 && one.installedCapex > 0) {
+      nodeSource.set(node.id, { sourcePlant: Number(ec.sourcePlantKgPerDay), basis: one.installedCapex / Number(ec.capexRate) });
+    }
     const life = Number(ec.assetLifeYears) > 0 ? Number(ec.assetLifeYears) : econ.projectLifeYears;
     converters.push({ id: node.id, cls: techClass(node.unit), capex: one.installedCapex, fixedOM, variableOM, life });
   }
@@ -496,7 +504,7 @@ function analyseCase(file, factoryName, factory) {
       ...(definition.landHaPerKgDay > 0 ? { landHaPerKgDay: definition.landHaPerKgDay } : {}),
       quality: 'screening',
       notes: caveats.length ? `${caveats.join('. ')}.` : 'Screening plant model.',
-      flowsheet: flowsheetFor(definition, solved, nodeCapex, new Set(primary.sinkIds), saleSinks, kg, nodeVarOm),
+      flowsheet: flowsheetFor(definition, solved, nodeCapex, new Set(primary.sinkIds), saleSinks, kg, nodeVarOm, nodeSource),
     };
   });
 }

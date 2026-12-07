@@ -96,7 +96,8 @@ test('materials floors land in the expected screening bands', () => {
   assert.ok(m('pv') >= 100 && m('pv') <= 250, `PV ${m('pv')}`);
   assert.ok(idiotIndex('pv') >= 3 && idiotIndex('pv') <= 7);
   assert.ok(m('battery') >= 25 && m('battery') <= 60, `battery ${m('battery')}`);
-  assert.ok(idiotIndex('battery') >= 6 && idiotIndex('battery') <= 14);
+  // ~4 at Ember's 2025 all-in price: Chinese battery blocks sell at ~2.5× their materials.
+  assert.ok(idiotIndex('battery') >= 3 && idiotIndex('battery') <= 14);
   for (const v of ['alkaline', 'pem']) {
     const perKW = materialsUsdPerUnit('electrolyzer', v) / BOM.KW_PER_KG_H2_DAY;
     assert.ok(perKW >= 40 && perKW <= 150, `electrolyzer ${v} ${perKW} $/kW`);

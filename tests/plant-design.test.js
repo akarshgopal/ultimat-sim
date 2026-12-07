@@ -64,11 +64,11 @@ test('green ammonia: sun-following electrolyzer, H₂ buffer between it and the 
 
 
 test('captive supplier: the bought feed becomes a tagged package on its flowsheet source', () => {
-  const row = ranks.find(r => r.pathwayId === 'silicon');
-  const { ev, pkg } = PlantDesign.forPlant(Company, input, 'silicon', row.siteId, row.sizeKgPerDay);
-  assert.ok(ev.integration.length, 'the default year-0 silicon plant makes its glass');
+  const row = ranks.find(r => r.pathwayId === 'ti-kroll');
+  const { ev, pkg } = PlantDesign.forPlant(Company, input, 'ti-kroll', row.siteId, row.sizeKgPerDay);
+  assert.ok(ev.integration.length, 'the default year-0 titanium plant makes its TiCl₄');
   const c = pkg.captive[0];
-  assert.equal(c.nodeId, 'glass');
+  assert.equal(c.nodeId, 'ticl4-feed', 'found by the source’s resource (titaniumTetrachloride)');
   assert.ok(c.tag.startsWith('PK-') && c.capexUsd > 0);
   assert.ok(pkg.tea.capexItems.some(i => i.group === 'captive' && i.usd === c.capexUsd));
   assert.ok(!pkg.tea.capexItems.some(i => /Unallocated/.test(i.label)), 'captive capex separates cleanly');
@@ -139,7 +139,8 @@ test('per-unit capex is the simulator’s own, designed units included, and sums
     // Units + balance = this plant's equipment classes (captive suppliers' own capex taken out).
     let own = 0;
     for (const [cls, v] of Object.entries(ev.capex.byTech)) if (cls !== 'storage') own += v;
-    for (const c of pkg.captive) for (const [cls, v] of Object.entries(Company.evaluateAtYear(designed, c.supplierId, row.siteId, c.kgPerDay, 0).capex.byTech)) if (cls !== 'storage') own -= v;
+    // Each captive unit as the simulator folded it in (a captive TiCl₄ unit takes no cell room of its own).
+    for (const c of pkg.captive) for (const [cls, v] of Object.entries(c.supplierPlant.capex.byTech)) if (cls !== 'storage') own -= v;
     assert.ok(rel(sum(Object.values(ev.unitCapexUsd), x => x), own) < 1e-9, `${p.id} units sum to the classes`);
     for (const e of pkg.equipment) assert.equal(e.capexUsd, ev.unitCapexUsd[e.nodeId] || 0, `${p.id} ${e.tag}`);
     assert.ok(!pkg.tea.capexItems.some(i => /Unallocated/.test(i.label)), `${p.id} nothing unallocated`);
@@ -301,7 +302,7 @@ test('plant view: P&ID, tables and TEA; site and size selectors; link from pathw
 
 // Captive supplier package links to its own plant design.
 test('plant view: a captive supplier is drawn as a package', VIEW_TEST, () => withApp(async ({ page, base }) => {
-  await page.goto(`${base}#/plant/silicon`);
+  await page.goto(`${base}#/plant/ti-kroll`);
   await page.waitForSelector('.v-plant svg.pid .pid-item.is-package', { timeout: 15000 });
 }));
 

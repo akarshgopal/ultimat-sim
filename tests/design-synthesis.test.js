@@ -98,7 +98,10 @@ test('lean sun-following beats today baseload, and flexibility removes batteries
     const firm = lb.find(r => r.pathwayId === 'green-mto').utilization;
     assert.equal(flex.batteryKWh, 0);
     assert.equal(flex.bufferUsd, 0);
-    assert.ok(firm.batteryKWh > 0 && firm.buffers.some(b => b.substance === 'H2'));
+    // Steady loops need firm power, so batteries either way. With frontier electrolyzers the stacks follow the
+    // sun into an H₂ buffer; at today's stack price, batteries at 2025 prices firm the whole plant more cheaply.
+    assert.ok(firm.batteryKWh > 0);
+    assert.equal(firm.buffers.some(b => b.substance === 'H2'), name === 'frontier', `${name} H₂ buffer`);
     assert.ok(flex.flexNameplateFactor > 2.5 && flex.flexNameplateFactor < 4.5);
   }
 });

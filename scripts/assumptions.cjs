@@ -15,6 +15,7 @@ const S = app.Store;
 const PATHWAYS = app.FoundryPathways.PATHWAYS;
 const MARKETS = app.FoundryMarkets.MARKETS;
 const SITES = app.FoundrySites.SITES;
+const UNIT_TECH = app.FoundryUtilization.UNIT_TECH;
 const part = (process.argv.find(a => a.startsWith('--part=')) || '').slice(7);
 
 const baseConfig = which => {
@@ -28,15 +29,40 @@ const pct = v => `${(100 * v).toFixed(1)}%`;
 
 // ---------------------------------------------------------------- part 1: engine-wide settings
 // Each patch edits a fresh copy of the scenario's engine config.
+// A setting can patch the engine config (patch) or a copy of the pathways (pathways).
+const scaleClass = (cls, f) => P => {
+  for (const p of P) {
+    if (p.capexByTechUsdPerKgDay?.[cls] > 0) p.capexByTechUsdPerKgDay[cls] *= f;
+    for (const n of p.flowsheet?.nodes || []) if (n.kind === 'converter' && n.unit === cls && Number(n.capexUsdPerKgDay) > 0) n.capexUsdPerKgDay *= f;
+  }
+};
+// Process plant costs with no stated source-plant size are anchored at each recipe's reference size
+// (1 t/day for most). This anchors them instead at `multiple` × that size; designed units price
+// themselves, so it moves recipe mode (today) only.
+const anchorUnsized = multiple => P => {
+  for (const p of P) {
+    for (const n of p.flowsheet?.nodes || []) {
+      if (n.kind !== 'converter' || !(Number(n.capexUsdPerKgDay) > 0) || Number(n.capexRefKgPerDay) > 0) continue;
+      if ((UNIT_TECH[n.unit] || 'process') !== 'process') continue;
+      n.capexRefKgPerDay = p.refOutputKgPerDay * multiple;
+    }
+  }
+};
 const SETTINGS = [
   { label: 'Discount rate 8% → 6%', patch: c => { c.finance.discountRate = 0.06; } },
   { label: 'Discount rate 8% → 10%', patch: c => { c.finance.discountRate = 0.10; } },
   { label: 'PV $758/kWp (IRENA 2023) → $691 (IRENA 2024)', patch: c => { c.pv.capexUsdPerKWp *= 691 / 758; } },
   { label: 'PV upkeep $20 → $10.3/kWp·yr (IRENA 2023 database mean)', patch: c => { c.pv.fixedOmFracPerYear *= 10.3 / 20; } },
   { label: 'Battery $125 → $142 per usable kWh (2026 rack rise passed through)', patch: c => { c.utilization = { ...c.utilization, battery: { ...c.utilization.battery, usdPerKWh: c.utilization.battery.usdPerKWh * 142 / 125 } }; } },
+  { label: 'Battery back at $350/kWh (the default before this pass)', patch: c => { c.utilization = { ...c.utilization, battery: { ...c.utilization.battery, usdPerKWh: 350 } }; } },
   { label: 'Heat store $150 → $85/kWh_th (bottom of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 85 } }; } },
   { label: 'Heat store $150 → $210/kWh_th (top of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 210 } }; } },
+  { label: 'Electrolyzer $1,500 → $800/kW (Chinese alkaline, 2025)', pathways: scaleClass('electrolyzer', 800 / 1500) },
+  { label: 'Electrolyzer $1,500 → $2,200/kW (outside China, 2025)', pathways: scaleClass('electrolyzer', 2200 / 1500) },
   { label: 'Steady units turn down to 70% → 90%', patch: c => { c.utilization = { ...c.utilization, baseloadMinTurndown: 0.9 }; } },
+  { label: 'Plant cost ∝ size^0.85 → size^0.7 (typical of process plants)', patch: c => { c.scale = { ...c.scale, exponent: 0.7 }; } },
+  { label: 'Plant costs back at 1 t/day (no source-plant anchors; before this pass)', pathways: P => { for (const p of P) for (const n of p.flowsheet?.nodes || []) delete n.capexRefKgPerDay; } },
+  { label: 'Process plant costs with no stated plant size taken as the cost at the scoreboard size, not at the recipe size (×2 at the scoreboard size)', pathways: anchorUnsized(S.RANK_SIZE_MULTIPLE) },
 ];
 
 function settingsTable() {
@@ -49,8 +75,10 @@ function settingsTable() {
     const flips = [];
     for (const b of bases) {
       const c = baseConfig(b);
-      s.patch(c);
-      const r = board(c);
+      if (s.patch) s.patch(c);
+      let P = PATHWAYS;
+      if (s.pathways) { P = structuredClone(PATHWAYS); s.pathways(P); }
+      const r = board(c, P);
       cells.push(pct(r.totals.feasibleShare));
       const was = new Map(ref[b].rows.map(row => [row.key, row.status]));
       const changed = r.rows.filter(row => was.get(row.key) !== row.status).map(row => `${row.key} ${was.get(row.key)} → ${row.status}`);
@@ -72,12 +100,10 @@ const energy = (id, f) => P => { const p = find(P, id); p.electricityKWhPerKg *=
 const feed = (id, feedId, f) => P => { const fd = find(P, id).feeds.find(x => x.id === feedId); if (!fd) throw new Error(`no feed ${feedId} on ${id}`); fd.kgPerKg *= f; };
 const vom = (id, usd) => P => { find(P, id).variableOmUsdPerKg = usd; };
 const all = (...fs) => P => fs.forEach(f => f(P));
-// The 1 t/day anchor: pathways whose plant cost was quoted for a plant of 150 kt/y or more.
-const LARGE_PLANT = ['methanol', 'mto', 'green-mto', 'polyethylene', 'polypropylene', 'propylene', 'meg', 'paraxylene', 'pta', 'pet', 'acetic-acid', 'vinyl-acetate', 'eva'];
-
 const ESTIMATES = [
-  { label: 'Plant costs anchored at 1 t/day (anchored at their 150 kt–3 Mt/y source plants: process capex ×2.8 at 100 t/day)',
-    products: ['polyethylene', 'pet', 'eva', 'methanol'], variants: [['×2.8', P => LARGE_PLANT.forEach(id => capex(id, 2.8)(P))]] },
+  { label: 'Process plant costs with no stated plant size, taken as the cost of a plant at the recipe size (1 t/day for most; 10 t/day aluminium); moved to the scoreboard size and 10× it',
+    products: ['ammonia', 'urea', 'methanol', 'ethylene', 'cement:high-income', 'steel', 'aluminium'],
+    variants: [['scoreboard size', anchorUnsized(S.RANK_SIZE_MULTIPLE)], ['10× it', anchorUnsized(10 * S.RANK_SIZE_MULTIPLE)]] },
   { label: 'Ethanol (ethylene hydration) plant $365/(kg/day): no quote found', products: ['ethanol'],
     variants: [['×0.5', capex('ethanol', 0.5)], ['×1.5', capex('ethanol', 1.5)]] },
   { label: 'Paraxylene yield 4.2 kg methanol/kg: pilot data only', products: ['paraxylene', 'pet'],

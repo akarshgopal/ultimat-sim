@@ -450,7 +450,7 @@
         {
           "id": "bauxite",
           "kgPerKg": 3.778883,
-          "usdPerKg": 0.04,
+          "usdPerKg": 0.0315,
           "freightUsdPerKg": 0.03,
           "origin": "crust",
           "purchased": true
@@ -1219,7 +1219,7 @@
           {"id":"limestone-feed","unit":"material-source","kind":"source","label":"Limestone feed","resource":"limestone"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"float-glass","unit":"float-glass","kind":"converter","label":"Float glass","kWhPerKg":2.5,"capexUsdPerKgDay":315,"capexRefKgPerDay":700000,"variableOmUsdPerKg":0.03},
+          {"id":"float-glass","unit":"float-glass","kind":"converter","label":"Float glass","kWhPerKg":2.5,"capexUsdPerKgDay":315,"capexRefKgPerDay":600000,"variableOmUsdPerKg":0.03},
           {"id":"glass","unit":"material-sink","kind":"sink","label":"Glass","disposition":"product"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"waste"}
         ],
@@ -2540,7 +2540,7 @@
         {
           "id": "propylene-feed",
           "kgPerKg": 1.01,
-          "usdPerKg": 0.78,
+          "usdPerKg": 0.755,
           "freightUsdPerKg": 0,
           "origin": "intermediate",
           "purchased": true
@@ -3208,7 +3208,7 @@
         {
           "id": "bauxite",
           "kgPerKg": 0.4810518,
-          "usdPerKg": 0.04,
+          "usdPerKg": 0.0315,
           "freightUsdPerKg": 0.03,
           "origin": "crust",
           "purchased": true
@@ -3240,7 +3240,7 @@
         {
           "id": "float-glass",
           "kgPerKg": 0.6745,
-          "usdPerKg": 0.45,
+          "usdPerKg": 0.42,
           "freightUsdPerKg": 0.03,
           "origin": "intermediate",
           "purchased": true
@@ -3551,7 +3551,7 @@
         {
           "id": "carbon-feed",
           "kgPerKg": 0.06332277,
-          "usdPerKg": 0.5,
+          "usdPerKg": 0.47,
           "freightUsdPerKg": 0,
           "origin": "intermediate",
           "purchased": true
@@ -3744,7 +3744,7 @@
     }
   ],
   "GENERATED_FROM": {
-    "gitSha": "5e47664",
+    "gitSha": "395a6f2",
     "caseCount": 46,
     "skipped": [
       {

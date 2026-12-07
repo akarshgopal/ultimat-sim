@@ -43,6 +43,7 @@ const USGS_CEMENT_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-ceme
 const USGS_CU_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-copper.pdf';
 const USGS_STEEL_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-iron-steel.pdf';
 const USGS_TI_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium.pdf';
+const SMM_TI_NOV_2025 = 'https://news.metal.com/newscontent/103651011/November-Titanium-Market-Review:-Sustained-Pressure-Amid-Broad-Based-Demand-Weakness-[SMM-Analysis]';
 const USGS_REE_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths.pdf';
 const IEA_H2_2025 = 'https://www.iea.org/reports/global-hydrogen-review-2025/demand';
 const IEA_CO2_USE_2019 = 'https://www.iea.org/reports/putting-co2-to-use';
@@ -561,12 +562,21 @@ const MARKETS = {
     worldDemandTPerYear: 370000,
     demandYear: 2025,
     growthPerYear: 0.03,
-    priceUsdPerKg: 8,
-    priceBandUsdPerKg: [6, 13],
+    priceUsdPerKg: 6.65,
+    priceBandUsdPerKg: [6, 13.3],
     priceElasticity: 0.8,
+    // Two buyer tiers, highest price first, split by where the sponge is made (China 260,000 t of 370,000):
+    // aerospace-grade and Chinese industrial sponge are largely separate markets.
+    priceLadder: [
+      { id: 'outside-china', label: 'Outside China (US landed import value)', usdPerKg: 12, share: 110000 / 370000 },
+      { id: 'china', label: 'China (Grade 0 sponge, FOB)', usdPerKg: 6.65, share: 260000 / 370000 },
+    ].map(Object.freeze),
     quality: 'cited',
-    sources: [{ label: 'USGS MCS 2026 Titanium and Titanium Dioxide — world sponge production 2025e 370,000 t (US withheld)', url: USGS_TI_2026 }],
-    note: 'China ~70% of sponge output; aerospace-grade and Chinese industrial sponge are partly separate markets. Thin market; growth screening.',
+    sources: [
+      { label: 'USGS MCS 2026 Titanium and Titanium Dioxide — world sponge production 2025e 370,000 t (China 260,000 t; US withheld); sponge price (US landed duty-paid import value) 2025e $12/kg', url: USGS_TI_2026 },
+      { label: 'SMM, November titanium market review (2 Dec 2025): Grade 0 sponge 46,000–47,000 yuan/t, FOB $6,650/t as of 28 Nov', url: SMM_TI_NOV_2025 },
+    ],
+    note: 'Sold down two tiers: sponge made outside China (~30%; Japan, Saudi Arabia, Kazakhstan, Russia, mostly aerospace grade) at the USGS US landed import value, $12/kg in 2025e; Chinese sponge (~70%) at SMM\'s Grade 0 FOB $6.65/kg. The tiers follow where the sponge is made, as a proxy for who buys it. Thin market; growth screening.',
   },
   'soda-ash': {
     name: 'Soda ash (sodium carbonate)',
@@ -603,7 +613,7 @@ const MARKETS = {
     worldDemandTPerYear: 137000000,
     demandYear: 2025,
     growthPerYear: 0.04,
-    priceUsdPerKg: 0.78,
+    priceUsdPerKg: 0.755,
     priceBandUsdPerKg: [0.7, 0.95],
     priceElasticity: 0.4,
     quality: 'screening',
@@ -764,7 +774,7 @@ const MARKETS = {
     worldDemandTPerYear: 44e6,
     demandYear: 2024,
     growthPerYear: 0.03,
-    priceUsdPerKg: 0.5,
+    priceUsdPerKg: 0.47,
     priceBandUsdPerKg: [0.4, 1.6],
     priceElasticity: 0.5,
     quality: 'screening',
@@ -810,7 +820,7 @@ const MARKETS = {
     worldDemandTPerYear: 135e6,
     demandYear: 2024,
     growthPerYear: 0.028,
-    priceUsdPerKg: 0.45,
+    priceUsdPerKg: 0.42,
     priceBandUsdPerKg: [0.3, 0.6],
     priceElasticity: 0.5,
     quality: 'screening',

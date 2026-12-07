@@ -115,7 +115,7 @@ test('the titanium loop closes on one site: magnesium, chlorine and carbon circu
   assert.ok(!ev.sales.some(s => s.product === 'chlorine' || s.product === 'magnesium' || s.product === 'co2'));
   assert.equal(ev.feedsKgPerYear.filter(f => f.usdPerKg >= 0).map(f => f.id).sort().join(), 'co2-feed,rutile');
   // The cost breakdown of the nested tree adds up to the plant's gross cost.
-  const row = app.FoundryCompany.abundanceScoreboard(input, { sizeMultiple: 100 }).rows.find(r => r.key === 'titanium');
+  const row = app.FoundryCompany.abundanceScoreboard(input, { sizeMultiple: 100 }).rows.find(r => r.product === 'titanium'); // the first buyer tier: every tier is the same plant
   const sum = row.costItems.reduce((t, i) => t + i.usdPerKg, 0);
   assert.ok(row.costItems.every(i => i.usdPerKg >= 0) && sum > row.lcopUsdPerKg && sum < row.lcopUsdPerKg * 1.05, `${sum} vs ${row.lcopUsdPerKg}`);
 });

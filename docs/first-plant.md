@@ -48,6 +48,8 @@ The engine prices heat storage at $150/kWh_th, the middle of the $85–210/kWh t
 
 At the high end the line stops paying in India and still pays in Texas.
 
+**A kiln that followed the sun would skip the store.** Oversized 2.8× for the sun hours, the recipe kiln would cost $217M instead of $77M, and the line $53/t at Assab ($57 at Mundra, $58 at Corpus Christi) on $354M of capex instead of $478M. No rotary kiln takes a daily cold start: the refractory spalls and the burning zone needs steady conditions. The calciner, which takes about 60% of the heat at ~900 °C, is another matter: an electric flash calciner could follow the sun and fill a silo of hot calcined meal, leaving a smaller store to carry only the sintering zone through the night. That design is not modelled; the $9–15/t gap is the most it could be worth.
+
 ## What the number leaves out
 
 - **Clinker stands in for cement.** The recipe's electricity and plant cost cover quarry to packing, mills included, but the product is clinker: the 4–5% gypsum of Portland cement is left out. The prices above are for cement.
@@ -58,4 +60,4 @@ At the high end the line stops paying in India and still pays in Texas.
 
 ## What comes after
 
-With the same array and heat store and no other change, these are also below today's price at their best site: titanium tetrachloride (0.59×), PV modules (0.59×), silicon metal (0.62×), float glass (0.66×), industrial oxygen (0.77×), magnesium (0.89×) and caustic soda (0.92×). Aluminium is at parity (1.00×). Polymers and fuels are not: polyethylene is 1.15× on bought ethylene, and every route through hydrogen needs the lean electrolyzer.
+With the same array and heat store and no other change, these are also below today's price at their best site: silicon metal (0.42×), industrial oxygen (0.46×), titanium tetrachloride (0.48×), caustic soda (0.59×), PV modules (0.62×), titanium sponge sold outside China (0.63×), aluminium (0.68×), magnesium (0.72×, on magnesium chloride priced too low; about 0.86× at a price for the anhydrous salt) and float glass (0.94×), beside solar sea salt (0.31×) and rare-earth oxides from ionic clay (0.29×). Polymers and fuels are not: vinyl acetate and EVA film are at parity (1.01×), polyethylene is 1.24× on bought ethylene, and every route through hydrogen needs the lean electrolyzer.

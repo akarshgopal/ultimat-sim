@@ -84,6 +84,7 @@ const ISIJ_PELLET_ENERGY = 'https://www.jstage.jst.go.jp/article/isijinternation
 const USGS_STEEL = 'https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-iron-steel.pdf';
 const USGS_TI = 'https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-titanium.pdf';
 const USGS_TI_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium.pdf';
+const SMM_TI_NOV_2025 = 'https://news.metal.com/newscontent/103651011/November-Titanium-Market-Review:-Sustained-Pressure-Amid-Broad-Based-Demand-Weakness-[SMM-Analysis]';
 const USGS_MG_METAL = 'https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-magnesium-metal.pdf';
 const USGS_MG_METAL_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-magnesium-metal.pdf';
 const USGS_TI_MINERALS_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium-minerals.pdf';
@@ -366,16 +367,16 @@ const prices = {
     ]
   ),
   titanium: row(
-    8.00, '$/kg', 'screening', 'Ti sponge band',
-    'Titanium sponge mid of recent ~$6–12/kg bands ($8.00/kg). Screening, not a TIMET sponge contract. USGS MCS titanium sponge US import unit values recently ~$11–13/kg sit at the high end of that family.',
+    6.65, '$/kg', 'cited', 'Chinese Grade 0 sponge FOB: the bottom of the titanium price ladder',
+    'Titanium sponge sells at two prices (the ladder in data/markets.js). China makes 70% of the world\'s sponge (260,000 of 370,000 t in 2025e) and sells Grade 0 at FOB $6,650/t (SMM, 28 Nov 2025; 46,000–47,000 yuan/t at home). Sponge bought outside China (Japan, Saudi Arabia and Kazakhstan supply the US; mostly aerospace grade) costs the USGS US landed duty-paid import value, $11.10, $11.10, $12.30, $13.30 and 2025e $12/kg. This row is the bottom rung. Not a TIMET contract.',
     [
-      { label: 'USGS MCS 2025 titanium (commodity-family context; screening sponge mid $8.00/kg of ~$6–12/kg, not a TIMET contract)', url: USGS_TI },
-      { label: 'USGS MCS 2026 titanium (sponge US import unit-value family recently ~$11–13/kg; screening mid sits in the wider ~$6–12/kg band)', url: USGS_TI_2026 },
+      { label: 'SMM, November titanium market review (2 Dec 2025): Grade 0 sponge 46,000–47,000 yuan/t, FOB $6,650/t as of 28 Nov', url: SMM_TI_NOV_2025 },
+      { label: 'USGS MCS 2026 titanium: sponge price (US landed duty-paid import value) 2021–25e $11.10 / 11.10 / 12.30 / 13.30 / 12 per kg; world sponge 370,000 t, China 260,000 t', url: USGS_TI_2026 },
     ]
   ),
   'float-glass': row(
-    0.45, '$/kg', 'screening', 'solar float/AR glass band',
-    'Solar float/AR glass ~$2.50–4.00/m² mid $3.25 / 7.8242 kg glass per m² (0.6745×11.6 Fraunhofer mass share) ≈ $0.42/kg → round $0.45/kg. Same screening band as the existing purchased-glass cost; this is the manufactured-glass sale, not a retune of that purchase. Not a Guardian/Xinyi quote and not a green premium.',
+    0.42, '$/kg', 'screening', 'solar float/AR glass band',
+    'Solar float/AR glass ~$2.50–4.00/m² mid $3.25 / 7.8242 kg glass per m² (0.6745×11.6 Fraunhofer mass share) ≈ $0.42/kg. Same screening band as the existing purchased-glass cost; this is the manufactured-glass sale, not a retune of that purchase. Not a Guardian/Xinyi quote and not a green premium.',
     [
       { label: 'Fraunhofer ISE Photovoltaics Report (glass mass share 0.6745 of 11.6 kg/m²; $/m² band is screening)', url: FRAUNHOFER_PV_REPORT },
       { label: 'Glass for Europe LCA of float glass (commodity float family; sale uses the existing solar-glass screening band)', url: GFE_FLOAT_LCA },
@@ -385,7 +386,8 @@ const prices = {
     0.04, '$/kg', 'screening', 'bulk cement in China, the bottom of the cement price ladder',
     'Bulk P.O 42.5 cement in China ~281 yuan/t ≈ $0.04/kg (NBS, Dec 2025): the bottom rung of the regional cement ladder in data/markets.js, where the US/EU/Japan (USGS mill value $160/t) and India/rest of world (~$80/t) pay more. For contrast, USGS MCS 2026 cement average mill unit value 2025e $160/t → $0.16/kg. Portland, blended, and masonry mill value f.o.b. plant; 2021–24 prints $127 / $139 / $152 / $160. Screening grey cement sale, not a bagged retail quote and not a clinker export contract. Gypsum ~5% is omitted from the unit so this mill value is a CEM I / portland proxy on a clinker island.',
     [
-      { label: 'USGS MCS 2026 cement — average mill unit value 2025e $160/t; screening $0.16/kg, not a bagged retail quote', url: USGS_CEMENT },
+      { label: 'National Bureau of Statistics of China, market prices of means of production, Dec 1–10 2025 — P.O 42.5 cement bulk 281.5 yuan/t (the value used, ≈ $0.04/kg)', url: 'https://www.stats.gov.cn/english/PressRelease/202512/t20251224_1962138.html' },
+      { label: 'USGS MCS 2026 cement — average mill unit value 2025e $160/t (the US/EU/Japan rung of the markets.js ladder, not the value used here)', url: USGS_CEMENT },
     ]
   ),
   'copper-cathode': row(
@@ -406,8 +408,8 @@ const prices = {
     [{ label: 'Argus Global Polyethylene sample report, 3 Oct 2025 — LLDPE $840–870/t, HDPE film $830–890/t cfr China', url: 'https://view.argusmedia.com/rs/584-BUW-606/images/CHE-Sample-Report-Argus%20Global%20Polyethylene%20%282025-10-03%29.pdf?version=0' }]
   ),
   propylene: row(
-    0.78, '$/kg', 'screening', 'polypropylene less the PP–propylene spread',
-    'Screening $0.78/kg: polypropylene raffia cfr China ~$830/t in late 2025 less the PP–propylene spread S&P Global reports ($75/t on 7 Nov 2025), rounded up. Not a contract.',
+    0.755, '$/kg', 'screening', 'polypropylene less the PP–propylene spread',
+    '$0.755/kg: polypropylene raffia cfr China ~$830/t in late 2025 (the polypropylene row) less the PP–propylene spread S&P Global reports ($75/t on 7 Nov 2025). Not a contract.',
     [{ label: 'S&P Global chemical trends H1 2026, propylene — PP raffia cfr China to propylene spread $75/t on 7 Nov 2025', url: 'https://www.spglobal.com/energy/en/news-research/special-reports/chemicals/chemical-trends-h1-2026/rationalisation/propylene' }]
   ),
   polypropylene: row(
@@ -469,8 +471,8 @@ const prices = {
       { label: 'US Federal Reserve G.5A — CNY per USD annual averages: 7.1875 (2025), 7.1957 (2024), 7.0809 (2023)', url: 'https://www.federalreserve.gov/releases/g5a/current/' }]
   ),
   carbon: row(
-    0.50, '$/kg', 'screening', 'calcined petroleum coke band; same value as carbon-anode',
-    'Solid carbon sold as a calcined-coke substitute (anodes, reductant, recarburizer) at $0.50/kg, the same value as the carbon-anode purchase row. Calcined petroleum coke traded at ~$418/t FOB in 2024 and ~$470/t in 2025 (trade-weighted, PRM Elements), $710/t in 2022. Carbon black is a dearer, smaller market (~$1–1.6/kg) that needs a grade this model does not make. Screening, not a contract and not a carbon-black price.',
+    0.47, '$/kg', 'cited', 'calcined petroleum coke, 2025 trade-weighted FOB',
+    'Solid carbon sold as a calcined-coke substitute (anodes, reductant, recarburizer) at the 2025 calcined petroleum coke price: ~$470/t trade-weighted FOB (PRM Elements; ~$418/t in 2024, $710/t in 2022). Carbon black is a dearer, smaller market (~$1–1.6/kg) that needs a grade this model does not make. Screening, not a contract and not a carbon-black price.',
     [
       { label: 'PRM Elements — calcined petcoke market overview 2021–2025 (trade-weighted FOB ~$710/t 2022, ~$418/t 2024, ~$470/t 2025)', url: PRM_CALCINED_COKE },
       { label: 'DOE aluminium industry roadmap (anode-carbon family; the carbon-anode purchase row uses the same $0.50/kg)', url: DOE_AL },
@@ -588,9 +590,9 @@ const costs = {
     [{ label: 'DOE aluminium industry roadmap (family; anode-carbon screening $0.50/kg, not a calcined-coke contract)', url: DOE_AL }]
   ),
   bauxite: row(
-    0.04, '$/kg', 'screening', 'USGS MCS bauxite import-unit family',
-    'USGS MCS bauxite-and-alumina crude dry bauxite import unit value ~$31–32/t (2024–2025e) inside a screening $30–50/t band; mid $0.04/kg. Not a mine contract and not a concession.',
-    [{ label: 'USGS MCS 2025 bauxite and alumina (crude dry bauxite import unit value ~$31–32/t; screening mid $0.04/kg of $30–50/t, not a mine contract)', url: USGS_BAUXITE }]
+    0.0315, '$/kg', 'cited', 'USGS MCS crude dry bauxite import unit value',
+    'USGS MCS bauxite-and-alumina crude dry bauxite import unit value ~$31–32/t (2024–2025e): $0.0315/kg. Not a mine contract and not a concession.',
+    [{ label: 'USGS MCS 2025 bauxite and alumina (crude dry bauxite import unit value ~$31–32/t, not a mine contract)', url: USGS_BAUXITE }]
   ),
   'caustic-makeup': row(
     0.45, '$/kg', 'screening', 'NaOH commodity band',
@@ -628,8 +630,8 @@ const costs = {
     [{ label: 'USGS Mineral Commodity Summaries 2026 — Silver (bullion 2025e average $38/troy oz → 1221.73 $/kg)', url: USGS_AG }]
   ),
   'float-glass': row(
-    0.45, '$/kg', 'screening', 'solar float/AR glass band',
-    'Solar float/AR glass ~$2.50–4.00/m² mid $3.25 / 7.8242 kg glass per m² (0.6745×11.6 Fraunhofer mass share) ≈ $0.42/kg → round $0.45/kg. Screening, not a Guardian/Xinyi quote.',
+    0.42, '$/kg', 'screening', 'solar float/AR glass band',
+    'Solar float/AR glass ~$2.50–4.00/m² mid $3.25 / 7.8242 kg glass per m² (0.6745×11.6 Fraunhofer mass share) ≈ $0.42/kg. Screening, not a Guardian/Xinyi quote.',
     [{ label: 'Fraunhofer ISE Photovoltaics Report (glass mass share 0.6745 of 11.6 kg/m²; $/m² band is screening)', url: FRAUNHOFER_PV_REPORT }]
   ),
   'eva-encapsulant': row(
@@ -688,7 +690,7 @@ const costs = {
     [{ label: 'Same row as the ethylene sale price of this file', url: null }]
   ),
   'propylene-feed': row(
-    0.78, '$/kg', 'screening', 'purchase at the propylene screening price',
+    0.755, '$/kg', 'screening', 'purchase at the propylene screening price',
     'Purchased polymer-grade propylene at the propylene sale price of this file. Screening, not a contract.',
     [{ label: 'S&P Global chemical trends H1 2026, propylene — PP raffia cfr China to propylene spread $75/t on 7 Nov 2025', url: 'https://www.spglobal.com/energy/en/news-research/special-reports/chemicals/chemical-trends-h1-2026/rationalisation/propylene' }]
   ),
@@ -724,8 +726,8 @@ const costs = {
     [{ label: 'Credence Research plant report — merchant VAM about $730/t Asia, $930/t US Gulf Coast (2025 basis)', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
   ),
   'carbon-feed': row(
-    0.50, '$/kg', 'screening', 'purchase at the carbon screening price',
-    'Purchased calcined petroleum coke for the chlorinator at the same $0.50/kg as the carbon sale price and the carbon-anode row (calcined coke ~$418/t FOB 2024, ~$470/t 2025). Screening, not a coke contract.',
+    0.47, '$/kg', 'cited', 'purchase at the carbon price',
+    'Purchased calcined petroleum coke for the chlorinator at the carbon sale price: ~$470/t trade-weighted FOB in 2025 (PRM Elements; ~$418/t in 2024). Not a coke contract.',
     [{ label: 'PRM Elements — calcined petcoke market overview 2021–2025 (trade-weighted FOB ~$418/t 2024, ~$470/t 2025)', url: PRM_CALCINED_COKE }]
   ),
   'magnesium-chloride-feed': row(
@@ -867,7 +869,7 @@ const packs = {
     capexIntensity: 1200, intensityUnit: '$/(kg urea/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'small-plant urea island OOM',
-    note: 'installedCapex = 1200 $/ (kg urea/day) × capacity (scale exponent omitted). ≈ $330k per annual tonne × 365/1000 rounded. Small-plant urea island OOM; world-scale is cheaper; not a Stamicarbon/Saipem quote. Linear intensity.',
+    note: 'installedCapex = 1200 $/ (kg urea/day) × capacity (scale exponent omitted). ≈ $3.3k per annual tonne × 365/1000 rounded. Small-plant urea island OOM; world-scale is cheaper; not a Stamicarbon/Saipem quote. Linear intensity.',
     evidence: [
       { label: 'IEA Ammonia Technology Roadmap (fertilizer-family cite; screening urea-island CAPEX intensity, not a Stamicarbon quote)', url: IEA_NH3 },
       { label: 'USGS MCS 2025 nitrogen (fixed) — fertilizer-family context; CAPEX intensity is screening OOM', url: USGS_N },
@@ -999,7 +1001,7 @@ const packs = {
     capexIntensity: 800, intensityUnit: '$/(kg Fe/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'small shaft/DRI island OOM',
-    note: 'installedCapex = 800 × capacity. ≈ $220k per annual tonne × 365/1000 rounded. Small shaft/DRI island OOM; world-scale Midrex cheaper; linear intensity; not a Midrex/HYBRIT/Tenova quote. SEC is the unit param 0.7 kWh/kg shaft electricity with purchased H₂, not this pack.',
+    note: 'installedCapex = 800 × capacity. ≈ $2.2k per annual tonne × 365/1000 rounded. Small shaft/DRI island OOM; world-scale Midrex cheaper; linear intensity; not a Midrex/HYBRIT/Tenova quote. SEC is the unit param 0.7 kWh/kg shaft electricity with purchased H₂, not this pack.',
     evidence: [
       { label: 'USGS MCS 2025 iron and steel (commodity-family context; screening DRI-island CAPEX intensity, not a Midrex quote)', url: USGS_STEEL },
       { label: 'IEA Global Hydrogen Review 2024 (H₂-DRI family context; CAPEX intensity is screening OOM, not a plant quote)', url: IEA_H2 },
@@ -1022,7 +1024,7 @@ const packs = {
     capexIntensity: 8000, intensityUnit: '$/(kg Ti/day)',
     fixedOmPercent: 4, variableOm: 0.04, assetLifeYears: 20,
     quality: 'screening', source: 'small Kroll island OOM',
-    note: 'installedCapex = 8000 × capacity. ≈ $2.2M per annual tonne × 365/1000 rounded. Small Kroll island OOM; world-scale cheaper; linear intensity; not a TIMET/VSMPO quote. SEC is the unit param 8 kWh/kg with purchased TiCl₄ + Mg metal, not this pack. Not chloride process from rutile and not Mg recycle electrolysis.',
+    note: 'installedCapex = 8000 × capacity. ≈ $21.9k per annual tonne × 365/1000 rounded. Small Kroll island OOM; world-scale cheaper; linear intensity; not a TIMET/VSMPO quote. SEC is the unit param 8 kWh/kg with purchased TiCl₄ + Mg metal, not this pack. Not chloride process from rutile and not Mg recycle electrolysis.',
     evidence: [
       { label: 'USGS MCS 2025 titanium (commodity-family context; screening Kroll-island CAPEX intensity, not a TIMET quote)', url: USGS_TI },
       { label: 'USGS MCS 2026 titanium (family context; CAPEX intensity is screening OOM, not a plant quote)', url: USGS_TI_2026 },
@@ -1030,7 +1032,7 @@ const packs = {
   }),
   'float-glass': pack({
     capexIntensity: 300, intensityUnit: '$/(kg glass/day)',
-    sourcePlantKgPerDay: 700000, // a 700 t/day line
+    sourcePlantKgPerDay: 600000, // the middle of the 500–700 t/day lines the cost range spans
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'float-line TIC / capacity peer band',
     note: 'installedCapex = 300 × capacity. Burrows & Fthenakis 2015: new Europe/NA float plant typically $150–200M for a 500–700 t/day line → $214–400/(kg/day); mid ~$300. World-scale 1000 t/day is cheaper (~$141–188/(kg/day) from their 192×1000 tpd / $27–36B doubling band). Linear small-plant intensity; not a Guardian/Xinyi quote and not a tin-bath detail. SEC is the unit param 2.5 kWh/kg (GfE 9.0 MJ/kg total-energy-as-electricity), not this pack.',

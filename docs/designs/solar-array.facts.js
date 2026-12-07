@@ -46,6 +46,13 @@ function facts({ board, fmt }) {
   const mountRow = k => [usd(mounts[k].installedUsdPerKWp), fmt.int(mounts[k].yieldKWhPerKWpYear), fmt(mounts[k].usdPerKWh * 100, 2), fmt(mounts[k].landHaPerKWp * 1000, 2), fmt(mounts[k].halfLoadHours, 1)];
   const china = name => board(name).rows.find(r => r.key === 'cement:china');
   const cost = (name, product) => board(name).row(product).lcopUsdPerKg;
+  // Materials whose status differs from the array as designed (every other design lean, mounting per material).
+  const changes = name => {
+    const base = new Map(board('leanAll').rows.map(r => [r.key, r.status]));
+    const moved = board(name).rows.filter(r => base.has(r.key) && base.get(r.key) !== r.status).map(r => `${r.key} ${base.get(r.key)} → ${r.status}`);
+    return moved.length ? moved.join(', ') : 'none';
+  };
+  const chinaIn = china('leanAll').costRatio <= 1;
   const frontierPv = 1.5 * L.materialsUsdPerKWp;
   return [
     ['${}/kWp (IRENA 2023), {} ¢/kWh', usd(D.RECIPE.usdPerKWp), fmt(T.recipeUsdPerKWh * 100, 2)],
@@ -100,7 +107,10 @@ function facts({ board, fmt }) {
     ['takes hydrogen from ${} → ${}/kg', fmt(cost('leanOthers', 'hydrogen'), 2), fmt(cost('leanAll', 'hydrogen'), 2)],
     ['ammonia ${} → ${}/kg', fmt(cost('leanOthers', 'ammonia'), 2), fmt(cost('leanAll', 'ammonia'), 2)],
     ['diesel ${} → ${}/kg.', fmt(cost('leanOthers', 'diesel'), 2), fmt(cost('leanAll', 'diesel'), 2)],
-    ['That {}% includes Chinese bulk cement at parity, and should be read as {}–{}%', share('leanAll'), fmt.pct(board('leanAll').totals.feasibleShare - china('leanAll').worldDemandT / board('leanAll').totals.worldDemandT, 0), share('leanAll')],
+    chinaIn
+      ? ['That {}% includes Chinese bulk cement at parity, and should be read as {}–{}%', share('leanAll'), fmt.pct(board('leanAll').totals.feasibleShare - china('leanAll').worldDemandT / board('leanAll').totals.worldDemandT, 0), share('leanAll')]
+      : ['**Chinese bulk cement is not in that {}%.**', share('leanAll')],
+    ['Energy is ${}/t of it, most of that the heat store that carries the kiln through the night', fmt(china('leanAllTents').costItems.find(i => i.id === 'energy').usdPerKg * 1000, 0)],
     ['clinker costs ${}/t against China\'s ${}/t, a cost-to-price ratio of {}', fmt(china('leanAllTents').lcopUsdPerKg * 1000, 1), fmt(china('leanAllTents').priceUsdPerKg * 1000, 0), fmt(china('leanAllTents').costRatio, 3)],
     ['on trackers it is {}', fmt(china('leanAllTracker').costRatio, 3)],
     ['The tier is {}% of world tonnage', fmt.pct(china('leanAll').worldDemandT / board('leanAll').totals.worldDemandT, 0)],
@@ -110,9 +120,18 @@ function facts({ board, fmt }) {
       ['Twice the structure steel', 'steel', 'pessSteel'], ['All three', null, 'pessAll']].map(([label, k, name]) => {
       const d = D.design({ ...D.PRESETS['lean-2026'].params, ...(k ? PESSIMISTIC[k] : { ...PESSIMISTIC.hot, ...PESSIMISTIC.dust, ...PESSIMISTIC.steel }) });
       const b = board(name);
-      return [`| ${label} | {} | {} | {} | {}% | {}% |`, usd(d.installedUsdPerKWp), fmt.int(d.yieldKWhPerKWpYear), cents(d), share(name), fmt.pct(b.totals.feasibleShare - (b.rows.find(r => r.key === 'cement:china').costRatio <= 1 ? b.rows.find(r => r.key === 'cement:china').worldDemandT / b.totals.worldDemandT : 0), 0)];
+      return [`| ${label} | {} | {} | {} | {}% | ${changes(name)} |`, usd(d.installedUsdPerKWp), fmt.int(d.yieldKWhPerKWpYear), cents(d), share(name)];
     }),
-    ['| As designed | {} | {} | {} | {}% | {}% |', usd(N.installedUsdPerKWp), fmt.int(N.yieldKWhPerKWpYear), cents(N), share('leanAll'), fmt.pct(board('leanAll').totals.feasibleShare - china('leanAll').worldDemandT / board('leanAll').totals.worldDemandT, 0)],
+    ['| As designed | {} | {} | {} | {}% | — |', usd(N.installedUsdPerKWp), fmt.int(N.yieldKWhPerKWpYear), cents(N), share('leanAll')],
+    (() => {
+      const kwh = over => D.design({ ...D.PRESETS['lean-2026'].params, ...over }).usdPerKWh / N.usdPerKWh - 1;
+      const one = Math.max(...['hot', 'dust', 'steel'].map(k => kwh(PESSIMISTIC[k])));
+      const all = kwh({ ...PESSIMISTIC.hot, ...PESSIMISTIC.dust, ...PESSIMISTIC.steel });
+      const none = ['pessHot', 'pessDust', 'pessSteel', 'pessAll'].every(n => changes(n) === 'none');
+      return none
+        ? ['Each costs up to {}% on the price of a kWh, {}% together, and none of them changes any material\'s status: the {}% at today\'s prices holds.', fmt.pct(one, 0), fmt.pct(all, 0), share('leanAll')]
+        : ['Each costs up to {}% on the price of a kWh, {}% together; the materials in the last column change status.', fmt.pct(one, 0), fmt.pct(all, 0)];
+    })(),
     ['| Fixed tables (20°) | {} | {} | {} |', fmt(D.structure(D.DEFAULTS, 'fixed', 20).kgPerM2, 1), fmt(D.thermalRise(D.DEFAULTS, 'fixed').kPerKWm2, 0), fmt(D.soilingFactor(20, 'fixed'), 2)],
     ['| Trackers | {} | {} | {} |', fmt(D.MOUNTS.tracker.steelKgPerM2, 1), fmt(D.thermalRise(D.DEFAULTS, 'tracker').kPerKWm2, 0), fmt(D.soilingFactor(0, 'tracker'), 2)],
     ['| East-west tents (10°) | {} | {} | {} |', fmt(D.structure(D.DEFAULTS, 'east-west', 10).kgPerM2, 1), fmt(D.thermalRise(D.DEFAULTS, 'east-west').kPerKWm2, 0), fmt(D.soilingFactor(10, 'east-west'), 2)],

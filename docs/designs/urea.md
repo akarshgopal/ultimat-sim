@@ -4,16 +4,16 @@ Status: concept design + build plan. Model: `engine/designs/urea.js` (tested in 
 
 ## Why this unit
 
-Urea is the largest nitrogen product (213 Mt/yr at $0.40/kg). At today's PV it costs $0.70/kg on the recipe, and after bought ammonia ($0.30/kg) the `urea` unit's equipment is the largest item ($0.22/kg). The recipe's $1,140 per kg/day (≈ $3,100 per t/yr at 1 t/day) is a small-plant number, and its 0.8 kWh/kg is an "electricity as total energy" stand-in for a plant that really runs on steam.
+Urea is the largest nitrogen product (213 Mt/yr at $0.40/kg). At today's PV it costs $0.72/kg on the recipe, and after bought ammonia ($0.30/kg) the `urea` unit's equipment is the largest item ($0.22/kg). The recipe's $1,140 per kg/day (≈ $3,100 per t/yr at 1 t/day) is a small-plant number, and its 0.8 kWh/kg is an "electricity as total energy" stand-in for a plant that really runs on steam.
 
 ## Requirements
 
 | Requirement | Target | Why |
 |---|---|---|
 | Installed cost | ≤ $100 per kg urea/day at 100 t/day (≤ $275 per t/yr); ≤ $40 at 1,000 t/day | Equipment below ~$0.04/kg, so feeds and energy decide the price |
-| Energy | ≤ 0.45 kWh/kg all-in (heat + electricity), CO₂ from 1 atm | The recipe's 0.8 kWh/kg costs ~$0.05/kg at today's PV |
+| Energy | ≤ 0.45 kWh/kg all-in (heat + electricity), CO₂ from 1 atm | The recipe's 0.8 kWh/kg costs ~$0.07/kg at today's PV |
 | Feeds | Liquid NH₃ (HB loop or bought), CO₂ at ~1 atm (DAC or bought), no cooling water, no fuel | Desert-coast PV site; DAC delivers CO₂ at atmospheric pressure |
-| Operating profile | Baseload, firmed. Turndown ≤ 50% per train; HP loop can block in hot for ≥ 24 h | Urea capex is ~1.3× its energy cost, so oversizing it for sun hours does not pay (see verdict) |
+| Operating profile | Baseload, firmed. Turndown ≤ 50% per train; HP loop can block in hot for ≥ 24 h | Urea capex is ~0.9× its energy cost, so oversizing it for sun hours does not pay (see verdict) |
 | Product | Solid urea, ≥ 46% N, in a form the fertilizer market takes | The scoreboard prices solid urea at $0.40/kg |
 | Materials | Abundant: carbon steel, stainless/duplex; no Zr or Ti | Ammonium carbamate at 180–210 °C sets the alloy |
 | Water | Process condensate (0.30 kg/kg urea) cleaned to boiler-feed quality | In `green-urea` it can go back to the electrolyzer |
@@ -70,7 +70,7 @@ The overall reaction 2 NH₃(l) + CO₂(g) → urea + H₂O is **exothermic** (a
 | Surplus LP steam | 0.290 → recompressed to the stripper at COP 3.5: **0.087 kWh_e** |
 | Stripper heat still bought (resistive, 95%) | 0.196 |
 
-Without recompression the surplus is rejected to air and the unit takes 0.63 kWh/kg, 0.50 of it heat. With it, 0.41 kWh/kg, about half heat and half electricity. The engine's `thermal` flag is all-or-nothing, so the recompression design is firmed as electricity and `heatStore` as heat. Recompression still wins at today's PV ($0.456 vs $0.469/kg urea) and at the frontier ($0.061 vs $0.063).
+Without recompression the surplus is rejected to air and the unit takes 0.63 kWh/kg, 0.50 of it heat. With it, 0.41 kWh/kg, about half heat and half electricity. The engine's `thermal` flag is all-or-nothing, so the recompression design is firmed as electricity and `heatStore` as heat. Recompression still wins at today's PV ($0.463 vs $0.481/kg urea) and at the frontier ($0.058 vs $0.060).
 
 ### Synthesis knobs (lean, 100 t/day; levelized $/kg = unit capex at 9.4% CRF / 365 + kWh × $0.045)
 
@@ -104,7 +104,7 @@ Conversion is a carbamate-dehydration equilibrium, K = x_U·x_W/x_C with free NH
 | CS + 25-22-2 liner | 87 mm + 8 mm | 80.1 | 0.4% | ≤ 205 °C |
 | Solid super duplex | 52 mm | 84.4 | 0.1% | 230 MPa allowable; no liner, no weep holes; ≤ 210 °C |
 
-At 100 t/day the corrosion-driven alloy is **not** the cost driver: the whole HP section (vessels, exchangers, piping, pumps, CO₂ compressor) is $15.7 of the lean $79. Carbon steel at $0.65/kg carries the pressure and a thin liner handles corrosion, cheapest in raw materials and installed cost. Duplex earns its place in the **tubes**, where walls are thin; there it is cheaper than 25-22-2 and allows a 205 °C stripper. Solid duplex vessels cost $5 more per kg/day but cut passivation air (and the NH₃ vented with it) ~6×; at the frontier the two tie ($0.061/kg urea). Use duplex if liner leak detection becomes an operability problem. Alloy prices are `data/bom.js` stainless ($2.0/kg) × premium: 316L-UG ×1.8, 25-22-2 ×2.8, super duplex ×2.5.
+At 100 t/day the corrosion-driven alloy is **not** the cost driver: the whole HP section (vessels, exchangers, piping, pumps, CO₂ compressor) is $15.7 of the lean $79. Carbon steel at $0.65/kg carries the pressure and a thin liner handles corrosion, cheapest in raw materials and installed cost. Duplex earns its place in the **tubes**, where walls are thin; there it is cheaper than 25-22-2 and allows a 205 °C stripper. Solid duplex vessels cost $5 more per kg/day but cut passivation air (and the NH₃ vented with it) ~6×; at the frontier the two tie ($0.058/kg urea). Use duplex if liner leak detection becomes an operability problem. Alloy prices are `data/bom.js` stainless ($2.0/kg) × premium: 316L-UG ×1.8, 25-22-2 ×2.8, super duplex ×2.5.
 
 ### Scale
 
@@ -121,15 +121,15 @@ Today's preset at world scale ($192/kg·day, $526 per t/yr) is the order commonl
 
 ### Sun-following vs baseload
 
-The HP loop holds a hot, pressurized carbamate solution that must not crystallize (below ~150 °C) or lose its passivation. Plants can block the loop in hot for a day or more, so nightly block-in is physically possible, but it does not pay: the engine oversizes a sun-following unit for sun hours, and the urea unit's capex is ~1.3× its energy cost.
+The HP loop holds a hot, pressurized carbamate solution that must not crystallize (below ~150 °C) or lose its passivation. Plants can block the loop in hot for a day or more, so nightly block-in is physically possible, but it does not pay: the engine oversizes a sun-following unit for sun hours, and the urea unit's capex is ~0.9× its energy cost.
 
 | $/kg urea (best of `urea` / `green-urea`) | Today's PV | Frontier |
 |---|---|---|
-| Lean, baseload (firmed as electricity; turndown 50%) | **0.456** | 0.061 |
-| Lean, heat-store firmed (`heatStore`) | 0.469 | 0.063 |
-| Lean, sun-following (`sunFollowing`) | 0.492 | **0.060** |
+| Lean, baseload (firmed as electricity; turndown 50%) | **0.463** | **0.058** |
+| Lean, heat-store firmed (`heatStore`) | 0.481 | 0.060 |
+| Lean, sun-following (`sunFollowing`) | 0.466 | 0.060 |
 
-Frontier = idiot-index target 1.5 with `Bom.floors()`, every other design lean, the solar array included (at 1.5× its raw materials, the mounting chosen per material). **Run the urea unit baseload** today, let the HB loop upstream follow the sun, and buffer liquid NH₃ between them (the engine's $0.5/kg tank capacity is negligible). At the frontier the margin is small (−2%) and has changed sign: the squeeze makes oversizing cheap, so a sun-following unit comes out a hair ahead of the battery it would otherwise need. Two parallel trains would let a plant turn down to 25% at night by blocking one in, at the cost of a second HP train.
+Frontier = idiot-index target 1.5 with `Bom.floors()`, every other design lean, the solar array included (at 1.5× its raw materials, the mounting chosen per material). **Run the urea unit baseload** today, let the HB loop upstream follow the sun, and buffer liquid NH₃ between them (the engine's $0.5/kg tank capacity is negligible). At the frontier the margin is small (3%): the squeeze makes oversizing cheap, but the battery still comes out a hair ahead of oversizing the unit. Two parallel trains would let a plant turn down to 25% at night by blocking one in, at the cost of a second HP train.
 
 ### Abundance scoreboard
 
@@ -137,12 +137,12 @@ Frontier = idiot-index target 1.5 with `Bom.floors()`, every other design lean, 
 
 | Scenario | Recipe urea unit | Today preset | **Lean preset** |
 |---|---|---|---|
-| Today, no other designs | blocked 1.75× (`urea`, $0.701); ammonia-feed 0.301, urea 0.225, co2-feed 0.095 | blocked 1.67× (`urea`, $0.669) | **blocked 1.14× (`urea`, $0.456)**; ammonia-feed 0.301, co2-feed 0.095, urea 0.032 |
-| Frontier, every other design lean | abundant 0.25× (`urea`, $0.101); ammonia-feed 0.082, other 0.027 | abundant 0.22× (`green-urea`, $0.087) | **abundant 0.15× (`green-urea`, $0.061)**; other 0.041, energy 0.038, urea 0.013, co2-feed 0.012 |
+| Today, no other designs | blocked 1.80× (`urea`, $0.718); ammonia-feed 0.301, urea 0.225, co2-feed 0.095 | blocked 1.71× (`urea`, $0.683) | **blocked 1.16× (`urea`, $0.463)**; ammonia-feed 0.301, co2-feed 0.095, urea 0.032 |
+| Frontier, every other design lean | abundant 0.25× (`urea`, $0.099); ammonia-feed 0.082, other 0.025 | abundant 0.21× (`urea`, $0.083) | **abundant 0.15× (`urea`, $0.058)**; ammonia-feed 0.082, co2-feed 0.012, other 0.005, energy 0.004 |
 
-With recipes only, the frontier urea row is feasible at 0.52× ($0.207). The feasible share of world tonnage does not change with this design (8.5% today, 94.4% at the frontier); it moves urea from 0.25× to 0.15× of price at the frontier, mostly through energy (0.51×) and variable O&M (0.18×), since the squeeze already caps equipment.
+With recipes only, the frontier urea row is feasible at 0.52× ($0.207). The feasible share of world tonnage does not change with this design (11.5% today, 94.4% at the frontier); it moves urea from 0.25× to 0.15× of price at the frontier, mostly through energy (0.51×) and variable O&M (0.18×), since the squeeze already caps equipment.
 
-**Next blocker:** at today's PV, the bought ammonia, 0.567 kg × ($0.45 + $0.08 freight) = $0.301/kg urea, 66% of the lean cost. At the frontier the largest items are other O&M ($0.041) and electricity for the in-house NH₃ chain ($0.038). CO₂ comes from the `dac-co2` recipe at $0.012/kg urea instead of 0.733 kg × ($0.05 + $0.08 freight) = $0.095 bought.
+**Next blocker:** at today's PV, the bought ammonia, 0.567 kg × ($0.45 + $0.08 freight) = $0.301/kg urea, 65% of the lean cost. At the frontier the largest items are the in-house ammonia chain ($0.082) and CO₂ made in-house ($0.012). The items are gross: the byproducts the site sells take $0.047/kg back off. CO₂ comes from the `dac-co2` recipe at $0.012/kg urea instead of 0.733 kg × ($0.05 + $0.08 freight) = $0.095 bought.
 
 ## Architecture
 
@@ -215,7 +215,7 @@ Instrument the pilot for model feedback: reactor N/C and H/C (online densitomete
 ## Risks and open questions
 
 - **Equilibrium is a fit, not a thermodynamic model.** One K(T) with mole-fraction activities, calibrated to three industrial points; the bubble-pressure law and its penalty are screening. The optimum matches practice, but absolute conversion away from the calibration points could be off by ±5 points.
-- **Steam recompression to ~22 bar is unusual.** MVR is mature to ~150–180 °C; lifting 147 °C steam to a 205 °C stripper needs 2–3 stages with desuperheating, not off-the-shelf. If it fails, `heatStore` costs $0.013/kg urea more at today's PV.
+- **Steam recompression to ~22 bar is unusual.** MVR is mature to ~150–180 °C; lifting 147 °C steam to a 205 °C stripper needs 2–3 stages with desuperheating, not off-the-shelf. If it fails, `heatStore` costs $0.018/kg urea more at today's PV.
 - **Pastilles as a fertilizer product.** Market acceptance, blending with granular NPK and bulk handling (dust, flowability) are unproven at fertilizer volumes. Fall-backs: prilling (+$7 per kg/day) or a small fluid-bed granulator (+$13).
 - **Bought-in costs dominate.** $20 engineering, $12 instruments and $7 HP valves per kg/day are targets that need one certified standard design and a licence-free (or flat-fee) process. A small plant pays a licence of ~$20,000 per t/day (the today preset); the today preset's $140 engineering + licence and $40 instruments are what one-off projects pay.
 - **Lined vessels.** Liner cracking is found by leak detection, not prevented. Solid duplex removes that risk for +$5 per kg/day; decide after Phase 0 coupons.

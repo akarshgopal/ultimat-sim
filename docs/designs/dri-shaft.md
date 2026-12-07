@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/dri-shaft.js` (teste
 
 ## Why this unit
 
-DRI/HBI ("steel" in the scoreboard) is a 158 Mt/yr market at $0.40/kg. At today's PV it is blocked at 1.65× price; after the DR-grade concentrate ($0.207/kg Fe) the `hydrogen-dri` unit's equipment is the largest item ($0.166/kg), ahead of energy ($0.123, mostly batteries firming a baseload shaft). The recipe's shaft is a screening placeholder: $840 per kg Fe/day at the 1 t/day reference (about $2,300 per annual tonne) and $421 per kg/day after the engine's scale factor at 100 t/day, 5–10× what large DRI plants cost per tonne.
+DRI/HBI ("steel" in the scoreboard) is a 158 Mt/yr market at $0.40/kg. At today's PV it is blocked at 1.53× price; after the DR-grade concentrate ($0.207/kg Fe) the `hydrogen-dri` unit's equipment is the largest item ($0.165/kg), ahead of energy ($0.076, mostly batteries firming a baseload shaft). The recipe's shaft is a screening placeholder: $840 per kg Fe/day at the 1 t/day reference (about $2,300 per annual tonne) and $421 per kg/day after the engine's scale factor at 100 t/day, 5–10× what large DRI plants cost per tonne.
 
 ## Requirements
 
@@ -56,11 +56,11 @@ At 1,000 t/day, lean plants cost $21.4 per kg/day with 20 × 50 t/day shafts, $1
 
 The shaft is a ~5 h solids-residence, ~100 t refractory-and-burden thermal mass. It can ramp (burden descent follows gas flow), but stopping it every night risks clustering, refractory spalling and off-spec metallization.
 
-- **Battery-firmed baseload** is the worst: night heat from a $350/kWh battery costs more than the shaft.
-- **Sun-following** (`flexible: true`) is better: the engine oversizes the shaft for sun hours, which the lean shaft can afford; hot standby adds 0.11 kWh/kg.
-- **Baseload on a PV-charged heat store is best.** 82% of the shaft's energy is gas preheat, so it can be stored as heat in firebrick ($150/kWh_th today in `engine/utilization.js`, the middle of what thermal-battery makers quote for 2025) and blown through to the bustle at night. The shaft runs 24 h at constant conditions, which also removes the process risk of sun-following. The heater elements are sized ~3× to charge the store in sun hours (in the BOM).
+- **Battery-firmed baseload:** the night's heat comes from a battery at $125 per usable kWh (Ember's 2025 all-in price, `engine/utilization.js`).
+- **Sun-following** (`flexible: true`): the engine oversizes the shaft for sun hours, which the lean shaft can afford; hot standby adds 0.11 kWh/kg.
+- **Baseload on a PV-charged heat store:** 82% of the shaft's energy is gas preheat, so it can be stored as heat in firebrick ($150/kWh_th today in `engine/utilization.js`, the middle of what thermal-battery makers quote for 2025) and blown through to the bustle at night. The heater elements are sized ~3× to charge the store in sun hours (in the BOM).
 
-So the shaft is marked `thermal: true`, not `flexible`.
+On cost the three are close. Per kg Fe: today $0.448 battery-firmed, $0.458 sun-following and $0.449 on the heat store; at the frontier $0.257, $0.253 and $0.252. The heat store is within 1% of the cheapest today and the cheapest at the frontier, and it runs the shaft 24 h at constant conditions, which removes the process risk of sun-following. So the shaft is marked `thermal: true`, not `flexible`.
 
 ### Abundance scoreboard
 
@@ -68,22 +68,22 @@ So the shaft is marked `thermal: true`, not `flexible`.
 
 | Scenario | Shaft | Status | Best pathway | Cost ÷ price | Top cost items ($/kg Fe) |
 |---|---|---|---|---|---|
-| Today | recipe | blocked | h2-dri | 1.65× | concentrate 0.207, unit 0.166, energy 0.123, H₂ 0.113 |
-| Today | today design | blocked | h2-dri | 1.66× | concentrate 0.207, unit 0.157, energy 0.135, H₂ 0.113 |
-| Today | lean, battery-firmed | blocked | h2-dri | 1.21× | concentrate 0.207, H₂ 0.113, energy 0.096, unit 0.016 |
-| Today | lean, sun-following | blocked | h2-dri | 1.18× | concentrate 0.207, H₂ 0.113, energy 0.051, unit 0.034 |
+| Today | recipe | blocked | h2-dri | 1.53× | concentrate 0.207, unit 0.165, energy 0.076, H₂ 0.113 |
+| Today | today design | blocked | h2-dri | 1.53× | concentrate 0.207, unit 0.156, energy 0.083, H₂ 0.113 |
+| Today | lean, battery-firmed | blocked | h2-dri | 1.12× | concentrate 0.207, H₂ 0.113, energy 0.060, unit 0.016 |
+| Today | lean, sun-following | blocked | h2-dri | 1.14× | concentrate 0.207, H₂ 0.113, energy 0.069, unit 0.016 |
 | Today | **lean, heat store** | blocked | h2-dri | **1.12×** | concentrate 0.207, H₂ 0.113, energy 0.060, other 0.039, unit 0.016 |
-| Frontier | recipe | feasible | green-h2-dri | 0.68× | concentrate 0.207, other 0.038, energy 0.031, unit 0.016 |
+| Frontier | recipe | feasible | green-h2-dri | 0.68× | concentrate 0.207, other 0.038, energy 0.030, unit 0.016 |
 | Frontier | today design | feasible | green-h2-dri | 0.66× | |
 | Frontier | lean, battery-firmed | feasible | green-h2-dri | 0.64× | |
 | Frontier | lean, sun-following | feasible | green-h2-dri | 0.63× | |
 | Frontier | **lean, heat store** | feasible | green-h2-dri | **0.63×** | concentrate 0.207, other 0.038, energy 0.023, unit 0.004 |
 
-With recipes only, the frontier steel row is feasible at 0.69×. The design does not change the feasible share of world tonnage (8.5% today, 94.4% at the frontier): at the frontier the idiot-index squeeze already caps the recipe shaft, and today steel stays blocked by its feeds.
+With recipes only, the frontier steel row is feasible at 0.69×. The design does not change the feasible share of world tonnage (11.5% today, 94.4% at the frontier): at the frontier the idiot-index squeeze already caps the recipe shaft, and today steel stays blocked by its feeds.
 
 ### What blocks steel after the shaft
 
-With the lean shaft the unit falls from the second-largest item ($0.166/kg) to ~$0.016/kg, about 4% of price. Steel is then gated by its feeds:
+With the lean shaft the unit falls from the second-largest item ($0.165/kg) to ~$0.016/kg, about 4% of price. Steel is then gated by its feeds:
 
 - **Ore is the largest item everywhere:** 1.48 kg of DR-grade concentrate at $0.13/kg + $0.01 freight = **$0.207/kg Fe**, 46% of the lean cost today and 82% at the frontier. Ore grade and price are the next lever: cheaper concentrate, or reducing lower-grade ore with more gangue (`pelletFeFraction`; at 65% Fe kWh/kg rises from 0.569 to 0.580, and the cost lands in EAF slag, outside this unit).
 - **H₂** is next today: $0.113/kg as purchased $2/kg H₂. At the frontier the plant makes its own (`green-h2-dri`) and electrolysis is inside energy.

@@ -137,10 +137,6 @@ function facts({ board, fmt }) {
   const synUnitMax = Math.max(unitItem('frontier', 'methane:bulk-feedstock', 'sabatier'), unitItem('frontier', 'methanol', 'methanol'));
   const feasible = name => board(name).totals.feasibleShare;
   const ch4Market = app().FoundryMarkets.MARKETS.methane;
-  const same = (a, b) => {
-    if (a !== b) throw new Error(`expected the same: ${a} vs ${b}`);
-    return a;
-  };
 
   return [
     // Why / short answer
@@ -148,7 +144,7 @@ function facts({ board, fmt }) {
     ['At today\'s PV green-mto drops from ${} to ${}/kg; sun-following beats the lean baseload loop until methanol and MTO capex reach ~{}× the lean design.', fmt(lcop('today', 'recipe', 'green-mto'), 2), fmt(lcop('today', 'lean', 'green-mto'), 2), fmt(breakEven, 1)],
     ['On the abundance scoreboard at the frontier it drops from ${} to ${}/kg (cost ratio {} → {}).', fmt(eth('frontierRecipe').lcopUsdPerKg, 3), fmt(eth('frontier').lcopUsdPerKg, 3), fmt(eth('frontierRecipe').costRatio, 2), fmt(eth('frontier').costRatio, 2)],
     ['The reactor design moves methane ${} → ${}/kg and methanol ${} → ${}/kg.', fmt(ch4('frontierRecipe').lcopUsdPerKg, 3), fmt(ch4('frontier').lcopUsdPerKg, 3), fmt(meoh('frontierRecipe').lcopUsdPerKg, 3), fmt(meoh('frontier').lcopUsdPerKg, 3)],
-    [`E-methanol is ${meoh('frontier').status}; e-methane is not cheap enough for bulk gas`, ...(same(ch4('frontier').status, 'blocked') && [])],
+    [`E-methanol is ${meoh('frontier').status}; ${ch4('frontier').status === 'blocked' ? 'e-methane is not cheap enough for bulk gas' : `e-methane is ${ch4('frontier').status} as bulk gas`}`],
     ['At today\'s PV the methane plant is firmed and the design moves it ~{}%.', fmt.pct(1 - ch4('todayLean').lcopUsdPerKg / ch4('today').lcopUsdPerKg, 0)],
 
     // Requirements
@@ -160,7 +156,7 @@ function facts({ board, fmt }) {
 
     // Model
     ['(lean methanol {}, sabatier {}, MTO {}; today {}, {}, {})', fmt(LO.methanol.scaleExponent, 2), fmt(LO.sabatier.scaleExponent, 2), fmt(LO.mto.scaleExponent, 2), fmt(TO.methanol.scaleExponent, 2), fmt(TO.sabatier.scaleExponent, 2), fmt(TO.mto.scaleExponent, 2)],
-    ['{} t MeOH/day (green-mto basis), {} t CH₄/day and {} t C₂H₄/day', fmt(LM.scaleKgPerDay / 1000, 0), fmt(LS.scaleKgPerDay / 1000, 0), fmt(LT.scaleKgPerDay / 1000, 0)],
+    ['{} t MeOH/day (green-mto basis, {} kg methanol per kg of ethylene), {} t CH₄/day and {} t C₂H₄/day', fmt(LM.scaleKgPerDay / 1000, 0), fmt(LM.scaleKgPerDay / LT.scaleKgPerDay, 2), fmt(LS.scaleKgPerDay / 1000, 0), fmt(LT.scaleKgPerDay / 1000, 0)],
     ['the inert purge loses {}% of the carbon, and Sabatier\'s polish returns {}% of the unconverted CO₂ and H₂', fmt.pct(LM.model.b.purgeCarbonLoss, 0), fmt.pct(LS.model.b.polishRecovery, 0)],
 
     // Model results table
@@ -227,9 +223,11 @@ function facts({ board, fmt }) {
     sbRow('Today, lean synthesis only', 'todayLean'),
     sbRow('Frontier, every lean design except synthesis', 'frontierRecipe'),
     sbRow('Frontier, every lean design', 'frontier'),
-    ['The synthesis design does not change the frontier feasible share ({}%)', same(fmt.pct(feasible('frontier')), fmt.pct(feasible('frontierRecipe')))],
+    (fmt.pct(feasible('frontier')) === fmt.pct(feasible('frontierRecipe'))
+      ? ['The synthesis design does not change the frontier feasible share ({}%)', fmt.pct(feasible('frontier'))]
+      : ['The synthesis design moves the frontier feasible share from {}% to {}%', fmt.pct(feasible('frontierRecipe')), fmt.pct(feasible('frontier'))]),
     ['ethylene\'s energy line (${} → ${}/kg)', fmt(eth('frontierRecipe').costBreakdownUsdPerKg.energy, 3), fmt(eth('frontier').costBreakdownUsdPerKg.energy, 3)],
-    [`Ethylene is ${same(eth('frontier').status, eth('frontierRecipe').status)} either way; its scoreboard cost carries \${}/kg of O₂ credit the world oxygen market cannot absorb`, fmt(eth('frontier').unsellableCoproductUsdPerKg, 3)],
+    [`Ethylene is ${eth('frontier').status === eth('frontierRecipe').status ? `${eth('frontier').status} either way` : `${eth('frontierRecipe').status} without the design and ${eth('frontier').status} with it`}; its scoreboard cost carries \${}/kg of O₂ credit the world oxygen market cannot absorb`, fmt(eth('frontier').unsellableCoproductUsdPerKg, 3)],
     [`Methane's feedstock tier ({}% of the tonnage) stays ${ch4('frontier').status}; the Asian LNG tier (\${}/kg) is ${lng.status} at {}×`, fmt.pct(ch4Market.priceLadder.find(t => t.id === 'bulk-feedstock').share, 0), fmt(lng.priceUsdPerKg, 2), fmt(lng.costRatio, 2)],
 
     // Architecture

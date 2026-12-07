@@ -154,10 +154,10 @@ Not on the ladder, and each could change it: hydrogen from rock (iron-bearing ro
 
 | Scenario | Hydrogen (106 Mt, $2.00) | Ammonia (200 Mt, $0.45) | Ethylene (157 Mt, $0.80) | Diesel (1.36 Gt, $0.90) |
 |---|---|---|---|---|
-| Today, recipe | blocked 2.91× ($5.82: energy 3.48, electrolyzer 2.46) | blocked 3.25× ($1.46) | blocked 2.10× ($1.68) | blocked 1.63× ($1.47) |
-| Today, lean electrolyzer only | blocked 1.71× ($3.41: energy 3.34, electrolyzer 0.18) | blocked 2.59× ($1.17) | blocked 2.10× | blocked 1.63× |
-| Frontier, every lean design except this | abundant 0.18× ($0.363; electrolyzer 0.099) | abundant 0.15× ($0.065) | abundant 0.42× ($0.333) | abundant 0.26× ($0.234) |
-| Frontier, today's electrolyzer design | abundant 0.25× ($0.507) | abundant 0.19× ($0.085) | abundant 0.39× ($0.310) | abundant 0.35× ($0.311) |
+| Today, recipe | blocked 2.91× ($5.82: energy 3.48, electrolyzer 2.46) | blocked 3.13× ($1.41) | blocked 1.88× ($1.51) | blocked 1.62× ($1.45) |
+| Today, lean electrolyzer only | blocked 1.71× ($3.41: energy 3.34, electrolyzer 0.18) | blocked 2.47× ($1.11) | blocked 1.88× | blocked 1.62× |
+| Frontier, every lean design except this | abundant 0.18× ($0.363; electrolyzer 0.099) | abundant 0.15× ($0.065) | abundant 0.42× ($0.333) | abundant 0.26× ($0.235) |
+| Frontier, today's electrolyzer design | abundant 0.25× ($0.507) | abundant 0.19× ($0.085) | feasible 0.51× ($0.409) | abundant 0.35× ($0.312) |
 | Frontier, every lean design | abundant **0.15×** ($0.309) | abundant **0.13×** ($0.060) | abundant **0.39×** ($0.314) | abundant **0.22×** ($0.202) |
 
 At today's PV the lean stack removes the electrolyzer as a cost item, but every H₂ product stays blocked by energy: the PV price is the remaining problem. At the frontier every H₂ product is abundant whichever electrolyzer is used, because the idiot-index squeeze already caps the recipe stack; the lean design still takes 6–15% off their cost. Today's design costs more than the recipe there: squeezed, both sit near their materials, and the recipe stack also gets the engine's 0.85 scale law at the 100× plant, while a design is priced flat per kW. The other equipment that blocked H₂ products after the electrolyzer (Haber-Bosch loop and ASU, DRI shaft, pellet plant, DAC, synthesis reactors, urea) has its own design under `docs/designs/`.

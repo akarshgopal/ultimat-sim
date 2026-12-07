@@ -33,7 +33,7 @@
     const alt = (u.alternatives || []).filter(a => a.strategy !== u.strategy);
     return el('div', {}, [
       el('table', { class: 'data-table compact' }, el('tbody', {}, rows.map(([k, v]) => el('tr', {}, [el('th', { scope: 'row', text: k }), el('td', { text: v })])))),
-      alt.length ? el('p', { class: 'muted pw-foot', text: `Cheaper than ${alt.map(a => a.strategy).join(', ')} by ${UI.pct(alt[0].capexPerOutput / Math.max(1, (u.alternatives.find(a => a.strategy === u.strategy) || {}).capexPerOutput || 1) - 1, 0)} capex per unit of output.` }) : null,
+      alt.length ? el('p', { class: 'muted pw-foot', text: `Cheaper than ${alt.map(a => a.strategy).join(', ')} by ${UI.pct(alt[0].costPerOutput / Math.max(1e-9, (u.alternatives.find(a => a.strategy === u.strategy) || {}).costPerOutput || 1) - 1, 0)} in yearly cost per unit of output (capital charge, upkeep and crew).` }) : null,
     ]);
   }
 

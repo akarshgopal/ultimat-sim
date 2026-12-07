@@ -95,7 +95,6 @@ function facts({ board, fmt }) {
   const pTodayBase = plant(scenarios.todayElecTodayBase);
   const pLeanBase = plant(scenarios.todayElecLeanBase);
   const pTodayFlex = plant(scenarios.todayElecTodayFlex);
-  const same = (x, y) => { if (x !== y) throw new Error(`${x} vs ${y}`); return x; };
   const mustBe = (v, ok, msg) => { if (!ok) throw new Error(msg); return v; };
   const pLeanToday = plant(scenarios.todayElecLoop);
   const pLeanFrontier = plant(scenarios.frontier);
@@ -228,7 +227,7 @@ function facts({ board, fmt }) {
     [`**At today's PV no loop makes green ammonia ${nh3('todayElecLoop').status === 'blocked' ? 'feasible' : 'BLOCKED?'}**: electricity alone is \${}/kg against \${}.`, fmt(nh3('todayElecLoop').costBreakdownUsdPerKg.energy, 2), fmt(nh3('todayElecLoop').priceUsdPerKg, 2)],
     ['The lean loop removes the equipment blocker (${} → ${})', fmt(item(nh3('todayElec'), 'ammonia'), 2), fmt(item(nh3('todayElecLoop'), 'ammonia'), 2)],
     [`**At the frontier ammonia is ${nh3('frontierRecipes').status} even on the recipe**`],
-    [`At today's PV urea is made from bought ammonia (\`${same(urea('todayElecLoop').pathwayId, urea('todayElec').pathwayId)}\` pathway), so the loop does not move it; at the frontier \`${urea('frontier').pathwayId}\` makes its own ammonia, and the lean loop takes it from \${} to \${}/kg`, fmt(urea('frontierNoLoop').lcopUsdPerKg, 3), fmt(urea('frontier').lcopUsdPerKg, 3)],
+    [`At today's PV urea is made from bought ammonia (\`${urea('todayElecLoop').pathwayId}\` pathway)${urea('todayElecLoop').pathwayId === urea('todayElec').pathwayId ? ', so the loop does not move it' : `, and the loop moves it off \`${urea('todayElec').pathwayId}\``}; at the frontier \`${urea('frontier').pathwayId}\` makes its own ammonia, and the lean loop takes it from \${} to \${}/kg`, fmt(urea('frontierNoLoop').lcopUsdPerKg, 3), fmt(urea('frontier').lcopUsdPerKg, 3)],
     [`so even today's preset ${nh3('frontierTodayFlex').lcopUsdPerKg < nh3('frontierTodayBase').lcopUsdPerKg ? 'gains' : 'LOSES'} from sun-following`],
     ['The lean loop takes it from ${} to ${}/kg', fmt(nh3('frontierNoLoop').lcopUsdPerKg, 3), fmt(nh3('frontier').lcopUsdPerKg, 3)],
 

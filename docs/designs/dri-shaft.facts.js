@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const D = require('../../engine/designs/dri-shaft.js');
 const THERMAL_USD = require('../../engine/utilization.js').DEFAULTS.thermal.usdPerKWh;
+const BATTERY = require('../../engine/utilization.js').DEFAULTS.battery;
 
 const ID = 'dri-shaft';
 const lean = D.PRESETS.lean.params;
@@ -39,6 +40,13 @@ function facts({ board, fmt }) {
   const at = (over, p = lean) => D.design({ ...p, ...over });
   const steel = name => board(name).row('steel');
   const ratio = name => fmt(steel(name).costRatio, 2);
+  // The heat store against the other two ways to run the shaft: cheapest, or how far behind the cheapest.
+  const modeVerdict = (store, others) => {
+    const best = Math.min(...others.map(n => steel(n).lcopUsdPerKg));
+    const gap = steel(store).lcopUsdPerKg / best - 1;
+    if (gap <= 0) return 'the cheapest';
+    return gap < 0.01 ? 'within 1% of the cheapest' : `${fmt.pct(gap, 0)}% behind the cheapest`;
+  };
   const item = (name, id) => {
     const it = steel(name).costItems.find(x => x.id === id);
     if (!it) throw new Error(`${name}: no cost item ${id}`);
@@ -126,6 +134,10 @@ function facts({ board, fmt }) {
     ['~{} t refractory-and-burden thermal mass', fmt.sig((L.shaft.liningKg + L.shaft.burdenKg + L.shaft.shellKg) / 1000, 1)],
     ['hot standby adds {} kWh/kg', fmt(SF.energy.standby, 2)],
     ['{}% of the shaft\'s energy is gas preheat', fmt.pct(heatShare, 0)],
+    ['the night\'s heat comes from a battery at ${} per usable kWh', fmt(BATTERY.usdPerKWh / BATTERY.depthOfDischarge, 0)],
+    [`On cost the three are close. Per kg Fe: today $` + '{} battery-firmed, ${} sun-following and ${} on the heat store; at the frontier ${}, ${} and ${}. ' +
+      `The heat store is ${modeVerdict('sTodayLean', ['sTodayBattery', 'sTodaySun'])} today and ${modeVerdict('sFrontier', ['sFrontierBattery', 'sFrontierSun'])} at the frontier`,
+      ...['sTodayBattery', 'sTodaySun', 'sTodayLean', 'sFrontierBattery', 'sFrontierSun', 'sFrontier'].map(n => fmt(steel(n).lcopUsdPerKg, 3))],
     // Scoreboard
     ['| Today | recipe | blocked | h2-dri | {}× | concentrate {}, unit {}, energy {}, H₂ {} |', ratio('sToday'), item('sToday', 'iron-ore'), item('sToday', 'hydrogen-dri'), item('sToday', 'energy'), item('sToday', 'hydrogen-feed')],
     ['| Today | today design | blocked | h2-dri | {}× | concentrate {}, unit {}, energy {}, H₂ {} |', ratio('sTodayDesign'), item('sTodayDesign', 'iron-ore'), item('sTodayDesign', 'hydrogen-dri'), item('sTodayDesign', 'energy'), item('sTodayDesign', 'hydrogen-feed')],

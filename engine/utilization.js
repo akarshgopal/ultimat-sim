@@ -642,14 +642,25 @@
   }
 
   // ------------------------------------------------------------------ plant design
-  // costs: { pvUsdPerKWp, batteryUsdPerKWh, thermalUsdPerKWh, bufferUsdPerKg?, capex24ByClass: {cls: $} }
-  // — all already at this year's prices and this plant's size. Returns the cheaper of the two strategies.
+  // costs: { pvUsdPerKWp, batteryUsdPerKWh, thermalUsdPerKWh, bufferUsdPerKg?, capex24ByClass: {cls: $}, fixedUsd?,
+  // weights? } — all already at this year's prices and this plant's size. fixedUsd: a yearly cost that does not
+  // fall when the plant makes less (its crew), as solar capex at solar's yearly charge per $; it rides on output
+  // like the units do, so the design weighs it too. weights: { equipment, battery, thermal, buffer }, each kind of
+  // capital's yearly charge per $ (annuity, upkeep, replacement) relative to solar's, so the design minimises the
+  // yearly cost per unit of output; without them every $ weighs the same (capital per unit of output).
+  // Returns the cheaper of the two strategies.
   function designPlant(profile, site, sizeKgPerDay, costs, cfgIn) {
     const cfg = mergeCfg(cfgIn);
     const solar = siteSolar(site, cfg);
     const battery = { ...cfg.battery, usdPerKWh: costs.batteryUsdPerKWh ?? cfg.battery.usdPerKWh };
     const thermal = { ...cfg.thermal, usdPerKWh: costs.thermalUsdPerKWh ?? cfg.thermal.usdPerKWh };
     const k24 = costs.capex24ByClass;
+    const fixedUsd = Math.max(0, Number(costs.fixedUsd) || 0);
+    const w = { equipment: 1, battery: 1, thermal: 1, buffer: 1 };
+    for (const k of Object.keys(w)) if (Number(costs.weights?.[k]) > 0) w[k] = Number(costs.weights[k]);
+    // The stores as the sizing sees them: at their weighted price.
+    const sizeBattery = { ...battery, usdPerKWh: battery.usdPerKWh * w.battery };
+    const sizeThermal = { ...thermal, usdPerKWh: thermal.usdPerKWh * w.thermal };
     const split = share => {
       const flex = {};
       const base = {};
@@ -670,10 +681,12 @@
       const { flex, base } = split(cls => (costs.flexShareByClass?.[cls] ?? profile.flexShareByClass[cls]) || 0);
       const baseUsd = sum(base);
       const baseTotalKWh = Math.max(profile.baseKWh + profile.baseThermalKWh, 1e-12);
-      const baseElec = baseDesign(solar, (profile.baseKWh * sizeKgPerDay) / 24, baseUsd * (profile.baseKWh / baseTotalKWh), costs.pvUsdPerKWp, battery, profile.baseMinTurndown ?? cfg.baseloadMinTurndown);
-      const baseHeat = baseDesign(solar, (profile.baseThermalKWh * sizeKgPerDay) / 24, baseUsd * (profile.baseThermalKWh / baseTotalKWh), costs.pvUsdPerKWp, thermal, profile.thermalMinTurndown ?? cfg.baseloadMinTurndown);
+      // The steady blocks set the plant's output, so the fixed costs ride on them, split as their units are.
+      const riding = baseUsd * w.equipment + fixedUsd;
+      const baseElec = baseDesign(solar, (profile.baseKWh * sizeKgPerDay) / 24, riding * (profile.baseKWh / baseTotalKWh), costs.pvUsdPerKWp, sizeBattery, profile.baseMinTurndown ?? cfg.baseloadMinTurndown);
+      const baseHeat = baseDesign(solar, (profile.baseThermalKWh * sizeKgPerDay) / 24, riding * (profile.baseThermalKWh / baseTotalKWh), costs.pvUsdPerKWp, sizeThermal, profile.thermalMinTurndown ?? cfg.baseloadMinTurndown);
       let outputFactor = Math.min(baseElec.outputFactor, baseHeat.outputFactor);
-      const flexD = flexDesign(solar, profile.flexKWh * sizeKgPerDay * 365 * outputFactor, sum(flex), costs.pvUsdPerKWp);
+      const flexD = flexDesign(solar, profile.flexKWh * sizeKgPerDay * 365 * outputFactor, sum(flex) * w.equipment, costs.pvUsdPerKWp);
       // Steady units fed by sun-following ones can only run as fast as that month's supply: a buffer
       // covers the night, not a dark season. Each month's rate is the lower of the two.
       let monthRate = null;
@@ -730,9 +743,9 @@
     if (profile.hasFlex) {
       const elecKWh = profile.flexKWh + profile.baseKWh;
       const elecShare = elecKWh / Math.max(elecKWh + profile.baseThermalKWh, 1e-12);
-      const all = sum(k24);
-      const baseElec = baseDesign(solar, (elecKWh * sizeKgPerDay) / 24, all * elecShare, costs.pvUsdPerKWp, battery, profile.baseMinTurndown ?? cfg.baseloadMinTurndown);
-      const baseHeat = baseDesign(solar, (profile.baseThermalKWh * sizeKgPerDay) / 24, all * (1 - elecShare), costs.pvUsdPerKWp, thermal, profile.thermalMinTurndown ?? cfg.baseloadMinTurndown);
+      const all = sum(k24) * w.equipment + fixedUsd;
+      const baseElec = baseDesign(solar, (elecKWh * sizeKgPerDay) / 24, all * elecShare, costs.pvUsdPerKWp, sizeBattery, profile.baseMinTurndown ?? cfg.baseloadMinTurndown);
+      const baseHeat = baseDesign(solar, (profile.baseThermalKWh * sizeKgPerDay) / 24, all * (1 - elecShare), costs.pvUsdPerKWp, sizeThermal, profile.thermalMinTurndown ?? cfg.baseloadMinTurndown);
       candidates.push({
         strategy: 'firmed',
         blocks: {
@@ -759,13 +772,18 @@
       c.thermalUsd = c.thermalKWh * thermal.usdPerKWh;
       c.storageUsd = c.batteryUsd + c.thermalUsd + c.bufferUsd;
       c.capexUsd = sum(c.capexByClass) + c.pvKWp * costs.pvUsdPerKWp + c.storageUsd;
-      c.capexPerOutput = c.capexUsd / Math.max(c.outputFactor, 1e-6);
+      c.fixedUsd = fixedUsd;
+      c.capexPerOutput = (c.capexUsd + fixedUsd) / Math.max(c.outputFactor, 1e-6);
+      // The objective: weighted capital (solar-$ that cost the same per year) per unit of output.
+      const weighted = sum(c.capexByClass) * w.equipment + c.pvKWp * costs.pvUsdPerKWp + c.batteryUsd * w.battery
+        + c.thermalUsd * w.thermal + c.bufferUsd * w.buffer + fixedUsd;
+      c.costPerOutput = weighted / Math.max(c.outputFactor, 1e-6);
       c.batteryLifeYears = battery.lifeYears;
       c.thermalLifeYears = thermal.lifeYears;
       c.storageFixedOmUsdPerYear = c.batteryUsd * battery.fixedOmFrac + c.thermalUsd * thermal.fixedOmFrac;
     }
-    candidates.sort((a, b) => a.capexPerOutput - b.capexPerOutput);
-    return { ...candidates[0], alternatives: candidates.map(c => ({ strategy: c.strategy, capexPerOutput: c.capexPerOutput, outputFactor: c.outputFactor })) };
+    candidates.sort((a, b) => a.costPerOutput - b.costPerOutput);
+    return { ...candidates[0], alternatives: candidates.map(c => ({ strategy: c.strategy, capexPerOutput: c.capexPerOutput, costPerOutput: c.costPerOutput, outputFactor: c.outputFactor })) };
   }
 
   return { DEFAULTS, ARRAY_DEFAULTS, UNIT_TECH, mergeCfg, mergeArray, operatingProfile, replayWeather, siteSolar, siteYieldKWhPerKWpDay, arrayMonths, meanDay, planeOfArray, frozenMount, dayLengthHours, flexDesign, baseDesign, designPlant };

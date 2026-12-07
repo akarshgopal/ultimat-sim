@@ -126,14 +126,14 @@ against $0.298 for Bosch and $0.311 for the methane detour. Missing the resistan
 
 | | Cost | vs market |
 |---|---|---|
-| Carbon, today's cell and today's solar | $3.50/kg | 7.0× |
-| Carbon, lean cell on today's solar | $0.87/kg | 1.74× |
-| Carbon, today's cell at the frontier | $0.53/kg | 1.06× |
-| Carbon, frontier | $0.072/kg | 0.14× |
+| Carbon, today's cell and today's solar | $2.26/kg | 4.8× |
+| Carbon, lean cell on today's solar | $0.87/kg | 1.85× |
+| Carbon, today's cell at the frontier | $0.51/kg | 1.10× |
+| Carbon, frontier | $0.072/kg | 0.15× |
 
-against a $0.50/kg market. The frontier figure includes selling 2.66 kg of oxygen per kg of carbon. Oxygen has no market at that scale ([co-location](../colocation.md)). Without the oxygen credit the frontier carbon costs $0.21/kg, and that is the number to plan on.
+against a $0.47/kg market. The frontier figure includes selling 2.66 kg of oxygen per kg of carbon. Oxygen has no market at that scale ([co-location](../colocation.md)). Without the oxygen credit the frontier carbon costs $0.20/kg, and that is the number to plan on.
 
-Carbon is not sold; it is made for the neighbours. Silicon metal at the frontier is $0.56/kg and titanium $2.87/kg with this cell on site. In the titanium loop the chlorinator's CO₂ goes back to the cell, so the carbon circulates and the site buys almost no CO₂.
+Carbon is not sold; it is made for the neighbours. Silicon metal at the frontier is $0.55/kg and titanium $2.93/kg with this cell on site. In the titanium loop the chlorinator's CO₂ goes back to the cell, so the carbon circulates and the site buys almost no CO₂.
 
 ## What has to be proven
 

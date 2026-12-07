@@ -16,7 +16,9 @@ function facts({ board, fmt }) {
   const T = D.design(D.PRESETS.today.params);
   const L = D.design(D.PRESETS.lean.params);
   const row = (name, key) => {
-    const r = board(name).rows.find(x => x.key === key);
+    // A laddered market (titanium) has one row per buyer tier, all the same plant: take the first.
+    const rows = board(name).rows;
+    const r = rows.find(x => x.key === key) || rows.find(x => x.product === key);
     if (!r) throw new Error(`no ${key} row in ${name}`);
     return r;
   };

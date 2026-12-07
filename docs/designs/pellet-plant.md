@@ -90,7 +90,7 @@ Fixed costs dominate small plants: the lean plant's hardware is ~$5 per kg Fe/da
 
 | Scenario | Pellet plant | Status | Best pathway | Cost ÷ price | Top cost items ($/kg Fe) |
 |---|---|---|---|---|---|
-| Today, recipes | recipe | blocked | h2-dri | 1.65× | concentrate 0.207, shaft 0.166, energy 0.123, H₂ 0.113, pellet plant 0.013 |
+| Today, recipes | recipe | blocked | h2-dri | 1.53× | concentrate 0.207, shaft 0.165, energy 0.076, H₂ 0.113, pellet plant 0.013 |
 | Today, lean shaft | recipe | blocked | h2-dri | 1.12× | concentrate 0.207, H₂ 0.113, energy 0.060, other 0.039, shaft 0.016, pellet plant 0.014 |
 | Today, lean shaft | today design | blocked | h2-dri | 1.21× | pellet plant 0.046 |
 | Today, lean shaft | **lean** | blocked | h2-dri | **1.08×** | concentrate 0.207, H₂ 0.113, energy 0.051, other 0.036, shaft 0.016, pellet plant 0.009 |
@@ -99,7 +99,7 @@ Fixed costs dominate small plants: the lean plant's hardware is ~$5 per kg Fe/da
 | Frontier | today design | feasible | green-h2-dri | 0.65× | pellet plant 0.005 |
 | Frontier | **lean** | feasible | green-h2-dri | **0.63×** | concentrate 0.207, other 0.038, energy 0.023, pellet plant 0.002 |
 
-The pellet plant does not change the feasible share of world tonnage (8.5% today, 94.4% at the frontier).
+The pellet plant does not change the feasible share of world tonnage (11.5% today, 94.4% at the frontier).
 
 **The lean pellet plant is worth ~0.040× of price today** (1.12× → 1.08×) and 0.01× at the frontier. It halves the plant's energy and cuts capex 5.5× below today-built, but the recipe plant is only ~$0.013/kg Fe of equipment plus its energy. **It does not unblock DRI today.**
 

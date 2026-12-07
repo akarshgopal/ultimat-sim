@@ -19,9 +19,9 @@ It also makes ~152 kJ/mol of 210 °C steam in the FT reactor, which a turbine ca
   - 4.0 kWh;
   - 0.525 kg H₂ and 3.67 kg CO₂, against the recipe's 0.438 and 3.10.
 - **Today's design:** a fired furnace burns 15% of the carbon, for 82% carbon efficiency; all its naphtha is sold; 2.5× the recipe's capex.
-- **Frontier diesel:** $0.202/kg on the abundance scoreboard, −25.4% against the same frontier with the recipe's FT unit ($0.271).
+- **Frontier diesel:** $0.202/kg on the abundance scoreboard, −24.8% against the same frontier with the recipe's FT unit ($0.269).
 - **The scoreboard picks the recycle share.** How much naphtha to reform rather than sell depends on how much the world naphtha market absorbs, which only the world-scale scoreboard sees. So the design declares the share as a scoreboard choice (`SCOREBOARD_CHOICE`: 0, 20, 40, 60, 80 or 100%), and the scoreboard ranks the diesel recipes at each and keeps the cheapest. At the IEA's 293 Mt market it picks 40%; at the 203 Mt trade-press figure, 60%. The preset (60%) is what the company's own plants are built with, and what the scoreboard uses when the user sets the share.
-- **Sun-following still wins** over the same loop firmed by storage, at today's PV and at the frontier: frontier diesel $0.202/kg sun-following against $0.269 firmed by storage; at today's PV $1.77 against $1.94.
+- **Sun-following wins at the frontier and ties at today's PV** against the same loop firmed by storage: frontier diesel $0.202/kg sun-following against $0.249 firmed; at today's PV $1.73 against $1.72.
 - Today's scoreboard does not change (designs are off there).
 
 ## Requirements

@@ -30,6 +30,8 @@ function facts({ board, fmt }) {
   const diesel = name => board(name).row('diesel');
   const cost = name => diesel(name).lcopUsdPerKg;
   const share = name => diesel(name).designChoice.naphthaRecycle;
+  // Sun-following against firmed: within 2% is a tie.
+  const verdict = (sun, firmed) => (cost(sun) < 0.98 * cost(firmed) ? 'wins' : cost(sun) > 1.02 * cost(firmed) ? 'loses' : 'ties');
   const alpha = D.sweep(lean, 'asfAlpha', [0.86, 0.9, 0.93]);
   const lights30 = D.design({ ...lean, lightsReformed: 0.3 });
   const halfLifeD = D.design({ ...lean, catalystLifeYears: L.params.catalystLifeYears / 2 });
@@ -45,7 +47,7 @@ function facts({ board, fmt }) {
     ['a fired furnace burns {}% of the carbon, for {}% carbon efficiency; all its naphtha is sold; {}× the recipe\'s capex.', fmt.pct(T.loop.burnedC, 0), fmt.pct(T.carbonEfficiency, 0), fmt(T.vsRecipe.capexFactor, 1)],
     ['**Frontier diesel:** ${}/kg on the abundance scoreboard, {}% against the same frontier with the recipe\'s FT unit (${}).', fmt(cost('frontier'), 3), fmt.signed((cost('frontier') / cost('frontierRecipe') - 1) * 100), fmt(cost('frontierRecipe'), 3)],
     ['At the IEA\'s {} Mt market it picks {}%; at the {} Mt trade-press figure, {}%.', fmt(MARKETS.iea / 1e6, 0), fmt(share('frontier') * 100, 0), fmt(MARKETS.press / 1e6, 0), fmt(share('frontierPress') * 100, 0)],
-    ['frontier diesel ${}/kg sun-following against ${} firmed by storage; at today\'s PV ${} against ${}.', fmt(cost('frontier'), 3), fmt(cost('frontierBaseload'), 3), fmt(cost('todayLean'), 2), fmt(cost('todayLeanBaseload'), 2)],
+    [`- **Sun-following ${verdict('frontier', 'frontierBaseload')} at the frontier and ${verdict('todayLean', 'todayLeanBaseload')} at today's PV** against the same loop firmed by storage: frontier diesel $` + '{}/kg sun-following against ${} firmed; at today\'s PV ${} against ${}.', fmt(cost('frontier'), 3), fmt(cost('frontierBaseload'), 3), fmt(cost('todayLean'), 2), fmt(cost('todayLeanBaseload'), 2)],
 
     ['| Carbon efficiency | {}% (purge {}%, furnace {}%) | {}% (purge {}%) |', fmt.pct(T.carbonEfficiency), fmt.pct(T.loop.purgedC), fmt.pct(T.loop.burnedC), fmt.pct(L.carbonEfficiency), fmt.pct(L.loop.purgedC)],
     ['| Diesel share of liquids sold | {}% | {}% |', fmt.pct(T.dieselShare), fmt.pct(L.dieselShare)],

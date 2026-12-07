@@ -379,6 +379,63 @@
     return out;
   }
 
+  // Upkeep (DEFAULTS.upkeep): the share of a recipe's variable O&M that is consumables; the rest is people.
+  function upkeepConsumablesShare(cfg) {
+    return cfg.upkeep?.model === 'staffed' ? Math.min(1, Math.max(0, Number(cfg.upkeep.consumablesShare) || 0)) : 1;
+  }
+  // A plant's own units at their staffing weight: each converter × sqrt(size / one train) above a train,
+  // with size counted on everything the plant ships (so one hub counts the same under any of its
+  // products); units of a recipe fed from rock or brine also count as solids steps, × trains^0.25.
+  function upkeepSteps(pathway, cfg, sizeKgPerDay) {
+    const ownSteps = (pathway.flowsheet?.nodes || []).filter(node => node.kind === 'converter').length || 1;
+    const shippedKgPerDay = sizeKgPerDay * (1 + (pathway.coproducts || []).reduce((t, co) => t + (Number(co.kgPerKg) || 0), 0));
+    const trains = Math.max(1, shippedKgPerDay / (Number(cfg.upkeep?.trainKgPerDay) || Infinity));
+    const solids = (pathway.feeds || []).some(feed => feed.origin === 'crust' || feed.origin === 'brine');
+    return { steps: ownSteps * Math.sqrt(trains), solidsSteps: solids ? ownSteps * trains ** 0.25 : 0 };
+  }
+  // A site crew's yearly cost over its steps (Turton eq. 8.3; see DEFAULTS.upkeep).
+  function crewUsdPerYear(k, steps, solidsSteps) {
+    const operatorsPerShift = Math.sqrt(k.baseTerm + k.solidsTerm * solidsSteps ** 2 + k.stepTerm * steps);
+    return { operatorsPerShift, usd: operatorsPerShift * k.operatorsPerPosition * k.operatorUsdPerYear * k.labourMultiplier };
+  }
+
+  // Each kind of capital's yearly charge per $ as evaluatePlant charges it (the annuity over the plant
+  // life, plus the kind's own upkeep and, for a store that wears out sooner, its replacement reserve),
+  // relative to solar's: the weights under which the plant design minimises the yearly cost per unit of
+  // output (Utilization.designPlant costs.weights).
+  function designWeights(pathway, cfg, util) {
+    const life = Math.max(1, Math.min(Number(pathway.assetLifeYears) || cfg.pv.lifeYears, cfg.pv.lifeYears));
+    const crf = 1 / Math.max(annuityFactor(cfg.finance.discountRate, life), 1e-12);
+    const solar = crf + pvOmFraction(cfg.pv);
+    const store = s => crf + (Number(s?.fixedOmFrac) || 0) + Math.max(0, 1 / Math.max(1, Number(s?.lifeYears) || life) - 1 / life);
+    return {
+      equipment: (crf + (Number(pathway.fixedOmFracPerYear) || 0)) / solar,
+      battery: store(util.battery) / solar,
+      thermal: store(util.thermal) / solar,
+      buffer: crf / solar,
+    };
+  }
+  // The plant design trades storage and oversizing against output (Utilization.designPlant). A crew paid by
+  // the year does not shrink when the plant makes less, so it rides on that output too (when the operators
+  // cost less than the recipes' allowance; above it the crew is the allowance, per kg). Captive suppliers do
+  // not: they are scaled to what the plant uses (evaluatePlant).
+  // Returned as capex at the yearly charge per $ of capex (capital recovery + PV upkeep), so the design can
+  // add it to the capex it divides by output.
+  function designFixedUsd(pathway, cfg, sizeKgPerDay, integration, variableOmDelta) {
+    if (cfg.upkeep?.model !== 'staffed') return 0;
+    let { steps, solidsSteps } = upkeepSteps(pathway, cfg, sizeKgPerDay);
+    let allowanceUsd = sizeKgPerDay * 365 * Math.max(0, (Number(pathway.variableOmUsdPerKg) || 0) + variableOmDelta) * (1 - upkeepConsumablesShare(cfg));
+    for (const { unit } of integration) {
+      steps += unit.upkeep.steps;
+      solidsSteps += unit.upkeep.solidsSteps;
+      allowanceUsd += unit.upkeep.allowanceUsd;
+    }
+    const crew = crewUsdPerYear(cfg.upkeep, steps, solidsSteps).usd;
+    if (!(crew < allowanceUsd)) return 0;
+    const life = Math.max(1, Math.min(Number(pathway.assetLifeYears) || cfg.pv.lifeYears, cfg.pv.lifeYears));
+    return crew / (1 / Math.max(annuityFactor(cfg.finance.discountRate, life), 1e-12) + pvOmFraction(cfg.pv));
+  }
+
   // A site's solar ceiling (kWp): its suitable land × build.landUseShare at pv.landHaPerKWp, and at
   // most build.maxPvGWpPerSite when set. Sites without land data have only the flat cap.
   function sitePvCapKWp(site, cfg) {
@@ -1226,12 +1283,16 @@
       const capex24ByClass = {};
       for (const cls of TECH_CLASSES) if (cls !== 'storage') capex24ByClass[cls] = processByTech[cls];
       const storageFactor = ctx.costFactors.storage ?? 1;
-      // Designs depend on this year's costs, not on market prices: cache them for the year.
-      // Make or buy sets supply pressures, so it is part of the design.
-      const designKey = pathway.id + '|' + site.id + '|' + sizeKgPerDay + '|' + integration.map(item => item.supplierId + ':' + item.share).join(',');
+      const opexDesign = designedOpex(pathway, cfg);
+      const fixedUsd = designFixedUsd(pathway, cfg, sizeKgPerDay, integration, opexDesign.variableOmDelta);
+      // Designs depend on this year's costs: cache them for the year. Make or buy sets supply pressures and
+      // the costs that ride on output, so it is part of the design.
+      const designKey = pathway.id + '|' + site.id + '|' + sizeKgPerDay + '|' + integration.map(item => item.supplierId + ':' + item.share).join(',') + '|' + Math.round(fixedUsd);
       design = ctx.designCache?.get(designKey);
       if (!design) {
         design = Utilization.designPlant(profile, site, sizeKgPerDay, {
+          fixedUsd,
+          weights: designWeights(pathway, cfg, util),
           pvUsdPerKWp: ctx.pvUsdPerKWp * siteMult,
           batteryUsdPerKWh: (ctx.storagePrices?.battery ?? util.battery.usdPerKWh * storageFactor) * siteMult,
           thermalUsdPerKWh: (ctx.storagePrices?.thermal ?? util.thermal.usdPerKWh * storageFactor) * siteMult,
@@ -1341,16 +1402,11 @@
     // Upkeep: consumables per kg, and people counted over the site (staffedLabour); see DEFAULTS.upkeep.
     const flatUpkeep = annualKg * Math.max(0, (Number(pathway.variableOmUsdPerKg) || 0) + variableOmDelta);
     const staffed = cfg.upkeep?.model === 'staffed';
-    const consumablesShare = staffed ? Math.min(1, Math.max(0, Number(cfg.upkeep.consumablesShare) || 0)) : 1;
-    const ownSteps = (pathway.flowsheet?.nodes || []).filter(node => node.kind === 'converter').length || 1;
-    // Size in trains, on everything the plant ships (so one hub counts the same under any of its products).
-    const shippedKgPerDay = sizeKgPerDay * (1 + (pathway.coproducts || []).reduce((t, co) => t + (Number(co.kgPerKg) || 0), 0));
-    const trains = Math.max(1, shippedKgPerDay / (Number(cfg.upkeep?.trainKgPerDay) || Infinity));
+    const consumablesShare = upkeepConsumablesShare(cfg);
+    const crewSteps = upkeepSteps(pathway, cfg, sizeKgPerDay);
     const upkeep = {
-      // Steps at their staffing weight: × sqrt(size / one train) above a train.
-      steps: ownSteps * Math.sqrt(trains),
-      // Steps that handle particulate solids (a recipe fed from rock or brine), × trains^0.25.
-      solidsSteps: (pathway.feeds || []).some(feed => feed.origin === 'crust' || feed.origin === 'brine') ? ownSteps * trains ** 0.25 : 0,
+      steps: crewSteps.steps,
+      solidsSteps: crewSteps.solidsSteps,
       allowanceUsd: flatUpkeep * (1 - consumablesShare),
       consumablesUsd: flatUpkeep * consumablesShare,
       labourUsd: 0,
@@ -1383,38 +1439,61 @@
     let lifeWeight = processCapex - storageUsd;
     for (const item of integration) {
       const u = item.unit;
-      for (const cls of TECH_CLASSES) {
-        processByTech[cls] += u.capex.byTech[cls];
-        refCapexByTech[cls] += u.refCapexByTech[cls];
+      // The unit is planned at this plant's nameplate need, but each runs on its own design: a firmed
+      // plant at 84% of nameplate fed by a sun-following unit that delivers its whole nameplate would
+      // take only 84% of what the unit makes. A designer sizes the unit to what the plant uses, so the
+      // unit is scaled to that: its capital, energy, upkeep, inputs and coproducts by use ÷ make (linear:
+      // the unit's own economy of scale over that range is left out). Its surplus is not sold as a profit
+      // that would lower this plant's cost, and a shortfall is not free. A unit built for its coproduct
+      // (item.coproduct) sells its own product and is taken as planned.
+      let s = 1;
+      if (!item.coproduct) {
+        const feed = (pathway.feeds || []).find(f => f.id === item.feedId);
+        const needKg = (Number(feed?.kgPerKg) || 0) * feedFactor(item.feedId) * (item.share ?? 1) * annualKg;
+        item.needKgPerYear = needKg;
+        item.madeKgPerYear = u.annualKg;
+        s = u.annualKg > 0 ? needKg / u.annualKg : 0;
+        item.sizedFactor = s;
+        // A unit that makes nothing (no sun on its design): the feed is bought.
+        if (!(u.annualKg > 0) && needKg > 0) {
+          feedCost += needKg * item.buyUsdPerKg;
+          feedsKgPerYear.push({ id: item.feedId, origin: feed?.origin || 'intermediate', kg: needKg, usdPerKg: item.buyUsdPerKg, shortfallOf: item.supplierId });
+          if (!purchasedIntermediates.includes(item.feedId)) purchasedIntermediates.push(item.feedId);
+          otherVariable += needKg * haulUsdPerKg;
+        }
       }
-      processCapex += u.capex.process;
-      pvKWp += u.pvKWp;
-      pvCapex += u.capex.pv;
-      landHa += u.landHa;
-      landCapex += u.capex.land;
-      electricityKWhPerYear += u.electricityKWhPerYear;
-      pvOm += u.costParts.pvOm;
-      storageOm += u.costParts.storageOm + u.costParts.storageReplacement;
-      equipmentOm += u.costParts.equipmentOm;
-      feedCost += u.costParts.feedCost;
-      // The supplier's people join this site's crew (counted once, below).
-      otherVariable += u.costParts.otherVariable - u.upkeep.labourUsd;
+      for (const cls of TECH_CLASSES) {
+        processByTech[cls] += u.capex.byTech[cls] * s;
+        refCapexByTech[cls] += u.refCapexByTech[cls] * s;
+      }
+      processCapex += u.capex.process * s;
+      pvKWp += u.pvKWp * s;
+      pvCapex += u.capex.pv * s;
+      landHa += u.landHa * s;
+      landCapex += u.capex.land * s;
+      electricityKWhPerYear += u.electricityKWhPerYear * s;
+      pvOm += u.costParts.pvOm * s;
+      storageOm += (u.costParts.storageOm + u.costParts.storageReplacement) * s;
+      equipmentOm += u.costParts.equipmentOm * s;
+      feedCost += u.costParts.feedCost * s;
+      // The supplier's people join this site's crew (counted once, below): its steps do not scale.
+      otherVariable += (u.costParts.otherVariable - u.upkeep.labourUsd) * s;
       upkeep.steps += u.upkeep.steps;
       upkeep.solidsSteps += u.upkeep.solidsSteps;
-      upkeep.allowanceUsd += u.upkeep.allowanceUsd;
-      upkeep.consumablesUsd += u.upkeep.consumablesUsd;
-      coproductRevenue += u.coproductRevenue;
+      upkeep.allowanceUsd += u.upkeep.allowanceUsd * s;
+      upkeep.consumablesUsd += u.upkeep.consumablesUsd * s;
+      coproductRevenue += u.coproductRevenue * s;
       // A unit built for its coproduct sells its own product.
       if (item.coproduct) {
         coproductRevenue += u.sales[0].kgPerYear * ctx.priceFor(u.sales[0].product, null, u.sales[0].kgPerYear);
         sales.push({ ...u.sales[0] });
       }
-      for (const sale of u.sales.slice(1)) sales.push({ ...sale });
-      for (const feed of u.feedsKgPerYear) feedsKgPerYear.push({ ...feed, via: item.feedId });
+      for (const sale of u.sales.slice(1)) sales.push({ ...sale, kgPerYear: sale.kgPerYear * s });
+      for (const feed of u.feedsKgPerYear) feedsKgPerYear.push({ ...feed, kg: feed.kg * s, via: item.feedId });
       for (const id of u.purchasedIntermediates) if (!purchasedIntermediates.includes(id)) purchasedIntermediates.push(id);
-      for (const use of u.internalUse) internalUse.push(use);
-      lifeCapexWeighted += u.capex.process * u.lifeYears;
-      lifeWeight += u.capex.process;
+      for (const use of u.internalUse) internalUse.push({ ...use, kgPerYear: use.kgPerYear * s });
+      lifeCapexWeighted += u.capex.process * s * u.lifeYears;
+      lifeWeight += u.capex.process * s;
       // A sun-following captive supplier feeding a steady consumer: buffer the intermediate
       // through the supplier's off-hours.
       const flh = u.utilization?.flexFullLoadHoursPerDay;
@@ -1474,9 +1553,9 @@
     // The site's people: one crew over every unit, never more than the recipes' own allowance.
     upkeep.labourUsd = upkeep.allowanceUsd;
     if (staffed && upkeep.allowanceUsd > 0) {
-      const k = cfg.upkeep;
-      upkeep.operatorsPerShift = Math.sqrt(k.baseTerm + k.solidsTerm * upkeep.solidsSteps ** 2 + k.stepTerm * upkeep.steps);
-      upkeep.labourUsd = Math.min(upkeep.allowanceUsd, upkeep.operatorsPerShift * k.operatorsPerPosition * k.operatorUsdPerYear * k.labourMultiplier);
+      const crew = crewUsdPerYear(cfg.upkeep, upkeep.steps, upkeep.solidsSteps);
+      upkeep.operatorsPerShift = crew.operatorsPerShift;
+      upkeep.labourUsd = Math.min(upkeep.allowanceUsd, crew.usd);
     }
     otherVariable += upkeep.labourUsd;
     const capexTotal = processCapex + pvCapex + landCapex;

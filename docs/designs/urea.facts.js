@@ -72,7 +72,6 @@ function facts({ board, fmt }) {
   };
   const capexVsEnergy = item(row('todayLean'), 'urea') / (L.kWhPerKg * row('todayLean').effectiveEnergyUsdPerKWh);
   const feasible = name => board(name).totals.feasibleShare;
-  const same = (a, b) => { if (a !== b) throw new Error(`${a} vs ${b}`); return a; };
   const best = (k, ks) => ks.every(o => row(k).lcopUsdPerKg <= row(o).lcopUsdPerKg);
   const sfRow = (label, t, f) => {
     const bt = best(t, ['todayLean', 'todayHeatStore', 'todaySun']);
@@ -251,7 +250,14 @@ function facts({ board, fmt }) {
     sfRow(`Lean, baseload (firmed as electricity; turndown ${fmt.pct(L.minTurndown, 0)}%)`, 'todayLean', 'frontier'),
     sfRow('Lean, heat-store firmed (`heatStore`)', 'todayHeatStore', 'frontierHeatStore'),
     sfRow('Lean, sun-following (`sunFollowing`)', 'todaySun', 'frontierSun'),
-    ['At the frontier the margin is small ({}%)', fmt.pct(row('frontierSun').lcopUsdPerKg / row('frontier').lcopUsdPerKg - 1, 0)],
+    (() => {
+      // Sun-following against the battery-firmed lean unit: the sign of the gap picks the sentence.
+      const gap = row('frontierSun').lcopUsdPerKg / row('frontier').lcopUsdPerKg - 1;
+      const why = gap < 0
+        ? ' and has changed sign: the squeeze makes oversizing cheap, so a sun-following unit comes out a hair ahead of the battery it would otherwise need.'
+        : ': the squeeze makes oversizing cheap, but the battery still comes out a hair ahead of oversizing the unit.';
+      return [`At the frontier the margin is small ({}%)${why}`, fmt.pct(Math.abs(gap), 0)];
+    })(),
     ['(the engine\'s ${}/kg tank capacity is negligible)', fmt(0.5, 1)],
     ['Two parallel trains would let a plant turn down to {}% at night', fmt.pct(L.minTurndown / 2, 0)],
 
@@ -260,10 +266,21 @@ function facts({ board, fmt }) {
     sbRow('Today, no other designs', [['today', 3], ['todayToday', 0], ['todayLean', 3, true]]),
     sbRow('Frontier, every other design lean', [['frontierNoUrea', 2], ['frontierToday', 0], ['frontier', 4, true]]),
     [`With recipes only, the frontier urea row is ${row('frontierRecipes').status} at {}× (\${}).`, fmt(row('frontierRecipes').costRatio, 2), c3('frontierRecipes')],
-    ['The feasible share of world tonnage does not change with this design ({}% today, {}% at the frontier); it moves urea from {}× to {}× of price at the frontier, mostly through energy ({}×) and variable O&M ({}×)',
-      same(fmt.pct(feasible('today')), fmt.pct(feasible('todayLean'))), same(fmt.pct(feasible('frontier')), fmt.pct(feasible('frontierNoUrea'))), fmt(row('frontierNoUrea').costRatio, 2), fmt(row('frontier').costRatio, 2), fmt(LO.energyFactor, 2), fmt(LO.variableOmFactor, 2)],
+    (fmt.pct(feasible('today')) === fmt.pct(feasible('todayLean')) && fmt.pct(feasible('frontier')) === fmt.pct(feasible('frontierNoUrea'))
+      ? ['The feasible share of world tonnage does not change with this design ({}% today, {}% at the frontier); it moves urea from {}× to {}× of price at the frontier, mostly through energy ({}×) and variable O&M ({}×)',
+        fmt.pct(feasible('today')), fmt.pct(feasible('frontier')), fmt(row('frontierNoUrea').costRatio, 2), fmt(row('frontier').costRatio, 2), fmt(LO.energyFactor, 2), fmt(LO.variableOmFactor, 2)]
+      : ['The design moves the feasible share of world tonnage from {}% to {}% today and from {}% to {}% at the frontier; it moves urea from {}× to {}× of price at the frontier, mostly through energy ({}×) and variable O&M ({}×)',
+        fmt.pct(feasible('today')), fmt.pct(feasible('todayLean')), fmt.pct(feasible('frontierNoUrea')), fmt.pct(feasible('frontier')), fmt(row('frontierNoUrea').costRatio, 2), fmt(row('frontier').costRatio, 2), fmt(LO.energyFactor, 2), fmt(LO.variableOmFactor, 2)]),
     ['**Next blocker:** at today\'s PV, the bought ammonia, {} kg × (${} + ${} freight) = ${}/kg urea, {}% of the lean cost.', fmt(nh3.kgPerKg, 3), fmt(nh3.usdPerKg, 2), fmt(nh3.freightUsdPerKg, 2), fmt(nh3Usd, 3), fmt.pct(nh3Usd / row('todayLean').lcopUsdPerKg, 0)],
-    [`At the frontier the largest items are ${row('frontier').costItems[0].id === 'other' && row('frontier').costItems[1].id === 'energy' ? 'other O&M' : 'CHANGED'} (\${}) and electricity for the in-house NH₃ chain (\${}).`, fmt(row('frontier').costItems[0].usdPerKg, 3), fmt(row('frontier').costItems[1].usdPerKg, 3)],
+    (() => {
+      // The two largest frontier items, named for a reader.
+      const NAME = { other: 'other O&M', energy: 'electricity', 'ammonia-feed': 'the in-house ammonia chain', 'co2-feed': 'CO₂ made in-house', urea: 'the urea unit' };
+      const [a, b] = row('frontier').costItems;
+      const name = i => NAME[i.id] || i.id;
+      return [`At the frontier the largest items are ${name(a)} (\${}) and ${name(b)} (\${}).`, fmt(a.usdPerKg, 3), fmt(b.usdPerKg, 3)];
+    })(),
+    // Items are gross: what the site's byproducts (the electrolyzers' oxygen) sell for comes back off.
+    ['The items are gross: the byproducts the site sells take ${}/kg back off.', fmt(row('frontier').costItems.reduce((t, i) => t + i.usdPerKg, 0) - row('frontier').lcopUsdPerKg, 3)],
     [`CO₂ comes from the \`${row('frontier').costItems.find(i => i.id === 'co2-feed').supplierId}\` recipe at \${}/kg urea instead of {} kg × (\${} + \${} freight) = \${} bought.`, fmt(item(row('frontier'), 'co2-feed'), 3), fmt(co2.kgPerKg, 3), fmt(co2.usdPerKg, 2), fmt(co2.freightUsdPerKg, 2), fmt(co2Usd, 3)],
 
     // Architecture

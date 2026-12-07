@@ -51,9 +51,7 @@ test('presets: today lands near the recipe, lean is cheaper per kg/day and never
   for (const unit of D.units) {
     const today = D.design({ ...D.PRESETS.today.params, reactor: unit });
     const lean = D.design({ ...D.PRESETS.lean.params, reactor: unit });
-    // MTO today sits ~2× above its recipe (the recipe looks low for a 100 t/day MTO + cold section).
-    const band = unit === 'mto' ? [0.5, 2.5] : [0.6, 1.5];
-    assert.ok(today.vsRecipe.capexFactor > band[0] && today.vsRecipe.capexFactor < band[1], `${unit} today ×${today.vsRecipe.capexFactor}`);
+    assert.ok(today.vsRecipe.capexFactor > 0.6 && today.vsRecipe.capexFactor < 1.5, `${unit} today ×${today.vsRecipe.capexFactor}`);
     assert.equal(today.flexible, false);
     assert.equal(lean.flexible, true);
     assert.ok(lean.installedUsdPerKgDay < today.installedUsdPerKgDay / 2, `${unit} lean ${lean.installedUsdPerKgDay} vs ${today.installedUsdPerKgDay}`);

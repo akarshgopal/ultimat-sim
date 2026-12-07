@@ -113,7 +113,8 @@ test('in the simulator: today\'s array leaves the scoreboard where it was; the b
   for (const key of ['cement:china', 'hydrogen', 'ammonia']) within(cost(today, key), cost(base, key), 0.04, key);
   within(today.totals.feasibleShare, base.totals.feasibleShare, 0.02, 'feasible share');
   const lean = board(configFor(D.PRESETS['lean-2026'].params));
-  assert.ok(cost(lean, 'cement:china') < 0.6 * cost(base, 'cement:china'));
+  // The kiln falls less than hydrogen: its overnight heat store costs the same on either array.
+  assert.ok(cost(lean, 'cement:china') < 0.65 * cost(base, 'cement:china'));
   assert.ok(cost(lean, 'hydrogen') < 0.6 * cost(base, 'hydrogen'));
   assert.ok(lean.totals.feasibleShare > base.totals.feasibleShare + 0.1);
   // Bought copper leach solution is not an energy cost.
@@ -133,14 +134,19 @@ test('a plant on a designed array: the array\'s yield sizes the PV, its land and
   close(squeezed.capex.pv / squeezed.pvKWp, 1.5 * o.materialsUsdPerKWp, 1e-9);
 });
 
-test('the scoreboard chooses the mounting per material: trackers for sun-following hydrogen, tents for a kiln on a heat store', () => {
+test('the scoreboard chooses the mounting per material: trackers for sun-following hydrogen, tents for a kiln on a cheap heat store', () => {
   const tents = configFor({ ...D.PRESETS['lean-2026'].params, mount: 'east-west' });
   const trackers = configFor({ ...D.PRESETS['lean-2026'].params, mount: 'tracker' });
   const board = config => C.abundanceScoreboard({ ...DATA, config });
   const row = (b, key) => b.rows.find(r => r.key === key);
-  const both = board({ ...tents, pv: { ...tents.pv, choice: { mount: 'east-west' }, variants: [{ choice: { mount: 'tracker' }, pv: trackers.pv }] } });
-  const onTents = board(tents);
-  const onTrackers = board(trackers);
+  const offer = cfg => ({ ...cfg, pv: { ...cfg.pv, choice: { mount: 'east-west' }, variants: [{ choice: { mount: 'tracker' }, pv: trackers.pv }] } });
+  // At today's heat store ($150/kWh_th) trackers' longer day shrinks the kiln's store enough to win.
+  assert.equal(row(board(offer(tents)), 'cement:china').arrayChoice.mount, 'tracker');
+  // At the bottom of the 2025 range ($85/kWh_th) the store is cheap and the kiln takes the cheaper tents.
+  const cheapStore = { utilization: { thermal: { usdPerKWh: 85 } } };
+  const both = board(offer({ ...tents, ...cheapStore }));
+  const onTents = board({ ...tents, ...cheapStore });
+  const onTrackers = board({ ...trackers, ...cheapStore });
   assert.equal(D.SCOREBOARD_CHOICE.key, 'mount');
   assert.equal(row(both, 'hydrogen').arrayChoice.mount, 'tracker');
   assert.equal(row(both, 'cement:china').arrayChoice.mount, 'east-west');
@@ -190,9 +196,10 @@ test('company run: one array by default; with build.arrayPerPlant each plant cho
   const both = C.simulateCompany({ ...DATA, config: { ...base, build: { ...base.build, arrayPerPlant: true } } });
   const mounts = new Set(both.plants.map(p => p.arrayChoice.mount));
   assert.ok(mounts.has('tracker'), [...mounts].join());
-  // A tracker plant takes more land per kWp than a tent plant.
+  // A tracker plant takes more land per kWp than a tent plant (the arrays alone differ 2.7×; each
+  // plant's own plot dilutes that).
   const perKWp = m => { const ps = both.plants.filter(p => p.arrayChoice.mount === m && p.pvKWp > 0); return ps.reduce((t, p) => t + p.landHa, 0) / ps.reduce((t, p) => t + p.pvKWp, 0); };
-  if (mounts.has('east-west')) assert.ok(perKWp('tracker') > 2 * perKWp('east-west'));
+  if (mounts.has('east-west')) assert.ok(perKWp('tracker') > 1.5 * perKWp('east-west'));
   close(perKWp('tracker'), trackers.pv.landHaPerKWp, 0.2);
 });
 

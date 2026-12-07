@@ -16,35 +16,36 @@ Twelve recipes take the site's ethylene and methanol on to the plastics: polyeth
 
 | Product | Price | Today | Frontier | Frontier, oxygen unsold | Largest frontier cost |
 |---|---|---|---|---|---|
-| Polyethylene | $0.85/kg | $1.01 | $0.27 | $0.40 | ethylene |
-| Propylene | $0.78 | $1.58 | $0.38 | $0.38 | methanol |
-| Polypropylene | $0.83 | $1.00 | $0.43 | $0.43 | propylene |
-| PVC | $0.72 | $1.07 | −$0.06 | $0.03 | ethylene |
-| Ethanol | $0.55 | $0.90 | $0.18 | $0.29 | ethylene |
-| Ethylene glycol | $0.45 | $0.71 | $0.15 | $0.25 | ethylene |
+| Polyethylene | $0.85/kg | $1.01 | $0.35 | $0.48 | ethylene |
+| Propylene | $0.78 | $1.68 | $0.47 | $0.47 | methanol |
+| Polypropylene | $0.83 | $0.99 | $0.53 | $0.53 | propylene |
+| PVC | $0.72 | $1.07 | −$0.04 | $0.07 | ethylene |
+| Ethanol | $0.55 | $0.72 | $0.18 | $0.33 | ethylene |
+| Ethylene glycol | $0.45 | $0.97 | $0.20 | $0.35 | ethylene |
 | Paraxylene | $0.86 | $2.39 | $0.72 | $0.72 | methanol |
-| Terephthalic acid | $0.625 | $0.70 | $0.51 | $0.51 | paraxylene |
-| PET | $0.78 | $0.93 | $0.52 | $0.55 | terephthalic acid |
-| Acetic acid | $0.45 | $0.55 | $0.16 | $0.17 | methanol |
-| Vinyl acetate | $0.80 | $0.94 | $0.24 | $0.32 | ethylene, acetic acid |
-| EVA encapsulant film | $2.00 | $1.68 | $0.41 | $0.57 | ethylene |
+| Terephthalic acid | $0.625 | $0.72 | $0.51 | $0.51 | paraxylene |
+| PET | $0.78 | $0.92 | $0.54 | $0.59 | terephthalic acid |
+| Acetic acid | $0.45 | $0.61 | $0.16 | $0.18 | methanol |
+| Vinyl acetate | $0.84 | $0.93 | $0.25 | $0.35 | ethylene, acetic acid |
+| EVA encapsulant film | $1.50 | $1.34 | $0.30 | $0.50 | ethylene |
 
-Only the encapsulant film pays today, on bought ethylene and vinyl acetate, because film sells for more than twice its resin; film prices have fallen by more than half since 2022, so that margin is not safe. Polyethylene, polypropylene, terephthalic acid and PET are 12–20% above price on bought monomer; PVC, ethanol and glycol are 50–65% above; the monomers made from bought methanol cost two to three times their price. At the frontier all twelve are below price.
+Only the encapsulant film pays today (0.90× its price), on bought ethylene and vinyl acetate: film sells at $1.50/kg against about $0.83 of monomer. That margin moves with the resin price, which ran from 8,700 to 13,050 CNY/t in the first half of 2026 (SMM). Vinyl acetate, terephthalic acid, polyethylene, PET and polypropylene are 11–20% above price on bought feed; ethanol and acetic acid 32–35%; PVC 49%. Glycol costs 2.2× its price: at China's top-grade ethylene use, the 0.60 kg of ethylene alone costs more than the $0.45 the glycol sells for. Propylene and paraxylene, made from bought methanol, cost 2.2–2.8×. At the frontier all twelve are below price.
 
-**PVC and the cell room.** PVC is 57% chlorine. A plant may now take a feed from the coproduct of a unit it builds to sell something else: the PVC plant builds a chlor-alkali cell room sized so its chlorine covers the plant (0.65 kg of caustic soda per kg of PVC), uses the chlorine and sells the caustic and hydrogen. PVC costs $0.40/kg before those sales. At today's caustic and hydrogen prices the sales pay for all of it, which is the same credit the caustic row takes for its chlorine; both cannot be true at world scale. Read PVC as $0.40/kg, 0.55× its price. Today the cell room does not pay and PVC buys its chlorine.
+**PVC and the cell room.** PVC is 57% chlorine. A plant may now take a feed from the coproduct of a unit it builds to sell something else: the PVC plant builds a chlor-alkali cell room sized so its chlorine covers the plant (0.65 kg of caustic soda per kg of PVC), uses the chlorine and sells the caustic and hydrogen. PVC costs $0.44/kg before those sales. At today's caustic and hydrogen prices the sales pay for all of it, which is the same credit the caustic row takes for its chlorine; both cannot be true at world scale. Read PVC as $0.44/kg, 0.61× its price. Today the cell room does not pay and PVC buys its chlorine.
 
-**The module's encapsulant.** The PV module buys 0.067 kg of EVA film per kg. Made on site it takes the module from $0.787 to $0.701/kg at the frontier.
+**The module's encapsulant.** The PV module buys 0.067 kg of EVA film per kg. Made on site it takes the module from $0.754 to $0.676/kg at the frontier.
 
 **Limits.**
 
 - The ethylene-based rows lean on ethylene's oxygen credit, about $0.11/kg of ethylene. The third column prices oxygen at nothing and is the safer reading.
-- The olefin recipes are stoichiometric and understate methanol by 15–25% against published methanol-to-olefins balances (2.6–3.2 kg per kg of olefins against 2.29 here).
+- The olefin recipes take 2.96 kg of methanol per kg of olefin, measured on a commercial DMTO unit (Tian et al. 2015); the 0.30 kg of butenes, heavier olefins, fuel gas and coke made beside it are burned for no credit. The plant costs the IEA's $1,000 per annual tonne of olefin.
 - Propylene takes the methanol-to-olefins design, as one light-olefins plant with a different catalyst and recycle. It still costs more than ethylene before credits ($0.38 against $0.34) because its methanol comes from the stand-alone methanol recipe.
 - The electric dichloroethane cracker in the PVC plant is unproven. The cell room and the PVC plant are firmed separately, so the cell room runs a few percent more hours and sells its spare chlorine.
-- Acetic acid makes its CO from CO₂ and hydrogen by reverse water-gas shift. Its energy (1 kWh/kg), the shift reactor's cost and vinyl acetate's energy (1.5 kWh/kg) are estimates: no public utility figures were found. The film line's energy and additives come from one unattributed trade report.
+- Acetic acid makes its CO from CO₂ and hydrogen by reverse water-gas shift. The shift reactor's cost (a third on top of a carbonylation plant) is an estimate: no installed cost for one was found. Acetic acid and vinyl acetate take the IEA's 2009 best-practice energy (1.28 and 1.6 kWh/kg, plus 0.2 for the shift's heat). Vinyl acetate's feed ratios come from a market report; no licensor figures were found.
+- The film line's energy (0.45 kWh/kg) and additives (1.17 wt%) come from a film maker's audited filings and a permitted formulation; the resin's energy from the Versalis licence. The film's price is First Applied's 2025 average, which blends EVA with dearer POE film.
 - The acetic acid plant sits four levels below the module, one more than a site integrates, so it buys its methanol when the module is the plant being built.
 - Paraxylene's yield (57% of methanol carbon) is an estimate; no public mass balance was found. Its light paraffins (0.83 kg per kg) are burned on site for no credit.
-- The polymerization, glycol, aromatics and terephthalic acid plant costs are screening estimates scaled from a few announced projects.
+- Plant costs come from announced projects and company filings (the packs in `data/tea-screening.js` list them). The ethanol and aromatics plants have none and are estimates. Every plant cost is applied at the 1 t/day reference and scaled down from there, although it was measured on plants of 150 kt to 2.5 Mt a year ([assumptions](assumptions.md)).
 - The markets overlap: polyethylene is counted beside the ethylene it is made from, and so are polypropylene and propylene, and PET and its three intermediates. The scoreboard's world tonnage counts each row.
 
 ## What the new neighbours do
@@ -56,8 +57,8 @@ Scoreboard cost at the frontier, with the new units on site against buying their
 | Titanium | $8.46/kg | $2.87/kg | TiCl₄ chlorinator, magnesium cells, CO₂ electrolysis cell for carbon |
 | Float glass | $0.157/kg | $0.099/kg | soda ash from caustic and captured CO₂ |
 | Silicon metal | $0.742/kg | $0.561/kg | CO₂ electrolysis cell for carbon |
-| PV module | $0.829/kg | $0.787/kg | glass and silicon upstream |
-| Polysilicon | $2.343/kg | $2.169/kg | carbon |
+| PV module | $0.718/kg | $0.676/kg | glass, silicon and EVA film upstream |
+| Polysilicon | $2.343/kg | $2.170/kg | carbon |
 
 Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.962 → $0.872/kg.
 
@@ -71,14 +72,14 @@ Building every frontier product to world demand makes far more of some byproduct
 
 | Byproduct | Made | World market | Ratio |
 |---|---|---|---|
-| Oxygen | 2,110 Mt/yr | 300 Mt | 7.0× |
+| Oxygen | 2,269 Mt/yr | 300 Mt | 7.6× |
 | Magnesium (from sea salts) | 1,673 Mt/yr | 21 Mt | 80× |
 | Salt | 1,036 Mt/yr | 270 Mt | 3.8× |
 | Potash | 201 Mt/yr | 82 Mt | 2.5× |
 | Bromine | 92 Mt/yr | 0.4 Mt | 213× |
 | Chlorine | 80 Mt/yr | 77 Mt | 1.0× |
 
-The scoreboard already docks revenue that has no buyer: $0.24/kg of hydrogen's oxygen credit and $0.07/kg of ethylene's. Selling byproducts pays for the first plants and then stops. Past that point a byproduct is only worth something as the feed of a neighbour.
+The scoreboard already docks revenue that has no buyer: $0.24/kg of hydrogen's oxygen credit and $0.12/kg of ethylene's. Selling byproducts pays for the first plants and then stops. Past that point a byproduct is only worth something as the feed of a neighbour.
 
 ## Neighbours still worth adding
 
@@ -87,7 +88,6 @@ The scoreboard already docks revenue that has no buyer: $0.24/kg of hydrogen's o
 | Anode paste and baking for carbon from CO₂ | site carbon | bought carbon anodes | 20% of aluminium |
 | Nitric acid and ammonium nitrate burning pure oxygen | ammonia, oxygen | air compressor, tail-gas train | 1 kg O₂ per kg acid: a small oxygen sink |
 | Magnesium oxide cements, or carbonate as a CO₂ sink | sea magnesium | cement, or nothing | the only sink at magnesium's scale |
-| EVA from ethylene, methanol and oxygen | ethylene, methanol, oxygen | bought encapsulant | 17% of PV module cost |
 
 Oxygen has no neighbour at its own scale. Steel, nitric acid, smelting and water treatment together are already inside the 300 Mt market. Most of the oxygen is vented, and the plan should price it that way.
 
@@ -114,7 +114,7 @@ Ammonia at 1,000 t/d falls from $0.068 to $0.025/kg.
 
 Three things follow:
 
-- **At 100 t/d almost nothing changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100× their reference size (100 t/d for most, 1,000 t/d for aluminium and silicon metal), and only four rows move: aluminium $0.892 → $0.872, silicon $0.564 → $0.561, ethylene $0.238 → $0.237 and magnesium metal. The overhead stack comes down with plant size, not with co-location at small size.
+- **At 100 t/d a single plant hardly changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100× their reference size (100 t/d for most, 1,000 t/d for aluminium and silicon metal). The rows that move are the chains, where one crew runs every unit on the site: ethylene $0.327 → $0.314, polyethylene $0.388 → $0.353, PET $0.639 → $0.538, paraxylene $0.844 → $0.717, EVA film $0.347 → $0.297, and aluminium $0.892 → $0.872. The overhead stack comes down with plant size and with the number of units a crew shares.
 - **Below about 100 t/d the allowance is smaller than a crew.** The model charges the allowance, which means small plants are assumed to run unattended on a remote-operations budget. That is a design requirement for the $10k to $1M rungs, not a result.
 - **The crew counts are lean and coarse.** 15 operators for a 1,000 t/d ammonia plant with its electrolyzers is below current practice, and the correlation is fed one step per recipe unit where it was fitted on equipment counts. The 70% people share is one setting for every recipe; a reagent-heavy recipe is protected only by its solids crew being large. The wage, the 4.5 and the 2.73 are settings (`upkeep` in the engine defaults); `upkeep.model: 'flat'` restores the constants.
 
@@ -127,7 +127,7 @@ The designs already reuse heat inside a unit (synthesis reactors feed their rebo
 1. Make-or-buy is decided on the supplier's stand-alone cost, before byproduct reuse. In the default mode this can leave a loop open that would pay if judged as a whole.
 2. Only a product's own recipe can supply it. Chlorine and magnesium salts are byproducts, so a plant that needs chlorine cannot yet call up a chlor-alkali unit for it.
 3. Spares, catalysts and site services are still inside the per-kg consumables share.
-4. Anode baking, nitric acid, EVA and a magnesium sink (table above).
+4. Anode baking, nitric acid and a magnesium sink (table above).
 5. A captive unit and its host each run on their own output factor, so a supplier can make a few percent more than its host uses. The excess is paid for and its byproducts are sold.
 6. No buffer tank is costed for a byproduct passed between a sun-following unit and a steady one.
 7. Magnesium chloride is priced at $0.08/kg, a brine-compound price applied to the anhydrous salt. Inside the titanium loop it circulates and the price does not matter; stand-alone magnesium metal from bought chloride is too cheap by roughly $0.35/kg.

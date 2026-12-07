@@ -30,16 +30,17 @@
   const SCALE_FLOOR = 0.4;
 
   // Recipe basis per kg/day of each unit's own product, from data/pathways.js flowsheets.
-  //   methanol: green-mto node $480 per kg C₂H₄/day and 1.14 kWh/kg C₂H₄, ÷ 2.284 kg CH₃OH per kg C₂H₄.
+  //   methanol: the green-mto node, $210 per kg CH₃OH/day and 0.5 kWh/kg, sized at 2.96 kg CH₃OH per kg C₂H₄.
   //     The 'methanol' pathway's node is the same unit; the factor applies to both.
   //   sabatier: 'sabatier' / 'coastal' pathways, $300 per kg CH₄/day at 1 t/day, 1 kWh/kg.
-  //   mto: 'mto' / 'green-mto' pathways, $192 per kg C₂H₄/day at 1 t/day, 4 kWh/kg (total-energy proxy).
+  //   mto: 'mto' / 'green-mto' pathways, $383 per kg C₂H₄/day at 1 t/day (the IEA's $1,000 per annual tonne × the
+  //     1.05 site factor), 2.64 kWh/kg (the IEA average, total energy).
   const RECIPE = Object.freeze({
-    methanol: Object.freeze({ usdPerKgDay: 480 / 2.284364, kWhPerKg: 1.14 / 2.284364, refKgPerDay: 1000 * 2.284364, pathwayId: 'green-mto', alsoPathways: Object.freeze(['methanol']) }),
+    methanol: Object.freeze({ usdPerKgDay: 210, kWhPerKg: 0.5, refKgPerDay: 1000 * 2.96, pathwayId: 'green-mto', alsoPathways: Object.freeze(['methanol']) }),
     sabatier: Object.freeze({ usdPerKgDay: 300, kWhPerKg: 1, refKgPerDay: 1000, pathwayId: 'sabatier', alsoPathways: Object.freeze(['coastal']) }),
-    mto: Object.freeze({ usdPerKgDay: 192.15, kWhPerKg: 4, refKgPerDay: 1000, pathwayId: 'mto', alsoPathways: Object.freeze(['green-mto']) }),
+    mto: Object.freeze({ usdPerKgDay: 383.25, kWhPerKg: 2.64, refKgPerDay: 1000, pathwayId: 'mto', alsoPathways: Object.freeze(['green-mto']) }),
     // Methanol-to-propylene: the same plant per kg of olefin (the 'propylene' pathway); it takes the mto factors.
-    mtp: Object.freeze({ usdPerKgDay: 192.15, kWhPerKg: 4, refKgPerDay: 1000, pathwayId: 'propylene' }),
+    mtp: Object.freeze({ usdPerKgDay: 383.25, kWhPerKg: 2.64, refKgPerDay: 1000, pathwayId: 'propylene' }),
   });
   const PRODUCT = Object.freeze({ methanol: 'methanol', sabatier: 'methane', mto: 'ethylene' });
 
@@ -189,15 +190,15 @@
       catalystBulkKgPerM3: 700,
       catalystLifeYears: 2, // fixed-bed SAPO-34/ZSM-5 total life; fluidized: attrition makeup instead
       makeupKgPerTMeoh: 0, // fluidized DMTO ≈ 0.2–0.4 kg/t MeOH
-      methanolPerKgEthylene: 2.284364, // recipe stoichiometry (all carbon to ethylene; idealized like the recipe)
-      feedHeatKWhPerKg: 1.22, // preheat + vaporize + superheat 2.28 kg MeOH to ~450 °C
-      exothermKWhPerKg: 0.29, // 2CH₃OH → C₂H₄ + 2H₂O, ≈ −14.6 kJ/mol MeOH
+      methanolPerKgEthylene: 2.96, // DMTO at Shenhua Baotou (Tian et al. 2015), as the recipe; DMTO-III 2.66
+      feedHeatKWhPerKg: 1.59, // preheat + vaporize + superheat 2.96 kg MeOH to ~450 °C (0.54 kWh per kg MeOH)
+      exothermKWhPerKg: 0.53, // −14.6 kJ/mol MeOH to C₂H₄ and ≈ −41 to the C₄ by-products; coke burn-off not counted
       heatRecovery: 0.7, // feed/effluent integration
       productGasMolFactor: 1.5, // light ends + C₃+ carried through compression per mol C₂H₄ (screening)
       productCompressionBar: 30,
       refrigerationMJPerKg: 1.2, // demethanizer + C₂ splitter cold duty
       refrigerationCop: 1.6,
-      otherUtilitiesKWhPerKg: 0.3, // pumps, cooling fans, regeneration air, flare purge
+      otherUtilitiesKWhPerKg: 0.3, // fractionation reboilers on heat pumps, pumps, cooling fans, regeneration air, flare purge
       separationSteelKgPerKgDay: 0.6, // quench/water strip, columns, cold box, drums (lumped)
       separationStainlessKgPerKgDay: 0.15,
       separationAluminiumKgPerKgDay: 0.05, // brazed aluminium cold box
@@ -225,7 +226,7 @@
         turndownModules: 1,
         methanol: { reboilerCop: 1, tubeIdMm: 38, tubeLengthM: 7, corrosionMm: 1.5, minWallMm: 2.5, shellMaxDiameterM: 5, pressureBar: 75, temperatureC: 250, refluxRatio: 1.5, columnHeightM: 25, reactorHeatRecovery: 0.6, moduleKgPerDay: 3.0e6, minTurndown: 0.5 },
         sabatier: { design: 'adiabatic', pressureBar: 20, catalyst: 'ni', tubeIdMm: 38, corrosionMm: 1.5, minWallMm: 2.5, moduleKgPerDay: 1.0e6, minTurndown: 0.4 },
-        mto: { design: 'fluidized', whsvPerH: 3, inventoryFactor: 2.5, vesselSteelKgPerKgCatalyst: 3, catalystLifeYears: 25, makeupKgPerTMeoh: 0.3, heatRecovery: 0.45, refrigerationCop: 1.2, otherUtilitiesKWhPerKg: 3.0, separationSteelKgPerKgDay: 1.0, separationStainlessKgPerKgDay: 0.25, separationAluminiumKgPerKgDay: 0.08, moduleKgPerDay: 2.0e6, minTurndown: 0.6 },
+        mto: { design: 'fluidized', whsvPerH: 3, inventoryFactor: 2.5, vesselSteelKgPerKgCatalyst: 3, catalystLifeYears: 25, makeupKgPerTMeoh: 0.3, heatRecovery: 0.45, refrigerationCop: 1.2, otherUtilitiesKWhPerKg: 1.55, separationSteelKgPerKgDay: 1.0, separationStainlessKgPerKgDay: 0.25, separationAluminiumKgPerKgDay: 0.08, moduleKgPerDay: 2.0e6, minTurndown: 0.6 },
       }),
     }),
     lean: Object.freeze({

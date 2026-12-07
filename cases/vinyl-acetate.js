@@ -2,8 +2,8 @@ const { singleUnitCase } = require('./_shared.js');
 
 // Gas-phase acetoxylation over Pd–Au, C2H4 + CH3COOH + ½ O2 → C4H6O2 + H2O (160 °C, 8 bar), 8–10% of the
 // ethylene converted a pass. 0.36 kg ethylene and 0.71 kg acetic acid per kg (a plant-report figure: 90.5% and
-// 98% yield); the rest is counted as burned to CO2 and water. 1.5 kWh/kg is an estimate for the recycle
-// compressor and the distillation train: no public figure found.
+// 98% yield); the rest is counted as burned to CO2 and water. 1.6 kWh/kg is the IEA's 2009 best practice
+// (3.0 GJ/t of power and 2.8 of steam).
 // Screening recipe: one unit on its own array, feeds bought. Yield losses are in the unit's reaction.
 function createVinylAcetateCase() {
   return singleUnitCase({
@@ -12,7 +12,7 @@ function createVinylAcetateCase() {
     unit: 'vam',
     nodeId: 'vam-reactor',
     kgPerDay: 1000,
-    sec: 1.5,
+    sec: 1.6,
     productSubstance: 'C4H6O2',
     feeds: [
       { id: 'ethylene-feed', port: 'ethylene', substance: 'C2H4', phase: 'gas', molPerProductMol: 1.10497237569, margin: 1.03, preset: 'ethylene', about: 'Purchased ethylene at the ethylene screening price.' },
@@ -26,7 +26,7 @@ function createVinylAcetateCase() {
   });
 }
 
-const NOTES = 'Purchased ethylene, acetic acid and oxygen → vinyl acetate at the Mejillones map point: C₂H₄ + CH₃COOH + ½ O₂ → C₄H₆O₂ + H₂O. Ethylene 0.36 and acetic acid 0.71 kg/kg (a plant-report figure); losses counted as burned to CO₂. Energy is an estimate.';
+const NOTES = 'Purchased ethylene, acetic acid and oxygen → vinyl acetate at the Mejillones map point: C₂H₄ + CH₃COOH + ½ O₂ → C₄H₆O₂ + H₂O. Ethylene 0.36 and acetic acid 0.71 kg/kg (a plant-report figure); losses counted as burned to CO₂. Energy 1.6 kWh/kg, the IEA\'s 2009 best practice (3.0 GJ/t of power and 2.8 GJ/t of steam).';
 const EVIDENCE = [
   { label: 'Credence Research plant report — 0.36 t ethylene, 0.71 t acetic acid, 0.25 t O₂ per t VAM; 300 kt/y plant $280–500M', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' },
   { label: 'Chemical Engineering technology profile — vinyl acetate from ethylene, acetic acid and oxygen; 8–10% ethylene conversion a pass', url: 'https://chemengonline.com/technology-profile-production-of-vinyl-acetate' },

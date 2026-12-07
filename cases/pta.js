@@ -2,7 +2,8 @@ const { singleUnitCase } = require('./_shared.js');
 
 // Liquid-phase oxidation of paraxylene in acetic acid (Co/Mn/Br), then hydrogenation and
 // recrystallization: C8H10 + 3 O2 → C8H6O4 + 2 H2O, strongly exothermic (−1,300 kJ/mol).
-// 3% more paraxylene burns to CO2 and water (an estimate; 0.66 kg paraxylene per kg).
+// 3% more paraxylene burns to CO2 and water: 0.66 kg paraxylene per kg (exchange rule of thumb 0.655).
+// 0.65 kWh/kg is China's 2023 benchmark for PTA plants (80 kg coal equivalent per t).
 // Screening recipe: one unit on its own array, feeds bought. Yield losses are in the unit's reaction.
 function createPtaCase() {
   return singleUnitCase({
@@ -11,7 +12,7 @@ function createPtaCase() {
     unit: 'pta-oxidation',
     nodeId: 'px-oxidation',
     kgPerDay: 1000,
-    sec: 0.45,
+    sec: 0.65,
     productSubstance: 'C8H6O4',
     feeds: [
       { id: 'paraxylene-feed', port: 'paraxylene', substance: 'C8H10', phase: 'liquid', molPerProductMol: 1.03, margin: 1.03, preset: 'paraxylene', about: 'Purchased paraxylene at the paraxylene screening price.' },

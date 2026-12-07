@@ -197,10 +197,12 @@ function facts({ board, fmt }) {
     ['At 100 t/day the Ru charge (${}) and its replacements (${} PV)', fmt(ruCharge, 1), fmt(LS.catalystReplacementPvUsdPerKgDay, 1)],
     ['Lean methanol run baseload is ${}/kg/day against ${} sun-following', fmt(LMbase.installedUsdPerKgDay, 1), fmt(LM.installedUsdPerKgDay, 1)],
     ['catalyst life × 0.75 adds ~${} of replacement PV', fmt(LM.catalystReplacementPvUsdPerKgDay - LMbase.catalystReplacementPvUsdPerKgDay, 1)],
-    ['methanol {} / {} at 500 kg/day; {} / {} at 5 t/day; {} / {} at 50 t/day; {} / {} at 228 t/day; {} / {} at 2,000 t/day. Sabatier {} / {} at 500 kg/day; {} / {} at 5 t/day; {} / {} at 50 t/day. MTO {} / {} at 5 t/day; {} / {} at 228 t/day.',
-      ...[500, 5000, 50000, LM.scaleKgPerDay, 2e6].flatMap(kg => [usdInt(scaleOf(lean, 'methanol', kg)), usdInt(scaleOf(today, 'methanol', kg))]),
+    ['methanol {} / {} at 500 kg/day; {} / {} at 5 t/day; {} / {} at 50 t/day; {} / {} at {} t/day; {} / {} at 2,000 t/day. Sabatier {} / {} at 500 kg/day; {} / {} at 5 t/day; {} / {} at 50 t/day. MTO {} / {} at 5 t/day; {} / {} at 100 t/day.',
+      ...[500, 5000, 50000].flatMap(kg => [usdInt(scaleOf(lean, 'methanol', kg)), usdInt(scaleOf(today, 'methanol', kg))]),
+      usdInt(scaleOf(lean, 'methanol', LM.scaleKgPerDay)), usdInt(scaleOf(today, 'methanol', LM.scaleKgPerDay)), fmt(LM.scaleKgPerDay / 1000, 0),
+      usdInt(scaleOf(lean, 'methanol', 2e6)), usdInt(scaleOf(today, 'methanol', 2e6)),
       ...[500, 5000, 50000].flatMap(kg => [usdInt(scaleOf(lean, 'sabatier', kg)), usdInt(scaleOf(today, 'sabatier', kg))]),
-      ...[5000, 228000].flatMap(kg => [usdInt(scaleOf(lean, 'mto', kg)), usdInt(scaleOf(today, 'mto', kg))])],
+      ...[5000, 100000].flatMap(kg => [usdInt(scaleOf(lean, 'mto', kg)), usdInt(scaleOf(today, 'mto', kg))])],
 
     // Company simulator table
     simRow('green-mto (ethylene)', 'green-mto', 'today'),
@@ -276,7 +278,7 @@ function facts({ board, fmt }) {
     ['lean methanol has ~{}× headroom before sun-following stops paying', fmt(breakEven, 1)],
     ['costs the methanol loop {} kWh/kg and ${}/kg/day of compression', fmt(LM.kWhParts.h2Compression, 2), fmt(part(LM, 'H₂ feed compressor').usd, 1)],
     ['The lean bottom-up {} kWh/kg', fmt(LT.kWhPerKg, 2)],
-    ['the today preset needs {} kWh/kg of unexplained "other utilities"', fmt(today.mto.otherUtilitiesKWhPerKg, 0)],
+    ['the today preset carries {} kWh/kg of other utilities', fmt(today.mto.otherUtilitiesKWhPerKg, 2)],
     ['Treat `energyFactor` {} as optimistic', fmt(LT.vsRecipe.energyFactor, 2)],
     ['({} kWh/kg CH₄ at 240–280 °C)', fmt(LS.model.exothermKWhPerKg, 2)],
   ];

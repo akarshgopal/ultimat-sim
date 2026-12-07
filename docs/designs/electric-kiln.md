@@ -45,11 +45,11 @@ CemZero found the electrified plant's equipment cost about the same as a convent
 
 | Clinker, best site, today's solar | Cost | vs India tier ($80/t) |
 |---|---|---|
-| Recipe kiln | $85/t | 1.07× (blocked) |
-| Today electric kiln | $84/t | 1.04× (blocked) |
+| Recipe kiln | $108/t | 1.35× (blocked) |
+| Today electric kiln | $105/t | 1.31× (blocked) |
 | Lean electric kiln | $71/t | 0.89× (feasible) |
 
-At today's solar prices the lean kiln alone makes the 1.8 Gt India-and-rest-of-world tier feasible: the scoreboard goes from 8% to 28% of world tonnage.
+At today's solar prices the lean kiln alone makes the 1.8 Gt India-and-rest-of-world tier feasible: the scoreboard goes from 8% to 8% of world tonnage.
 
 ## Build plan
 

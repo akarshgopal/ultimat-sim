@@ -447,20 +447,26 @@ const prices = {
   ),
   'acetic-acid': row(
     0.45, '$/kg', 'screening', 'SunSirs China spot, Dec 2026; 2025 export values',
-    'China spot 3,307 CNY/t on 6 Dec 2026 (SunSirs), about $0.46/kg at 7.2 CNY/USD (the exchange rate is an assumption); 2025 export values $300/t from China and $474/t from the US → $0.45/kg. Spot, not a contract.',
+    'China spot 3,307 CNY/t on 6 Dec 2026 (SunSirs) is $0.49/kg at the 7 Dec 2026 central parity of 6.7073 CNY/USD (SAFE), or $0.44/kg if the quote includes China\'s 13% VAT, which SunSirs does not say. 2025 export values were about $300/t from China and $474/t from the US → $0.45/kg. Spot, not a contract.',
     [{ label: 'SunSirs acetic acid, China spot 3,306.67 CNY/t on 6 Dec 2026', url: 'https://www.sunsirs.com/uk/prodetail-218.html' },
+      { label: 'SAFE / CFETS central parity — 670.73 CNY per 100 USD on 7 Dec 2026', url: 'https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do' },
       { label: 'Credence Research plant report — 2025 export values: China about $300/t, US about $474/t', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
   ),
   'vinyl-acetate': row(
-    0.8, '$/kg', 'screening', 'Credence Research plant report, 2025 basis',
-    'Merchant price about $730/t in Asia and $930/t on the US Gulf Coast (2025 basis) → $0.80/kg. A market-report figure, not a quoted series.',
-    [{ label: 'Credence Research plant report — merchant VAM about $730/t Asia, $930/t US Gulf Coast (2025 basis)', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
+    0.84, '$/kg', 'screening', 'Mysteel China export average, Jul 2026',
+    'China\'s average export price was $841.8/t in July 2026 (Mysteel), down from $1,181/t in June after a second-quarter spike; ChemAnalyst\'s third-quarter 2026 averages were $1,193/t FOB Texas, $1,074/t FOB Tokyo and $958/t FOB Al Jubail. The cheapest traded source sets the price: $0.84/kg. Not a contract.',
+    [{ label: 'Mysteel, 24 Aug 2026 — China\'s July VAM exports: average export price $841.8/t, from $1,181/t in June', url: 'https://www.mysteel.net/news/5137802-chinas-july-vam-exports-drop-245-mom' },
+      { label: 'ChemAnalyst vinyl acetate prices — Q3 2026 averages: USA FOB Texas $1,193/t, Japan FOB Tokyo $1,073.67/t, Saudi Arabia FOB Al Jubail $957.67/t', url: 'https://www.chemanalyst.com/Pricing-data/vinyl-acetate-monomer-34' },
+      { label: 'Credence Research plant report — merchant VAM about $730/t Asia, $930/t US Gulf Coast (2025 basis)', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
   ),
   eva: row(
-    2, '$/kg', 'screening', 'same $2.00/kg as the eva-encapsulant purchase row',
-    'Solar EVA film at the same $2.00/kg as the eva-encapsulant purchase row of this file, so make-vs-buy compares like with like. Trade reports put transparent 420 g/m² film at 6.7–8.8 CNY/m² in 2024–2025, $2.2–2.9/kg at 7.2 CNY/USD (the exchange rate is an assumption), and solar-grade resin at 11,000 CNY/t ($1.5/kg) in Nov 2026. Screening.',
-    [{ label: 'China PV encapsulation film report — transparent EVA film 8.8 CNY/m² at end-2025, 420 g resin per m² (unattributed trade report; indicative)', url: 'https://faxiangongchang.com/en/reports/china-pv-encapsulation-film-2026' },
-      { label: 'Taikuo, EVA market prices 2026 — solar-grade resin 11,000–11,100 CNY/t on 3 Nov 2026', url: 'https://taikuoplastic.com/news/eva-market-prices-2026/' }]
+    1.5, '$/kg', 'screening', 'First Applied 2025 film revenue per m²; SMM film and resin quotes',
+    'Solar encapsulant film at $1.50/kg, the same as the eva-encapsulant purchase row of this file, so make-vs-buy compares like with like. First Applied, which sells over half the world\'s film, took CNY 13,963M for 2,810M m² in 2025: 4.97 CNY/m² before VAT (EVA, POE and co-extruded film together), 10.8 CNY/kg at 0.46 kg/m², $1.50/kg at the 2025 average of 7.1875 CNY/USD. SMM quoted EVA film at 12,300–12,700 CNY/t through 2025 ($1.51–1.56/kg if that includes 13% VAT, $1.71–1.77 if not) and PV-grade resin at 10,000–10,400 CNY/t; resin was 11,300 CNY/t on 13 Oct 2026. Screening.',
+    [{ label: 'First Applied (Hangzhou First) 2025 annual report, p. 26 — film revenue CNY 13,962.99M for 2,810.10M m² sold', url: 'https://pdf.dfcfw.com/pdf/H2_AN202604081821063392_1.pdf' },
+      { label: 'SMM Weekly Review, 6 Nov 2025 — EVA film 12,500–12,700 CNY/t; PV-grade EVA resin 10,000–10,250 CNY/t', url: 'https://news.metal.com/newscontent/103608624/[SMM-Weekly-Review]-Raw-Material-Market-Sees-Strong-Bearish-Sentiment-Film-Prices-Fall-Under-Pressure' },
+      { label: 'SMM PV flash, 13 Oct 2026 — PV-grade EVA resin settlement raised to 11,300 CNY/t', url: 'https://news.metal.com/newscontent/104154877-smm-pv-flash-pv-grade-eva-rally-continues' },
+      { label: 'HIUV IPO prospectus (2020) — clear EVA film 0.42–0.51 kg/m², 2017–H1 2020', url: 'https://pdf.dfcfw.com/pdf/H2_AN202011051426941191_1.pdf' },
+      { label: 'US Federal Reserve G.5A — CNY per USD annual averages: 7.1875 (2025), 7.1957 (2024), 7.0809 (2023)', url: 'https://www.federalreserve.gov/releases/g5a/current/' }]
   ),
   carbon: row(
     0.50, '$/kg', 'screening', 'calcined petroleum coke band; same value as carbon-anode',
@@ -627,9 +633,10 @@ const costs = {
     [{ label: 'Fraunhofer ISE Photovoltaics Report (glass mass share 0.6745 of 11.6 kg/m²; $/m² band is screening)', url: FRAUNHOFER_PV_REPORT }]
   ),
   'eva-encapsulant': row(
-    2.00, '$/kg', 'screening', 'solar EVA film band',
-    'Solar EVA film ~$1.8–2.5/kg mid $2.00/kg. Screening, not a STR/Mitsui contract.',
-    [{ label: 'Solar EVA encapsulant film screening mid $2.00/kg of ~$1.8–2.5/kg; not a STR/Mitsui contract', url: FRAUNHOFER_PV_REPORT }]
+    1.5, '$/kg', 'screening', 'First Applied 2025 film revenue per m² (as the eva sale row)',
+    'Solar encapsulant film bought at $1.50/kg, the eva sale price of this file: First Applied\'s 2025 average of 4.97 CNY/m² before VAT at 0.46 kg/m² and 7.1875 CNY/USD. Screening, not a contract.',
+    [{ label: 'First Applied (Hangzhou First) 2025 annual report, p. 26 — film revenue CNY 13,962.99M for 2,810.10M m² sold', url: 'https://pdf.dfcfw.com/pdf/H2_AN202604081821063392_1.pdf' },
+      { label: 'US Federal Reserve G.5A — CNY per USD annual averages: 7.1875 (2025), 7.1957 (2024), 7.0809 (2023)', url: 'https://www.federalreserve.gov/releases/g5a/current/' }]
   ),
   'iron-ore': row(
     0.13, '$/kg', 'screening', 'DR-grade pellet-feed concentrate: 62% Fe index + DR-grade premium',
@@ -712,7 +719,7 @@ const costs = {
       { label: 'Credence Research plant report — 2025 export values: China about $300/t, US about $474/t', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
   ),
   'vinyl-acetate-feed': row(
-    0.8, '$/kg', 'screening', 'purchase at the vinyl-acetate screening price',
+    0.84, '$/kg', 'screening', 'purchase at the vinyl-acetate screening price',
     'Purchased vinyl acetate at the vinyl acetate sale price of this file. Screening, not a contract.',
     [{ label: 'Credence Research plant report — merchant VAM about $730/t Asia, $930/t US Gulf Coast (2025 basis)', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
   ),
@@ -862,13 +869,16 @@ const packs = {
     ],
   }),
   mto: pack({
-    capexIntensity: 183, intensityUnit: '$/(kg olefin/day)',
+    capexIntensity: 365, intensityUnit: '$/(kg olefin/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
-    quality: 'screening', source: 'Chen 2022 MTO TCI / olefin capacity',
-    note: 'installedCapex = 183 $/ (kg olefin/day) × capacity (scale exponent omitted). Chen, Hsieh, Chang, Ho 2022 J. Taiwan Inst. Chem. Eng. 130 103893 Table 11 TCI $371.35 MM for 0.367 MM MTPA ethylene + 0.373 MM MTPA propylene. $371.35e6 / 740e6 kg/y × 365 = $183/(kg olefin/day). Linear small-plant OOM applied to the ethylene-proxy activity; propylene/C4 omitted. Not a UOP/Honeywell quote.',
+    quality: 'screening', source: 'IEA Future of Petrochemicals annex, $1,000 per t/y; Yankuang 2024 and S-MTO cross-checks',
+    note: 'installedCapex = 365 $/(kg olefin/day) × capacity ≈ $1,000 per annual tonne, the IEA Future of Petrochemicals annex figure for methanol-to-olefins (2016 dollars). Cross-checks: Yankuang Energy\'s 2024 filing puts an 800 kt/y MTO unit with 400 kt/y each of PE and PP, 1-butene, a small cracker and offsites at CNY 9.574 bn ($1,660/t·y at 7.1957); taking out this file\'s PE and PP packs at the 0.8 China factor leaves about $810/t·y, $1,010 on the US basis. Sinopec put a 1.8 Mt/y (methanol feed) S-MTO plant at RMB 2.6 bn at 2015 Chinese prices, about $690/t·y of olefin, $870 on the US basis. UOP: about 10% below a steam cracker for the same olefin. Chen et al. 2022 (TCI $371.35M for 740 kt/y of olefins, $501/t·y) is the low end. Yield and energy are the unit\'s (2.96 kg methanol per kg, 2.64 kWh/kg).',
     evidence: [
-      { label: 'Chen et al. 2022 industrial-scale MTO TEA — TCI $371.35 MM for 0.367+0.373 MM MTPA olefins → $183/(kg olefin/day); not a UOP quote', url: CHEN_MTO_2022, doi: '10.1016/j.jtice.2021.07.039' },
-      { label: 'Yokogawa — Sinopec Zhongyuan S-MTO 600 kt/y olefins (capacity-family context; CAPEX intensity is the Chen 2022 conversion)', url: SINOPEC_MTO_YOKOGAWA },
+      { label: 'IEA, The Future of Petrochemicals, methodological annex, Table A.3 — methanol to olefins $1,000 per t/y', url: 'https://iea.blob.core.windows.net/assets/bde8f9aa-d14e-412b-a8c2-fc90f6650eff/The_Future_of_Petrochemicals_Methodological_Annex.pdf' },
+      { label: 'Yankuang Energy announcement 临2024-077 (25 Oct 2024) — CNY 9.574 bn for 800 kt/y MTO, 400 kt/y PE, 400 kt/y PP, 15 kt/y 1-butene, 50 kt/y cracking and offsites', url: 'https://newsfile.moomoo.com/public/NN-PersistNoticeAttachment/7781/20241025/11415295-0.PDF' },
+      { label: 'ppPLUS S-MTO summary — 1.8 Mt/y S-MTO plant about RMB 2.6 bn at 2015 Chinese prices', url: 'https://portfolio-pplus.com/Technologies/Details/223' },
+      { label: 'Chen et al. 2022 industrial-scale MTO TEA — TCI $371.35 MM for 0.367+0.373 MM MTPA olefins (low end)', url: CHEN_MTO_2022, doi: '10.1016/j.jtice.2021.07.039' },
+      { label: 'Tian et al., ACS Catal. 2015 — DMTO: 2.96 t methanol per t of ethylene plus propylene at Shenhua Baotou', url: 'https://pubs.acs.org/doi/10.1021/acscatal.5b00007' },
     ],
   }),
   'ft-liquids': pack({
@@ -1112,24 +1122,27 @@ const packs = {
     capexIntensity: 330, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'EU BREF Polymers 2007 plant costs, escalated; Unipetrol PE3',
-    note: 'installedCapex = 330 $/(kg PE/day) × capacity (scale exponent omitted) ≈ $900 per annual tonne. EU BREF Polymers 2007 Table 3.14 gives a 250 kt/y gas-phase LLDPE plant at $105–114M in 1996–2000 dollars ($440/t·y), roughly doubled to today; the 270 kt/y Unipetrol PE3 unit was a €213M contract (€790/t·y). Energy (the unit param) is the BREF survey of direct energy, 570–700 kWh/t, power and steam together; monomer 1.008–1.027 kg/kg. Variable O&M $0.03/kg is catalyst, comonomer and additives, an estimate.',
+    note: 'installedCapex = 330 $/(kg PE/day) × capacity ≈ $900 per annual tonne. EU BREF Polymers 2007 Table 3.14 gives a 250 kt/y gas-phase LLDPE plant at $105–114M in 1996–2000 dollars ($440/t·y), roughly doubled to today; the 270 kt/y Unipetrol PE3 unit was a €213M contract (€790/t·y). Energy (the unit param) is the BREF survey of direct energy, 570–700 kWh/t, power and steam together (Hydrocarbon Processing 2010: Hostalen 450 kWh/t of power with extrusion, Spherilene 410); monomer 1.008–1.027 kg/kg. Variable O&M $0.03/kg: catalyst and chemicals $2–10/t for slurry-loop PE (Phillips, 2001 dollars) and $23/t for LDPE (EniChem), plus stabilizers, for which no figure was found (an estimate).',
     evidence: [{ label: 'EU BREF Polymers 2007 — Tables 3.11, 3.13, 3.14: monomer 1,008–1,027 kg/t, direct energy 570–700 kWh/t, gas-phase plant costs', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' },
+      { label: 'Hydrocarbon Processing, Petrochemical Processes 2010 — polyethylene licences: Hostalen 450 kWh/t incl. extrusion, Mitsui CX 315, Spherilene 410', url: 'https://fenix.tecnico.ulisboa.pt/downloadFile/1689468335700318/Petrochemical%20Processes%202010.pdf' },
       { label: 'Univation UNIPOL PE process — below 25 bar, about 90 °C', url: 'https://www.oilngasprocess.com/petrochemical/polyethylene-process-by-univation-technologies-llc.html' }],
   }),
   'mtp': pack({
-    capexIntensity: 183, intensityUnit: '$/(kg/day)',
+    capexIntensity: 365, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'the mto pack of this file, per kg of light olefin',
-    note: 'installedCapex = 183 $/(kg propylene/day) × capacity: the same cost per kg of light olefin as the mto pack (Chen et al. 2022), since methanol-to-propylene and methanol-to-olefins are one kind of plant with a different catalyst and recycle. The IEA Future of Petrochemicals annex uses $1,000 per annual tonne ($365 per kg/day) for methanol-to-olefins; real plants use 2.6–3.0 kg methanol per kg of ethylene plus propylene (DMTO) and 3.5 for propylene alone (Lurgi MTP, with gasoline and LPG beside it), against the stoichiometric 2.28 here. Both olefin recipes understate methanol by 15–25%.',
-    evidence: [{ label: 'IEA, The Future of Petrochemicals, methodological annex — Tables A.3 and A.5: methanol-to-olefins $1,000 per t/y, fuel 11.4 GJ/t, electricity 0.2 GJ/t', url: 'https://iea.blob.core.windows.net/assets/bde8f9aa-d14e-412b-a8c2-fc90f6650eff/The_Future_of_Petrochemicals_Methodological_Annex.pdf' },
+    note: 'installedCapex = 365 $/(kg propylene/day) × capacity: the same cost per kg of light olefin as the mto pack (IEA, $1,000 per annual tonne), since methanol-to-propylene and methanol-to-olefins are one kind of plant with a different catalyst and recycle. The unit takes the DMTO yield, 2.96 kg methanol per kg of light olefin (Tian et al. 2015), and burns the by-products for no credit; a dedicated Lurgi MTP plant uses 3.5 kg methanol per kg of propylene and sells 0.39 kg of gasoline and 0.09 of LPG beside it (Koempel & Liebner 2007).',
+    evidence: [{ label: 'IEA, The Future of Petrochemicals, methodological annex — Tables A.3 and A.5: methanol-to-olefins $1,000 per t/y, fuel 11.4 GJ/t, steam −2.1, electricity 0.2 GJ/t', url: 'https://iea.blob.core.windows.net/assets/bde8f9aa-d14e-412b-a8c2-fc90f6650eff/The_Future_of_Petrochemicals_Methodological_Annex.pdf' },
+      { label: 'Tian et al., ACS Catal. 2015 — DMTO: 2.96 t methanol per t of ethylene plus propylene', url: 'https://pubs.acs.org/doi/10.1021/acscatal.5b00007' },
       { label: 'DMTO technology summary — about 2.97 t methanol per t of ethylene and propylene, 2.6–2.7 for DMTO-II', url: 'https://portfolio-pplus.com/Technologies/Details/275' }],
   }),
   'pp-polymerization': pack({
     capexIntensity: 450, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'Braskem La Porte 2017 and escalated EU BREF plant costs',
-    note: 'installedCapex = 450 $/(kg PP/day) × capacity (scale exponent omitted) ≈ $1,230 per annual tonne, between the escalated EU BREF Polymers 2007 polyolefin plants (~$900/t·y) and Braskem\'s 450 kt/y La Porte line at $675M ($1,500/t·y, US Gulf, 2017). Energy (the unit param) 0.55 kWh/kg: the Spheripol licensor figures of 80 kWh/t of power and 280 kg/t of steam for polymerization (0.30 kWh/kg all-electric) plus about 0.25 for extrusion. Propylene 1.001 kg/kg (licensor); 1.01 here.',
+    note: 'installedCapex = 450 $/(kg PP/day) × capacity ≈ $1,230 per annual tonne, between the escalated EU BREF Polymers 2007 polyolefin plants (~$900/t·y) and Braskem\'s 450 kt/y La Porte line at $675M ($1,500/t·y, US Gulf, 2017). Energy (the unit param) 0.55 kWh/kg: the Spheripol licensor figures of 80 kWh/t of power and 280 kg/t of steam for polymerization (0.30 kWh/kg all-electric) plus 0.25 for finishing (ExxonMobil: 150–200 kWh/t; whole-plant licence figures less polymerization give 0.2–0.3). Propylene 1.001 kg/kg (licensor); 1.01 here. Variable O&M $0.03/kg: catalyst 0.016–0.025 kg/t (Spheripol) and stabilizers, an estimate.',
     evidence: [{ label: 'LyondellBasell Spheripol process — propylene and comonomer 1.001 t/t, electricity 80 kWh/t, steam 280 kg/t', url: 'https://www.oilngasprocess.com/petrochemical/polypropylene-process-by-lyondellbasell.html' },
+      { label: 'Hydrocarbon Processing, Petrochemical Processes 2010 — ExxonMobil PP finishing 150–200 kWh/t; Mitsui PP 320 kWh/t whole plant', url: 'https://fenix.tecnico.ulisboa.pt/downloadFile/1689468335700318/Petrochemical%20Processes%202010.pdf' },
       { label: 'ICIS, June 2017 — Braskem approves $675M, 450 kt/y polypropylene line at La Porte', url: 'https://www.icis.com/resources/news/2017/06/27/10119198/braskem-greenlights-675m-us-pp-project/' },
       { label: 'EU BREF Polymers 2007 — loop reactors at about 70 °C and 4 MPa in liquid propylene', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' }],
   }),
@@ -1147,39 +1160,52 @@ const packs = {
     capexIntensity: 365, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.02, assetLifeYears: 20,
     quality: 'screening', source: 'estimate; no published plant cost found',
-    note: 'installedCapex = 365 $/(kg ethanol/day) × capacity (scale exponent omitted) ≈ $1,000 per annual tonne: an estimate for a 70 bar reactor loop with a large recycle compressor and a distillation and dehydration train, set between the methanol island ($200) and the glycol plant ($550) of this file. No plant cost or published TEA was found. Energy (the unit param) 2.0 kWh/kg is also an estimate: conversion is about 4% a pass (ecoinvent: 300 °C, 70 bar), so the recycle is ~25 times the make, and the product is distilled from dilute solution to anhydrous (5–8 GJ/t of steam and 0.2–0.4 kWh/kg of power in a fired plant).',
-    evidence: [{ label: 'ecoinvent 3.11, ethylene hydration — 300 °C, 70 bar, 4% ethylene conversion per pass', url: 'https://ecoquery.ecoinvent.org/3.11/cutoff/dataset/9035/documentation' }],
+    note: 'installedCapex = 365 $/(kg ethanol/day) × capacity ≈ $1,000 per annual tonne: an estimate for a 70 bar reactor loop with a large recycle compressor and a distillation and dehydration train, set between the methanol island ($200) and the glycol plant ($550) of this file. No plant cost was found: the one published figure is a student design (Liège, $12.8M grassroots for 30 kt/y, $426/t·y), and Intratec withholds its numbers. Energy (the unit param) 0.83 kWh/kg is ecoinvent\'s inventory, 2.92 MJ of steam and 0.017 kWh of power per kg (Naran Lala; Meyers: 2.5 MJ and 0.096 kWh). Ethylene 0.63 kg/kg (ecoinvent report 22: 1.59 kg ethanol per kg ethylene).',
+    evidence: [{ label: 'ecoinvent report 22 (Sutter 2007), ch. 26 — 1.59 kg ethanol per kg ethylene; steam 2.5–2.92 MJ and power 0.017–0.096 kWh per kg', url: 'https://www.researchgate.net/profile/Juergen_Sutter/publication/313054728_Life_Cycle_Inventories_of_Petrochemical_Solvents_Data_v20_Uster_2007/links/5d677f6a299bf11adf29db6b/Life-Cycle-Inventories-of-Petrochemical-Solvents-Data-v20-Uster-2007.pdf' },
+      { label: 'ecoinvent 3.11, ethylene hydration — 300 °C, 70 bar, 4% ethylene conversion per pass, 98% selectivity', url: 'https://ecoquery.ecoinvent.org/3.11/cutoff/dataset/9035/documentation' },
+      { label: 'Univ. Liège student design — about $12.78M grassroots cost for 30,000 t/y (not plant data)', url: 'https://www.chemeng.uliege.be/upload/docs/application/pdf/2020-10/nouveau_lien_ethanol_1.pdf' }],
   }),
   'meg-plant': pack({
     capexIntensity: 550, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
     quality: 'screening', source: 'MEGlobal Oyster Creek, 750 kt/y',
-    note: 'installedCapex = 550 $/(kg MEG/day) × capacity (scale exponent omitted) ≈ $1,500 per annual tonne. MEGlobal\'s 750 kt/y Oyster Creek plant was announced at "over $1 billion" ($1,330/t·y) and later described as $2 billion. Selectivity to ethylene oxide 85% (EU BREF LVOC 2017: 75–90% with oxygen at 8–10% conversion), which gives 0.53 kg ethylene per kg MEG; Shell quotes 0.59–0.65 for conventional plants, whose yield also goes to di- and triethylene glycol, and 0.51 for its OMEGA process. Energy (the unit param) 1.0 kWh/kg is an estimate: the oxide reactor raises steam, the glycol evaporators use more than it raises.',
-    evidence: [{ label: 'EU BREF Large Volume Organic Chemicals 2017 — EO selectivity 75–90% at 8–10% ethylene conversion; 200–300 °C, 15–25 bar', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/JRC109279_LVOC_Bref.pdf' },
+    note: 'installedCapex = 550 $/(kg MEG/day) × capacity ≈ $1,500 per annual tonne. MEGlobal\'s 750 kt/y Oyster Creek plant was announced at "over $1 billion" ($1,330/t·y) and later described as $2 billion. Other points: Saudi Kayan, about $500M for 700 kt/y in 2008 ($714/t·y); IndianOil Paradip, Rs 5,654 crore for 357 kt/y of glycol with ethylene recovery from refinery gas (2021, about $2,300/t·y). Feeds and energy are the top grade of China\'s cleaner-production standard for EO/EG plants (HJ/T 190-2006): ethylene ≤600 kg, oxygen ≤680 kg and energy ≤213 kg oil equivalent per t (2.48 kWh/kg); China\'s 2023 benchmark is 375 kg coal equivalent (3.05 kWh/kg). Shell gives 0.59–0.65 kg ethylene per kg for conventional plants, 0.51 for OMEGA.',
+    evidence: [{ label: 'HJ/T 190-2006 cleaner-production standard, EO/EG — ethylene ≤600/640/680 kg/t, O₂ ≤680/720/780 kg/t, energy ≤213/240/280 kgoe/t', url: 'https://www.expcenter.chemeng.tsinghua.edu.cn/Standards/%E5%9B%BD%E5%86%85%E5%8C%96%E5%AD%A6%E5%93%81%E5%AE%89%E5%85%A8%E7%AE%A1%E7%90%86%E7%9B%B8%E5%85%B3%E6%B3%95%E8%A7%84%E6%A0%87%E5%87%86/%E6%A0%87%E5%87%86/HJ%E6%A0%87%E5%87%86/hjt%20190-2006%20%E6%B8%85%E6%B4%81%E7%94%9F%E4%BA%A7%E6%A0%87%E5%87%86%20%E5%9F%BA%E6%9C%AC%E5%8C%96%E5%AD%A6%E5%8E%9F%E6%96%99%E5%88%B6%E9%80%A0%E4%B8%9A%20%28%E7%8E%AF%E6%B0%A7%E4%B9%99%E7%83%B7%E4%B9%99%E4%BA%8C%E9%86%87%29.pdf' },
+      { label: 'NDRC 2023 energy-efficiency benchmarks — ethylene glycol 375 kgce/t benchmark, 470 baseline', url: 'https://www.ndrc.gov.cn/xxgk/zcfb/tz/202307/P020230704381062435004.pdf' },
       { label: 'Shell OMEGA process — 1.95 t MEG per t ethylene against 1.53–1.70 conventional', url: 'https://www.shell.com/business-customers/catalysts-technologies/licensed-technologies/petrochemicals/ethylene-oxide-production/omega-process.html' },
-      { label: 'Chemistry World — MEGlobal to build a 750 kt/y glycol plant for over $1 billion', url: 'https://chemistryworld.com/news/meglobal-to-build-1bn-us-petrochemical-plant-/9598.article' }],
+      { label: 'Chemistry World — MEGlobal to build a 750 kt/y glycol plant for over $1 billion', url: 'https://chemistryworld.com/news/meglobal-to-build-1bn-us-petrochemical-plant-/9598.article' },
+      { label: 'Industrial Info Resources, 22 Oct 2008 — Saudi Kayan EO/EG, about $500M for 700 kt/y MEG', url: 'https://www.industrialinfo.com/news/article/saudi-kayan-moves-forward-with-construction-of-ethylene-glycol-plant-at-jubail-industrial-city--140258' },
+      { label: 'IndianOil, 4 Jan 2021 — Paradip MEG project, Rs 5,654 crore for a 357 kt/y glycol unit and 180 kt/y ethylene recovery', url: 'https://iocl.com/NewsDetails/59001' }],
   }),
   'mta-px': pack({
     capexIntensity: 500, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.04, assetLifeYears: 20,
     quality: 'screening', source: 'IEA methanol-to-aromatics cost plus a xylene loop (estimate)',
-    note: 'installedCapex = 500 $/(kg paraxylene/day) × capacity (scale exponent omitted) ≈ $1,370 per annual tonne: the IEA Future of Petrochemicals annex figure of $1,000 per annual tonne of aromatics for methanol-to-aromatics (technology readiness 7), plus an estimate for toluene methylation, xylene isomerization and paraxylene crystallization. No commercial plant runs this route end to end. The yield (4.2 kg methanol per kg paraxylene, 57% of the carbon, the rest to LPG burned on site for no credit) is an estimate: no public mass balance was found; the published figures are about 3 t methanol per t of mixed aromatics. Energy (the unit param) 4 kWh/kg follows the IEA, which gives methanol-to-aromatics the methanol-to-olefins energy.',
-    evidence: [{ label: 'IEA, The Future of Petrochemicals, methodological annex — Tables A.3 and A.5: methanol-to-aromatics $1,000 per t/y of BTX, energy as methanol-to-olefins', url: 'https://iea.blob.core.windows.net/assets/bde8f9aa-d14e-412b-a8c2-fc90f6650eff/The_Future_of_Petrochemicals_Methodological_Annex.pdf' }],
+    note: 'installedCapex = 500 $/(kg paraxylene/day) × capacity ≈ $1,370 per annual tonne: the IEA Future of Petrochemicals annex figure of $1,000 per annual tonne of aromatics for methanol-to-aromatics (technology readiness 7), plus an estimate for toluene methylation, xylene isomerization and paraxylene crystallization. No commercial plant runs this route end to end and no capex for one was found. The yield (4.2 kg methanol per kg paraxylene, 57% of the carbon, the rest to light paraffins burned on site for no credit) is an estimate: no public mass balance per kg of paraxylene was found. Tsinghua\'s FMTA gives 3.07 t methanol per t of mixed aromatics with the light ends recycled; without that recycle a 2020 simulation gives about 5.6 t/t. Energy (the unit param) 4 kWh/kg: the IEA\'s methanol-to-aromatics energy (as MTO, 2.64 kWh/kg of aromatics) plus a xylene loop, counted as electricity.',
+    evidence: [{ label: 'IEA, The Future of Petrochemicals, methodological annex — Tables A.3 and A.5: methanol-to-aromatics $1,000 per t/y of BTX, energy as methanol-to-olefins', url: 'https://iea.blob.core.windows.net/assets/bde8f9aa-d14e-412b-a8c2-fc90f6650eff/The_Future_of_Petrochemicals_Methodological_Annex.pdf' },
+      { label: 'Tsinghua University, 16 Apr 2013 — FMTA: 3.07 t methanol per t of aromatics, with a large hydrogen by-product', url: 'https://www.tsinghua.edu.cn/info/1182/35639.htm' },
+      { label: 'Jiang et al., Chem. Eng. Trans. 81 (2020) — MTA simulation: aromatics 40.6 wt% of products without light-ends recycle, LPG 41.2%', url: 'https://www.aidic.it/cet/20/81/076.pdf' }],
   }),
   'pta-oxidation': pack({
-    capexIntensity: 180, intensityUnit: '$/(kg/day)',
+    capexIntensity: 150, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
-    quality: 'screening', source: 'estimate; only a revamp cost found',
-    note: 'installedCapex = 180 $/(kg PTA/day) × capacity (scale exponent omitted) ≈ $500 per annual tonne, an estimate for oxidation, solvent recovery and purification at the 1 Mt/y scale Chinese plants are built at; the only published figure found is a revamp (INEOS Merak, $70M for 75 kt/y more). Fed with oxygen in place of compressed air, so there is no air compressor and no off-gas expander. Energy (the unit param) 0.45 kWh/kg: a modern air-fed plant is about power-neutral (CNPC: a 1.4 Mt/y plant exports 35 kWh/t) and needs 1–2 GJ/t of heat. Variable O&M $0.03/kg is acetic acid make-up and catalyst.',
-    evidence: [{ label: 'CNPC PTA technology brochure — 1.4 Mt/y plant exports 35 kWh per t PTA', url: 'https://www.cnpc.com.cn/cnpc/lhpt/201407/8980b96f5b5d457197640bdb306aaa7c/files/db9f9b652f334a16bef087e0a2fa963f.pdf' },
-      { label: 'Zhengzhou Commodity Exchange PTA handbook — process and consumption factors', url: 'https://english.czce.com.cn/en/rootfiles/2023/03/30/1681344050124601-1681344050137474.pdf' }],
+    quality: 'screening', source: 'Hengli Huizhou 2 × 2.5 Mt/y PTA, 2020 filing',
+    note: 'installedCapex = 150 $/(kg PTA/day) × capacity ≈ $415 per annual tonne on the US basis: Hengli\'s 2 × 2.5 Mt/y Huizhou plant was filed at CNY 11,494.91M with working capital (2020; CNY 2,299/t·y, about $333, ÷ this file\'s 0.8 China factor). Hengli\'s 2.5 Mt/y expansion at Dalian was CNY 3 bn ($174/t·y, an existing site). Fed with oxygen in place of compressed air, so there is no air compressor and no off-gas expander. Paraxylene 0.66 kg/kg (Zhengzhou Commodity Exchange rule 0.655). Energy (the unit param) 0.65 kWh/kg is China\'s 2023 benchmark for PTA, 80 kg coal equivalent per t (IEA 2009 best practice 0.81). Variable O&M $0.03/kg is acetic acid make-up and catalyst: a thesis mass balance loses 0.06 t of acetic acid per t of PTA (search snippet only), which at $0.45/kg would be $0.027/kg alone.',
+    evidence: [{ label: 'China Securities Journal, 9 Oct 2020, p. B013 — Hengli Huizhou 2×2.5 Mt/y PTA, total investment CNY 1,149,491 ten-thousand', url: 'https://epaper.cs.com.cn/zgzqb/images/2020-10/09/B013/ZQBXP0131009C.pdf' },
+      { label: 'Yicai, 17 Sep 2018 — Hengli: CNY 3 bn to add 2.5 Mt/y of PTA at Dalian', url: 'https://yicaiglobal.com/news/hengli-sets-out-plans-to-become-world-largest-pta-producer' },
+      { label: 'NDRC 2023 energy-efficiency benchmarks — PTA 80 kgce/t benchmark, 180 baseline', url: 'https://www.ndrc.gov.cn/xxgk/zcfb/tz/202307/P020230704381062435004.pdf' },
+      { label: 'IEA 2009, Chemical and Petrochemical Sector, Table 1 — PTA best practice: electricity 0.3 GJ/t, steam 2.6 GJ/t', url: 'https://iea.blob.core.windows.net/assets/c2d071e4-4142-44f1-8a41-88ece29be439/ChemicalandPetrochemicalSector.pdf' },
+      { label: 'Zhengzhou Commodity Exchange PTA handbook — paraxylene about 65.5% of the formula mass', url: 'https://english.czce.com.cn/en/rootfiles/2023/03/30/1681344050124601-1681344050137474.pdf' }],
   }),
   'pet-polycondensation': pack({
-    capexIntensity: 220, intensityUnit: '$/(kg/day)',
+    capexIntensity: 180, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
-    quality: 'screening', source: 'estimate; Corpus Christi Polymers as the only public point',
-    note: 'installedCapex = 220 $/(kg PET/day) × capacity (scale exponent omitted) ≈ $600 per annual tonne, an estimate for esterification, melt polycondensation and solid-stating. The one public project, Corpus Christi Polymers (1.1 Mt/y PET with 1.3 Mt/y PTA), was planned at $1.1B, had $1.86B spent on it unfinished and is put at $3.3B by IEEFA, so it does not fix a number. Feeds per kg PET (Zhengzhou Commodity Exchange): PTA 0.855, MEG 0.335; here 0.865 and 0.335. Energy (the unit param) 1.1 kWh/kg as electricity: EU BREF Polymers 2007 melt phase 2.1–4.5 GJ/t plus solid-stating 0.9 GJ/t (0.83–1.5 kWh/kg).',
-    evidence: [{ label: 'EU BREF Polymers 2007 — Tables 10.4, 10.5: PTA 0.825–0.87, glycol 0.32–0.355 t/t; energy 2,087–4,500 MJ/t melt phase, 903–949 MJ/t solid state', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' },
+    quality: 'screening', source: 'IFC Engee PET 2020; Indorama Decatur 2013; Wankai Chongqing 2021',
+    note: 'installedCapex = 180 $/(kg PET/day) × capacity ≈ $490 per annual tonne, for esterification, melt polycondensation and solid-stating. IFC put Engee\'s 150 kt/y continuous-polymerisation plant in Nigeria at about $74M (2020, $493/t·y); Indorama announced its 500 kt/y Decatur plant at $190M (2013, $380/t·y); Wankai\'s 600 kt/y bottle-grade line in Chongqing was budgeted at CNY 1,153.92M with working capital (2021, CNY 1,923/t·y, about $280, $350 on the US basis). Corpus Christi Polymers (1.1 Mt/y PET with 1.3 Mt/y PTA: $1.1B planned, $1.86B spent unfinished, $3.3B estimated by IEEFA) is a stalled megaproject and does not set the number. Feeds per kg PET (Zhengzhou Commodity Exchange): PTA 0.855, MEG 0.335; here 0.865 and 0.335. Energy (the unit param) 1.1 kWh/kg as electricity: EU BREF Polymers 2007 melt phase 2.1–4.5 GJ/t plus solid-stating 0.9 GJ/t (0.83–1.5 kWh/kg).',
+    evidence: [{ label: 'IFC project disclosure 39713, 13 May 2020 — Engee PET, about US$74M for 150,000 t/y', url: 'https://disclosures.ifc.org/project-detail/SII/39713/engee-pet-manufacturing-limited' },
+      { label: 'Packaging Gateway — Indorama Ventures Decatur, $190M for 500,000 t/y PET resin (announced Mar 2013)', url: 'https://www.packaging-gateway.com/projects/indorama-ventures-pet-resin-manufacturing-alabama/' },
+      { label: 'Wankai New Materials IPO prospectus (2021) — 600 kt/y bottle-grade PET, total investment CNY 115,392.02 ten-thousand', url: 'https://pdf.dfcfw.com/pdf/H2_AN202108111509461148_1.PDF' },
+      { label: 'EU BREF Polymers 2007 — Tables 10.4, 10.5: PTA 0.825–0.87, glycol 0.32–0.355 t/t; energy 2,087–4,500 MJ/t melt phase, 903–949 MJ/t solid state', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' },
       { label: 'Zhengzhou Commodity Exchange PTA handbook — 0.855 t PTA and 0.335 t MEG per t PET', url: 'https://english.czce.com.cn/en/rootfiles/2023/03/30/1681344050124601-1681344050137474.pdf' },
       { label: 'IEEFA, Aug 2024 — Corpus Christi Polymers: $1.1B planned, $1.86B spent, $3.3B estimate', url: 'https://ieefa.org/sites/default/files/2024-08/Corpus%20Christi%20Polymers%20IEEFA%200824.pdf' }],
   }),
@@ -1187,30 +1213,39 @@ const packs = {
     capexIntensity: 260, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.02, assetLifeYears: 20,
     quality: 'screening', source: 'Celanese 2019 proposal plus an estimate for the shift reactor',
-    note: 'installedCapex = 260 $/(kg acid/day) × capacity (scale exponent omitted) ≈ $710 per annual tonne. Celanese proposed an 800 kt/y carbonylation plant for about $425M in 2019 ($530/t·y), buying its CO; a third is added here for the reverse water-gas shift that makes CO from CO₂ and hydrogen (an estimate). Energy (the unit param) 1 kWh/kg is an estimate: no public utility figure was found. Variable O&M $0.02/kg is catalyst and methyl iodide make-up (an estimate).',
-    evidence: [{ label: 'KBR/Chiyoda Acetica brochure — yield 99% on methanol, 94% on CO; 170–180 °C, 33–45 bar', url: 'https://www.kbr.com/en/document/3721' },
+    note: 'installedCapex = 260 $/(kg acid/day) × capacity ≈ $710 per annual tonne. Celanese proposed an 800 kt/y carbonylation plant for about $425M in 2019 ($530/t·y), buying its CO; a third is added for the reverse water-gas shift that makes CO from CO₂ and hydrogen. That third (about $350 per annual tonne of CO) is an estimate: no installed cost for a stand-alone thermal shift was found; published figures run from tens of euros per t/y (equipment only, scaled up 55× in Concawe\'s e-fuels report) to €510–3,250 for novel routes. Chinese plants are cheaper: Grand Resource\'s 1.5 Mt/y Jieyang plant with CO purification is filed at up to CNY 2.13 bn (about $200/t·y, $250 on the US basis); a 600 kt/y Hainan proposal is CNY 2.6 bn ($670/t·y). Energy (the unit param) 1.4 kWh/kg: Chiyoda Acetica 129 kWh/t of power and 1.6 t/t of 7 bar steam (IEA 2009 best practice 1.28 kWh/kg, Western European average 1.86) plus 0.2 for the shift\'s reaction heat. Variable O&M $0.02/kg is catalyst and methyl iodide make-up, an estimate: no figure was found (ecoinvent leaves the catalyst out).',
+    evidence: [{ label: 'Hydrocarbon Processing, Petrochemical Processes 2010 — Chiyoda Acetica: methanol 0.537 t/t, CO 0.50 t/t, power 129 kWh/t, 7 bar steam 1.6 t/t', url: 'https://fenix.tecnico.ulisboa.pt/downloadFile/1689468335700318/Petrochemical%20Processes%202010.pdf' },
+      { label: 'IEA 2009, Chemical and Petrochemical Sector, Tables 1 and 13 — acetic acid: best practice 0.5 GJ/t power + 4.1 steam; W. Europe 1.0 + 5.7', url: 'https://iea.blob.core.windows.net/assets/c2d071e4-4142-44f1-8a41-88ece29be439/ChemicalandPetrochemicalSector.pdf' },
+      { label: 'KBR/Chiyoda Acetica brochure — yield 99% on methanol, 94% on CO; 170–180 °C, 33–45 bar', url: 'https://www.kbr.com/en/document/3721' },
       { label: 'CHEManager, 29 Jan 2019 — Celanese: 800,000 t/y acetic acid plant, about $425M', url: 'https://chemanager-online.com/en/news/celanese-mulls-us-acetic-acid-plant' },
-      { label: 'EU LVOC BREF 2017 — carbonylation at 33–36 barg, 150–200 °C', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/JRC109279_LVOC_Bref.pdf' }],
+      { label: 'Grand Resource 2023 annual report — 1.5 Mt/y acetic acid at Jieyang, total investment up to CNY 2.13 bn', url: 'https://pdf.dfcfw.com/pdf/H2_AN202404261631397193_1.pdf' },
+      { label: 'Concawe Report 4/24 — e-fuels: RWGS equipment cost in an FT plant', url: 'https://www.concawe.eu/wp-content/uploads/Rpt_24-4-1.pdf' }],
   }),
   'vam': pack({
-    capexIntensity: 365, intensityUnit: '$/(kg/day)',
+    capexIntensity: 250, intensityUnit: '$/(kg/day)',
     fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
-    quality: 'screening', source: 'market-report plant range; INEOS Hull announcement',
-    note: 'installedCapex = 365 $/(kg VAM/day) × capacity (scale exponent omitted) ≈ $1,000 per annual tonne. A market report puts a 300 kt/y plant at $280–500M ($930–1,670/t·y); INEOS announced a 300 kt/y plant at Hull for £150M in 2019 (about $650/t·y, headline only). Feeds per kg (the unit reaction): ethylene 0.36, acetic acid 0.71, from the same report (stoichiometric 0.33 and 0.70); the lost ethylene and acid are counted as burned, which takes 0.32 kg oxygen against the report\'s 0.25. Energy 1.5 kWh/kg is an estimate: no public utility figure was found.',
-    evidence: [{ label: 'Credence Research plant report — 0.36 t ethylene, 0.71 t acetic acid, 0.25 t O₂ per t VAM; 300 kt/y plant $280–500M', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' },
-      { label: 'Chemical Engineering technology profile — vinyl acetate from ethylene, acetic acid and oxygen; 8–10% ethylene conversion a pass', url: 'https://chemengonline.com/technology-profile-production-of-vinyl-acetate' },
-      { label: 'ICIS, 27 Feb 2019 — INEOS chooses Hull for £150M VAM plant (headline)', url: 'https://www.icis.com/resources/news/2019/02/27/10324742/ineos-chooses-hull-for-150m-vam-plant-as-part-of-1bn-overall-uk-investment/' },
+    quality: 'screening', source: 'INEOS Hull 2019 and Lotte INEOS Ulsan 2024 plant budgets',
+    note: 'installedCapex = 250 $/(kg VAM/day) × capacity ≈ $685 per annual tonne. INEOS budgeted £150M for a 300 kt/y plant at Hull in 2019 (about $640/t·y; later cancelled); Lotte INEOS budgeted $171.8M for a 250 kt/y third unit at Ulsan in 2024 ($690/t·y, an existing site; on hold since 2025); BP built 250 kt/y at Hull for $100M in 1998 ($400/t·y). A market report puts a 300 kt/y plant at $280–500M. Feeds per kg (the unit reaction): ethylene 0.36, acetic acid 0.71, from the same report (stoichiometric 0.33 and 0.70; a Celanese-era patent gives 0.35 t ethylene per t); the lost ethylene and acid are counted as burned, which takes 0.32 kg oxygen against the report\'s 0.25. No licensor or handbook per-tonne figures were found, so these feed ratios stay a market-report estimate. Energy (the unit param) 1.6 kWh/kg is the IEA 2009 best practice, 3.0 GJ/t of power and 2.8 of steam (Western European average then 2.3 kWh/kg).',
+    evidence: [{ label: 'CHEManager, 2019 — INEOS: 300,000 t/y VAM plant at Hull for £150 million', url: 'https://chemanager-online.com/en/news/ineos-1-billion-uk-spending-includes-vam' },
+      { label: 'Industrial Info Resources, 24 Jan 2024 — Lotte INEOS VAM Unit 3: US$171.8M for 250,000 t/y more', url: 'https://www.industrialinfo.com/news/article/south-koreas-lotte-ineos-chemicals-to-expand-vam-production--327615' },
+      { label: 'Oil & Gas Journal, 23 Nov 1998 — BP Leap process: $100M VAM plant of 250,000 t/y at Hull', url: 'https://www.ogj.com/home/article/17225700/bp-launches-vinyl-acetate-monomer-manufacturing-process' },
+      { label: 'IEA 2009, Chemical and Petrochemical Sector, Tables 1 and 13 — VAM best practice: 3 GJ/t power, 2.8 GJ/t steam; W. Europe 3.6 + 4.8', url: 'https://iea.blob.core.windows.net/assets/c2d071e4-4142-44f1-8a41-88ece29be439/ChemicalandPetrochemicalSector.pdf' },
+      { label: 'Credence Research plant report — 0.36 t ethylene, 0.71 t acetic acid, 0.25 t O₂ per t VAM; 300 kt/y plant $280–500M', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' },
       { label: 'EU LVOC BREF 2017 — 160 °C, 8 barg, Pd/Au on silica', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/JRC109279_LVOC_Bref.pdf' }],
   }),
   'eva-film': pack({
-    capexIntensity: 1000, intensityUnit: '$/(kg/day)',
-    fixedOmPercent: 4, variableOm: 0.45, assetLifeYears: 20,
-    quality: 'screening', source: 'Hanwha/GS Energy EVA plant; Changzhou Better Film plant',
-    note: 'installedCapex = 1,000 $/(kg film/day) × capacity (scale exponent omitted): the resin plant at $1,410 per annual tonne (Hanwha Solutions and GS Energy, 300 kt/y for $423M, 2022) and the film plant at $1,350 (Changzhou Better Film, $125M for 20 GW of film, about 92 kt/y at 11,000 m²/MW and 0.42 kg/m²). Energy (the unit param) 3.15 kWh/kg: 1.25 for the resin (EU BREF Polymers 2007, 18% VA grade) and 1.9 for the film line (0.8 kWh/m² in an unattributed trade report). Variable O&M $0.45/kg is the peroxide, silane and stabilizers, 1.5 CNY/m² in the same report.',
-    evidence: [{ label: 'EU BREF Polymers 2007, Table 3.10 — EVA (18% VA): monomer 1,020 kg/t, direct power 1,250 kWh/t', url: 'https://bureau-industrial-transformation.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' },
+    capexIntensity: 970, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.07, assetLifeYears: 20,
+    quality: 'screening', source: 'Hanwha/GS Energy and Jiangsu Sopo EVA plants; First Applied film lines',
+    note: 'installedCapex = 970 $/(kg film/day) × capacity ≈ $2,660 per annual tonne on the US basis. Resin plant $1,850/t·y: the mean of Hanwha Solutions and GS Energy\'s 300 kt/y plant in Korea (590 bn KRW, $423M, 2022: $1,410/t·y) and Jiangsu Sopo\'s 300 kt/y tubular PV-grade plant (CNY 3.902 bn, 2023: $1,840/t·y at 7.0809 CNY/USD, $2,300 after this file\'s 0.8 China factor). Film plant $810/t·y: First Applied\'s lines under construction, CNY 1,070M for 500M m²/y with civil works (2.14 CNY per m²/y; Chinese peers 1.65–3.3), at 0.46 kg/m², 7.1875 CNY/USD and ÷ 0.8. Energy (the unit param) 1.6 kWh/kg: 1.15 for the resin (Versalis tubular licence: 0.95 MWh/t of power and 250 kg/t of high-pressure steam; the 1 t/t of low-pressure steam it raises earns nothing here) and 0.45 for the film line (HIUV, audited: 0.19–0.25 kWh/m², 2017–2020). Variable O&M $0.07/kg: 1.17 wt% of peroxide, silane, HALS and UV absorber (Betterial\'s permitted formulation) at about 30 CNY/kg (HIUV purchases, 27.8–51.3) is $0.05/kg; $0.02 for packaging and resin initiator is an estimate.',
+    evidence: [{ label: 'Versalis EVA licensing brochure (2022) — tubular: electricity 0.95 MWh/t, HP steam 250 kg/t, LP steam raised 1,000 kg/t; monomer 1,010–1,020 kg/t', url: 'https://www.versalis.eni.com/assets/documents/versalis/it/documentazione/licensing/2022/EVA.pdf' },
+      { label: 'EU BREF Polymers 2007, Table 3.10 — EVA: monomer 1,020 kg/t', url: 'https://bureau-industrial-transformation.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' },
+      { label: 'HIUV STAR-market IPO, auditor\'s reply to the exchange — film electricity 0.19–0.25 kWh/m², 2017–H1 2020; additive purchases 27.8–51.3 CNY/kg', url: 'https://pdf.dfcfw.com/pdf/H2_AN202009291418167004_1.pdf' },
+      { label: 'Betterial Yancheng environmental report (2025) — film line formulation: 25,000 t resin, 150 t cross-linker, 60 t silane, 55 t stabilizer, 30 t UV absorber a year', url: 'https://kfq.yancheng.gov.cn/module/download/downfile.jsp?classid=0&filename=bb8d41c3bc4c46659f590651e0700b13.pdf' },
+      { label: 'Jiangsu Sopo, announcement 2023-055 — 300 kt/y tubular PV-grade EVA (28% VA) for CNY 3.902 bn', url: 'https://pdf.dfcfw.com/pdf/H2_AN202312081613639021_1.pdf' },
       { label: 'Hanwha, 7 Sep 2022 — H&G Chemical: 300,000 t/y EVA, 590 bn KRW ($422.6M)', url: 'https://hanwha.com/newsroom/news/press-releases/hanwha-solutions-expands-investment-in-korean-solar-energy-amidst-growing-global-solar-industry.do' },
-      { label: 'PV Tech, 14 Jan 2022 — Changzhou Better Film: RMB 800M for 20 GW of EVA film', url: 'https://www.pv-tech.org/changzhou-better-film-to-invest-u' },
-      { label: 'China PV encapsulation film report — 0.8 kWh and 1.5 CNY of additives per m² of film (unattributed; indicative)', url: 'https://faxiangongchang.com/en/reports/china-pv-encapsulation-film-2026' }],
+      { label: 'First Applied (Hangzhou First), 2025 annual report, p. 36 — film lines under construction: CNY 1,070M for 500M m²/y, civil works included', url: 'https://pdf.dfcfw.com/pdf/H2_AN202604081821063392_1.pdf' },
+      { label: 'US Federal Reserve G.5A — CNY per USD annual averages: 7.1875 (2025), 7.1957 (2024), 7.0809 (2023)', url: 'https://www.federalreserve.gov/releases/g5a/current/' }],
   }),
   'soda-ash-carbonation': pack({
     capexIntensity: 250, intensityUnit: '$/(kg Na2CO3/day)',
@@ -1499,8 +1534,8 @@ const demand = {
   ),
   polyethylene: row(
     2e8, 'kg/year', 'screening', 'polyethylene regional ceiling',
-    `200 kt/y screening offtake ceiling, a small slice of the ~126 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
-    [{ label: 'ICIS blog, March 2024 — global polyethylene demand about 126 Mt in 2024', url: 'https://www.icis.com/explore/resources/news/2024/03/25/10983673/blog-global-2024-pe-demand-could-have-been-74m-tonnes-lower-if-incomes-population-drive-market' }]
+    `200 kt/y screening offtake ceiling, a small slice of the ~117 Mt/y world market (CMA, 2023). Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Opportimes, 17 Apr 2024 (Braskem, citing CMA) — global demand in 2023: PE 117 Mt, PP 85 Mt, PVC 46 Mt', url: 'https://www.opportimes.com/en/braskem-production-and-global-demand-for-pe-pp-and-pvc/' }]
   ),
   propylene: row(
     2e8, 'kg/year', 'screening', 'propylene regional ceiling',
@@ -1509,13 +1544,13 @@ const demand = {
   ),
   polypropylene: row(
     2e8, 'kg/year', 'screening', 'polypropylene regional ceiling',
-    `200 kt/y screening offtake ceiling, a small slice of the ~88 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
-    [{ label: 'Braskem 450 kt/y polypropylene project, La Porte, $675M (ICIS, June 2017) — plant scale; the 88 Mt demand is a screening figure from market summaries of 85–91 Mt', url: 'https://www.icis.com/resources/news/2017/06/27/10119198/braskem-greenlights-675m-us-pp-project/' }]
+    `200 kt/y screening offtake ceiling, a small slice of the ~85 Mt/y world market (CMA, 2023). Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Opportimes, 17 Apr 2024 (Braskem, citing CMA) — global demand in 2023: PE 117 Mt, PP 85 Mt, PVC 46 Mt', url: 'https://www.opportimes.com/en/braskem-production-and-global-demand-for-pe-pp-and-pvc/' }]
   ),
   pvc: row(
     2e8, 'kg/year', 'screening', 'pvc regional ceiling',
-    `200 kt/y screening offtake ceiling, a small slice of the ~50 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
-    [{ label: 'IndexBox world PVC market overview — consumption 42 Mt in 2024', url: 'https://www.indexbox.io/blog/polyvinyl-chloride-world-market-overview-2024-10/' }]
+    `200 kt/y screening offtake ceiling, a small slice of the ~46 Mt/y world market (CMA, 2023). Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Opportimes, 17 Apr 2024 (Braskem, citing CMA) — global demand in 2023: PE 117 Mt, PP 85 Mt, PVC 46 Mt', url: 'https://www.opportimes.com/en/braskem-production-and-global-demand-for-pe-pp-and-pvc/' }]
   ),
   ethanol: row(
     2e8, 'kg/year', 'screening', 'ethanol regional ceiling',
@@ -1544,18 +1579,20 @@ const demand = {
   ),
   'acetic-acid': row(
     2e8, 'kg/year', 'screening', 'acetic-acid regional ceiling',
-    `200 kt/y screening offtake ceiling, a small slice of the ~19 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
-    [{ label: 'ChemAnalyst acetic acid market — global demand about 18.5 Mt in 2023 (search-result figure; page not opened)', url: 'https://chemanalyst.com/industry-report/acetic-acid-market-609' }]
+    `200 kt/y screening offtake ceiling, a small slice of the ~16 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'Energy Aspects, Acetic Acid — acetic acid took 7.3% of the 111.8 Mt of methanol made in 2024 (≈ 15 Mt of acid)', url: 'https://www.energyaspects.com/resources/insights/acetic-acid' }]
   ),
   'vinyl-acetate': row(
     2e8, 'kg/year', 'screening', 'vinyl-acetate regional ceiling',
     `200 kt/y screening offtake ceiling, a small slice of the ~7 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
-    [{ label: 'ChemAnalyst vinyl acetate market — demand about 6.9 Mt in 2024 (search-result figure; page not opened; another report says 8.3 Mt in 2025)', url: 'https://www.chemanalyst.com/industry-report/vinyl-acetate-monomer-market-605' }]
+    [{ label: 'ChemAnalyst vinyl acetate market — demand about 6.9 Mt in 2024 (search-result figure; another report says 8.3 Mt in 2025)', url: 'https://www.chemanalyst.com/industry-report/vinyl-acetate-monomer-market-605' },
+      { label: 'Mysteel, 16 Jun 2026 — China\'s vinyl acetate capacity 4.19 Mt/y', url: 'https://www.mysteel.net/news/5128377-china-vac-capacity-up-8-yoy-to-419-mln-ty-in-2026' }]
   ),
   eva: row(
     2e8, 'kg/year', 'screening', 'eva regional ceiling',
-    `200 kt/y screening offtake ceiling, a small slice of the ~2 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
-    [{ label: 'China PV encapsulation film report — global encapsulant shipments about 3.8 bn m² in 2025 (unattributed trade report; indicative)', url: 'https://faxiangongchang.com/en/reports/china-pv-encapsulation-film-2026' }]
+    `200 kt/y screening offtake ceiling, a small slice of the ~1.75 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'First Applied (Hangzhou First) 2025 annual report — 2,810M m² of film sold, over half the market', url: 'https://pdf.dfcfw.com/pdf/H2_AN202604081821063392_1.pdf' },
+      { label: 'China PV encapsulation film report — global encapsulant shipments about 3.8 bn m² in 2025 (unattributed trade report; indicative)', url: 'https://faxiangongchang.com/en/reports/china-pv-encapsulation-film-2026' }]
   ),
   carbon: row(
     1e8, 'kg/year', 'screening', 'calcined-coke-grade carbon regional ceiling',

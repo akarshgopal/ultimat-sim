@@ -1707,7 +1707,7 @@ const RATIO_ISLANDS = Object.freeze({
   ethylene: {
     unitLabel: 'mto',
     chain: ethyleneChain,
-    sec: { mto: perKg(4), methanol: perKg(0.5), electrolyzer: ELECTROLYZER_SEC, swro: SWRO_SEC },
+    sec: { mto: perKg(2.64), methanol: perKg(0.5), electrolyzer: ELECTROLYZER_SEC, swro: SWRO_SEC },
   },
   diesel: {
     unitLabel: 'ft-liquids',
@@ -1755,7 +1755,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'mtp', product: 'propylene', sinkLabel: 'propylene',
       reactionKey: 'propylene', sinkIds: ['propylene-product', 'propylene'],
     }),
-    sec: { 'mtp': perKg(4) },
+    sec: { 'mtp': perKg(2.64) },
   },
   polypropylene: {
     unitLabel: 'pp-polymerization',
@@ -1779,7 +1779,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'ethylene-hydration', product: 'ethanol', sinkLabel: 'ethanol',
       reactionKey: 'ethanol', sinkIds: ['ethanol-product', 'ethanol'],
     }),
-    sec: { 'ethylene-hydration': perKg(2) },
+    sec: { 'ethylene-hydration': perKg(0.83) },
   },
   meg: {
     unitLabel: 'meg-plant',
@@ -1787,7 +1787,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'meg-plant', product: 'meg', sinkLabel: 'meg',
       reactionKey: 'meg', sinkIds: ['meg-product', 'meg'],
     }),
-    sec: { 'meg-plant': perKg(1) },
+    sec: { 'meg-plant': perKg(2.48) },
   },
   paraxylene: {
     unitLabel: 'mta-px',
@@ -1803,7 +1803,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'pta-oxidation', product: 'pta', sinkLabel: 'pta',
       reactionKey: 'pta', sinkIds: ['pta-product', 'pta'],
     }),
-    sec: { 'pta-oxidation': perKg(0.45) },
+    sec: { 'pta-oxidation': perKg(0.65) },
   },
   pet: {
     unitLabel: 'pet-polycondensation',
@@ -1819,7 +1819,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'acetic-acid', product: 'acetic-acid', sinkLabel: 'acetic-acid',
       reactionKey: 'aceticAcid', sinkIds: ['acetic-acid-product', 'acetic-acid'],
     }),
-    sec: { 'acetic-acid': perKg(1) },
+    sec: { 'acetic-acid': perKg(1.4) },
   },
   'vinyl-acetate': {
     unitLabel: 'vam',
@@ -1827,7 +1827,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'vam', product: 'vinyl-acetate', sinkLabel: 'vinyl-acetate',
       reactionKey: 'vinylAcetate', sinkIds: ['vinyl-acetate-product', 'vinyl-acetate'],
     }),
-    sec: { 'vam': perKg(1.5) },
+    sec: { 'vam': perKg(1.6) },
   },
   eva: {
     unitLabel: 'eva-film',
@@ -1835,7 +1835,7 @@ const RATIO_ISLANDS = Object.freeze({
       unit: 'eva-film', product: 'eva', sinkLabel: 'eva',
       reactionKey: 'eva', sinkIds: ['eva-product', 'eva'],
     }),
-    sec: { 'eva-film': perKg(3.15) },
+    sec: { 'eva-film': perKg(1.6) },
   },
   carbon: {
     unitLabel: 'co2-carbon',

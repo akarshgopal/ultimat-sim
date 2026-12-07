@@ -4,7 +4,9 @@ const tea = require('../data/tea-screening.js');
 const { MEJILLONES_PVGIS_URL: PVGIS_URL, MEJILLONES_URL, MILLERO_URL, WOA_URL, projectEconomics, material, streamFromAssay, right, nodeFinder, clone, solarPowerNode, powerToBusEdge } = require('./_shared.js');
 const DAILY_PV_ED = 5.27;
 const ETHYLENE_KG_PER_DAY = 1000;
-const SEC_MTO = 4;
+// 2.96 kg methanol per kg of olefin (DMTO, Shenhua Baotou) and the IEA average 2.64 kWh/kg: engine/units.js mto.
+const SEC_MTO = 2.64;
+const METHANOL_PER_KG = 2.96;
 const SEC_MEOH = 0.5;
 const SEC_H2 = 52;
 const SEC_SWRO = 3.5;
@@ -18,12 +20,14 @@ const IRENA_MEOH = 'https://www.irena.org/publications/2021/Jan/Innovation-Outlo
 const ARGUS_ETHYLENE = 'https://www.argusmedia.com/-/media/project/argusmedia/mainsite/english/documents-and-files/sample-reports/argus-ethylene-and-derivatives.pdf';
 const IEA_ETHYLENE = 'https://www.iea.org/data-and-statistics/charts/annual-ethylene-capacitydemand-growth-and-regional-price-developments-2015-2020';
 const SINOPEC_MTO = 'https://www.yokogawa.com/library/resources/references/stable-operation-and-proactive-maintenance-realized-at-new-coal-chemical-plant-in-china/';
+const TIAN_DMTO = 'https://pubs.acs.org/doi/10.1021/acscatal.5b00007';
+const IEA_PETCHEM_ANNEX = 'https://iea.blob.core.windows.net/assets/bde8f9aa-d14e-412b-a8c2-fc90f6650eff/The_Future_of_Petrochemicals_Methodological_Annex.pdf';
 const IEA_DAC = 'https://www.iea.org/reports/direct-air-capture-2022/executive-summary';
 const IEA_H2 = 'https://www.iea.org/reports/global-hydrogen-review-2024';
 const DOE_H2 = 'https://www.energy.gov/eere/fuelcells/hydrogen-production-electrolysis';
 
 function createGreenMtoCase() {
-  const methanolKg = ETHYLENE_KG_PER_DAY * 2 * SUBSTANCES.CH3OH.molarMassG / SUBSTANCES.C2H4.molarMassG;
+  const methanolKg = ETHYLENE_KG_PER_DAY * METHANOL_PER_KG;
   const h2Kg = methanolKg * 3 * SUBSTANCES.H2.molarMassG / SUBSTANCES.CH3OH.molarMassG;
   const co2Kg = methanolKg * SUBSTANCES.CO2.molarMassG / SUBSTANCES.CH3OH.molarMassG * FEED_MARGIN;
   const waterKg = h2Kg * SUBSTANCES.H2O.molarMassG / SUBSTANCES.H2.molarMassG;
@@ -77,6 +81,7 @@ function createGreenMtoCase() {
         { id: 'brine', unit: 'material-sink', economics: { disposition: 'vent' } },
         { id: 'waterReject', unit: 'material-sink', economics: { disposition: 'vent' } },
         { id: 'methanol-water', unit: 'material-sink', economics: { disposition: 'vent' } },
+        { id: 'mto-byproducts', unit: 'material-sink', economics: { disposition: 'vent' } },
         { id: 'mto-water', unit: 'material-sink', economics: { disposition: 'vent' } },
         { id: 'waste-heat', unit: 'heat-sink', economics: { disposition: 'vent' } },
       ],
@@ -92,6 +97,7 @@ function createGreenMtoCase() {
         { from: { node: 'methanol', port: 'water' }, to: { node: 'methanol-water', port: 'in' } },
         { from: { node: 'methanol', port: 'wasteHeat' }, to: { node: 'waste-heat', port: 'in' } },
         { from: { node: 'mto', port: 'ethylene' }, to: { node: 'ethylene-product', port: 'in' } },
+        { from: { node: 'mto', port: 'byproducts' }, to: { node: 'mto-byproducts', port: 'in' } },
         { from: { node: 'mto', port: 'water' }, to: { node: 'mto-water', port: 'in' } },
         powerToBusEdge(),
         { from: { node: 'power-bus', port: 'out' }, to: { node: 'electrolyzer', port: 'electricity' } },
@@ -121,7 +127,7 @@ function createGreenMtoCase() {
       electricity: {
         stream: clone(node('power').params.stream),
         quality: 'literature-estimate',
-        evidence: 'PVGIS-ERA5 annual average 5.27 kWh/kWp·day (E_y 1923.52 from frozen data/pvgis-mejillones.json) × array sized to SWRO 3.5 kWh/m³ + electrolyzer 52 kWh/kg H₂ + methanol 0.5 kWh/kg + MTO 4 kWh/kg with 2% margin. No electricity purchase. Not a SEN interconnection or port lease.',
+        evidence: 'PVGIS-ERA5 annual average 5.27 kWh/kWp·day (E_y 1923.52 from frozen data/pvgis-mejillones.json) × array sized to SWRO 3.5 kWh/m³ + electrolyzer 52 kWh/kg H₂ + methanol 0.5 kWh/kg + MTO 2.64 kWh/kg with 2% margin. No electricity purchase. Not a SEN interconnection or port lease.',
       },
       co2: {
         stream: clone(node('co2-feed').params.stream),
@@ -172,7 +178,9 @@ function createGreenMtoCase() {
       { label: 'Mejillones industrial geography', url: MEJILLONES_URL },
       { label: 'Solar: PVGIS-ERA5, 2005–2023 monthly; annual E_y 1923.52 kWh/kWp, E_d 5.27', url: PVGIS_URL },
       { label: 'Chen et al. 2022 industrial-scale MTO TEA (TCI $371.35 MM / 740 kt/y olefins → $183/(kg olefin/day); not a UOP quote)', url: CHEN_MTO },
-      { label: 'Yokogawa — Sinopec Zhongyuan S-MTO 600 kt/y (capacity-family; SEC proxy is electricity-as-total-energy ~4 kWh/kg)', url: SINOPEC_MTO },
+      { label: 'Yokogawa — Sinopec Zhongyuan S-MTO 600 kt/y (capacity context)', url: SINOPEC_MTO },
+      { label: 'Tian, Wei, Ye, Liu, ACS Catal. 2015 — Shenhua Baotou DMTO: 2.96 t methanol per t of ethylene and propylene in a 72 h test', url: TIAN_DMTO },
+      { label: 'IEA, The Future of Petrochemicals, methodological annex — Table A.5: methanol-to-olefins fuel 11.4, steam −2.1, electricity 0.2 GJ/t (average)', url: IEA_PETCHEM_ANNEX },
       { label: 'Argus ethylene sample (commodity-band context; screening ethylene $0.80/kg, not a contract)', url: ARGUS_ETHYLENE },
       { label: 'IEA ethylene regional price family (screening mid, not a contract)', url: IEA_ETHYLENE },
       { label: 'IRENA renewable methanol (synthesis-island family; methanol pack $200/(kg/day) unchanged)', url: IRENA_MEOH },
@@ -181,7 +189,7 @@ function createGreenMtoCase() {
       { label: 'IEA Global Hydrogen Review 2024 (electrolytic H₂ family context; this demo is on-site PEM, not a purchased grey/blue H₂ contract)', url: IEA_H2 },
       { label: 'DOE hydrogen production electrolysis (PEM/alkaline family; screening 52 kWh/kg H₂, not a vendor meter)', url: DOE_H2 },
     ],
-    notes: 'On-site SWRO + PEM H₂ + purchased industrial CO₂ → methanol → screening ethylene proxy at Mejillones. Not purchased MeOH (that remains cases/mto.js). Not DAC (coastal methanol.js remains the DAC demo). Stoich CO₂ + 3 H₂ → CH₃OH + H₂O then 2 CH₃OH → C₂H₄ + 2 H₂O. SEC 4 kWh/kg is MTO electricity-as-total-energy; electrolyzer 52 kWh/kg H₂ dominates energy. Cash sign whatever falls out. Not bankable. Not UOP. Not a green-ethylene premium. Not FT. Chile CAPEX× 1.05. Sell O₂ at screening $0.05/kg. O₂ stays plant-gate because volume is above the Linde 15–200 t/y tanker tariff band (not a tariff for that scale).',
+    notes: 'On-site SWRO + PEM H₂ + purchased industrial CO₂ → methanol → screening ethylene proxy at Mejillones. Not purchased MeOH (that remains cases/mto.js). Not DAC (coastal methanol.js remains the DAC demo). Stoich CO₂ + 3 H₂ → CH₃OH + H₂O, then 2.96 kg methanol per kg of olefin (DMTO), counted as all-ethylene, with the C4+, fuel gas and coke burned for no credit. SEC 2.64 kWh/kg is the IEA average MTO energy counted as electricity; electrolyzer 52 kWh/kg H₂ dominates energy. Cash sign whatever falls out. Not bankable. Not UOP. Not a green-ethylene premium. Not FT. Chile CAPEX× 1.05. Sell O₂ at screening $0.05/kg. O₂ stays plant-gate because volume is above the Linde 15–200 t/y tanker tariff band (not a tariff for that scale).',
   };
   return definition;
 }

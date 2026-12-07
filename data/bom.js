@@ -31,7 +31,9 @@
 const SCHEMA_VERSION = 1;
 
 const TROY_OZ_KG = 0.0311034768;
-const CNY_PER_USD = 7.2; // 2024 average order, used for Chinese spot quotes below
+// US Federal Reserve G.5A annual average for 2024 (https://www.federalreserve.gov/releases/g5a/current/),
+// used for the 2024 Chinese quotes below.
+const CNY_PER_USD = 7.1957;
 
 // ── Commodity price sources ──────────────────────────────────────────────────────────────────
 const WB_PINK_2026_02 = 'https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-February-2026.pdf';
@@ -195,7 +197,7 @@ const COMMODITIES = {
     quality: 'screening',
     source: 'SMM 3.2 mm coated PV glass 2024: ~25.5 CNY/m² (H1) → 20.5–21.5 CNY/m² (Nov)',
     url: SMM_SOLAR_GLASS,
-    note: '2024 mid ≈ 23 CNY/m² ÷ 7.2 CNY/USD ≈ $3.19/m²; 3.2 mm × 2.5 kg/m²/mm = 8.0 kg/m² → ≈ $0.40/kg. Tempered, AR-coated, low-iron rolled glass (already a semi-finished good, so a slightly generous floor). Compare float glass $0.45/kg in TeaScreening.prices["float-glass"].',
+    note: '2024 mid ≈ 23 CNY/m² ÷ 7.1957 CNY/USD (2024 average) ≈ $3.20/m²; 3.2 mm × 2.5 kg/m²/mm = 8.0 kg/m² → ≈ $0.40/kg. Tempered, AR-coated, low-iron rolled glass (already a semi-finished good, so a slightly generous floor). Compare float glass $0.45/kg in TeaScreening.prices["float-glass"].',
     evidence: [
       { label: 'SMM single-coated 3.2mm PV glass price, CNY/m²', url: SMM_SOLAR_GLASS },
       { label: 'SMM: November 2024 glass prices decline (3.2mm 20.5–21.5 CNY/m²)', url: SMM_SOLAR_GLASS_NOV24 },
@@ -239,7 +241,7 @@ const COMMODITIES = {
     quality: 'screening',
     source: 'SMM: battery-grade FePO₄ 10,100–10,900 CNY/t, avg 10,500 (Apr 2024); H1 2024 10–11k CNY/t',
     url: SMM_FEPO4_2024,
-    note: 'FePO₄ precursor (LFP = FePO₄ + ½Li₂CO₃ by carbothermal lithiation). 10,500 CNY/t ÷ 7.2 ≈ $1.46/kg (incl. VAT). The battery BOM carries LFP as FePO₄ + LCE, so LFP calcination is counted as manufacturing, not material.',
+    note: 'FePO₄ precursor (LFP = FePO₄ + ½Li₂CO₃ by carbothermal lithiation). 10,500 CNY/t ÷ 7.1957 (2024 average) ≈ $1.46/kg (incl. VAT). The battery BOM carries LFP as FePO₄ + LCE, so LFP calcination is counted as manufacturing, not material.',
     evidence: [
       { label: 'SMM weekly iron phosphate price review (Apr 2024: avg 10,500 yuan/t)', url: SMM_FEPO4_2024 },
       { label: 'SMM 2024 iron phosphate market review', url: SMM_FEPO4_REVIEW_2024 },

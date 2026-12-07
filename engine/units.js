@@ -544,17 +544,21 @@ const urea = reaction({
     water: { substance: 'H2O', molPerProductMol: 1, phase: 'liquid' },
   },
 });
-// Screening overall 2 CH3OH → C2H4 + 2 H2O. SAPO-34 MTO ethylene-maximizing proxy;
-// propylene/C4 omitted. Not UOP, not a full olefin slate, not FT liquids.
-// Default 4 kWh/kg is an electricity-as-total-energy proxy of Sinopec S-MTO
-// ~373 kgOE/t olefin (≈15.6 GJ/t ≈ 4.3 kWh/kg; screening 4). Real MTO is heat-dominated
-// (quench, steam, refrigeration). Chen 2022 compressor electricity is ~0.8 kWh/kg ethylene.
+// Methanol to light olefins over SAPO-34, counted as all-ethylene (real plants make ethylene and
+// propylene at 0.8–1.2 by mass; the mtp unit counts the same plant as all-propylene). 2.96 kg methanol
+// per kg of olefin, measured on the Shenhua Baotou DMTO unit (Tian et al., ACS Catal. 2015; UOP MTO 3.0,
+// S-MTO 2.98; DMTO-III 2.66 in a 2020 test). 77% of the carbon reaches the olefin; the rest (butenes,
+// C5+, fuel gas and coke: 0.29 kg/kg in the UOP/Hydro design slate) is counted as butene and burned
+// for no credit. 2.64 kWh/kg is the IEA's average MTO energy, fuel 11.4, steam −2.1 and power 0.2 GJ/t
+// (Future of Petrochemicals annex, Table A.5; best practice 5.0 GJ/t), counted as electricity.
+const MTO_METHANOL_MOL = 2.96 * 28.0532 / 32.04186;
 const mto = reaction({
-  product: 'C2H4', electricityKWhPerKg: 4,
-  inputs: { methanol: { substance: 'CH3OH', molPerProductMol: 2 } },
+  product: 'C2H4', electricityKWhPerKg: 2.64,
+  inputs: { methanol: { substance: 'CH3OH', molPerProductMol: MTO_METHANOL_MOL } },
   outputs: {
     ethylene: { substance: 'C2H4', molPerProductMol: 1, phase: 'gas' },
-    water: { substance: 'H2O', molPerProductMol: 2, phase: 'liquid' },
+    byproducts: { substance: 'C4H8', molPerProductMol: (MTO_METHANOL_MOL - 2) / 4, phase: 'gas' },
+    water: { substance: 'H2O', molPerProductMol: MTO_METHANOL_MOL, phase: 'liquid' },
   },
 });
 // Screening overall 12 CO2 + 37 H2 → C12H26 + 24 H2O. Classic FT paraffin n=12
@@ -986,15 +990,18 @@ const pePolymerization = reaction({
     purge: { substance: 'C2H4', molPerProductMol: 0.02, phase: 'gas' },
   },
 });
-// Methanol to propylene, 3 CH3OH → C3H6 + 3 H2O, counted as all-propylene the way the mto unit is
-// all-ethylene: the two are one light-olefins plant whose split (MTO ~1:1, MTP mostly propylene) is set
-// by catalyst and recycle. Same 4 kWh/kg and cost per kg of olefin as the mto unit.
+// Methanol to propylene, counted as all-propylene the way the mto unit is all-ethylene: the two are one
+// light-olefins plant whose split is set by catalyst and recycle. Same 2.96 kg methanol per kg of olefin,
+// by-products and 2.64 kWh/kg as the mto unit. A dedicated Lurgi MTP plant uses 3.5 kg methanol per kg of
+// propylene and sells 0.39 kg of gasoline and 0.09 of LPG beside it (Koempel & Liebner 2007).
+const MTP_METHANOL_MOL = 2.96 * 42.0797 / 32.04186;
 const methanolToPropylene = reaction({
-  product: 'C3H6', electricityKWhPerKg: 4,
-  inputs: { methanol: { substance: 'CH3OH', molPerProductMol: 3 } },
+  product: 'C3H6', electricityKWhPerKg: 2.64,
+  inputs: { methanol: { substance: 'CH3OH', molPerProductMol: MTP_METHANOL_MOL } },
   outputs: {
     propylene: { substance: 'C3H6', molPerProductMol: 1, phase: 'gas' },
-    water: { substance: 'H2O', molPerProductMol: 3, phase: 'liquid' },
+    byproducts: { substance: 'C4H8', molPerProductMol: (MTP_METHANOL_MOL - 3) / 4, phase: 'gas' },
+    water: { substance: 'H2O', molPerProductMol: MTP_METHANOL_MOL, phase: 'liquid' },
   },
 });
 // Bulk-loop or gas-phase polymerization, n C3H6 → (C3H6)n, exothermic (−2.0 MJ/kg).
@@ -1023,31 +1030,45 @@ const vcmPvc = reaction({
   },
 });
 // Direct hydration of ethylene over supported phosphoric acid, C2H4 + H2O → C2H5OH (−45 kJ/mol).
-// Conversion is ~4–5% a pass, so the energy is the recycle compressor and the distillation to anhydrous.
-// 4% of the ethylene is lost to purge and by-products (an estimate).
+// Conversion is ~4% a pass, so the energy is the recycle compressor and the distillation to anhydrous.
+// 1.59 kg ethanol per kg ethylene (ecoinvent report 22, from Meyers and Wells): 3.3% of the ethylene is lost
+// to purge and by-products (diethyl ether, butene, acetaldehyde). 0.83 kWh/kg is ecoinvent's inventory,
+// 2.92 MJ of steam and 0.017 kWh of power per kg (Naran Lala 2004; Meyers 1986: 2.5 MJ and 0.096 kWh).
 const ethyleneHydration = reaction({
-  product: 'C2H5OH', electricityKWhPerKg: 2,
-  inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 1.04 }, water: { substance: 'H2O', molPerProductMol: 1 } },
+  product: 'C2H5OH', electricityKWhPerKg: 0.83,
+  inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 1.0328 }, water: { substance: 'H2O', molPerProductMol: 1 } },
   outputs: {
     ethanol: { substance: 'C2H5OH', molPerProductMol: 1, phase: 'liquid' },
-    purge: { substance: 'C2H4', molPerProductMol: 0.04, phase: 'gas' },
+    purge: { substance: 'C2H4', molPerProductMol: 0.0328, phase: 'gas' },
   },
 });
 // Ethylene oxide over silver with pure oxygen, then hydration: C2H4 + ½ O2 → C2H4O; C2H4O + H2O → MEG.
-// Selectivity to oxide 85% on ethylene; the rest burns to CO2 and water in the reactor, so per mol of glycol:
-// 1.1765 C2H4 + 1.0294 O2 + 0.6471 H2O → MEG + 0.3529 CO2. Di- and triethylene glycol are not modelled.
+// 0.60 kg ethylene per kg of glycol, the top grade of China's cleaner-production standard for EO/EG plants
+// (HJ/T 190-2006: ≤600, 640 and 680 kg/t; Shell gives 0.59–0.65 for conventional plants, 0.51 for OMEGA).
+// The ethylene not in the glycol is counted as burned to CO2 and water (in real plants part of it is di- and
+// triethylene glycol), which takes 0.76 kg oxygen per kg against the standard's 0.68–0.78. Per mol of glycol:
+// 1.3275 C2H4 + 1.4825 O2 + 0.3450 H2O → MEG + 0.6550 CO2. 2.48 kWh/kg is the same standard's top-grade
+// energy, 213 kg oil equivalent per t (China's 2023 benchmark: 375 kg coal equivalent, 3.05 kWh/kg).
+const MEG_ETHYLENE_MOL = 0.6 * 62.06784 / 28.0532;
 const megPlant = reaction({
-  product: 'C2H6O2', electricityKWhPerKg: 1,
-  inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 1.17647058824 }, oxygen: { substance: 'O2', molPerProductMol: 1.02941176471 }, water: { substance: 'H2O', molPerProductMol: 0.647058823529 } },
+  product: 'C2H6O2', electricityKWhPerKg: 2.48,
+  inputs: {
+    ethylene: { substance: 'C2H4', molPerProductMol: MEG_ETHYLENE_MOL },
+    oxygen: { substance: 'O2', molPerProductMol: 0.5 + 3 * (MEG_ETHYLENE_MOL - 1) },
+    water: { substance: 'H2O', molPerProductMol: 1 - 2 * (MEG_ETHYLENE_MOL - 1) },
+  },
   outputs: {
     meg: { substance: 'C2H6O2', molPerProductMol: 1, phase: 'liquid' },
-    carbonDioxide: { substance: 'CO2', molPerProductMol: 0.352941176471, phase: 'gas' },
+    carbonDioxide: { substance: 'CO2', molPerProductMol: 2 * (MEG_ETHYLENE_MOL - 1), phase: 'gas' },
   },
 });
 // Methanol to aromatics over a metal-modified zeolite, with the benzene and toluene methylated and the
 // xylenes isomerized to paraxylene: 14 CH3OH → C8H10 + 2 C3H8 + 14 H2O + H2. 57% of the carbon reaches
 // paraxylene (4.2 kg methanol per kg); the rest leaves as light paraffins, counted as propane and burned
-// on site for no credit, with a little hydrogen. The yield is an estimate: no public mass balance was found.
+// on site for no credit, with a little hydrogen. The yield is an estimate: no public mass balance per kg of
+// paraxylene was found (Tsinghua's FMTA: 3.07 t methanol per t of mixed aromatics, light ends recycled).
+// 4 kWh/kg: the IEA's methanol-to-aromatics energy (as MTO, 2.64 kWh/kg of aromatics) plus a xylene loop
+// (UOP Parex–Isomar: about $30 of utilities per t of paraxylene in 2009), counted as electricity.
 const methanolToParaxylene = reaction({
   product: 'C8H10', electricityKWhPerKg: 4,
   inputs: { methanol: { substance: 'CH3OH', molPerProductMol: 14 } },
@@ -1060,9 +1081,11 @@ const methanolToParaxylene = reaction({
 });
 // Liquid-phase oxidation of paraxylene in acetic acid (Co/Mn/Br), then hydrogenation and
 // recrystallization: C8H10 + 3 O2 → C8H6O4 + 2 H2O, strongly exothermic (−1,300 kJ/mol).
-// 3% more paraxylene burns to CO2 and water (an estimate; 0.66 kg paraxylene per kg).
+// 3% more paraxylene burns to CO2 and water: 0.66 kg paraxylene per kg (Zhengzhou Commodity Exchange rule
+// of thumb 0.655). 0.65 kWh/kg is China's 2023 benchmark for PTA, 80 kg coal equivalent per t (IEA 2009
+// best practice 0.81). The acetic acid solvent lost (a few % of the PTA) is left out.
 const ptaOxidation = reaction({
-  product: 'C8H6O4', electricityKWhPerKg: 0.45,
+  product: 'C8H6O4', electricityKWhPerKg: 0.65,
   inputs: { paraxylene: { substance: 'C8H10', molPerProductMol: 1.03 }, oxygen: { substance: 'O2', molPerProductMol: 3.315 } },
   outputs: {
     pta: { substance: 'C8H6O4', molPerProductMol: 1, phase: 'solid' },
@@ -1084,9 +1107,10 @@ const petPolycondensation = reaction({
 // Methanol carbonylation, CH3OH + CO → CH3COOH (Rh or Ir with methyl iodide, 170–200 °C, 30–45 bar), with the CO
 // made on site from CO2 and hydrogen by reverse water-gas shift: net CH3OH + CO2 + H2 → CH3COOH + H2O.
 // Yields 99% on methanol and 94% on CO (KBR/Chiyoda Acetica); the CO not converted leaves as CO2 and
-// hydrogen. 1 kWh/kg is an estimate for the shift heat (0.2), compression and distillation: no public figure found.
+// hydrogen. 1.4 kWh/kg: 1.2 for carbonylation (Chiyoda Acetica, 129 kWh/t of power with the CO compressor
+// and 1.6 t/t of 7 bar steam; IEA 2009 best practice 1.28) and 0.2 for the shift's reaction heat.
 const aceticAcid = reaction({
-  product: 'C2H4O2', electricityKWhPerKg: 1,
+  product: 'C2H4O2', electricityKWhPerKg: 1.4,
   inputs: { methanol: { substance: 'CH3OH', molPerProductMol: 1.0101010101 }, co2: { substance: 'CO2', molPerProductMol: 1.06382978723 }, hydrogen: { substance: 'H2', molPerProductMol: 1.06382978723 } },
   outputs: {
     aceticAcid: { substance: 'C2H4O2', molPerProductMol: 1, phase: 'liquid' },
@@ -1098,10 +1122,10 @@ const aceticAcid = reaction({
 });
 // Gas-phase acetoxylation over Pd–Au, C2H4 + CH3COOH + ½ O2 → C4H6O2 + H2O (160 °C, 8 bar), 8–10% of the
 // ethylene converted a pass. 0.36 kg ethylene and 0.71 kg acetic acid per kg (a plant-report figure: 90.5% and
-// 98% yield); the rest is counted as burned to CO2 and water. 1.5 kWh/kg is an estimate for the recycle
-// compressor and the distillation train: no public figure found.
+// 98% yield); the rest is counted as burned to CO2 and water. 1.6 kWh/kg is the IEA's 2009 best practice,
+// 3.0 GJ/t of power and 2.8 of steam (the Western European average then was 2.3 kWh/kg).
 const vinylAcetate = reaction({
-  product: 'C4H6O2', electricityKWhPerKg: 1.5,
+  product: 'C4H6O2', electricityKWhPerKg: 1.6,
   inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 1.10497237569 }, aceticAcid: { substance: 'C2H4O2', molPerProductMol: 1.01792114695 }, oxygen: { substance: 'O2', molPerProductMol: 0.850759420979 } },
   outputs: {
     vinylAcetate: { substance: 'C4H6O2', molPerProductMol: 1, phase: 'liquid' },
@@ -1110,11 +1134,14 @@ const vinylAcetate = reaction({
   },
 });
 // High-pressure free-radical copolymerization of ethylene and vinyl acetate, then film casting with
-// peroxide, silane and stabilizers. The polymer is counted as 8 C2H4 : 1 C4H6O2 (27.7% vinyl acetate by
-// mass; solar grades are 28–33%). Monomer 1.02 kg/kg and 1.25 kWh/kg for the resin (EU BREF Polymers 2007,
-// 18% VA grade), plus 1.9 kWh/kg for the film line (a trade report: 0.8 kWh per m² of 420 g film).
+// peroxide, silane and stabilizers. The polymer is counted as 8 C2H4 : 1 C4H6O2, 27.7% vinyl acetate by
+// mass (Jiangsu Sopo's tubular PV-grade resin: 28%). Monomer 1.02 kg/kg (EU BREF Polymers 2007; Versalis
+// 1.01–1.02). 1.6 kWh/kg: 1.15 for the tubular resin plant (Versalis: 0.95 MWh/t of power and 250 kg/t of
+// high-pressure steam; the 1 t/t of low-pressure steam it raises earns nothing here) and 0.45 for the film
+// line, electrically heated (HIUV, audited: 0.19 kWh per m² of ~0.42 kg film in 2017, when 86% of its
+// output was clear EVA; First Applied, 2025: 0.21 kWh/m² across the group, an upper bound).
 const evaFilm = reaction({
-  product: 'EVA', electricityKWhPerKg: 3.15,
+  product: 'EVA', electricityKWhPerKg: 1.6,
   inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 8.16 }, vinylAcetate: { substance: 'C4H6O2', molPerProductMol: 1.02 } },
   outputs: {
     eva: { substance: 'EVA', molPerProductMol: 1, phase: 'solid' },
@@ -1666,7 +1693,7 @@ const OUTLET_CONDITIONS = Object.freeze({
   // Haber-Bosch product condensed and let down to refrigerated atmospheric storage.
   ammonia: { ammonia: { T_C: -33, P_bar: 1, phase: 'liquid' } },
   urea: { urea: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // prills off the tower; process condensate
-  mto: { ethylene: { T_C: 20, P_bar: 20 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // ethylene from the product compressor
+  mto: { ethylene: { T_C: 20, P_bar: 20 }, byproducts: { T_C: 40, P_bar: 5 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // ethylene from the product compressor; C4+ and fuel gas, burned for no credit
   'ft-liquids': { diesel: { T_C: 40, P_bar: 1, phase: 'liquid' }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } },
   'brine-minerals': Object.fromEntries(['lithium', 'bromide', 'magnesium', 'potash', 'gypsum', 'salt', 'raffinate'].map(k => [k, { T_C: 30, P_bar: 1 }])),
   'chlor-alkali': { caustic: { T_C: 40, P_bar: 1 }, chlorine: { T_C: 40, P_bar: 1 }, hydrogen: { T_C: 40, P_bar: 1 } }, // cells at 85–90 °C; products cooled
@@ -1685,7 +1712,7 @@ const OUTLET_CONDITIONS = Object.freeze({
   'titanium-kroll': { titanium: { T_C: 25, P_bar: 1 }, magnesiumChloride: { T_C: 750, P_bar: 1, phase: 'liquid' } }, // sponge cooled under argon; MgCl₂ tapped molten
   'soda-ash-carbonation': { sodaAsh: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // dense ash off the dryer; evaporator condensate
   'pe-polymerization': { polyethylene: { T_C: 40, P_bar: 1 }, purge: { T_C: 40, P_bar: 1 } }, // pellets off the extruder and cooler
-  'mtp': { propylene: { T_C: 30, P_bar: 16, phase: 'liquid' }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // propylene off the splitter as pressurized liquid; process water
+  'mtp': { propylene: { T_C: 30, P_bar: 16, phase: 'liquid' }, byproducts: { T_C: 40, P_bar: 5 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // propylene off the splitter as pressurized liquid; C4+ and fuel gas, burned for no credit; process water
   'pp-polymerization': { polypropylene: { T_C: 40, P_bar: 1 }, purge: { T_C: 40, P_bar: 1 } }, // pellets off the extruder and cooler
   'vcm-pvc': { pvc: { T_C: 40, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' }, carbonDioxide: { T_C: 40, P_bar: 1 }, chlorinatedWaste: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // dried resin; oxychlorination water; incinerator CO₂; chlorinated by-products
   'ethylene-hydration': { ethanol: { T_C: 30, P_bar: 1, phase: 'liquid' }, purge: { T_C: 40, P_bar: 1 } }, // anhydrous ethanol off the dehydration step
@@ -1962,6 +1989,7 @@ const UNIT_DEFS = {
       methanol: { direction: 'in', kind: 'material', required: true },
       electricity: { direction: 'in', kind: 'electricity', required: true },
       ethylene: { direction: 'out', kind: 'material', required: true },
+      byproducts: { direction: 'out', kind: 'material', required: true },
       water: { direction: 'out', kind: 'material', required: true },
     },
     evaluate: mto,
@@ -2111,7 +2139,8 @@ const UNIT_DEFS = {
     kind: 'converter',
     ports: {
       methanol: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
-      propylene: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true },
+      propylene: { direction: 'out', kind: 'material', required: true }, byproducts: { direction: 'out', kind: 'material', required: true },
+      water: { direction: 'out', kind: 'material', required: true },
     },
     evaluate: methanolToPropylene,
   },

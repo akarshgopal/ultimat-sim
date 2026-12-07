@@ -92,10 +92,10 @@ Green-ammonia $/kg on the abundance scoreboard (best site, 100 t/day plants), wi
 
 | Scenario | Ammonia (200 Mt, $0.45) | Urea (213 Mt, $0.40) | Feasible share |
 |---|---|---|---|
-| Today, recipe | blocked $1.46 (energy 0.65, ammonia 0.57, electrolyzer 0.16) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 8.5% |
-| Today, lean loop only | blocked $0.88 (energy 0.50, electrolyzer 0.36, other 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 12.1% |
-| Today, lean electrolyzer | blocked $1.17 (energy 0.65, ammonia 0.45, asu 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 8.5% |
-| Today, lean electrolyzer + loop | blocked $0.56 (energy 0.50, other 0.07, ammonia 0.05) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 12.1% |
+| Today, recipe | blocked $1.46 (energy 0.65, ammonia 0.57, electrolyzer 0.16) | blocked $0.72 (`urea`: ammonia-feed 0.30, urea 0.22) | 8.5% |
+| Today, lean loop only | blocked $0.88 (energy 0.50, electrolyzer 0.36, other 0.07) | blocked $0.72 (`urea`: ammonia-feed 0.30, urea 0.22) | 12.2% |
+| Today, lean electrolyzer | blocked $1.17 (energy 0.65, ammonia 0.45, asu 0.07) | blocked $0.72 (`urea`: ammonia-feed 0.30, urea 0.22) | 8.5% |
+| Today, lean electrolyzer + loop | blocked $0.56 (energy 0.50, other 0.07, ammonia 0.05) | blocked $0.72 (`urea`: ammonia-feed 0.30, urea 0.22) | 12.2% |
 | Frontier, recipes | abundant $0.106 (other 0.07, energy 0.07, ammonia 0.03) | feasible $0.207 (`green-urea`: co2-feed 0.10, other 0.07) | 85.5% |
 | Frontier, every lean design except this | abundant $0.109 (energy 0.08, other 0.07, ammonia 0.04) | abundant $0.086 (`green-urea`: energy 0.05, other 0.04) | 94.4% |
 | Frontier, every lean design | abundant $0.060 (other 0.07, energy 0.06, ammonia 0.009) | abundant $0.061 (`green-urea`: other 0.04, energy 0.04) | 94.4% |

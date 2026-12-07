@@ -363,7 +363,7 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 1,
+      "electricityKWhPerKg": 1.4,
       "heatKWhPerKg": 0,
       "feeds": [
         {
@@ -412,7 +412,7 @@
           {"id":"hydrogen-feed","unit":"material-source","kind":"source","label":"Hydrogen feed","resource":"hydrogen-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"carbonylation","unit":"acetic-acid","kind":"converter","label":"Carbonylation","kWhPerKg":1,"capexUsdPerKgDay":273,"variableOmUsdPerKg":0.02},
+          {"id":"carbonylation","unit":"acetic-acid","kind":"converter","label":"Carbonylation","kWhPerKg":1.4,"capexUsdPerKgDay":273,"variableOmUsdPerKg":0.02},
           {"id":"acetic-acid-product","unit":"material-sink","kind":"sink","label":"Acetic acid product","disposition":"product"},
           {"id":"shift-water","unit":"material-sink","kind":"sink","label":"Shift water","disposition":"waste"},
           {"id":"vent-co2","unit":"material-sink","kind":"sink","label":"Vent CO₂","disposition":"waste"},
@@ -423,8 +423,8 @@
           {"from":"methanol-feed","to":"carbonylation","kind":"material","kgPerKg":0.539,"substances":[["CH3OH",0.539]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
           {"from":"co2-feed","to":"carbonylation","kind":"material","kgPerKg":0.78,"substances":[["CO2",0.78]],"phase":"gas","T_C":20,"P_bar":15},
           {"from":"hydrogen-feed","to":"carbonylation","kind":"material","kgPerKg":0.0357,"substances":[["H2",0.0357]],"phase":"gas","T_C":18.1,"P_bar":30},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":1},
-          {"from":"power-bus","to":"carbonylation","kind":"electricity","kWhPerKg":1},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":1.4},
+          {"from":"power-bus","to":"carbonylation","kind":"electricity","kWhPerKg":1.4},
           {"from":"carbonylation","to":"acetic-acid-product","kind":"material","kgPerKg":1,"substances":[["C2H4O2",1]],"phase":"liquid","T_C":40,"P_bar":1},
           {"from":"carbonylation","to":"shift-water","kind":"material","kgPerKg":0.3,"substances":[["H2O",0.3]],"phase":"liquid","T_C":40,"P_bar":1},
           {"from":"carbonylation","to":"vent-co2","kind":"material","kgPerKg":0.0468,"substances":[["CO2",0.0468]],"phase":"gas","T_C":40,"P_bar":1},
@@ -1038,12 +1038,12 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 2,
+      "electricityKWhPerKg": 0.83,
       "heatKWhPerKg": 0,
       "feeds": [
         {
           "id": "ethylene-feed",
-          "kgPerKg": 0.633304,
+          "kgPerKg": 0.6289196,
           "usdPerKg": 0.8,
           "freightUsdPerKg": 0,
           "origin": "intermediate",
@@ -1069,7 +1069,7 @@
       "fixedOmFracPerYear": 0.04,
       "variableOmUsdPerKg": 0.02,
       "assetLifeYears": 20,
-      "infiniteSourceShare": 0.3817556,
+      "infiniteSourceShare": 0.3833966,
       "quality": "screening",
       "notes": "Buys ethylene-feed.",
       "flowsheet": {
@@ -1078,17 +1078,17 @@
           {"id":"water","unit":"material-source","kind":"source","label":"Water","resource":"water"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"hydration","unit":"ethylene-hydration","kind":"converter","label":"Ethylene hydration","kWhPerKg":2,"capexUsdPerKgDay":383,"variableOmUsdPerKg":0.02},
+          {"id":"hydration","unit":"ethylene-hydration","kind":"converter","label":"Ethylene hydration","kWhPerKg":0.83,"capexUsdPerKgDay":383,"variableOmUsdPerKg":0.02},
           {"id":"ethanol-product","unit":"material-sink","kind":"sink","label":"Ethanol product","disposition":"product"},
           {"id":"purge-gas","unit":"material-sink","kind":"sink","label":"Purge gas","disposition":"waste"}
         ],
         "edges": [
-          {"from":"ethylene-feed","to":"hydration","kind":"material","kgPerKg":0.633,"substances":[["C2H4",0.633]],"phase":"gas","T_C":18.1,"P_bar":1.01},
+          {"from":"ethylene-feed","to":"hydration","kind":"material","kgPerKg":0.629,"substances":[["C2H4",0.629]],"phase":"gas","T_C":18.1,"P_bar":1.01},
           {"from":"water","to":"hydration","kind":"material","kgPerKg":0.391,"substances":[["H2O",0.391]],"phase":"liquid","T_C":18.1,"P_bar":3},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":2},
-          {"from":"power-bus","to":"hydration","kind":"electricity","kWhPerKg":2},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":0.83},
+          {"from":"power-bus","to":"hydration","kind":"electricity","kWhPerKg":0.83},
           {"from":"hydration","to":"ethanol-product","kind":"material","kgPerKg":1,"substances":[["C2H5OH",1]],"phase":"liquid","T_C":30,"P_bar":1},
-          {"from":"hydration","to":"purge-gas","kind":"material","kgPerKg":0.0244,"substances":[["C2H4",0.0244]],"phase":"gas","T_C":40,"P_bar":1}
+          {"from":"hydration","to":"purge-gas","kind":"material","kgPerKg":0.02,"substances":[["C2H4",0.02]],"phase":"gas","T_C":40,"P_bar":1}
         ]
       }
     },
@@ -1103,7 +1103,7 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 3.15,
+      "electricityKWhPerKg": 1.6,
       "heatKWhPerKg": 0,
       "feeds": [
         {
@@ -1117,7 +1117,7 @@
         {
           "id": "vinyl-acetate-feed",
           "kgPerKg": 0.282792,
-          "usdPerKg": 0.8,
+          "usdPerKg": 0.84,
           "freightUsdPerKg": 0,
           "origin": "intermediate",
           "purchased": true
@@ -1125,14 +1125,14 @@
       ],
       "coproducts": [],
       "capexByTechUsdPerKgDay": {
-        "process": 1050,
+        "process": 1018.5,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
         "storage": 0
       },
       "fixedOmFracPerYear": 0.04,
-      "variableOmUsdPerKg": 0.45,
+      "variableOmUsdPerKg": 0.07,
       "assetLifeYears": 20,
       "infiniteSourceShare": 0,
       "quality": "screening",
@@ -1143,7 +1143,7 @@
           {"id":"vinyl-acetate-feed","unit":"material-source","kind":"source","label":"Vinyl acetate feed","resource":"vinyl-acetate-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"eva-line","unit":"eva-film","kind":"converter","label":"EVA + film line","kWhPerKg":3.15,"capexUsdPerKgDay":1050,"variableOmUsdPerKg":0.45},
+          {"id":"eva-line","unit":"eva-film","kind":"converter","label":"EVA + film line","kWhPerKg":1.6,"capexUsdPerKgDay":1020,"variableOmUsdPerKg":0.07},
           {"id":"eva-product","unit":"material-sink","kind":"sink","label":"Eva product","disposition":"product"},
           {"id":"purge-gas","unit":"material-sink","kind":"sink","label":"Purge gas","disposition":"waste"},
           {"id":"waste-monomer","unit":"material-sink","kind":"sink","label":"Waste monomer","disposition":"waste"}
@@ -1151,8 +1151,8 @@
         "edges": [
           {"from":"ethylene-feed","to":"eva-line","kind":"material","kgPerKg":0.737,"substances":[["C2H4",0.737]],"phase":"gas","T_C":18.1,"P_bar":1.01},
           {"from":"vinyl-acetate-feed","to":"eva-line","kind":"material","kgPerKg":0.283,"substances":[["C4H6O2",0.283]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":3.15},
-          {"from":"power-bus","to":"eva-line","kind":"electricity","kWhPerKg":3.15},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":1.6},
+          {"from":"power-bus","to":"eva-line","kind":"electricity","kWhPerKg":1.6},
           {"from":"eva-line","to":"eva-product","kind":"material","kgPerKg":1,"substances":[["EVA",1]],"phase":"solid","T_C":30,"P_bar":1},
           {"from":"eva-line","to":"purge-gas","kind":"material","kgPerKg":0.0145,"substances":[["C2H4",0.0145]],"phase":"gas","T_C":40,"P_bar":1},
           {"from":"eva-line","to":"waste-monomer","kind":"material","kgPerKg":0.00554,"substances":[["C4H6O2",0.00554]],"phase":"liquid","T_C":40,"P_bar":1}
@@ -1641,12 +1641,12 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 27.57641,
+      "electricityKWhPerKg": 33.18949,
       "heatKWhPerKg": 0,
       "feeds": [
         {
           "id": "co2-feed",
-          "kgPerKg": 3.137574,
+          "kgPerKg": 4.06556,
           "usdPerKg": 0.05,
           "freightUsdPerKg": 0,
           "origin": "intermediate",
@@ -1654,7 +1654,7 @@
         },
         {
           "id": "seawater",
-          "kgPerKg": 9.215322,
+          "kgPerKg": 11.9409,
           "usdPerKg": 0.001,
           "freightUsdPerKg": 0,
           "origin": "ocean",
@@ -1665,59 +1665,61 @@
         {
           "id": "oxygen",
           "product": "oxygen",
-          "kgPerKg": 3.421941,
+          "kgPerKg": 4.434033,
           "usdPerKg": 0.05
         }
       ],
       "capexByTechUsdPerKgDay": {
-        "process": 671.8664,
-        "electrolyzer": 1471.317,
+        "process": 1004.85,
+        "electrolyzer": 1906.481,
         "dac": 0,
-        "desal": 6.372058,
+        "desal": 8.256693,
         "storage": 0
       },
-      "fixedOmFracPerYear": 0.03089391,
-      "variableOmUsdPerKg": 0.08862193,
-      "assetLifeYears": 13.15525,
+      "fixedOmFracPerYear": 0.03131269,
+      "variableOmUsdPerKg": 0.1059603,
+      "assetLifeYears": 13.47003,
       "infiniteSourceShare": 0.746005,
       "quality": "screening",
-      "notes": "Process heat is counted as electricity. Buys co2-feed.",
+      "notes": "Buys co2-feed.",
       "flowsheet": {
         "nodes": [
           {"id":"co2-feed","unit":"material-source","kind":"source","label":"CO₂ feed","resource":"co2"},
           {"id":"seawater","unit":"material-source","kind":"source","label":"Seawater","resource":"seawater"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"swro","unit":"swro","kind":"converter","label":"Desalination","kWhPerKg":0.0142,"capexUsdPerKgDay":6.37},
-          {"id":"electrolyzer","unit":"electrolyzer","kind":"converter","label":"Electrolyzer","kWhPerKg":22.4,"capexUsdPerKgDay":1470,"variableOmUsdPerKg":0.0129},
-          {"id":"methanol","unit":"methanol","kind":"converter","label":"Methanol","kWhPerKg":1.14,"capexUsdPerKgDay":480,"variableOmUsdPerKg":0.0457},
-          {"id":"mto","unit":"mto","kind":"converter","label":"Methanol→olefins","kWhPerKg":4,"capexUsdPerKgDay":192,"variableOmUsdPerKg":0.03},
+          {"id":"swro","unit":"swro","kind":"converter","label":"Desalination","kWhPerKg":0.0183,"capexUsdPerKgDay":8.26},
+          {"id":"electrolyzer","unit":"electrolyzer","kind":"converter","label":"Electrolyzer","kWhPerKg":29.1,"capexUsdPerKgDay":1910,"variableOmUsdPerKg":0.0168},
+          {"id":"methanol","unit":"methanol","kind":"converter","label":"Methanol","kWhPerKg":1.48,"capexUsdPerKgDay":622,"variableOmUsdPerKg":0.0592},
+          {"id":"mto","unit":"mto","kind":"converter","label":"Methanol→olefins","kWhPerKg":2.64,"capexUsdPerKgDay":383,"variableOmUsdPerKg":0.03},
           {"id":"ethylene-product","unit":"material-sink","kind":"sink","label":"Ethylene product","disposition":"product"},
           {"id":"electrolyzer-oxygen","unit":"material-sink","kind":"sink","label":"Electrolyzer oxygen","disposition":"coproduct"},
           {"id":"brine","unit":"material-sink","kind":"sink","label":"Brine","disposition":"waste"},
           {"id":"waterReject","unit":"material-sink","kind":"sink","label":"Water reject","disposition":"waste"},
           {"id":"methanol-water","unit":"material-sink","kind":"sink","label":"Methanol water","disposition":"waste"},
+          {"id":"mto-byproducts","unit":"material-sink","kind":"sink","label":"MTO byproducts","disposition":"waste"},
           {"id":"mto-water","unit":"material-sink","kind":"sink","label":"MTO water","disposition":"waste"},
           {"id":"waste-heat","unit":"heat-sink","kind":"sink","label":"Waste heat","disposition":"waste"}
         ],
         "edges": [
-          {"from":"co2-feed","to":"methanol","kind":"material","kgPerKg":3.14,"substances":[["CO2",3.14]],"phase":"gas","T_C":20,"P_bar":15},
-          {"from":"seawater","to":"swro","kind":"material","kgPerKg":9.22,"substances":[["H2O",8.89],["Cl-",0.178],["Na+",0.0991]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
-          {"from":"swro","to":"electrolyzer","kind":"material","followsFeed":true,"kgPerKg":4.05,"substances":[["H2O",4.04]],"phase":"liquid","T_C":18.1,"P_bar":1.5},
-          {"from":"swro","to":"brine","kind":"material","followsFeed":true,"kgPerKg":5.17,"substances":[["H2O",4.85],["Cl-",0.177],["Na+",0.0986]],"phase":"liquid","T_C":18.1,"P_bar":1},
-          {"from":"electrolyzer","to":"methanol","kind":"material","kgPerKg":0.431,"substances":[["H2",0.431]],"phase":"gas","T_C":40,"P_bar":30},
-          {"from":"electrolyzer","to":"electrolyzer-oxygen","kind":"material","kgPerKg":3.42,"substances":[["O2",3.42]],"phase":"gas","T_C":40,"P_bar":1.2},
-          {"from":"electrolyzer","to":"waterReject","kind":"material","kgPerKg":0.193,"substances":[["H2O",0.191],["Cl-",0.0008],["Na+",0.000446]],"phase":"liquid","T_C":60,"P_bar":1},
-          {"from":"methanol","to":"mto","kind":"material","kgPerKg":2.28,"substances":[["CH3OH",2.28]],"phase":"liquid","T_C":40,"P_bar":1},
-          {"from":"methanol","to":"methanol-water","kind":"material","kgPerKg":1.28,"substances":[["H2O",1.28]],"phase":"liquid","T_C":40,"P_bar":1},
-          {"from":"methanol","to":"waste-heat","kind":"heat","kWhPerKg":0.982},
+          {"from":"co2-feed","to":"methanol","kind":"material","kgPerKg":4.07,"substances":[["CO2",4.07]],"phase":"gas","T_C":20,"P_bar":15},
+          {"from":"seawater","to":"swro","kind":"material","kgPerKg":11.9,"substances":[["H2O",11.5],["Cl-",0.23],["Na+",0.128]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
+          {"from":"swro","to":"electrolyzer","kind":"material","followsFeed":true,"kgPerKg":5.24,"substances":[["H2O",5.24]],"phase":"liquid","T_C":18.1,"P_bar":1.5},
+          {"from":"swro","to":"brine","kind":"material","followsFeed":true,"kgPerKg":6.7,"substances":[["H2O",6.28],["Cl-",0.229],["Na+",0.128]],"phase":"liquid","T_C":18.1,"P_bar":1},
+          {"from":"electrolyzer","to":"methanol","kind":"material","kgPerKg":0.559,"substances":[["H2",0.559]],"phase":"gas","T_C":40,"P_bar":30},
+          {"from":"electrolyzer","to":"electrolyzer-oxygen","kind":"material","kgPerKg":4.43,"substances":[["O2",4.43]],"phase":"gas","T_C":40,"P_bar":1.2},
+          {"from":"electrolyzer","to":"waterReject","kind":"material","kgPerKg":0.25,"substances":[["H2O",0.248],["Cl-",0.00104],["Na+",0.000578]],"phase":"liquid","T_C":60,"P_bar":1},
+          {"from":"methanol","to":"mto","kind":"material","kgPerKg":2.96,"substances":[["CH3OH",2.96]],"phase":"liquid","T_C":40,"P_bar":1},
+          {"from":"methanol","to":"methanol-water","kind":"material","kgPerKg":1.66,"substances":[["H2O",1.66]],"phase":"liquid","T_C":40,"P_bar":1},
+          {"from":"methanol","to":"waste-heat","kind":"heat","kWhPerKg":1.27},
           {"from":"mto","to":"ethylene-product","kind":"material","kgPerKg":1,"substances":[["C2H4",1]],"phase":"gas","T_C":20,"P_bar":20},
-          {"from":"mto","to":"mto-water","kind":"material","kgPerKg":1.28,"substances":[["H2O",1.28]],"phase":"liquid","T_C":40,"P_bar":1},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":27.6},
-          {"from":"power-bus","to":"electrolyzer","kind":"electricity","kWhPerKg":22.4},
-          {"from":"power-bus","to":"methanol","kind":"electricity","kWhPerKg":1.14},
-          {"from":"power-bus","to":"mto","kind":"electricity","kWhPerKg":4},
-          {"from":"power-bus","to":"swro","kind":"electricity","kWhPerKg":0.0142}
+          {"from":"mto","to":"mto-byproducts","kind":"material","kgPerKg":0.296,"substances":[["C4H8",0.296]],"phase":"gas","T_C":40,"P_bar":5},
+          {"from":"mto","to":"mto-water","kind":"material","kgPerKg":1.66,"substances":[["H2O",1.66]],"phase":"liquid","T_C":40,"P_bar":1},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":33.2},
+          {"from":"power-bus","to":"electrolyzer","kind":"electricity","kWhPerKg":29.1},
+          {"from":"power-bus","to":"methanol","kind":"electricity","kWhPerKg":1.48},
+          {"from":"power-bus","to":"mto","kind":"electricity","kWhPerKg":2.64},
+          {"from":"power-bus","to":"swro","kind":"electricity","kWhPerKg":0.0183}
         ]
       }
     },
@@ -1976,12 +1978,12 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 1,
+      "electricityKWhPerKg": 2.48,
       "heatKWhPerKg": 0,
       "feeds": [
         {
           "id": "ethylene-feed",
-          "kgPerKg": 0.531737,
+          "kgPerKg": 0.6,
           "usdPerKg": 0.8,
           "freightUsdPerKg": 0,
           "origin": "intermediate",
@@ -1989,7 +1991,7 @@
         },
         {
           "id": "oxygen-feed",
-          "kgPerKg": 0.5307087,
+          "kgPerKg": 0.7643008,
           "usdPerKg": 0.05,
           "freightUsdPerKg": 0,
           "origin": "air",
@@ -1997,7 +1999,7 @@
         },
         {
           "id": "water",
-          "kgPerKg": 0.1878098,
+          "kgPerKg": 0.1001351,
           "usdPerKg": 0.001,
           "freightUsdPerKg": 0,
           "origin": "water",
@@ -2008,7 +2010,7 @@
         {
           "id": "co2",
           "product": "co2",
-          "kgPerKg": 0.2502546,
+          "kgPerKg": 0.464435,
           "usdPerKg": 0.05
         }
       ],
@@ -2022,7 +2024,7 @@
       "fixedOmFracPerYear": 0.04,
       "variableOmUsdPerKg": 0.03,
       "assetLifeYears": 20,
-      "infiniteSourceShare": 0.5746973,
+      "infiniteSourceShare": 0.5902859,
       "quality": "screening",
       "notes": "Buys ethylene-feed.",
       "flowsheet": {
@@ -2032,18 +2034,18 @@
           {"id":"water","unit":"material-source","kind":"source","label":"Water","resource":"water"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"eo-meg","unit":"meg-plant","kind":"converter","label":"EO + glycol","kWhPerKg":1,"capexUsdPerKgDay":577,"variableOmUsdPerKg":0.03},
+          {"id":"eo-meg","unit":"meg-plant","kind":"converter","label":"EO + glycol","kWhPerKg":2.48,"capexUsdPerKgDay":577,"variableOmUsdPerKg":0.03},
           {"id":"meg-product","unit":"material-sink","kind":"sink","label":"Meg product","disposition":"product"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"coproduct"}
         ],
         "edges": [
-          {"from":"ethylene-feed","to":"eo-meg","kind":"material","kgPerKg":0.532,"substances":[["C2H4",0.532]],"phase":"gas","T_C":18.1,"P_bar":1.01},
-          {"from":"oxygen-feed","to":"eo-meg","kind":"material","kgPerKg":0.531,"substances":[["O2",0.531]],"phase":"gas","T_C":18.1,"P_bar":1.01},
-          {"from":"water","to":"eo-meg","kind":"material","kgPerKg":0.188,"substances":[["H2O",0.188]],"phase":"liquid","T_C":18.1,"P_bar":3},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":1},
-          {"from":"power-bus","to":"eo-meg","kind":"electricity","kWhPerKg":1},
+          {"from":"ethylene-feed","to":"eo-meg","kind":"material","kgPerKg":0.6,"substances":[["C2H4",0.6]],"phase":"gas","T_C":18.1,"P_bar":1.01},
+          {"from":"oxygen-feed","to":"eo-meg","kind":"material","kgPerKg":0.764,"substances":[["O2",0.764]],"phase":"gas","T_C":18.1,"P_bar":1.01},
+          {"from":"water","to":"eo-meg","kind":"material","kgPerKg":0.1,"substances":[["H2O",0.1]],"phase":"liquid","T_C":18.1,"P_bar":3},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":2.48},
+          {"from":"power-bus","to":"eo-meg","kind":"electricity","kWhPerKg":2.48},
           {"from":"eo-meg","to":"meg-product","kind":"material","kgPerKg":1,"substances":[["C2H6O2",1]],"phase":"liquid","T_C":40,"P_bar":1},
-          {"from":"eo-meg","to":"process-co2","kind":"material","kgPerKg":0.25,"substances":[["CO2",0.25]],"phase":"gas","T_C":40,"P_bar":1}
+          {"from":"eo-meg","to":"process-co2","kind":"material","kgPerKg":0.464,"substances":[["CO2",0.464]],"phase":"gas","T_C":40,"P_bar":1}
         ]
       }
     },
@@ -2230,12 +2232,12 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 4,
+      "electricityKWhPerKg": 2.64,
       "heatKWhPerKg": 0,
       "feeds": [
         {
           "id": "methanol-feed",
-          "kgPerKg": 2.284364,
+          "kgPerKg": 2.96,
           "usdPerKg": 0.4,
           "freightUsdPerKg": 0,
           "origin": "intermediate",
@@ -2244,7 +2246,7 @@
       ],
       "coproducts": [],
       "capexByTechUsdPerKgDay": {
-        "process": 192.15,
+        "process": 383.25,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
@@ -2261,16 +2263,18 @@
           {"id":"methanol-feed","unit":"material-source","kind":"source","label":"Methanol feed","resource":"methanol"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"mto","unit":"mto","kind":"converter","label":"Methanol→olefins","kWhPerKg":4,"capexUsdPerKgDay":192,"variableOmUsdPerKg":0.03},
+          {"id":"mto","unit":"mto","kind":"converter","label":"Methanol→olefins","kWhPerKg":2.64,"capexUsdPerKgDay":383,"variableOmUsdPerKg":0.03},
           {"id":"ethylene-product","unit":"material-sink","kind":"sink","label":"Ethylene product","disposition":"product"},
+          {"id":"mto-byproducts","unit":"material-sink","kind":"sink","label":"MTO byproducts","disposition":"waste"},
           {"id":"process-water","unit":"material-sink","kind":"sink","label":"Process water","disposition":"waste"}
         ],
         "edges": [
-          {"from":"methanol-feed","to":"mto","kind":"material","kgPerKg":2.28,"substances":[["CH3OH",2.28]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":4},
-          {"from":"power-bus","to":"mto","kind":"electricity","kWhPerKg":4},
+          {"from":"methanol-feed","to":"mto","kind":"material","kgPerKg":2.96,"substances":[["CH3OH",2.96]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":2.64},
+          {"from":"power-bus","to":"mto","kind":"electricity","kWhPerKg":2.64},
           {"from":"mto","to":"ethylene-product","kind":"material","kgPerKg":1,"substances":[["C2H4",1]],"phase":"gas","T_C":20,"P_bar":20},
-          {"from":"mto","to":"process-water","kind":"material","kgPerKg":1.28,"substances":[["H2O",1.28]],"phase":"liquid","T_C":40,"P_bar":1}
+          {"from":"mto","to":"mto-byproducts","kind":"material","kgPerKg":0.296,"substances":[["C4H8",0.296]],"phase":"gas","T_C":40,"P_bar":5},
+          {"from":"mto","to":"process-water","kind":"material","kgPerKg":1.66,"substances":[["H2O",1.66]],"phase":"liquid","T_C":40,"P_bar":1}
         ]
       }
     },
@@ -2430,7 +2434,7 @@
       ],
       "coproducts": [],
       "capexByTechUsdPerKgDay": {
-        "process": 231,
+        "process": 189,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
@@ -2448,7 +2452,7 @@
           {"id":"meg-feed","unit":"material-source","kind":"source","label":"Meg feed","resource":"meg-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"polycondensation","unit":"pet-polycondensation","kind":"converter","label":"PET polycondensation","kWhPerKg":1.1,"capexUsdPerKgDay":231,"variableOmUsdPerKg":0.03},
+          {"id":"polycondensation","unit":"pet-polycondensation","kind":"converter","label":"PET polycondensation","kWhPerKg":1.1,"capexUsdPerKgDay":189,"variableOmUsdPerKg":0.03},
           {"id":"pet-product","unit":"material-sink","kind":"sink","label":"Pet product","disposition":"product"},
           {"id":"esterification-water","unit":"material-sink","kind":"sink","label":"Esterification water","disposition":"waste"},
           {"id":"glycol-loss","unit":"material-sink","kind":"sink","label":"Glycol loss","disposition":"waste"}
@@ -2655,12 +2659,12 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 4,
+      "electricityKWhPerKg": 2.64,
       "heatKWhPerKg": 0,
       "feeds": [
         {
           "id": "methanol-feed",
-          "kgPerKg": 2.284369,
+          "kgPerKg": 2.96,
           "usdPerKg": 0.4,
           "freightUsdPerKg": 0,
           "origin": "intermediate",
@@ -2669,7 +2673,7 @@
       ],
       "coproducts": [],
       "capexByTechUsdPerKgDay": {
-        "process": 192.15,
+        "process": 383.25,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
@@ -2686,16 +2690,18 @@
           {"id":"methanol-feed","unit":"material-source","kind":"source","label":"Methanol feed","resource":"methanol-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"mtp","unit":"mtp","kind":"converter","label":"Methanol→propylene","kWhPerKg":4,"capexUsdPerKgDay":192,"variableOmUsdPerKg":0.03},
+          {"id":"mtp","unit":"mtp","kind":"converter","label":"Methanol→propylene","kWhPerKg":2.64,"capexUsdPerKgDay":383,"variableOmUsdPerKg":0.03},
           {"id":"propylene-product","unit":"material-sink","kind":"sink","label":"Propylene product","disposition":"product"},
+          {"id":"mtp-byproducts","unit":"material-sink","kind":"sink","label":"Mtp byproducts","disposition":"waste"},
           {"id":"mtp-water","unit":"material-sink","kind":"sink","label":"Mtp water","disposition":"waste"}
         ],
         "edges": [
-          {"from":"methanol-feed","to":"mtp","kind":"material","kgPerKg":2.28,"substances":[["CH3OH",2.28]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":4},
-          {"from":"power-bus","to":"mtp","kind":"electricity","kWhPerKg":4},
+          {"from":"methanol-feed","to":"mtp","kind":"material","kgPerKg":2.96,"substances":[["CH3OH",2.96]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":2.64},
+          {"from":"power-bus","to":"mtp","kind":"electricity","kWhPerKg":2.64},
           {"from":"mtp","to":"propylene-product","kind":"material","kgPerKg":1,"substances":[["C3H6",1]],"phase":"liquid","T_C":30,"P_bar":16},
-          {"from":"mtp","to":"mtp-water","kind":"material","kgPerKg":1.28,"substances":[["H2O",1.28]],"phase":"liquid","T_C":40,"P_bar":1}
+          {"from":"mtp","to":"mtp-byproducts","kind":"material","kgPerKg":0.296,"substances":[["C4H8",0.296]],"phase":"gas","T_C":40,"P_bar":5},
+          {"from":"mtp","to":"mtp-water","kind":"material","kgPerKg":1.66,"substances":[["H2O",1.66]],"phase":"liquid","T_C":40,"P_bar":1}
         ]
       }
     },
@@ -2710,7 +2716,7 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 0.45,
+      "electricityKWhPerKg": 0.65,
       "heatKWhPerKg": 0,
       "feeds": [
         {
@@ -2739,7 +2745,7 @@
         }
       ],
       "capexByTechUsdPerKgDay": {
-        "process": 189,
+        "process": 157.5,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
@@ -2757,7 +2763,7 @@
           {"id":"oxygen-feed","unit":"material-source","kind":"source","label":"Oxygen feed","resource":"oxygen-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"px-oxidation","unit":"pta-oxidation","kind":"converter","label":"PX oxidation","kWhPerKg":0.45,"capexUsdPerKgDay":189,"variableOmUsdPerKg":0.03},
+          {"id":"px-oxidation","unit":"pta-oxidation","kind":"converter","label":"PX oxidation","kWhPerKg":0.65,"capexUsdPerKgDay":158,"variableOmUsdPerKg":0.03},
           {"id":"pta-product","unit":"material-sink","kind":"sink","label":"Pta product","disposition":"product"},
           {"id":"oxidation-water","unit":"material-sink","kind":"sink","label":"Oxidation water","disposition":"waste"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"coproduct"}
@@ -2765,8 +2771,8 @@
         "edges": [
           {"from":"paraxylene-feed","to":"px-oxidation","kind":"material","kgPerKg":0.658,"substances":[["C8H10",0.658]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
           {"from":"oxygen-feed","to":"px-oxidation","kind":"material","kgPerKg":0.639,"substances":[["O2",0.639]],"phase":"gas","T_C":18.1,"P_bar":1.01},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":0.45},
-          {"from":"power-bus","to":"px-oxidation","kind":"electricity","kWhPerKg":0.45},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":0.65},
+          {"from":"power-bus","to":"px-oxidation","kind":"electricity","kWhPerKg":0.65},
           {"from":"px-oxidation","to":"pta-product","kind":"material","kgPerKg":1,"substances":[["C8H6O4",1]],"phase":"solid","T_C":60,"P_bar":1},
           {"from":"px-oxidation","to":"oxidation-water","kind":"material","kgPerKg":0.233,"substances":[["H2O",0.233]],"phase":"liquid","T_C":40,"P_bar":1},
           {"from":"px-oxidation","to":"process-co2","kind":"material","kgPerKg":0.0636,"substances":[["CO2",0.0636]],"phase":"gas","T_C":40,"P_bar":1}
@@ -3242,7 +3248,7 @@
         {
           "id": "eva-encapsulant",
           "kgPerKg": 0.0669,
-          "usdPerKg": 2,
+          "usdPerKg": 1.5,
           "freightUsdPerKg": 0.08,
           "origin": "intermediate",
           "purchased": true
@@ -3670,7 +3676,7 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 1.5,
+      "electricityKWhPerKg": 1.6,
       "heatKWhPerKg": 0,
       "feeds": [
         {
@@ -3700,7 +3706,7 @@
       ],
       "coproducts": [],
       "capexByTechUsdPerKgDay": {
-        "process": 383.25,
+        "process": 262.5,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
@@ -3719,7 +3725,7 @@
           {"id":"oxygen-feed","unit":"material-source","kind":"source","label":"Oxygen feed","resource":"oxygen-feed"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"vam-reactor","unit":"vam","kind":"converter","label":"VAM reactor","kWhPerKg":1.5,"capexUsdPerKgDay":383,"variableOmUsdPerKg":0.03},
+          {"id":"vam-reactor","unit":"vam","kind":"converter","label":"VAM reactor","kWhPerKg":1.6,"capexUsdPerKgDay":263,"variableOmUsdPerKg":0.03},
           {"id":"vinyl-acetate-product","unit":"material-sink","kind":"sink","label":"Vinyl acetate product","disposition":"product"},
           {"id":"reaction-water","unit":"material-sink","kind":"sink","label":"Reaction water","disposition":"waste"},
           {"id":"vent-co2","unit":"material-sink","kind":"sink","label":"Vent CO₂","disposition":"waste"}
@@ -3728,8 +3734,8 @@
           {"from":"ethylene-feed","to":"vam-reactor","kind":"material","kgPerKg":0.36,"substances":[["C2H4",0.36]],"phase":"gas","T_C":18.1,"P_bar":1.01},
           {"from":"acetic-acid-feed","to":"vam-reactor","kind":"material","kgPerKg":0.71,"substances":[["C2H4O2",0.71]],"phase":"liquid","T_C":18.1,"P_bar":1.01},
           {"from":"oxygen-feed","to":"vam-reactor","kind":"material","kgPerKg":0.316,"substances":[["O2",0.316]],"phase":"gas","T_C":18.1,"P_bar":1.01},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":1.5},
-          {"from":"power-bus","to":"vam-reactor","kind":"electricity","kWhPerKg":1.5},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":1.6},
+          {"from":"power-bus","to":"vam-reactor","kind":"electricity","kWhPerKg":1.6},
           {"from":"vam-reactor","to":"vinyl-acetate-product","kind":"material","kgPerKg":1,"substances":[["C4H6O2",1]],"phase":"liquid","T_C":40,"P_bar":1},
           {"from":"vam-reactor","to":"reaction-water","kind":"material","kgPerKg":0.261,"substances":[["H2O",0.261]],"phase":"liquid","T_C":40,"P_bar":1},
           {"from":"vam-reactor","to":"vent-co2","kind":"material","kgPerKg":0.126,"substances":[["CO2",0.126]],"phase":"gas","T_C":40,"P_bar":1}
@@ -3738,7 +3744,7 @@
     }
   ],
   "GENERATED_FROM": {
-    "gitSha": "d75b4c4",
+    "gitSha": "02b88db",
     "caseCount": 46,
     "skipped": [
       {

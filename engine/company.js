@@ -252,6 +252,12 @@
         'pta-feed': 'pta',
         'meg-feed': 'meg',
       }),
+      // Products a site can also get as the coproduct of a unit it builds to sell something else:
+      // product → the pathways allowed to supply it that way. The unit is sized so its coproduct covers the
+      // feed, and its main product is sold (chlorine for PVC from a cell room that sells caustic).
+      coproductSuppliers: Object.freeze({
+        chlorine: Object.freeze(['chlor-alkali']),
+      }),
     }),
     // Products that draw on the same world market (see data/markets.js notes): shares and
     // headroom are computed on the group key's demand.
@@ -814,7 +820,9 @@
     const depth = ctx.integrationDepth || 0;
     if (!ctx.suppliers?.size || depth >= (ctx.cfg.integration.maxDepth ?? 1)) return plan;
     const chain = [...(ctx.integrationChain || []), pathway.id];
-    const unitCtx = { ...ctx, integrationDepth: depth + 1, integrationChain: chain };
+    const unitCtx = { ...ctx, integrationDepth: depth + 1, integrationChain: chain, sellsProduct: false };
+    const coproductSuppliers = ctx.cfg.integration?.coproductSuppliers || {};
+    const allSuppliers = new Map([...ctx.suppliers.values()].flat().map(p => [p.id, p]));
     // The plant's own byproducts come first: a supplier makes only what they leave short.
     // The byproducts of the plants above come first too (a snapshot: the netting in evaluatePlant does
     // the accounting, so a stream promised to two units is used once and the other buys).
@@ -864,6 +872,40 @@
           makeGrossUsdPerKg: best.unit.grossCostUsdPerKg,
           buyUsdPerKg,
           unit: best.unit,
+        });
+        continue;
+      }
+      // No unit makes it more cheaply as its product: a unit that makes it beside something it sells.
+      let co = null;
+      for (const id of coproductSuppliers[product] || []) {
+        const supplier = allSuppliers.get(id);
+        const stream = supplier && (supplier.coproducts || []).find(c => c.product === product && c.kgPerKg > 0);
+        if (!stream || chain.includes(id)) continue;
+        if (ctx.sitesById && !siteAllowsPathway(site, supplier, ctx.sitesById)) continue;
+        const supplierKgPerDay = kgPerDay / stream.kgPerKg;
+        const unit = evaluatePlant(supplier, site, supplierKgPerDay, { ...unitCtx, sellsProduct: true });
+        // What the stream costs this plant: the credit the unit gives up by not selling it, less the
+        // margin the unit earns on its own product.
+        const credit = ctx.priceFor(product, stream.usdPerKg, kgPerDay * 365);
+        const mainUsdPerKg = ctx.priceFor(supplier.product, null, supplierKgPerDay * 365);
+        const makeUsdPerKg = credit + (unit.lcopUsdPerKg - mainUsdPerKg) / stream.kgPerKg;
+        if (!co || makeUsdPerKg < co.makeUsdPerKg) co = { supplier, unit, supplierKgPerDay, makeUsdPerKg };
+      }
+      if (co && (always || co.makeUsdPerKg < buyUsdPerKg)) {
+        plan.push({
+          feedId: feed.id,
+          product,
+          supplierId: co.supplier.id,
+          kgPerDay,
+          // The feed stays on the plant's list and is met by the unit's coproduct (netted in evaluatePlant).
+          share: 0,
+          coproduct: true,
+          soldProduct: co.supplier.product,
+          supplierKgPerDay: co.supplierKgPerDay,
+          makeUsdPerKg: co.makeUsdPerKg,
+          makeGrossUsdPerKg: co.unit.grossCostUsdPerKg,
+          buyUsdPerKg,
+          unit: co.unit,
         });
       }
     }
@@ -1286,7 +1328,7 @@
     if (haulUsdPerKg > 0) {
       const boughtKgPerKg = feedsKgPerYear.reduce((t, f) => t + (f.origin === 'intermediate' || f.origin === 'crust' || f.origin === 'consumable' ? f.kg : 0), 0) / Math.max(annualKg, 1e-12);
       // A captive supplier's product stays on site.
-      const soldKgPerKg = (ctx.integrationDepth > 0 ? 0 : 1) + (pathway.coproducts || []).reduce((t, co) => t + (Number(co.kgPerKg) || 0), 0);
+      const soldKgPerKg = (ctx.integrationDepth > 0 && !ctx.sellsProduct ? 0 : 1) + (pathway.coproducts || []).reduce((t, co) => t + (Number(co.kgPerKg) || 0), 0);
       otherVariable += annualKg * haulUsdPerKg * (soldKgPerKg + boughtKgPerKg);
     }
 
@@ -1327,6 +1369,11 @@
       upkeep.allowanceUsd += u.upkeep.allowanceUsd;
       upkeep.consumablesUsd += u.upkeep.consumablesUsd;
       coproductRevenue += u.coproductRevenue;
+      // A unit built for its coproduct sells its own product.
+      if (item.coproduct) {
+        coproductRevenue += u.sales[0].kgPerYear * ctx.priceFor(u.sales[0].product, null, u.sales[0].kgPerYear);
+        sales.push({ ...u.sales[0] });
+      }
       for (const sale of u.sales.slice(1)) sales.push({ ...sale });
       for (const feed of u.feedsKgPerYear) feedsKgPerYear.push({ ...feed, via: item.feedId });
       for (const id of u.purchasedIntermediates) if (!purchasedIntermediates.includes(id)) purchasedIntermediates.push(id);
@@ -2480,9 +2527,9 @@
       let inHouse = 0;
       for (const item of ev.integration || []) {
         // Less the feeds it takes from the site's own byproducts instead of buying.
-        const usd = Math.max(0, (item.kgPerDay / ev.sizeKgPerDay) * item.makeGrossUsdPerKg - (item.nettedFeedUsd || 0) / ev.annualKg);
+        const usd = Math.max(0, ((item.supplierKgPerDay ?? item.kgPerDay) / ev.sizeKgPerDay) * item.makeGrossUsdPerKg - (item.nettedFeedUsd || 0) / ev.annualKg);
         inHouse += usd;
-        items.push({ kind: 'feed', id: item.feedId, label: `${feedName(item.feedId)} made in-house`, usdPerKg: usd, supplierId: item.supplierId });
+        items.push({ kind: 'feed', id: item.feedId, label: item.coproduct ? `${feedName(item.feedId)} from an on-site ${item.supplierId} unit (its ${item.soldProduct} is sold)` : `${feedName(item.feedId)} made in-house`, usdPerKg: usd, supplierId: item.supplierId });
       }
       const purchased = [];
       // What the plant itself still buys, after its captive units and its own byproducts.

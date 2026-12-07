@@ -843,6 +843,9 @@
         flexible: d.flexible,
       };
     }
+    // Methanol-to-propylene is the same light-olefins plant with a different catalyst and recycle (the
+    // recipe prices it per kg of olefin exactly as mto), so it takes the MTO design's factors.
+    out.mtp = { ...out.mto };
     return out;
   }
 
@@ -861,7 +864,7 @@
     id: 'synthesis',
     name: 'Sun-following catalytic synthesis reactors',
     summary: 'Methanol, Sabatier and MTO reactors built as small isothermal modules with wide turndown and hot standby, so they follow the sun with the electrolyzer instead of being firmed by batteries and an H₂ buffer.',
-    units: ['methanol', 'sabatier', 'mto'],
+    units: ['methanol', 'sabatier', 'mto', 'mtp'],
     product: 'methanol',
     RECIPE,
     DEFAULTS,

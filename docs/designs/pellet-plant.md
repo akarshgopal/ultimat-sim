@@ -125,7 +125,7 @@ DRI at today's PV needs concentrate at ≤ ~$202/t delivered, a ~$−62/t discou
    - FeCrAl/NiCr electric air heaters switched straight onto PV strings in banks, with no inverter or rectifier (staged contactors ~$12/kW).
    - The heaters sit in a firebrick regenerator: by day PV heats the brick and the firing air; at night recirculated hood air is blown through the hot brick.
    - Average firing duty is ~300 kW; the elements are ~950 kW so they take the whole day's heat in sun hours.
-   - The store holds ~16 h × 300 kW ≈ 5 MWh_th, priced by the engine at $40/kWh_th, outside this BOM.
+   - The store holds ~16 h × 300 kW ≈ 5 MWh_th, priced by the engine at $150/kWh_th today, outside this BOM.
    - Fans and discs (~23 kWh/t) need battery or night PV; the engine's thermal path treats all the unit's energy as heat, a small error.
 5. **Drying on shaft waste heat.** The DRI shaft's top gas leaves the recuperator with ~40% steam at 2.5 bar (dew point ~100 °C), and its air-cooled knock-out must reject that heat anyway. Its first stage instead heats updraft-drying air to ~90 °C, covering half the drying duty.
 6. **Gas cleaning.** A bag filter on the windbox/hood exhaust. The stack runs at ~100 °C (no fuel sulphur).

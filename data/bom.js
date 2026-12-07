@@ -92,6 +92,7 @@ const SIMON_2023_DAC = 'https://carbondioxide-removal.eu/2023/03/14/simon-2023-m
 const WRI_DAC = 'https://publications.wri.org/scaling-dac-in-the-us';
 const PVMAG_FIREBRICK_2024 = 'https://www.pv-magazine.com/2024/09/23/firebrick-thermal-energy-storage-could-reach-170-gw-in-the-u-s-by-205/';
 const MIT_FIRES = 'https://dspace.mit.edu/handle/1721.1/112390';
+const BRATTLE_THERMAL_2023 = 'https://www.brattle.com/wp-content/uploads/2023/10/Thermal-Batteries-Opportunities-to-Accelerate-Decarbonization-of-Industrial-Heat.pdf';
 const DOE_H2_STORAGE_2016 = 'https://www.hydrogen.energy.gov/pdfs/review16/pd109_feng_2016_o.pdf';
 const ORNL_H2_VESSEL = 'https://info.ornl.gov/sites/publications/Files/Pub41882.pdf';
 const NIST_H2_DENSITY = 'https://www.nist.gov/publications/standardized-equation-hydrogen-gas-densities-fuel-consumption-applications';
@@ -433,8 +434,8 @@ const CLASSES = {
   },
   thermalStore: {
     unit: 'kWh_th',
-    todayUsdPerUnit: 40,
-    todaySource: 'engine/utilization.js DEFAULTS.thermal.usdPerKWh (resistively charged firebrick; screening)',
+    todayUsdPerUnit: 150,
+    todaySource: 'engine/utilization.js DEFAULTS.thermal.usdPerKWh: Brattle 2023, installed $85–210/kWh_th for 2025 installations (midpoint)',
     lines: [
       { material: 'refractory', kgPerUnit: 4.5, note: 'firebrick store: cp ≈ 1.0 kJ/kg·K × ΔT 800 K ⇒ 0.222 kWh_th/kg' },
       { material: 'refractory', kgPerUnit: 1.0, note: 'insulating brick/board shell (priced as fireclay; insulating grades cost more per kg)' },
@@ -445,11 +446,12 @@ const CLASSES = {
     ],
     quality: 'screening',
     sources: [
+      { label: 'Brattle Group 2023, Thermal Batteries (for C2ES and the Renewable Thermal Collaborative) — installed $85–210/kWh for 2025 installations, $40–110 by 2030, $20–55 by 2035 (vendor projections)', url: BRATTLE_THERMAL_2023 },
       { label: 'pv magazine 2024: firebrick storage at ~1/10 of battery $/kWh (Stanford, $6/kWh 2035)', url: PVMAG_FIREBRICK_2024 },
       { label: 'MIT FIRES firebrick resistance-heated energy storage (~$10/kWh est.)', url: MIT_FIRES },
       { label: 'IndexBox: firebrick prices', url: INDEXBOX_FIREBRICK },
     ],
-    note: 'Materials ≈ $6.8/kWh_th ⇒ II ≈ 5.9. Published system estimates of $6–10/kWh are close to this materials floor, so the $40 default carries little idiot index relative to other classes.',
+    note: 'Materials ≈ $6.8/kWh_th ⇒ II ≈ 22 at today\'s $150 (the middle of the $85–210 that thermal-battery makers quoted for 2025 installations). Modelling studies put a mature firebrick store at $6–10/kWh, close to this materials floor, and the makers project $20–55 by 2035.',
   },
   h2Storage: {
     unit: 'kg H2',

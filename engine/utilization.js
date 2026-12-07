@@ -54,8 +54,11 @@
       source: 'NREL ATB 2024 utility-scale battery (4-h, moderate) cost order; screening',
     }),
     thermal: Object.freeze({
-      usdPerKWh: 40, roundTrip: 0.9, depthOfDischarge: 1, lifeYears: 30, fixedOmFrac: 0.01,
-      source: 'assumption: resistively charged solid-media (firebrick) heat storage; screening',
+      // Brattle (2023), Thermal Batteries, for C2ES and the Renewable Thermal Collaborative: installed cost
+      // "about $85 to $210 per kWh for installation by 2025", $40–110 by 2030, $20–55 by 2035 (vendors'
+      // projections). Today is the middle of the 2025 range; the frontier squeezes it to the BOM's materials.
+      usdPerKWh: 150, roundTrip: 0.9, depthOfDischarge: 1, lifeYears: 30, fixedOmFrac: 0.01,
+      source: 'Brattle 2023 Thermal Batteries (C2ES/RTC): installed $85–210/kWh_th for 2025 installations (vendor projections); midpoint',
     }),
     // Intermediate storage capex per kg of capacity, by dominant substance.
     bufferUsdPerKg: Object.freeze({

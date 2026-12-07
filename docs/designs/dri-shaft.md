@@ -58,7 +58,7 @@ The shaft is a ~5 h solids-residence, ~100 t refractory-and-burden thermal mass.
 
 - **Battery-firmed baseload** is the worst: night heat from a $350/kWh battery costs more than the shaft.
 - **Sun-following** (`flexible: true`) is better: the engine oversizes the shaft for sun hours, which the lean shaft can afford; hot standby adds 0.11 kWh/kg.
-- **Baseload on a PV-charged heat store is best.** 82% of the shaft's energy is gas preheat, so it can be stored as heat in firebrick ($40/kWh_th in `engine/utilization.js`) and blown through to the bustle at night. The shaft runs 24 h at constant conditions, which also removes the process risk of sun-following. The heater elements are sized ~3× to charge the store in sun hours (in the BOM).
+- **Baseload on a PV-charged heat store is best.** 82% of the shaft's energy is gas preheat, so it can be stored as heat in firebrick ($150/kWh_th today in `engine/utilization.js`, the middle of what thermal-battery makers quote for 2025) and blown through to the bustle at night. The shaft runs 24 h at constant conditions, which also removes the process risk of sun-following. The heater elements are sized ~3× to charge the store in sun hours (in the BOM).
 
 So the shaft is marked `thermal: true`, not `flexible`.
 
@@ -105,7 +105,7 @@ With the lean shaft the unit falls from the second-largest item ($0.166/kg) to ~
 3. **Preheat and night heat**
    - FeCrAl/NiCr resistive elements switched straight onto PV strings in banks, with no inverter or rectifier: staged contactors cost ~$12/kW of power control against ~$70/kW for AC + SCR.
    - The elements sit in a firebrick regenerator: by day PV heats brick and gas together; by night recycle gas is blown through the hot brick to bustle temperature.
-   - The store holds ~16 h of 0.45 kWh/kg heater duty: ~30 MWh_th per 100 t/day, ~180 t of firebrick at a 600 K swing. The engine prices it at $40/kWh_th (~$12 per kg/day), outside the BOM below.
+   - The store holds ~16 h of 0.45 kWh/kg heater duty: ~30 MWh_th per 100 t/day, ~180 t of firebrick at a 600 K swing. The engine prices it at $150/kWh_th today (~$12 per kg/day), outside the BOM below.
    - Compressors, fans and the press (~0.1 kWh/kg) still need battery or night PV; the engine's thermal path treats all the unit's energy as heat, a small error.
 4. **Pellet handling** — reclaim, screen (< 6 mm fines rejected), conveyors, a day bin on top of the shaft. Burden enters through a gas-sealed leg purged with recycle gas.
 5. **HBI** — hot discharge at ~700 °C through burden feeders to a hot-briquetting roller press (one up to 60 t/h); briquettes cooled on a quench conveyor.

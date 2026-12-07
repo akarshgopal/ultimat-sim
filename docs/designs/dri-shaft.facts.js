@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const D = require('../../engine/designs/dri-shaft.js');
+const THERMAL_USD = require('../../engine/utilization.js').DEFAULTS.thermal.usdPerKWh;
 
 const ID = 'dri-shaft';
 const lean = D.PRESETS.lean.params;
@@ -152,8 +153,8 @@ function facts({ board, fmt }) {
     ['{} bar abs at the top; Ergun bed pressure drop ~{} bar.', fmt(L.params.shaftPressureBarAbs, 1), fmt(L.shaft.bedDropBar, 1)],
     ['**Bustle → shaft → top gas** ({} °C', fmt(L.balance.topGasC, 0)],
     ['preheats the recycle gas to ~{} °C.', fmt(L.balance.recuperatorOutC, 0)],
-    ['The store holds ~16 h of {} kWh/kg heater duty: ~{} MWh_th per 100 t/day, ~{} t of firebrick at a 600 K swing. The engine prices it at $40/kWh_th (~${} per kg/day)',
-      fmt(L.balance.heatDutyKWhPerKg, 2), fmt(storeKWh / 1000, 0), fmt(storeKWh * 3600 / 600 / 1000, 0), fmt(storeKWh * 40 / plant, 0)],
+    ['The store holds ~16 h of {} kWh/kg heater duty: ~{} MWh_th per 100 t/day, ~{} t of firebrick at a 600 K swing. The engine prices it at ${}/kWh_th today (~${} per kg/day)',
+      fmt(L.balance.heatDutyKWhPerKg, 2), fmt(storeKWh / 1000, 0), fmt(storeKWh * 3600 / 600 / 1000, 0), fmt(THERMAL_USD, 0), fmt(storeKWh * THERMAL_USD / plant, 0)],
     ['Compressors, fans and the press (~{} kWh/kg)', fmt(L.kWhPerKg - L.energy.heater, 1)],
     // BOM
     ['| Engineering, permits, owner (per plant) | — | — | — | — | {} |', fmt(part(L, 'Engineering').usd, 2)],

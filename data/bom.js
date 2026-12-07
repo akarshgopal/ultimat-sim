@@ -65,8 +65,8 @@ const INDEXBOX_FIREBRICK = 'https://www.indexbox.io/store/world-firebrick-refrac
 const INDEXBOX_FIRECLAY_UK = 'https://www.indexbox.io/blog/fireclay-united-kingdom-market-overview-2024-3/';
 
 // ── Class / intensity sources ────────────────────────────────────────────────────────────────
-const IRENA_RPGC_2023 = 'https://www.irena.org/Publications/2024/Sep/Renewable-Power-Generation-Costs-in-2023';
-const PVMAG_IRENA_2023 = 'https://www.pv-magazine.com/2024/09/27/global-average-solar-lcoe-stood-at-0-044-kwh-in-2023-says-irena/';
+const IRENA_RPGC_2025 = 'https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_TEC_RPGC_in_2025_2026.pdf';
+const PVTECH_IRENA_2025 = 'https://www.pv-tech.org/solar-pv-lcoe-ticks-marginally-upwards-2025-irena/';
 const REMPD_SOLAR = 'https://apps.openei.org/REMPD/overview/solar';
 const WOODMAC_PV_METALS = 'https://www.woodmac.com/ja/news/opinion/harnessing-the-sun-how-rising-solar-power-demand-impacts-base-metals/';
 const FRAUNHOFER_PV_REPORT = 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/Photovoltaics-Report.pdf';
@@ -324,8 +324,8 @@ const PEM_PER_KW = [
 const CLASSES = {
   pv: {
     unit: 'kWp',
-    todayUsdPerUnit: 758,
-    todaySource: 'IRENA RPGC 2023 utility PV global weighted avg (engine/company.js DEFAULTS.pv.capexUsdPerKWp)',
+    todayUsdPerUnit: 667,
+    todaySource: 'IRENA RPGC 2025 utility PV global weighted avg, 2025 USD (engine/company.js DEFAULTS.pv.capexUsdPerKWp)',
     lines: [
       { material: 'steel', kgPerUnit: 60, note: 'galvanised single-axis tracker/fixed racking + driven piles; 60–67 t/MW' },
       { material: 'solar-glass', kgPerUnit: 39, note: '~75% of 11.6 kg/m² module mass × 4.46 m²/kWp (22.4% modules)' },
@@ -338,8 +338,8 @@ const CLASSES = {
     ],
     quality: 'screening',
     sources: [
-      { label: 'IRENA Renewable Power Generation Costs in 2023 (utility PV $758/kW)', url: IRENA_RPGC_2023 },
-      { label: 'pv magazine summary of IRENA 2023 costs', url: PVMAG_IRENA_2023 },
+      { label: 'IRENA Renewable Power Generation Costs in 2025, p. 61 (utility PV $667/kW for 2025 projects, 2025 USD)', url: IRENA_RPGC_2025 },
+      { label: 'PV Tech summary of IRENA 2025 costs', url: PVTECH_IRENA_2025 },
       { label: 'NREL REMPD: utility PV material intensities by component', url: REMPD_SOLAR },
       { label: 'Wood Mackenzie: solar demand and base metals (Al ~21 kg/kW)', url: WOODMAC_PV_METALS },
       { label: 'Fraunhofer ISE Photovoltaics Report (module mass)', url: FRAUNHOFER_PV_REPORT },

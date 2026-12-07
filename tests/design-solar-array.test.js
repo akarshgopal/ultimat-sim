@@ -24,7 +24,7 @@ test('the recipe basis is the simulator\'s own solar input', () => {
 
 test('today lands on the simulator\'s solar: cost, upkeep, land, losses and yield', () => {
   const d = design('today');
-  within(d.installedUsdPerKWp, 758, 0.03, 'installed');
+  within(d.installedUsdPerKWp, 667, 0.03, 'installed');
   within(d.omUsdPerKWpYear, 20, 0.05, 'upkeep');
   within(d.landHaPerKWp, 0.0016, 0.1, 'land');
   within(d.losses.systemLoss, 0.14, 0.05, 'system loss');
@@ -108,7 +108,9 @@ test('mountings: trackers yield most and run the plant longest, tents and flat a
 test('in the simulator: today\'s array leaves the scoreboard where it was; the buildable one moves energy-bound materials', () => {
   const board = config => C.abundanceScoreboard({ ...DATA, config });
   const cost = (b, key) => b.rows.find(r => r.key === key).lcopUsdPerKg;
-  const base = board({});
+  // Today's array is priced from its parts, the same at every site, so it is held against the world-average
+  // market price everywhere (the default board prices each site at its own market's price).
+  const base = board({ pv: { regionalPrices: false } });
   const today = board(configFor(D.PRESETS.today.params));
   // Every material costs what it did, within 4%.
   const priced = base.rows.filter(r => Number.isFinite(r.lcopUsdPerKg));
@@ -130,8 +132,8 @@ test('in the simulator: today\'s array leaves the scoreboard where it was; the b
 test('a plant on a designed array: the array\'s yield sizes the PV, its land and upkeep price it', () => {
   const o = D.pvOverride(D.PRESETS.lean.params);
   const at = config => C.rankOpportunities({ ...DATA, config }, { sizeMultiple: 100, pathwayIds: ['green-hydrogen'] })[0];
-  // Same price and upkeep as the designed array, on the frozen mounting.
-  const frozen = at({ pv: { capexUsdPerKWp: o.capexUsdPerKWp, fixedOmFracPerYear: o.fixedOmFracPerYear, floorUsdPerKWp: 0 } });
+  // Same price and upkeep as the designed array, on the frozen mounting (at every site, as the designed array is).
+  const frozen = at({ pv: { capexUsdPerKWp: o.capexUsdPerKWp, fixedOmFracPerYear: o.fixedOmFracPerYear, floorUsdPerKWp: 0, regionalPrices: false } });
   const designed = at(configFor(D.PRESETS.lean.params));
   assert.ok(designed.pvKWp > frozen.pvKWp, 'east-west tents need more kWp for the same hydrogen');
   assert.ok(designed.landHa < 0.5 * frozen.landHa, 'on far less land');

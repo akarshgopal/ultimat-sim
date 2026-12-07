@@ -111,7 +111,7 @@ test('validation: solar-only green H₂ and NH₃ costs land in published bands 
   const h2 = bestYear0('green-hydrogen');
   assert.ok(h2.lcopUsdPerKg > 4 && h2.lcopUsdPerKg < 9, `green H₂ $${h2.lcopUsdPerKg.toFixed(2)}/kg`);
   // IRENA Innovation Outlook: Renewable Ammonia (2022): ~$720–1,400/t, widened 25% each way here
-  // (a screening cost on solar alone, at the company's $758/kWp PV).
+  // (a screening cost on solar alone, at the company's $667/kWp PV).
   const nh3 = bestYear0('green-ammonia');
   assert.ok(nh3.lcopUsdPerKg > 0.54 && nh3.lcopUsdPerKg < 1.75, `green NH₃ $${nh3.lcopUsdPerKg.toFixed(2)}/kg`);
 });
@@ -149,7 +149,7 @@ test('weather replay: a design replayed through its own typical days reaches its
   for (const id of ['cement', 'green-ammonia', 'green-hydrogen']) {
     const p = pathway(id);
     const prof = U.operatingProfile(p, cfg);
-    const d = U.designPlant(prof, mej, 1e5, { pvUsdPerKWp: 758, capex24ByClass: { process: 1e8, electrolyzer: 5e7, desal: 1e6 } }, cfg);
+    const d = U.designPlant(prof, mej, 1e5, { pvUsdPerKWp: 667, capex24ByClass: { process: 1e8, electrolyzer: 5e7, desal: 1e6 } }, cfg);
     const r = U.replayWeather(d.blocks, Float64Array.from(g), Uint8Array.from(month));
     assert.ok(Math.abs(r.outputFactor - d.outputFactor) < 0.03, `${id}: replay ${r.outputFactor} vs design ${d.outputFactor}`);
     assert.ok(r.tripDayShare < 0.02, `${id}: trips on ${r.tripDayShare} of typical days`);

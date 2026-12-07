@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/electrolyzer.js` (te
 
 ## Why this unit
 
-The electrolyzer feeds the largest material markets reachable from sunlight and water: H₂, ammonia/urea, DRI steel, FT fuels, methanol and olefins. At today's PV, green H₂ costs $5.82/kg against $2.00, and the recipe electrolyzer ($1,500/kW) is $2.46/kg of it. That price is ~31× the class's raw materials, the highest idiot index of any equipment class after desalination. The design target is a stack that is cheap and runs well for 6–8 sun-hours a day.
+The electrolyzer feeds the largest material markets reachable from sunlight and water: H₂, ammonia/urea, DRI steel, FT fuels, methanol and olefins. At today's PV, green H₂ costs $5.73/kg against $2.00, and the recipe electrolyzer ($1,500/kW) is $2.55/kg of it. That price is ~31× the class's raw materials, the highest idiot index of any equipment class after desalination. The design target is a stack that is cheap and runs well for 6–8 sun-hours a day.
 
 ## Requirements
 
@@ -35,21 +35,21 @@ The stack is not rated at one operating point. `solarYear` runs it through twelv
 | Raw materials | $42/kW | $13.4/kW |
 | Idiot index | 11.1× | 4.1× |
 | Energy | 59.3 kWh/kg (0.3 A/cm², 1.72 V) | 51.5 kWh/kg (0.6 A/cm², 1.81 V) |
-| H₂ on sunlight, PV $758/kWp (today) | $4.09/kg (stack $1.27, PV $2.79) | $2.60/kg (stack $0.13, PV $2.44) |
-| H₂, PV $250/kWp (3×) | $2.22/kg | $0.96/kg |
-| H₂, PV $76/kWp (10×) | $1.58/kg (stack $1.27) | **$0.40/kg** |
-| Best current density at 10× PV | 0.90 A/cm² | 0.65 A/cm² |
+| H₂ on sunlight, PV $667/kWp (today) | $3.83/kg (stack $1.27, PV $2.53) | $2.37/kg (stack $0.13, PV $2.22) |
+| H₂, PV $222/kWp (3×) | $2.14/kg | $0.89/kg |
+| H₂, PV $67/kWp (10×) | $1.55/kg (stack $1.27) | **$0.38/kg** |
+| Best current density at 10× PV | 0.90 A/cm² | 0.75 A/cm² |
 | Best current density at today's PV | 0.65 A/cm² | 0.35 A/cm² |
-| Full-load h/day, stack oversizing (PV $758 → $76) | 6.0 → 6.0 h, 3.52× → 3.52× | 6.8 → 6.8 h, 3.41× → 3.41× |
-| PV per kg H₂/day (PV $758 → $76) | 11.2 → 11.2 kWp | 9.8 → 9.8 kWp |
+| Full-load h/day, stack oversizing (PV $667 → $67) | 6.0 → 6.0 h, 3.52× → 3.52× | 6.8 → 6.8 h, 3.41× → 3.41× |
+| PV per kg H₂/day (PV $667 → $67) | 11.2 → 11.2 kWp | 9.8 → 9.8 kWp |
 | `simulatorOverride` capex / energy / materials factor | 0.337 / 1.14 / 0.0305 | **0.0336 / 0.9898 / 0.0081** |
 | `refMultiple` / `scaleExponent` | 1 / 1 (priced per kW: no plant-size term) | 1 / 1 |
 | `outletP_bar` (H₂ delivery pressure) | 30 bar | 1.05 bar |
 
 The energy row is the PV energy the plant must supply per kg over a year of days and 25 years of wear, auxiliaries included; the voltage is a new stack's at full load. `lcoh()` sizes PV and stack from the stack's year at the site (8%, plant life). Read it as two coupled programs:
 
-- **With a lean stack, PV is ~94% of $/kg at today's PV.** The electrolyzer program only pays off together with cheap PV (racking, DC-direct strings, land).
-- **With cheap PV, today's stacks become the cost** ($1.27 of $1.58). The lean design takes $/kg from $1.58 to $0.40 at 10× cheaper PV.
+- **With a lean stack, PV is ~93% of $/kg at today's PV.** The electrolyzer program only pays off together with cheap PV (racking, DC-direct strings, land).
+- **With cheap PV, today's stacks become the cost** ($1.27 of $1.55). The lean design takes $/kg from $1.55 to $0.38 at 10× cheaper PV.
 - **Current density follows PV price.** Run low (0.35 A/cm²) when PV is dear, spending stack to save PV, and high (0.5+) when PV is cheap. Design the stack so the same hardware runs at either.
 
 ## A year on sunlight
@@ -79,27 +79,27 @@ Hydrogen at Mejillones with PV at $175/kWp (the buildable array), lean stack, on
 
 | Change | $/kW | kWh/kg | H₂ $/kg | vs lean |
 |---|---|---|---|---|
-| Lean design | 56 | 51.5 | 0.72 | — |
-| Bare nickel electrodes (no activation) | 49 | 62.3 | 0.85 | +17.8% |
-| Zirfon separator at $200/m², mixed lye | 93 | 50.4 | 0.79 | +9.3% |
-| PPS cloth with mixed lye (one loop) | 53 | 53.1 | 0.73 | +1.7% |
-| No night-time protection | 57 | 51.6 | 0.72 | +0.3% |
-| Strings re-matched as the stack wears | 56 | 51.4 | 0.72 | +0.2% |
-| Never refurbished (one stack for 25 years) | 52 | 53.2 | 0.73 | +1.1% |
-| Hour wear ×3 (6 µV/h) | 65 | 52.0 | 0.75 | +3.3% |
-| DC-DC converter instead of direct coupling | 103 | 51.8 | 0.85 | +17.3% |
-| Rectifier instead of direct coupling | 205 | 52.8 | 1.10 | +52.8% |
-| Uninsulated stack | 56 | 53.3 | 0.74 | +2.6% |
-| Shunt currents ×3 | 56 | 53.9 | 0.75 | +3.8% |
-| Gas crossover ×4 | 56 | 51.5 | 0.72 | +0.1% |
-| Cell resistance: gap term ×2 | 55 | 53.6 | 0.75 | +4.0% |
-| Manufacturing factors ×2 | 87 | 51.5 | 0.79 | +9.8% |
-| Balance-of-plant steel ×3 | 90 | 51.5 | 0.80 | +10.9% |
-| Install factor 1.5 | 73 | 51.5 | 0.76 | +5.4% |
-| Current density 0.3 A/cm² | 80 | 49.5 | 0.74 | +2.2% |
-| Current density 1.0 A/cm² | 46 | 55.1 | 0.75 | +3.9% |
-| All of the pessimistic ones together | 189 | 69.5 | 1.36 | +89.1% |
-| Today's stack, direct-coupled and protected | 252 | 56.6 | 1.25 | +72.9% |
+| Lean design | 56 | 51.5 | 0.74 | — |
+| Bare nickel electrodes (no activation) | 49 | 62.3 | 0.87 | +17.9% |
+| Zirfon separator at $200/m², mixed lye | 93 | 50.4 | 0.81 | +9.0% |
+| PPS cloth with mixed lye (one loop) | 53 | 53.1 | 0.75 | +1.8% |
+| No night-time protection | 57 | 51.6 | 0.74 | +0.3% |
+| Strings re-matched as the stack wears | 56 | 51.4 | 0.74 | +0.2% |
+| Never refurbished (one stack for 25 years) | 52 | 53.2 | 0.75 | +1.2% |
+| Hour wear ×3 (6 µV/h) | 65 | 52.0 | 0.76 | +3.2% |
+| DC-DC converter instead of direct coupling | 103 | 51.8 | 0.86 | +16.9% |
+| Rectifier instead of direct coupling | 205 | 52.8 | 1.12 | +51.6% |
+| Uninsulated stack | 56 | 53.3 | 0.76 | +2.6% |
+| Shunt currents ×3 | 56 | 53.9 | 0.77 | +3.8% |
+| Gas crossover ×4 | 56 | 51.5 | 0.74 | +0.1% |
+| Cell resistance: gap term ×2 | 55 | 53.6 | 0.77 | +4.0% |
+| Manufacturing factors ×2 | 87 | 51.5 | 0.81 | +9.5% |
+| Balance-of-plant steel ×3 | 90 | 51.5 | 0.82 | +10.7% |
+| Install factor 1.5 | 73 | 51.5 | 0.78 | +5.3% |
+| Current density 0.3 A/cm² | 80 | 49.5 | 0.75 | +2.1% |
+| Current density 1.0 A/cm² | 46 | 55.1 | 0.77 | +4.0% |
+| All of the pessimistic ones together | 189 | 69.5 | 1.39 | +87.8% |
+| Today's stack, direct-coupled and protected | 252 | 56.6 | 1.27 | +71.5% |
 
 - **The design is robust to its physics and sensitive to its build cost.** Activation aside, no single physical uncertainty moves hydrogen by more than about a tenth; doubling the manufacturing factors or tripling the balance of plant moves it as much as any of them.
 - **Activation is worth paying for; premium separators are not.** Bare nickel costs 0.4 V. A Zirfon separator at its quoted price would be the largest line of the stack; PPS cloth, as Chinese stacks use, with separate lye cycles to hold gas crossover down, costs a little voltage and far less money.
@@ -154,8 +154,8 @@ Not on the ladder, and each could change it: hydrogen from rock (iron-bearing ro
 
 | Scenario | Hydrogen (106 Mt, $2.00) | Ammonia (200 Mt, $0.45) | Ethylene (157 Mt, $0.80) | Diesel (1.36 Gt, $0.90) |
 |---|---|---|---|---|
-| Today, recipe | blocked 2.91× ($5.82: energy 3.48, electrolyzer 2.46) | blocked 3.13× ($1.41) | blocked 1.88× ($1.51) | blocked 1.62× ($1.45) |
-| Today, lean electrolyzer only | blocked 1.71× ($3.41: energy 3.34, electrolyzer 0.18) | blocked 2.47× ($1.11) | blocked 1.88× | blocked 1.62× |
+| Today, recipe | blocked 2.86× ($5.73: energy 3.29, electrolyzer 2.55) | blocked 3.11× ($1.40) | blocked 1.88× ($1.51) | blocked 1.62× ($1.45) |
+| Today, lean electrolyzer only | blocked 1.53× ($3.06: energy 2.95, electrolyzer 0.21) | blocked 2.45× ($1.10) | blocked 1.88× | blocked 1.62× |
 | Frontier, every lean design except this | abundant 0.18× ($0.363; electrolyzer 0.099) | abundant 0.15× ($0.065) | abundant 0.42× ($0.333) | abundant 0.26× ($0.235) |
 | Frontier, today's electrolyzer design | abundant 0.25× ($0.507) | abundant 0.19× ($0.085) | feasible 0.51× ($0.409) | abundant 0.35× ($0.312) |
 | Frontier, every lean design | abundant **0.15×** ($0.309) | abundant **0.13×** ($0.060) | abundant **0.39×** ($0.314) | abundant **0.22×** ($0.202) |

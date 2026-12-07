@@ -35,7 +35,7 @@ test('today preset lands near the recipe; the lean preset beats it on every axis
   assert.ok(lean.idiotIndex < today.idiotIndex && lean.idiotIndex > 1);
   assert.ok(lean.sorbentUsdPerKgCO2 < today.sorbentUsdPerKgCO2);
   const site = SITES.find(s => s.id === 'namibia-walvis-bay');
-  for (const pv of [758, 76]) assert.ok(D.lcoc(D.PRESETS.lean.params, site, { pvUsdPerKWp: pv }).usdPerKg < D.lcoc(D.PRESETS.today.params, site, { pvUsdPerKWp: pv }).usdPerKg);
+  for (const pv of [667, 67]) assert.ok(D.lcoc(D.PRESETS.lean.params, site, { pvUsdPerKWp: pv }).usdPerKg < D.lcoc(D.PRESETS.today.params, site, { pvUsdPerKWp: pv }).usdPerKg);
 });
 
 test('physics: air speed, capture, vacuum and heat supply move the design the right way', () => {

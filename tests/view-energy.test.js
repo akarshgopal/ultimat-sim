@@ -19,7 +19,8 @@ test('energy view: break-even table, unlock curve, cost bars; presets drive the 
   const before = await feasible();
   await page.click('#view button[data-kwh]:last-child');
   await page.click('#view button[data-equip="0.1"]');
-  await page.waitForFunction(() => /kwh=0\.0046/.test(location.hash) && /equip=0\.1/.test(location.hash));
+  // The last preset is a tenth of today's solar price, whatever today's is.
+  await page.waitForFunction(() => location.hash.includes(`kwh=${globalThis.Store.ENERGY_PRESETS.at(-1).kwh}`) && /equip=0\.1/.test(location.hash));
   // The KPIs are recomputed after a debounce; their caption names the scenario they were solved for.
   await page.waitForFunction(() => /equipment ×0\.1\b/.test(document.querySelector('#view .kpi-sub')?.textContent));
   const after = await feasible();

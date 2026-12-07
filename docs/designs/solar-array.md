@@ -4,28 +4,28 @@
 
 ## Requirements
 
-- Electricity (PV + storage + land) is the largest cost item of most materials on the scoreboard, today and at the frontier. Until this design it was assumed: $758/kWp (IRENA 2023), 4.55 ¢/kWh at the reference site, and a tenth of that at the frontier.
-- That tenth had nothing under it. The raw materials of the simulator's own PV bill of materials, $139/kWp, cost more than the frontier's array: a tenth of today's price is $76/kWp. The frontier assumed solar below the cost of its own glass, steel, copper and silicon.
+- Electricity (PV + storage + land) is the largest cost item of most materials on the scoreboard, today and at the frontier. Until this design it was assumed: $667/kWp (IRENA 2025), 4.12 ¢/kWh at the reference site, and a tenth of that at the frontier.
+- That tenth had nothing under it. The raw materials of the simulator's own PV bill of materials, $139/kWp, cost more than the frontier's array: a tenth of today's price is $67/kWp. The frontier assumed solar below the cost of its own glass, steel, copper and silicon.
 - A solar-only plant is not a grid power station. It has no grid to connect to, most of its load is DC (electrolyzer stacks, resistance heaters), land limits how much it can build at a site, and the hours its equipment runs depend on the shape of the array's day.
 
 ## What the design is
 
 Per kWp of modules (DC, STC), built up from five groups. Three presets: **today** reproduces the simulator's default, a grid-connected world-average utility plant; **buildable now** (`lean-2026`) is what can be ordered in 2026; **lean** is the target.
 
-| $/kWp | Today (IRENA 2023 world average) | Buildable now | Lean target |
+| $/kWp | Today (IRENA 2025 world average) | Buildable now | Lean target |
 |---|---|---|---|
-| Module | 225 | 109 | 71 |
+| Module | 145 | 109 | 71 |
 | Mounting | 78 | 13 | 13 |
 | Wiring, conversion, grid | 201 | 19 | 19 |
 | Installation, site preparation | 135 | 17 | 16 |
-| Engineering, margin, contingency | 121 | 16 | 12 |
-| **Installed, $/kWp** | **760** | **175** | **131** |
+| Engineering, margin, contingency | 106 | 16 | 12 |
+| **Installed, $/kWp** | **665** | **175** | **131** |
 | Raw materials, $/kWp | 143 | 76 | 53 |
-| Idiot index | 5.3× | 2.3× | 2.4× |
+| Idiot index | 4.6× | 2.3× | 2.4× |
 | Yield at the reference site, kWh/kWp·yr | 1,999 | 1,890 | 1,884 |
-| Upkeep, $/kWp·yr | 19.7 | 4.0 | 3.8 |
+| Upkeep, $/kWp·yr | 19.4 | 4.0 | 3.8 |
 | Land, ha/MWp | 1.71 | 0.52 | 0.50 |
-| **Electricity at the bus, ¢/kWh** | **4.55** | **1.08** | **0.85** |
+| **Electricity at the bus, ¢/kWh** | **4.09** | **1.08** | **0.85** |
 
 The reference site is 24° latitude with 2,000 kWh/kWp·yr on a fixed 20° mounting (the simulator's reference yield; close to Dakhla's PVGIS year), at 8% over 25 years.
 
@@ -97,20 +97,20 @@ The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents
 
 | Share of world tonnage | Feasible | Abundant |
 |---|---|---|
-| Today's scenario (IRENA 2023 solar) | 11% | 3% |
+| Today's scenario (IRENA 2025 solar) | 11% | 3% |
 | + this design's "today" array | 12% | 3% |
 | + the buildable-now array | 34% | 10% |
-| Every other design lean, IRENA 2023 solar | 12% | 7% |
+| Every other design lean, IRENA 2025 solar | 13% | 7% |
 | Every other design lean + the buildable-now array, tents everywhere | 61% | 14% |
 | …trackers everywhere | 63% | 16% |
 | …the mounting chosen per material | 63% | 16% |
 | Frontier with solar assumed at a tenth of today | 94% | 87% |
 | Frontier with the lean array at 1.5× its materials | 94% | 87% |
 
-- **The array that can be ordered today is worth as much as every other lean design together.** Either alone takes the feasible share from 11% to 34%; together they reach 63%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.41 → $0.86/kg, ammonia $0.56 → $0.17/kg and diesel $1.62 → $0.74/kg.
+- **The array that can be ordered today is worth more than every other lean design together.** Alone it takes the feasible share from 11% to 34%; every other lean design together, on today's market solar, reaches 13%; together they reach 63%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.06 → $0.86/kg, ammonia $0.51 → $0.17/kg and diesel $1.64 → $0.74/kg.
 - **Chinese bulk cement is not in that 63%.** With every lean design and the buildable array on tents, clinker costs $56.0/t against China's $40/t, a cost-to-price ratio of 1.399; on trackers it is 1.397. Energy is $33/t of it, most of that the heat store that carries the kiln through the night. The tier is 19% of world tonnage.
 - **Mounting is a per-material choice.** Trackers make the fuels and chemicals cheaper, because their electrolyzers and DAC run longer: diesel is $0.82/kg on tents and $0.74 on trackers, and industrial CO₂ and caustic soda are feasible only on trackers. A kiln or glass furnace on a heat store gains nothing from a longer day and takes the tents. Tents everywhere gives 61%, trackers everywhere 63%, the better of the two per material 63%.
-- **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $53.5 = $80/kWp on tents, where the frontier had assumed $76. Squeezed to their materials, trackers win for every material, since the scoreboard does not ration land: frontier hydrogen $0.292 → $0.309/kg and frontier diesel $0.207 → $0.202/kg, against $0.232 on tents. No material changes status, and bulk methane stays blocked at 1.90× its price (2.05× on tents): 30 kWh/kg is not an array problem.
+- **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $53.5 = $80/kWp on tents, where the frontier had assumed $76. Squeezed to their materials, trackers win for every material, since the scoreboard does not ration land: frontier hydrogen $0.294 → $0.309/kg and frontier diesel $0.204 → $0.202/kg, against $0.232 on tents. No material changes status, and bulk methane stays blocked at 1.90× its price (2.05× on tents): 30 kWh/kg is not an array problem.
 
 ## How much the unmeasured numbers matter
 

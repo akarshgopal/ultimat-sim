@@ -61,8 +61,8 @@ test('evaluatePlant reproduces hand-computed plant economics', () => {
   close(ev.capex.process, 100 * 1000);
   close(ev.capex.pv, pvKWp * 1000);
   close(ev.capex.land, pvKWp * 0.0016 * 1000);
-  // PV O&M holds the configured O&M/capex ratio ($20 per $758 of capex), so it scales with PV price.
-  const opex = 1e5 * 0.03 + pvKWp * 1000 * (20 / 758) + 365000 * 0.01;
+  // PV O&M holds the configured O&M/capex ratio ($20 per $667 of capex), so it scales with PV price.
+  const opex = 1e5 * 0.03 + pvKWp * 1000 * (20 / 667) + 365000 * 0.01;
   close(ev.opex.total, opex);
   close(ev.revenue, 365000);
   const af = C.annuityFactor(0.08, 25);
@@ -354,8 +354,8 @@ test('solar $/kWh and PV capex convert both ways; O&M moves with capex', () => {
   const pv = C.DEFAULTS.pv;
   const fin = C.DEFAULTS.finance;
   const usd = C.solarLcoe(pv, fin);
-  // IRENA 2023 $758/kW at 2,000 kWh/kWp·yr and an 8%/25-yr CRF ≈ 4.5¢/kWh.
-  assert.ok(usd > 0.04 && usd < 0.05, String(usd));
+  // IRENA 2025 $667/kW at 2,000 kWh/kWp·yr and an 8%/25-yr CRF ≈ 4.1¢/kWh.
+  assert.ok(usd > 0.04 && usd < 0.045, String(usd));
   close(C.pvCapexFromLcoe(usd, pv, fin), pv.capexUsdPerKWp, 1e-12);
   close(C.solarLcoe(pv, fin, pv.capexUsdPerKWp / 10), usd / 10, 1e-12);
   // A sunnier site (3,000 kWh/kWp·yr) pays less per kWh for the same PV.
@@ -369,6 +369,41 @@ test('a plant on 10× cheaper PV pays 10× less PV O&M', () => {
   const tenth = rank(C.DEFAULTS.pv.capexUsdPerKWp / 10);
   close(full.costParts.pvOm / full.pvKWp, 20, 1e-9);
   close(tenth.costParts.pvOm / tenth.pvKWp, 2, 1e-9);
+});
+
+test('each site pays its own market\'s solar price: its country\'s 2025 price, else its region\'s', () => {
+  const pv = C.DEFAULTS.pv;
+  const f = country => C.pvSiteFactor(pv, { country });
+  // IRENA 2025: Chile has no country price, so it pays the "other South America" average; China, Saudi Arabia
+  // and the US have their own.
+  close(f('CHL'), 867 / 667, 1e-12);
+  close(f('CHN'), 533 / 667, 1e-12);
+  close(f('SAU'), 725 / 667, 1e-12);
+  close(f('USA'), 1180 / 667, 1e-12);
+  // A country in neither list, a site with no country, or switched off: the world average.
+  assert.equal(f('XXX'), 1);
+  assert.equal(C.pvSiteFactor(pv, {}), 1);
+  assert.equal(C.pvSiteFactor({ ...pv, regionalPrices: false }, { country: 'USA' }), 1);
+  // A designed array prices itself from its parts, the same at every site.
+  assert.equal(C.pvSiteFactor({ ...pv, array: { yieldFactor: 1 } }, { country: 'USA' }), 1);
+  // Upkeep: IRENA 2025's all-in $21.26/kWp·yr in OECD countries (Chile is one), $11.23 elsewhere, as a
+  // share of the site's own price; the world-average share where a site has no price.
+  close(C.pvSiteOmFraction(pv, { country: 'USA' }) * 1180, 21.26, 1e-9);
+  close(C.pvSiteOmFraction(pv, { country: 'CHL' }) * 867, 21.26, 1e-9);
+  close(C.pvSiteOmFraction(pv, { country: 'CHN' }) * 533, 11.23, 1e-9);
+  close(C.pvSiteOmFraction(pv, { country: 'SAU' }) * 725, 11.23, 1e-9);
+  close(C.pvSiteOmFraction(pv, { country: 'XXX' }), pv.fixedOmFracPerYear, 1e-12);
+  close(C.pvSiteOmFraction({ ...pv, regionalPrices: false }, { country: 'USA' }), pv.fixedOmFracPerYear, 1e-12);
+  // The plant's PV capital and upkeep follow: same plant, same yield, US vs China; and they move with the
+  // scenario's price (a tenth of it, a tenth of both).
+  const at = (country, capexUsdPerKWp = pv.capexUsdPerKWp) => C.rankOpportunities({ pathways: [good], sites: [{ ...SITES[1], country }], markets: MARKETS, config: { pv: { capexUsdPerKWp, floorUsdPerKWp: 0 } } })[0];
+  const us = at('USA'), cn = at('CHN'), cnTenth = at('CHN', pv.capexUsdPerKWp / 10);
+  close(us.pvKWp, cn.pvKWp, 1e-12);
+  close(us.capex.pv / us.pvKWp, 1180 * pv.capexUsdPerKWp / 667, 1e-9);
+  close(cn.capex.pv / cn.pvKWp, 533 * pv.capexUsdPerKWp / 667, 1e-9);
+  close(us.costParts.pvOm / us.pvKWp, 21.26 * pv.capexUsdPerKWp / 667, 1e-9);
+  close(cn.costParts.pvOm / cn.pvKWp, 11.23 * pv.capexUsdPerKWp / 667, 1e-9);
+  close(cnTenth.costParts.pvOm / cnTenth.pvKWp, 1.123 * pv.capexUsdPerKWp / 667, 1e-9);
 });
 
 test('equipment multiplier scales non-storage equipment capex only', () => {
@@ -402,9 +437,9 @@ test('idiot-index squeeze caps each class at materials floor × target, never ra
     electrolyzer: { floorFraction: 0.1 },
   };
   const cfgFor = target => C.mergeConfig({ idiotIndex: { target, floors } });
-  close(C.squashUsd(cfgFor(2), 'pv', 758), 300);
-  close(C.squashUsd(cfgFor(10), 'pv', 758), 758, 1e-12); // floor × target above today's price: no change
-  close(C.squashUsd(cfgFor(null), 'pv', 758), 758);
+  close(C.squashUsd(cfgFor(2), 'pv', 667), 300);
+  close(C.squashUsd(cfgFor(10), 'pv', 667), 667, 1e-12); // floor × target above today's price: no change
+  close(C.squashUsd(cfgFor(null), 'pv', 667), 667);
   close(C.squashFactor(cfgFor(2), 'process', 1), 0.1);
   close(C.squashFactor(cfgFor(2), 'process', 0.05), 0.05); // learning already below the cap
   close(C.squashFactor(cfgFor(2), 'dac', 1), 1); // no floor for this class: untouched

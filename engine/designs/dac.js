@@ -492,8 +492,9 @@
     };
   }
 
-  // Levelized $/kg CO₂ on PV alone at a site (sun-following, oversized by the utilization model).
-  function lcoc(params, site, { pvUsdPerKWp = 758, discountRate = 0.08, pvOmFrac = 20 / 758 } = {}) {
+  // Levelized $/kg CO₂ on PV alone at a site (sun-following, oversized by the utilization model). PV
+  // defaults to today's (IRENA 2025, $667/kWp; engine/company.js DEFAULTS.pv).
+  function lcoc(params, site, { pvUsdPerKWp = 667, discountRate = 0.08, pvOmFrac = 20 / 667 } = {}) {
     const d = design(params);
     const kgPerYear = 1e6;
     const energyKWhYr = d.kWhPerKg * kgPerYear;

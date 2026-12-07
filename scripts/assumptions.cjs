@@ -49,11 +49,18 @@ const anchorUnsized = multiple => P => {
     }
   }
 };
+const pvOf = c => C.mergeConfig(c).pv;
 const SETTINGS = [
   { label: 'Discount rate 8% → 6%', patch: c => { c.finance.discountRate = 0.06; } },
   { label: 'Discount rate 8% → 10%', patch: c => { c.finance.discountRate = 0.10; } },
-  { label: 'PV $758/kWp (IRENA 2023) → $691 (IRENA 2024)', patch: c => { c.pv.capexUsdPerKWp *= 691 / 758; } },
-  { label: 'PV upkeep $20 → $10.3/kWp·yr (IRENA 2023 database mean)', patch: c => { c.pv.fixedOmFracPerYear *= 10.3 / 20; } },
+  // The frontier builds its own designed array, priced from its parts and the same at every site, so
+  // the market-price rows move today only. A scenario leaves PV upkeep to the engine default, so the
+  // upkeep rows scale the effective value (pvOf), not the scenario's (unset) one.
+  { label: 'Solar at the world average ($667/kWp) at every site, not at each market\'s own 2025 price', only: 'today', patch: c => { c.pv.regionalPrices = false; } },
+  { label: 'Solar back at IRENA 2023\'s $758/kWp world average at every site (the default before this pass)', only: 'today',
+    patch: c => { const pv = pvOf(c); c.pv.capexUsdPerKWp = pv.capexUsdPerKWp * 758 / 667; c.pv.fixedOmFracPerYear = pv.fixedOmFracPerYear * 667 / 758; c.pv.regionalPrices = false; } },
+  { label: 'Solar upkeep at the bottom-up $20/kWp·yr at every site, not IRENA\'s $21.26 (OECD) and $11.23 (elsewhere)', only: 'today',
+    patch: c => { c.pv.regional = { ...pvOf(c).regional, upkeepUsdPerKWpYear: { oecd: 20, other: 20 } }; } },
   { label: 'Battery $125 → $142 per usable kWh (2026 rack rise passed through)', patch: c => { c.utilization = { ...c.utilization, battery: { ...c.utilization.battery, usdPerKWh: c.utilization.battery.usdPerKWh * 142 / 125 } }; } },
   { label: 'Battery back at $350/kWh (the default before this pass)', patch: c => { c.utilization = { ...c.utilization, battery: { ...c.utilization.battery, usdPerKWh: 350 } }; } },
   { label: 'Heat store $150 → $85/kWh_th (bottom of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 85 } }; } },
@@ -77,6 +84,7 @@ function settingsTable() {
     const cells = [];
     const flips = [];
     for (const b of bases) {
+      if (s.only && s.only !== b) { cells.push('—'); flips.push('—'); continue; }
       const c = baseConfig(b);
       if (s.patch) s.patch(c);
       let P = PATHWAYS;

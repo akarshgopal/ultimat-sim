@@ -21,8 +21,8 @@ function facts({ board, fmt }) {
   const L = D.design(D.PRESETS.lean.params);
   const lc = (d, pv) => D.lcoh(d.params, SITE, { pvUsdPerKWp: pv });
   const best = (d, pv) => D.optimizeCurrentDensity(d.params, SITE, { pvUsdPerKWp: pv }).best.j;
-  const [T758, T250, T76] = [758, 250, 76].map(pv => lc(T, pv));
-  const [L758, L250, L76] = [758, 250, 76].map(pv => lc(L, pv));
+  const [T667, T222, T67] = [667, 222, 67].map(pv => lc(T, pv));
+  const [L667, L222, L67] = [667, 222, 67].map(pv => lc(L, pv));
   const oT = D.simulatorOverride(D.PRESETS.today.params).electrolyzer;
   const oL = D.simulatorOverride(D.PRESETS.lean.params).electrolyzer;
   const row = (name, product) => board(name).row(product);
@@ -207,21 +207,21 @@ function facts({ board, fmt }) {
     ['| Raw materials | ${}/kW | ${}/kW |', fmt(T.materialsUsdPerKW, 0), fmt(L.materialsUsdPerKW, 1)],
     ['| Idiot index | {}× | {}× |', fmt(T.idiotIndex, 1), fmt(L.idiotIndex, 1)],
     ['| Energy | {} kWh/kg ({} A/cm², {} V) | {} kWh/kg ({} A/cm², {} V) |', fmt(T.kWhPerKg, 1), fmt(T.params.currentDensityAPerCm2, 1), fmt(T.cellVoltage, 2), fmt(L.kWhPerKg, 1), fmt(L.params.currentDensityAPerCm2, 1), fmt(L.cellVoltage, 2)],
-    ['| H₂ on sunlight, PV $758/kWp (today) | ${}/kg (stack ${}, PV ${}) | ${}/kg (stack ${}, PV ${}) |', fmt(T758.usdPerKg, 2), fmt(T758.parts.stack, 2), fmt(T758.parts.pv, 2), fmt(L758.usdPerKg, 2), fmt(L758.parts.stack, 2), fmt(L758.parts.pv, 2)],
-    ['| H₂, PV $250/kWp (3×) | ${}/kg | ${}/kg |', fmt(T250.usdPerKg, 2), fmt(L250.usdPerKg, 2)],
-    ['| H₂, PV $76/kWp (10×) | ${}/kg (stack ${}) | **${}/kg** |', fmt(T76.usdPerKg, 2), fmt(T76.parts.stack, 2), fmt(L76.usdPerKg, 2)],
-    ['| Best current density at 10× PV | {} A/cm² | {} A/cm² |', fmt(best(T, 76), 2), fmt(best(L, 76), 2)],
-    ['| Best current density at today\'s PV | {} A/cm² | {} A/cm² |', fmt(best(T, 758), 2), fmt(best(L, 758), 2)],
-    ['| Full-load h/day, stack oversizing (PV $758 → $76) | {} → {} h, {}× → {}× | {} → {} h, {}× → {}× |',
-      fmt(T758.fullLoadHoursPerDay, 1), fmt(T76.fullLoadHoursPerDay, 1), fmt(T758.nameplateFactor, 2), fmt(T76.nameplateFactor, 2),
-      fmt(L758.fullLoadHoursPerDay, 1), fmt(L76.fullLoadHoursPerDay, 1), fmt(L758.nameplateFactor, 2), fmt(L76.nameplateFactor, 2)],
-    ['| PV per kg H₂/day (PV $758 → $76) | {} → {} kWp | {} → {} kWp |', fmt(T758.pvKWpPerKgDay, 1), fmt(T76.pvKWpPerKgDay, 1), fmt(L758.pvKWpPerKgDay, 1), fmt(L76.pvKWpPerKgDay, 1)],
+    ['| H₂ on sunlight, PV $667/kWp (today) | ${}/kg (stack ${}, PV ${}) | ${}/kg (stack ${}, PV ${}) |', fmt(T667.usdPerKg, 2), fmt(T667.parts.stack, 2), fmt(T667.parts.pv, 2), fmt(L667.usdPerKg, 2), fmt(L667.parts.stack, 2), fmt(L667.parts.pv, 2)],
+    ['| H₂, PV $222/kWp (3×) | ${}/kg | ${}/kg |', fmt(T222.usdPerKg, 2), fmt(L222.usdPerKg, 2)],
+    ['| H₂, PV $67/kWp (10×) | ${}/kg (stack ${}) | **${}/kg** |', fmt(T67.usdPerKg, 2), fmt(T67.parts.stack, 2), fmt(L67.usdPerKg, 2)],
+    ['| Best current density at 10× PV | {} A/cm² | {} A/cm² |', fmt(best(T, 67), 2), fmt(best(L, 67), 2)],
+    ['| Best current density at today\'s PV | {} A/cm² | {} A/cm² |', fmt(best(T, 667), 2), fmt(best(L, 667), 2)],
+    ['| Full-load h/day, stack oversizing (PV $667 → $67) | {} → {} h, {}× → {}× | {} → {} h, {}× → {}× |',
+      fmt(T667.fullLoadHoursPerDay, 1), fmt(T67.fullLoadHoursPerDay, 1), fmt(T667.nameplateFactor, 2), fmt(T67.nameplateFactor, 2),
+      fmt(L667.fullLoadHoursPerDay, 1), fmt(L67.fullLoadHoursPerDay, 1), fmt(L667.nameplateFactor, 2), fmt(L67.nameplateFactor, 2)],
+    ['| PV per kg H₂/day (PV $667 → $67) | {} → {} kWp | {} → {} kWp |', fmt(T667.pvKWpPerKgDay, 1), fmt(T67.pvKWpPerKgDay, 1), fmt(L667.pvKWpPerKgDay, 1), fmt(L67.pvKWpPerKgDay, 1)],
     ['| `simulatorOverride` capex / energy / materials factor | {} / {} / {} | **{} / {} / {}** |', fmt.sig(oT.capexFactor, 3), fmt.sig(oT.energyFactor, 3), fmt.sig(oT.materialsFactor, 3), fmt.sig(oL.capexFactor, 3), fmt.sig(oL.energyFactor, 4), fmt.sig(oL.materialsFactor, 2)],
     ['| `refMultiple` / `scaleExponent` | {} / {} (priced per kW: no plant-size term) | {} / {} |', fmt(oT.refMultiple, 0), fmt(oT.scaleExponent, 0), fmt(oL.refMultiple, 0), fmt(oL.scaleExponent, 0)],
     ['| `outletP_bar` (H₂ delivery pressure) | {} bar | {} bar |', fmt(oT.outletP_bar, 0), fmt(oL.outletP_bar, 2)],
-    ['- **With a lean stack, PV is ~{}% of $/kg at today\'s PV.**', fmt.pct(L758.parts.pv / L758.usdPerKg, 0)],
-    ['- **With cheap PV, today\'s stacks become the cost** (${} of ${}). The lean design takes $/kg from ${} to ${} at 10× cheaper PV.', fmt(T76.parts.stack, 2), fmt(T76.usdPerKg, 2), fmt(T76.usdPerKg, 2), fmt(L76.usdPerKg, 2)],
-    ['Run low ({} A/cm²) when PV is dear', fmt(best(L, 758), 2)],
+    ['- **With a lean stack, PV is ~{}% of $/kg at today\'s PV.**', fmt.pct(L667.parts.pv / L667.usdPerKg, 0)],
+    ['- **With cheap PV, today\'s stacks become the cost** (${} of ${}). The lean design takes $/kg from ${} to ${} at 10× cheaper PV.', fmt(T67.parts.stack, 2), fmt(T67.usdPerKg, 2), fmt(T67.usdPerKg, 2), fmt(L67.usdPerKg, 2)],
+    ['Run low ({} A/cm²) when PV is dear', fmt(best(L, 667), 2)],
 
     ...yearFacts(),
     ...roadFacts(),

@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/dri-shaft.js` (teste
 
 ## Why this unit
 
-DRI/HBI ("steel" in the scoreboard) is a 158 Mt/yr market at $0.40/kg. At today's PV it is blocked at 1.53× price; after the DR-grade concentrate ($0.207/kg Fe) the `hydrogen-dri` unit's equipment is the largest item ($0.165/kg), ahead of energy ($0.076, mostly batteries firming a baseload shaft). The recipe's shaft is a screening placeholder: $840 per kg Fe/day at the 1 t/day reference (about $2,300 per annual tonne) and $421 per kg/day after the engine's scale factor at 100 t/day, 5–10× what large DRI plants cost per tonne.
+DRI/HBI ("steel" in the scoreboard) is a 158 Mt/yr market at $0.40/kg. At today's PV it is blocked at 1.53× price; after the DR-grade concentrate ($0.207/kg Fe) the `hydrogen-dri` unit's equipment is the largest item ($0.165/kg), ahead of energy ($0.075, mostly batteries firming a baseload shaft). The recipe's shaft is a screening placeholder: $840 per kg Fe/day at the 1 t/day reference (about $2,300 per annual tonne) and $421 per kg/day after the engine's scale factor at 100 t/day, 5–10× what large DRI plants cost per tonne.
 
 ## Requirements
 
@@ -60,7 +60,7 @@ The shaft is a ~5 h solids-residence, ~100 t refractory-and-burden thermal mass.
 - **Sun-following** (`flexible: true`): the engine oversizes the shaft for sun hours, which the lean shaft can afford; hot standby adds 0.11 kWh/kg.
 - **Baseload on a PV-charged heat store:** 82% of the shaft's energy is gas preheat, so it can be stored as heat in firebrick ($150/kWh_th today in `engine/utilization.js`, the middle of what thermal-battery makers quote for 2025) and blown through to the bustle at night. The heater elements are sized ~3× to charge the store in sun hours (in the BOM).
 
-On cost the three are close. Per kg Fe: today $0.448 battery-firmed, $0.458 sun-following and $0.449 on the heat store; at the frontier $0.257, $0.253 and $0.252. The heat store is within 1% of the cheapest today and the cheapest at the frontier, and it runs the shaft 24 h at constant conditions, which removes the process risk of sun-following. So the shaft is marked `thermal: true`, not `flexible`.
+On cost the three are close. Per kg Fe: today $0.448 battery-firmed, $0.457 sun-following and $0.448 on the heat store; at the frontier $0.257, $0.253 and $0.252. The heat store is within 1% of the cheapest today and the cheapest at the frontier, and it runs the shaft 24 h at constant conditions, which removes the process risk of sun-following. So the shaft is marked `thermal: true`, not `flexible`.
 
 ### Abundance scoreboard
 
@@ -68,11 +68,11 @@ On cost the three are close. Per kg Fe: today $0.448 battery-firmed, $0.458 sun-
 
 | Scenario | Shaft | Status | Best pathway | Cost ÷ price | Top cost items ($/kg Fe) |
 |---|---|---|---|---|---|
-| Today | recipe | blocked | h2-dri | 1.53× | concentrate 0.207, unit 0.165, energy 0.076, H₂ 0.113 |
-| Today | today design | blocked | h2-dri | 1.53× | concentrate 0.207, unit 0.156, energy 0.083, H₂ 0.113 |
-| Today | lean, battery-firmed | blocked | h2-dri | 1.12× | concentrate 0.207, H₂ 0.113, energy 0.060, unit 0.016 |
-| Today | lean, sun-following | blocked | h2-dri | 1.14× | concentrate 0.207, H₂ 0.113, energy 0.069, unit 0.016 |
-| Today | **lean, heat store** | blocked | h2-dri | **1.12×** | concentrate 0.207, H₂ 0.113, energy 0.060, other 0.039, unit 0.016 |
+| Today | recipe | blocked | h2-dri | 1.53× | concentrate 0.207, unit 0.165, energy 0.075, H₂ 0.113 |
+| Today | today design | blocked | h2-dri | 1.53× | concentrate 0.207, unit 0.157, energy 0.082, H₂ 0.113 |
+| Today | lean, battery-firmed | blocked | h2-dri | 1.12× | concentrate 0.207, H₂ 0.113, energy 0.059, unit 0.016 |
+| Today | lean, sun-following | blocked | h2-dri | 1.14× | concentrate 0.207, H₂ 0.113, energy 0.068, unit 0.016 |
+| Today | **lean, heat store** | blocked | h2-dri | **1.12×** | concentrate 0.207, H₂ 0.113, energy 0.059, other 0.039, unit 0.016 |
 | Frontier | recipe | feasible | green-h2-dri | 0.68× | concentrate 0.207, other 0.038, energy 0.030, unit 0.016 |
 | Frontier | today design | feasible | green-h2-dri | 0.66× | |
 | Frontier | lean, battery-firmed | feasible | green-h2-dri | 0.64× | |

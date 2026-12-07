@@ -580,8 +580,8 @@
   }
 
   // Levelized cost of H₂ ($/kg) on solar alone at a site, from the stack's year there: capital recovered
-  // over the plant life.
-  function lcoh(params, site, { pvUsdPerKWp = 758, discountRate = 0.08, pvOmFrac = 20 / 758, waterUsdPerKg = 0.03, landUsdPerKWp = 0, array = null, stackOmFrac = null } = {}) {
+  // over the plant life. PV defaults to today's (IRENA 2025, $667/kWp; engine/company.js DEFAULTS.pv).
+  function lcoh(params, site, { pvUsdPerKWp = 667, discountRate = 0.08, pvOmFrac = 20 / 667, waterUsdPerKg = 0.03, landUsdPerKWp = 0, array = null, stackOmFrac = null } = {}) {
     const d = design(params, site, array);
     const y = d.year;
     const kgPerYear = 1e6; // scale-free: compute per million kg/yr then divide

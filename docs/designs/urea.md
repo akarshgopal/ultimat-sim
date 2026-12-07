@@ -13,7 +13,7 @@ Urea is the largest nitrogen product (213 Mt/yr at $0.40/kg). At today's PV it c
 | Installed cost | ≤ $100 per kg urea/day at 100 t/day (≤ $275 per t/yr); ≤ $40 at 1,000 t/day | Equipment below ~$0.04/kg, so feeds and energy decide the price |
 | Energy | ≤ 0.45 kWh/kg all-in (heat + electricity), CO₂ from 1 atm | The recipe's 0.8 kWh/kg costs ~$0.07/kg at today's PV |
 | Feeds | Liquid NH₃ (HB loop or bought), CO₂ at ~1 atm (DAC or bought), no cooling water, no fuel | Desert-coast PV site; DAC delivers CO₂ at atmospheric pressure |
-| Operating profile | Baseload, firmed. Turndown ≤ 50% per train; HP loop can block in hot for ≥ 24 h | Urea capex is ~0.9× its energy cost, so oversizing it for sun hours does not pay (see verdict) |
+| Operating profile | Baseload, firmed. Turndown ≤ 50% per train; HP loop can block in hot for ≥ 24 h | Urea capex is ~1.0× its energy cost, so oversizing it for sun hours does not pay (see verdict) |
 | Product | Solid urea, ≥ 46% N, in a form the fertilizer market takes | The scoreboard prices solid urea at $0.40/kg |
 | Materials | Abundant: carbon steel, stainless/duplex; no Zr or Ti | Ammonium carbamate at 180–210 °C sets the alloy |
 | Water | Process condensate (0.30 kg/kg urea) cleaned to boiler-feed quality | In `green-urea` it can go back to the electrolyzer |
@@ -121,7 +121,7 @@ Today's preset at world scale ($192/kg·day, $526 per t/yr) is the order commonl
 
 ### Sun-following vs baseload
 
-The HP loop holds a hot, pressurized carbamate solution that must not crystallize (below ~150 °C) or lose its passivation. Plants can block the loop in hot for a day or more, so nightly block-in is physically possible, but it does not pay: the engine oversizes a sun-following unit for sun hours, and the urea unit's capex is ~0.9× its energy cost.
+The HP loop holds a hot, pressurized carbamate solution that must not crystallize (below ~150 °C) or lose its passivation. Plants can block the loop in hot for a day or more, so nightly block-in is physically possible, but it does not pay: the engine oversizes a sun-following unit for sun hours, and the urea unit's capex is ~1.0× its energy cost.
 
 | $/kg urea (best of `urea` / `green-urea`) | Today's PV | Frontier |
 |---|---|---|
@@ -137,10 +137,10 @@ Frontier = idiot-index target 1.5 with `Bom.floors()`, every other design lean, 
 
 | Scenario | Recipe urea unit | Today preset | **Lean preset** |
 |---|---|---|---|
-| Today, no other designs | blocked 1.80× (`urea`, $0.718); ammonia-feed 0.301, urea 0.225, co2-feed 0.095 | blocked 1.71× (`urea`, $0.683) | **blocked 1.16× (`urea`, $0.463)**; ammonia-feed 0.301, co2-feed 0.095, urea 0.032 |
+| Today, no other designs | blocked 1.79× (`urea`, $0.717); ammonia-feed 0.301, urea 0.223, co2-feed 0.095 | blocked 1.71× (`urea`, $0.682) | **blocked 1.16× (`urea`, $0.463)**; ammonia-feed 0.301, co2-feed 0.095, urea 0.032 |
 | Frontier, every other design lean | abundant 0.25× (`urea`, $0.099); ammonia-feed 0.082, other 0.025 | abundant 0.21× (`urea`, $0.083) | **abundant 0.15× (`urea`, $0.058)**; ammonia-feed 0.082, co2-feed 0.012, other 0.005, energy 0.004 |
 
-With recipes only, the frontier urea row is feasible at 0.52× ($0.207). The feasible share of world tonnage does not change with this design (11.5% today, 94.4% at the frontier); it moves urea from 0.25× to 0.15× of price at the frontier, mostly through energy (0.51×) and variable O&M (0.18×), since the squeeze already caps equipment.
+With recipes only, the frontier urea row is feasible at 0.52× ($0.206). The feasible share of world tonnage does not change with this design (11.5% today, 94.4% at the frontier); it moves urea from 0.25× to 0.15× of price at the frontier, mostly through energy (0.51×) and variable O&M (0.18×), since the squeeze already caps equipment.
 
 **Next blocker:** at today's PV, the bought ammonia, 0.567 kg × ($0.45 + $0.08 freight) = $0.301/kg urea, 65% of the lean cost. At the frontier the largest items are the in-house ammonia chain ($0.082) and CO₂ made in-house ($0.012). The items are gross: the byproducts the site sells take $0.047/kg back off. CO₂ comes from the `dac-co2` recipe at $0.012/kg urea instead of 0.733 kg × ($0.05 + $0.08 freight) = $0.095 bought.
 

@@ -51,9 +51,9 @@ Basis: 25 °C, 420 ppm. Costs per kg CO₂/day of 24 h nameplate (the simulator'
 | Sorbent inventory per kg CO₂/day | 4.2 kg at $50/kg | 0.51 kg at $8/kg |
 | Sorbent replacement | $0.25/kg CO₂ (5,000 cycles) | $0.0076/kg CO₂ (20,000 cycles) |
 | Chamber steel per t/yr | 43 kg (doors 350 kg/m² face) | 10 kg (doors 185 kg/m² face) |
-| CO₂ on sunlight, PV $758/kWp | $1.17/kg (unit $0.74, PV $0.18, sorbent $0.25) | $0.094/kg (unit $0.035, PV $0.051, sorbent $0.008) |
-| CO₂ on sunlight, PV $76/kWp | $0.95/kg | **$0.044/kg** (unit $0.029, PV $0.008, sorbent $0.008) |
-| Oversizing for sun hours (PV $758 → $76) | 2.7× → 2.4× | 3.3× → 2.7× |
+| CO₂ on sunlight, PV $667/kWp | $1.15/kg (unit $0.74, PV $0.17, sorbent $0.25) | $0.090/kg (unit $0.035, PV $0.047, sorbent $0.008) |
+| CO₂ on sunlight, PV $67/kWp | $0.95/kg | **$0.043/kg** (unit $0.029, PV $0.007, sorbent $0.008) |
+| Oversizing for sun hours (PV $667 → $67) | 2.7× → 2.4× | 3.2× → 2.7× |
 
 The lean sensible-heat terms are before 30% bed-to-bed recovery. Today's preset lands at $714 against the pack's $800. Its sorbent makeup is 6.3× the recipe's $0.04/kg, because 0.02 kg at $2/kg is not a real sorbent price: amine sorbents sell for $20–100/kg.
 
@@ -64,20 +64,20 @@ The lean sensible-heat terms are before 30% bed-to-bed recovery. Today's preset 
 | `dac`, `dac-solid` | 0.889 / 0.306 / 0.0288 | **0.0366 / 0.138 / 0.0081** | heatFactor 0.576, consumablesFactor 0.189, variableOmFactor 0 (today: 1.45, 6.31, 0) |
 | `gas-blower` | 0.00126 / 0.120 / 0.000131 | **0.000375 / 0.0722 / 0.000104** | — |
 
-All three units are `flexible: true`, `refMultiple: 1` and `scaleExponent: 1`: contactor modules and fans are priced per kg CO₂/day with no plant-size term (numbered up), so their $ per kg/day is the same at every plant size rather than falling with the engine's 0.85 law. Before this was passed, the engine halved them at the 100 t/day scoreboard plant; priced flat, lean DAC on 10× cheaper PV alone delivers CO₂ at $0.044/kg against $0.05 bought, and the idiot-index target takes it to $0.017. The blower factors are tiny because the recipe's blower is a generic process pad at $1.5/(Nm³/day) and 3.6 kPa, while a contactor moves ~1,600 m³ of air per kg CO₂ against 130–180 Pa with large axial fans costing ~$0.4–2.5 per kg CO₂/day. `variableOmFactor` 0: the pack's variable O&M is covered by sorbent makeup and fixed O&M.
+All three units are `flexible: true`, `refMultiple: 1` and `scaleExponent: 1`: contactor modules and fans are priced per kg CO₂/day with no plant-size term (numbered up), so their $ per kg/day is the same at every plant size rather than falling with the engine's 0.85 law. Before this was passed, the engine halved them at the 100 t/day scoreboard plant; priced flat, lean DAC on 10× cheaper PV alone delivers CO₂ at $0.045/kg against $0.05 bought, and the idiot-index target takes it to $0.017. The blower factors are tiny because the recipe's blower is a generic process pad at $1.5/(Nm³/day) and 3.6 kPa, while a contactor moves ~1,600 m³ of air per kg CO₂ against 130–180 Pa with large axial fans costing ~$0.4–2.5 per kg CO₂/day. `variableOmFactor` 0: the pack's variable O&M is covered by sorbent makeup and fixed O&M.
 
-### Design choices (lean otherwise; installed $/kg·d, PV kWh/kg, idiot index, $/kg CO₂ at PV $758 → $76)
+### Design choices (lean otherwise; installed $/kg·d, PV kWh/kg, idiot index, $/kg CO₂ at PV $667 → $67)
 
 | Choice | $/kg·d | kWh/kg | II | $/kg CO₂ |
 |---|---|---|---|---|
-| **Amine-on-fibre laminate** (lean) | 30.1 | 1.03 | 4.5 | 0.094 → 0.044 |
-| Amine on silica (today's sorbent) | 110 | 1.41 | 12.9 | 0.45 → 0.37 |
-| Diamine-appended MOF | 52.2 | 1.05 | 5.3 | 0.17 → 0.11 |
-| Resistive heat (instead of heat pump) | 25.9 | 1.98 | 4.5 | 0.14 → 0.046 |
-| Desorb at 10 kPa (deep vacuum, little steam) | 32.5 | 0.87 | 4.3 | 0.089 → 0.045 |
-| 101 kPa steam stripping (no vacuum) | 27.9 | 1.32 | 4.9 | 0.11 → 0.044 |
-| Face velocity 1.0 / 1.5 / 2.5 / 4.0 m/s | 45.5 / 36.8 / 30.1 / 26.8 | 1.00 / 1.00 / 1.03 / 1.13 | | 0.11→0.058 / 0.10→0.050 / 0.094→0.044 / 0.096→0.042 |
-| Capture 50 / 70 / 85 / 95% | 42.3 / 33.6 / 30.1 / 29.0 | 1.06 / 1.03 / 1.03 / 1.04 | | 0.11→0.056 / 0.099→0.047 / 0.094→0.044 / 0.094→0.043 |
+| **Amine-on-fibre laminate** (lean) | 30.1 | 1.03 | 4.5 | 0.090 → 0.043 |
+| Amine on silica (today's sorbent) | 110 | 1.41 | 12.9 | 0.44 → 0.36 |
+| Diamine-appended MOF | 52.2 | 1.05 | 5.3 | 0.16 → 0.11 |
+| Resistive heat (instead of heat pump) | 25.9 | 1.98 | 4.5 | 0.13 → 0.045 |
+| Desorb at 10 kPa (deep vacuum, little steam) | 32.5 | 0.87 | 4.3 | 0.085 → 0.045 |
+| 101 kPa steam stripping (no vacuum) | 27.9 | 1.32 | 4.9 | 0.10 → 0.043 |
+| Face velocity 1.0 / 1.5 / 2.5 / 4.0 m/s | 45.5 / 36.8 / 30.1 / 26.8 | 1.00 / 1.00 / 1.03 / 1.13 | | 0.11→0.058 / 0.096→0.049 / 0.090→0.043 / 0.090→0.041 |
+| Capture 50 / 70 / 85 / 95% | 42.3 / 33.6 / 30.1 / 29.0 | 1.06 / 1.03 / 1.03 / 1.04 | | 0.11→0.055 / 0.094→0.047 / 0.090→0.043 / 0.089→0.042 |
 
 - **Sorbent is the first decision.** Amine on silica costs 3.6× more installed: slow pellets and thick layers need long cycles, so more contactor is installed per kg/day, at $50/kg sorbent. A thin fibre laminate holding 2 mmol/g gives 12 short cycles per sun-day.
 - **Heat pump vs resistive heat** wins at today's PV and is a wash at 10× cheaper PV (resistive saves $4/(kg/day) and costs 0.95 kWh/kg more). The design keeps the heat pump as the hedge against dear PV.
@@ -96,8 +96,8 @@ All three units are `flexible: true`, `refMultiple: 1` and `scaleExponent: 1`: c
 
 | | e-methanol (106 Mt, $0.40) | e-methane: feedstock gas (153 Mt, $0.16) / Asian LNG (125 Mt, $1.00) | CO₂ (259 Mt, $0.05) |
 |---|---|---|---|
-| Today, recipe | blocked 6.34× ($2.53: energy 1.37, gas-blower 0.61, dac-solid 0.23) | blocked 34.8× / blocked 5.49× ($5.49: energy 3.23, gas-blower 1.16, dac 0.47) | blocked 18.6× ($0.93: gas-blower 0.40, energy 0.27, dac-solid 0.16) |
-| Today, lean DAC only | blocked 3.30× ($1.32: energy 0.72, electrolyzer 0.38, methanol 0.13) | blocked 20.1× / blocked 3.17× ($3.17: energy 1.79, electrolyzer 1.07, sabatier 0.20) | blocked 1.96× ($0.098) |
+| Today, recipe | blocked 6.33× ($2.53: energy 1.38, gas-blower 0.60, dac-solid 0.23) | blocked 34.8× / blocked 5.49× ($5.49: energy 3.26, gas-blower 1.14, dac 0.46) | blocked 18.7× ($0.94: gas-blower 0.40, energy 0.28, dac-solid 0.16) |
+| Today, lean DAC only | blocked 3.28× ($1.31: energy 0.70, electrolyzer 0.39, methanol 0.13) | blocked 19.9× / blocked 3.15× ($3.15: energy 1.71, electrolyzer 1.12, sabatier 0.21) | blocked 1.92× ($0.096) |
 | Frontier, every lean design except DAC | blocked 1.02× ($0.41: gas-blower 0.11, energy 0.11, other 0.09, consumables 0.05) | blocked 4.79× / feasible 0.76× ($0.76: energy 0.24, gas-blower 0.21, other 0.11, consumables 0.11) | blocked 3.60× ($0.18) |
 | Frontier, today's DAC | blocked 1.39× (consumables 0.35) | blocked 6.77× / blocked 1.07× (consumables 0.69) | blocked 0.99× ($0.050) |
 | Frontier, every lean design | **abundant 0.43×** ($0.170: energy 0.08, other 0.05, methanol 0.02, consumables 0.01) | blocked 1.90× / **abundant 0.30×** ($0.300: energy 0.18, sabatier 0.04, other 0.04, consumables 0.02) | **abundant 0.33×** ($0.017) |

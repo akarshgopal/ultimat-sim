@@ -201,7 +201,7 @@ function facts({ board, fmt }) {
     ['at 150 bar its metal (${}/kg/day, {} kg Ru per t/day) cancels the savings', fmt(ruUsd, 2), fmt(ruKgPerTpd, 2)],
 
     // Sun-following vs baseload
-    ['| Design | Mode | Today\'s PV (${}/kWp) | Frontier |', fmt.int(app().Store.toConfig(app().Store.defaults()).pv.capexUsdPerKWp)],
+    ['| Design | Mode | Today\'s PV (${}/kWp world average, each site at its own 2025 market price) | Frontier |', fmt.int(app().FoundryCompany.DEFAULTS.pv.regional.worldUsdPerKWp)],
     ['| Recipe | baseload | ${} | ${} |', cost('todayElec'), cost('frontierNoLoop')],
     ...[['Today preset', 'baseload', 'todayElecTodayBase', 'frontierTodayBase', 'todayElecTodayFlex'], ['Today preset', 'sun-following', 'todayElecTodayFlex', 'frontierTodayFlex', 'todayElecTodayBase'], ['Lean preset', 'baseload', 'todayElecLeanBase', 'frontierLeanBase', 'todayElecLoop'], ['Lean preset', 'sun-following', 'todayElecLoop', 'frontier', 'todayElecLeanBase']].map(([label, mode, t, f, other]) => {
       // Today's PV: bold the better mode of each preset; frontier: bold the best of all.
@@ -224,10 +224,18 @@ function facts({ board, fmt }) {
     sbRow('Frontier, every lean design except this', 'frontierNoLoop'),
     sbRow('Frontier, every lean design', 'frontier'),
     ['| Scenario | Ammonia ({} Mt, ${}) | Urea ({} Mt, ${}) | Feasible share |', fmt(nh3('frontier').worldDemandT / 1e6, 0), fmt(nh3('frontier').priceUsdPerKg, 2), fmt(urea('frontier').worldDemandT / 1e6, 0), fmt(urea('frontier').priceUsdPerKg, 2)],
-    [`**At today's PV no loop makes green ammonia ${nh3('todayElecLoop').status === 'blocked' ? 'feasible' : 'BLOCKED?'}**: electricity alone is \${}/kg against \${}.`, fmt(nh3('todayElecLoop').costBreakdownUsdPerKg.energy, 2), fmt(nh3('todayElecLoop').priceUsdPerKg, 2)],
+    [`**At today's PV no loop makes green ammonia ${nh3('todayElecLoop').status === 'blocked' ? 'feasible' : 'BLOCKED?'}**: with the lean electrolyzer and loop it costs \${}/kg against \${}, and electricity alone is \${}/kg.`, fmt(nh3('todayElecLoop').lcopUsdPerKg, 2), fmt(nh3('todayElecLoop').priceUsdPerKg, 2), fmt(nh3('todayElecLoop').costBreakdownUsdPerKg.energy, 2)],
     ['The lean loop removes the equipment blocker (${} → ${})', fmt(item(nh3('todayElec'), 'ammonia'), 2), fmt(item(nh3('todayElecLoop'), 'ammonia'), 2)],
     [`**At the frontier ammonia is ${nh3('frontierRecipes').status} even on the recipe**`],
-    [`At today's PV urea is made from bought ammonia (\`${urea('todayElecLoop').pathwayId}\` pathway)${urea('todayElecLoop').pathwayId === urea('todayElec').pathwayId ? ', so the loop does not move it' : `, and the loop moves it off \`${urea('todayElec').pathwayId}\``}; at the frontier \`${urea('frontier').pathwayId}\` makes its own ammonia, and the lean loop takes it from \${} to \${}/kg`, fmt(urea('frontierNoLoop').lcopUsdPerKg, 3), fmt(urea('frontier').lcopUsdPerKg, 3)],
+    (() => {
+      // Whether the urea row makes its ammonia in-house (a co-located green-ammonia chain) or buys it.
+      const own = name => urea(name).costItems.some(i => i.id === 'ammonia-feed' && i.supplierId);
+      const place = name => app().FoundrySites.SITES.find(s => s.id === urea(name).siteId).name.split(',')[0];
+      const today = own('todayElecLoop') && !own('todayElec')
+        ? [`At today's PV urea is made from bought ammonia (\`${urea('todayElec').pathwayId}\` pathway, \${}/kg at ${place('todayElec')}); with the lean loop it makes its own at ${place('todayElecLoop')}, for \${}/kg`, fmt(urea('todayElec').lcopUsdPerKg, 3), fmt(urea('todayElecLoop').lcopUsdPerKg, 3)]
+        : [`At today's PV urea is made from ${own('todayElecLoop') ? 'its own' : 'bought'} ammonia (\`${urea('todayElecLoop').pathwayId}\` pathway)${urea('todayElecLoop').lcopUsdPerKg === urea('todayElec').lcopUsdPerKg ? ', so the loop does not move it' : ''}`];
+      return [`${today[0]}; at the frontier \`${urea('frontier').pathwayId}\` makes its own ammonia, and the lean loop takes it from \${} to \${}/kg`, ...today.slice(1), fmt(urea('frontierNoLoop').lcopUsdPerKg, 3), fmt(urea('frontier').lcopUsdPerKg, 3)];
+    })(),
     [`so even today's preset ${nh3('frontierTodayFlex').lcopUsdPerKg < nh3('frontierTodayBase').lcopUsdPerKg ? 'gains' : 'LOSES'} from sun-following`],
     ['The lean loop takes it from ${} to ${}/kg', fmt(nh3('frontierNoLoop').lcopUsdPerKg, 3), fmt(nh3('frontier').lcopUsdPerKg, 3)],
 

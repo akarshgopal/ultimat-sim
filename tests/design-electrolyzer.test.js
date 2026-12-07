@@ -130,15 +130,15 @@ test('presets: today is calibrated to ~$300–500/kW alkaline; the lean target i
 
 test('the optimal current density rises as PV gets cheaper, and cheaper PV lowers $/kg', () => {
   const at = pv => E.optimizeCurrentDensity({}, site, { pvUsdPerKWp: pv }).best;
-  const dear = at(758);
-  const cheap = at(76);
+  const dear = at(667);
+  const cheap = at(67);
   assert.ok(cheap.j > dear.j, `${cheap.j} vs ${dear.j}`);
   assert.ok(cheap.usdPerKg < dear.usdPerKg);
   // A pressurized stack rated below its minimum load makes nothing; the scan passes over it.
-  const today = E.optimizeCurrentDensity(E.PRESETS.today.params, site, { pvUsdPerKWp: 76 }).best;
+  const today = E.optimizeCurrentDensity(E.PRESETS.today.params, site, { pvUsdPerKWp: 67 }).best;
   assert.ok(today.j > 0.3 && Number.isFinite(today.usdPerKg), `today best ${today.j}`);
-  const rectifier = E.lcoh({ coupling: 'rectifier' }, site, { pvUsdPerKWp: 76 }).usdPerKg;
-  const direct = E.lcoh({}, site, { pvUsdPerKWp: 76 }).usdPerKg;
+  const rectifier = E.lcoh({ coupling: 'rectifier' }, site, { pvUsdPerKWp: 67 }).usdPerKg;
+  const direct = E.lcoh({}, site, { pvUsdPerKWp: 67 }).usdPerKg;
   assert.ok(rectifier > direct, 'a rectifier costs more than direct DC coupling');
   // The cost is built from the stack's year at the site: PV for every kWh, a stack for the best half hour.
   const l = E.lcoh({}, site, { pvUsdPerKWp: 175 });

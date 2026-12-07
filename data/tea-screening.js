@@ -126,6 +126,7 @@ const EIA_EPA = 'https://www.eia.gov/electricity/annual/';
 const TT_GCMI = 'https://publications.turnerandtownsend.com/global-construction-market-intelligence-2026/methodology';
 const IRENA_COSTS_2023 = 'https://www.irena.org/Publications/2024/Sep/Renewable-Power-Generation-Costs-in-2023';
 const IRENA_COSTS_2024 = 'https://www.irena.org/Publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024';
+const IRENA_COSTS_2025 = 'https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2026/Jul/IRENA_TEC_RPGC_in_2025_2026.pdf';
 const WB_ICP = 'https://www.worldbank.org/en/programs/icp/brief/ICP2021';
 const UNCTAD_TRANSPORT = 'https://unctad.org/publication/trade-and-transport-dataset';
 const WB_FREIGHT_LOGISTICS = 'https://documents1.worldbank.org/curated/en/620801468168857019/pdf/558370PUB0cost1C0disclosed071221101.pdf';
@@ -1323,12 +1324,13 @@ const packs = {
     ],
   }),
   'solar-pv': pack({
-    capexIntensity: 758, intensityUnit: '$/kWp',
+    capexIntensity: 667, intensityUnit: '$/kWp',
     fixedOmPerCapacity: 20, assetLifeYears: 25, precompute: true,
-    quality: 'screening', source: 'IRENA Renewable Power Generation Costs in 2023: utility PV, global weighted average',
-    note: 'installedCapex = 758 $/kWp × kWp; fixedOM = 20 $/kWp·y × kWp (scale exponent omitted). $758/kW is IRENA\'s 2023 global weighted-average total installed cost for utility-scale PV, the figure the company and the scoreboard use (engine/company.js DEFAULTS.pv.capexUsdPerKWp), so the recipe cases and the engine price solar alike. Upkeep $20/kWp·y is the bottom-up estimate of engine/designs/solar-array.js; IRENA\'s 2023 database mean is $10.3/kW·y. Not a vendor quote.',
+    quality: 'screening', source: 'IRENA Renewable Power Generation Costs in 2025: utility PV, global weighted average',
+    note: 'installedCapex = 667 $/kWp × kWp; fixedOM = 20 $/kWp·y × kWp (scale exponent omitted). $667/kW is IRENA\'s global weighted-average total installed cost for utility-scale PV commissioned in 2025, in 2025 dollars (p. 61; $708 for 2024 and $794 for 2023 on the same basis), the figure the company and the scoreboard use (engine/company.js DEFAULTS.pv.capexUsdPerKWp), so the recipe cases and the engine price solar alike. Upkeep $20/kWp·y is the bottom-up estimate of engine/designs/solar-array.js, inside IRENA 2025\'s all-in $11.23 (non-OECD) to $21.26 (OECD) per kW·y (p. 69). Not a vendor quote.',
     evidence: [
-      { label: 'IRENA, Renewable Power Generation Costs in 2023 — utility-scale PV global weighted-average total installed cost $758/kW', url: IRENA_COSTS_2023 },
+      { label: 'IRENA, Renewable Power Generation Costs in 2025 — utility-scale PV global weighted-average total installed cost $667/kW for 2025 projects (2025 USD), p. 61', url: IRENA_COSTS_2025 },
+      { label: 'IRENA, Renewable Power Generation Costs in 2023 — the earlier default, $758/kW in 2023 dollars', url: IRENA_COSTS_2023 },
       { label: 'NREL ATB 2024 cost and performance data (DOI; the earlier $1,000/kWp screening order)', url: NREL_ATB_DOI, doi: '10.25984/2377191' },
     ],
   }),
@@ -2100,7 +2102,7 @@ const capexMultiplierByRegion = {
   ),
   india: row(
     0.75, '×', 'screening', 'labor/construction location proxy',
-    'India screening CAPEX intensity vs US Gulf-ish baseline 1.0. Lowest labor/EPC in this set. T&T Mumbai building costs well below US. IRENA 2024 India utility-PV TIC ~$525/kW vs US ~$1,058/kW is a wider solar-module/BOS spread — damped to 0.75 for process-plant location. Not a Mundra plant quote.',
+    'India screening CAPEX intensity vs US Gulf-ish baseline 1.0. Lowest labor/EPC in this set. T&T Mumbai building costs well below US. IRENA 2025 India utility-PV TIC ~$545/kW vs US ~$1,180/kW (2025 USD) is a wider solar-module/BOS spread — damped to 0.75 for process-plant location. Not a Mundra plant quote.',
     CAPEX_LOC_EVIDENCE
   ),
   australia: row(
@@ -2143,13 +2145,13 @@ const priceByRegion = {
   },
 };
 
-// Cited solar-pv TIC overlays. Replaces the pack's $758/kWp × location multiplier for solar-pv
+// Cited solar-pv TIC overlays. Replaces the pack's $667/kWp × location multiplier for solar-pv
 // only — IRENA module/BOS spread is wider than the damped process-plant CAPEX×. Not EPC quotes.
 const solarCapexByRegion = {
   india: row(
-    525, '$/kWp', 'screening', 'IRENA 2024 India utility-PV TIC',
-    'India utility-scale solar TIC screening overlay $525/kWp (IRENA Renewable Power Generation Costs in 2024; vs US ~$1,058/kW). Replaces the pack price ($758/kWp) × India 0.75 process-plant CAPEX× for solar-pv only. Not a Mundra EPC quote.',
-    [{ label: 'IRENA Renewable Power Generation Costs in 2024 — India utility-PV TIC ~$525/kW (not a plant quote)', url: IRENA_COSTS_2024 }]
+    545, '$/kWp', 'screening', 'IRENA 2025 India utility-PV TIC',
+    'India utility-scale solar TIC screening overlay $545/kWp (IRENA Renewable Power Generation Costs in 2025, p. 62, 2025 USD; vs US $1,180/kW, China $533/kW). Replaces the pack price ($667/kWp) × India 0.75 process-plant CAPEX× for solar-pv only. Not a Mundra EPC quote.',
+    [{ label: 'IRENA Renewable Power Generation Costs in 2025, p. 62 — India utility-PV TIC $545/kW for 2025 projects (not a plant quote)', url: IRENA_COSTS_2025 }]
   ),
 };
 

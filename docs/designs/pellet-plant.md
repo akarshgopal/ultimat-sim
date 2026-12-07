@@ -90,11 +90,11 @@ Fixed costs dominate small plants: the lean plant's hardware is ~$5 per kg Fe/da
 
 | Scenario | Pellet plant | Status | Best pathway | Cost ÷ price | Top cost items ($/kg Fe) |
 |---|---|---|---|---|---|
-| Today, recipes | recipe | blocked | h2-dri | 1.53× | concentrate 0.207, shaft 0.165, energy 0.076, H₂ 0.113, pellet plant 0.013 |
-| Today, lean shaft | recipe | blocked | h2-dri | 1.12× | concentrate 0.207, H₂ 0.113, energy 0.060, other 0.039, shaft 0.016, pellet plant 0.014 |
-| Today, lean shaft | today design | blocked | h2-dri | 1.21× | pellet plant 0.046 |
+| Today, recipes | recipe | blocked | h2-dri | 1.53× | concentrate 0.207, shaft 0.165, energy 0.075, H₂ 0.113, pellet plant 0.013 |
+| Today, lean shaft | recipe | blocked | h2-dri | 1.12× | concentrate 0.207, H₂ 0.113, energy 0.059, other 0.039, shaft 0.016, pellet plant 0.014 |
+| Today, lean shaft | today design | blocked | h2-dri | 1.21× | pellet plant 0.045 |
 | Today, lean shaft | **lean** | blocked | h2-dri | **1.08×** | concentrate 0.207, H₂ 0.113, energy 0.051, other 0.036, shaft 0.016, pellet plant 0.009 |
-| Frontier, recipes only | recipe | feasible | green-h2-dri | 0.69× | concentrate 0.207, other 0.041, energy 0.030 |
+| Frontier, recipes only | recipe | feasible | green-h2-dri | 0.69× | concentrate 0.207, other 0.041, energy 0.029 |
 | Frontier | recipe | feasible | green-h2-dri | 0.64× | concentrate 0.207, other 0.041, energy 0.024, pellet plant 0.002 |
 | Frontier | today design | feasible | green-h2-dri | 0.65× | pellet plant 0.005 |
 | Frontier | **lean** | feasible | green-h2-dri | **0.63×** | concentrate 0.207, other 0.038, energy 0.023, pellet plant 0.002 |

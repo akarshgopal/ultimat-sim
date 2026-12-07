@@ -173,6 +173,30 @@
   }
   // Margin as a share of price; deep losses read as "< −100%" rather than "−7314%".
   const marginText = (UI, m) => (m < -1 ? '< −100%' : UI.pct(m, 0));
+  // The site's own 2025 market price of solar and its upkeep (FoundryCompany.DEFAULTS.pv.regional): IRENA's
+  // country average where it publishes one, else its region's. A scenario's market price is scaled by the
+  // same factor; a designed array prices itself from its parts, the same at every site.
+  const IRENA_REGION = {
+    africa: 'Africa', 'central-america-caribbean': 'Central America and the Caribbean', eurasia: 'Eurasia', europe: 'Europe',
+    oceania: 'Oceania', 'other-asia': 'Other Asia', 'other-north-america': 'Other North America', 'other-south-america': 'Other South America',
+  };
+  const IRENA_COUNTRY = {
+    AUS: 'Australia', BRA: 'Brazil', CHN: 'China', DEU: 'Germany', ESP: 'Spain', FRA: 'France', IND: 'India', ITA: 'Italy',
+    KOR: 'Korea', POL: 'Poland', SAU: 'Saudi Arabia', THA: 'Thailand', TUR: 'Türkiye', USA: 'the United States', UZB: 'Uzbekistan',
+  };
+  function solarPriceFacts(UI, site) {
+    const pv = Company.DEFAULTS.pv;
+    const r = pv.regional;
+    const factor = Company.pvSiteFactor(pv, site);
+    const usd = pv.capexUsdPerKWp * factor;
+    const upkeep = Company.pvSiteOmFraction(pv, site) * usd;
+    const basis = r.byCountry[site.country] ? `the 2025 average for ${IRENA_COUNTRY[site.country] || site.country}`
+      : r.regionOf[site.country] ? `the ${IRENA_REGION[r.regionOf[site.country]]} 2025 average (IRENA gives none for this country)`
+        : 'the world average (IRENA gives no price for this country or its region)';
+    const group = r.oecd.includes(site.country) ? 'OECD' : 'non-OECD';
+    return [`${UI.usd(usd)}/kWp, upkeep ${UI.usd(upkeep, 4)}/kWp·yr`, UI.el('span', { class: 'cell-sub', text:
+      `IRENA, Renewable Power Generation Costs in 2025: ${basis}, ×${factor.toFixed(2)} the world's ${UI.usd(r.worldUsdPerKWp)}; upkeep is IRENA's all-in figure for ${group} countries. Any market price the scenario sets is scaled by the same factor; a designed solar array is priced from its parts, the same at every site.` })];
+  }
   function resourceTags(UI, site) {
     return UI.el('span', { class: 'tag-row' }, [
       site.coastal ? UI.el('span', { class: 'tag', title: site.seawaterAssayId ? `Local assay ${site.seawaterAssayId} (reference only; recipes use their own assay)` : '' }, [UI.originDot('ocean'), 'Seawater']) : null,
@@ -271,6 +295,7 @@
       el('dt', { text: 'Location' }), el('dd', { text: `${site.latitude.toFixed(2)}°, ${site.longitude.toFixed(2)}° · ${site.region || '—'}` }),
       el('dt', { text: 'Kind' }), el('dd', { text: kindLabel(site.kind) }),
       el('dt', { text: 'Solar yield' }), el('dd', {}, [`${UI.num(site.pvKWhPerKWpDay, 3)} kWh/kWp·day`, el('span', { class: 'cell-sub', text: site.pvSource ? `Source: ${site.pvSource} (frozen PVGIS run)` : '' })]),
+      el('dt', { text: 'Solar price' }), el('dd', {}, solarPriceFacts(UI, site)),
       el('dt', { text: 'Land price' }), el('dd', {}, [
         site.landUsdPerHa > 0 ? `${UI.usd(site.landUsdPerHa)}/ha ` : `default ${UI.usd(Company.DEFAULTS.defaultLandUsdPerHa)}/ha `,
         UI.qualityTag(land?.quality),

@@ -18,7 +18,7 @@
   const KWH_FLOOR = round4(lcoeOf(D.pv.floorUsdPerKWp));
   // Presets for the energy and equipment levers.
   const ENERGY_PRESETS = Object.freeze([
-    { id: 'today', label: 'Today', kwh: KWH_TODAY, floor: KWH_FLOOR, hint: 'IRENA 2023 utility PV ($758/kW)' },
+    { id: 'today', label: 'Today', kwh: KWH_TODAY, floor: KWH_FLOOR, hint: 'IRENA 2025 utility PV: $667/kW world average, each site at its own market’s price' },
     { id: '3x', label: '3× cheaper', kwh: round4(KWH_TODAY / 3), floor: round4(KWH_FLOOR / 3), hint: 'record sunbelt PPA territory' },
     { id: '10x', label: '10× cheaper', kwh: round4(KWH_TODAY / 10), floor: round4(KWH_FLOOR / 10), hint: 'the Terraform thesis' },
   ]);

@@ -47,9 +47,9 @@ CemZero found the electrified plant's equipment cost about the same as a convent
 |---|---|---|
 | Recipe kiln | $108/t | 1.35× (blocked) |
 | Today electric kiln | $105/t | 1.31× (blocked) |
-| Lean electric kiln | $89/t | 1.11× (blocked) |
+| Lean electric kiln | $88/t | 1.11× (blocked) |
 
-At today's solar prices the lean kiln is blocked in the 1.8 Gt India-and-rest-of-world tier: energy is $65 of its $89/t, most of it the heat store that carries the kiln through the night, at $150/kWh_th (the middle of its makers' 2025 range). At $85/kWh_th, the bottom of that range, it is $78/t (0.98×, feasible), and the scoreboard goes from 11% to 32% of world tonnage.
+At today's solar prices the lean kiln is blocked in the 1.8 Gt India-and-rest-of-world tier: energy is $65 of its $88/t, most of it the heat store that carries the kiln through the night, at $150/kWh_th (the middle of its makers' 2025 range). At $85/kWh_th, the bottom of that range, it is $77/t (0.96×, feasible), and the scoreboard goes from 11% to 32% of world tonnage.
 
 ## Build plan
 

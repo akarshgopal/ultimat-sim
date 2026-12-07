@@ -103,12 +103,51 @@
       floorFactor: 0.4, // per-unit capex never falls below this × reference
     }),
     pv: Object.freeze({
-      // IRENA Renewable Power Generation Costs in 2023: global weighted-average installed cost of
-      // utility-scale PV USD 758/kW. ≈ $0.046/kWh at 2,000 kWh/kWp·yr with an 8%/25-yr CRF.
+      // IRENA Renewable Power Generation Costs in 2025 (p. 61): global weighted-average total installed
+      // cost of utility-scale PV commissioned in 2025, USD 667/kW in 2025 dollars (708 for 2024 and 794
+      // for 2023 on the same basis). ≈ $0.041/kWh at 2,000 kWh/kWp·yr with an 8%/25-yr CRF.
       // Think in $/kWh: pvCapexFromLcoe / solarLcoe convert between the two.
-      capexUsdPerKWp: 758,
-      // O&M as a share of capex per year ($20/kWp·yr on $758/kWp), so cheaper PV is cheaper to run.
-      fixedOmFracPerYear: 20 / 758,
+      // This is the world average; each site pays its own market's price (regional, below).
+      capexUsdPerKWp: 667,
+      // Where an array is built moves its price more than any year of decline: the world average is
+      // mostly China's volume, and the sunny coasts the scoreboard picks cost more. A site pays its
+      // country's 2025 price where IRENA 2025 publishes one (Figure 3.2, p. 63), else its region's
+      // weighted average (Table 3.1, p. 62), as a ratio to the world average × the scenario's price.
+      // Applies to the market price only: a designed array (pv.array set) prices itself from its parts,
+      // the same everywhere.
+      regionalPrices: true,
+      regional: Object.freeze({
+        worldUsdPerKWp: 667,
+        byCountry: Object.freeze({
+          CHN: 533, IND: 545, BRA: 672, ESP: 690, SAU: 725, DEU: 850, FRA: 860, AUS: 913, ITA: 1017,
+          THA: 1073, TUR: 1095, KOR: 1121, POL: 1145, USA: 1180, UZB: 640,
+        }),
+        byRegion: Object.freeze({
+          africa: 837, 'central-america-caribbean': 931, eurasia: 998, europe: 823, oceania: 921,
+          // "Other Asia": every Asian country but China and India, the Gulf and the Levant included.
+          'other-asia': 882, 'other-north-america': 887, 'other-south-america': 867,
+        }),
+        // The sites' countries (ISO 3166 alpha-3) without a country price, by IRENA region.
+        regionOf: Object.freeze({
+          ARE: 'other-asia', QAT: 'other-asia', OMN: 'other-asia', JOR: 'other-asia', ISR: 'other-asia', PAK: 'other-asia',
+          EGY: 'africa', MAR: 'africa', ESH: 'africa', MRT: 'africa', LBY: 'africa', TUN: 'africa', ETH: 'africa',
+          ERI: 'africa', DJI: 'africa', NAM: 'africa', ZAF: 'africa',
+          CHL: 'other-south-america', ARG: 'other-south-america', BOL: 'other-south-america', PER: 'other-south-america',
+          MEX: 'other-north-america',
+        }),
+        // Upkeep at a site: the all-in O&M (insurance and asset management included) that IRENA 2025's
+        // LCOE takes, USD 21.26/kW·yr in OECD countries and 11.23 elsewhere (p. 69), as a share of the
+        // site's own 2025 price, so it moves with the scenario's price as the world-average share does.
+        upkeepUsdPerKWpYear: Object.freeze({ oecd: 21.26, other: 11.23 }),
+        oecd: Object.freeze([
+          'AUS', 'AUT', 'BEL', 'CAN', 'CHL', 'COL', 'CRI', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'HUN', 'ISL', 'IRL', 'ISR', 'ITA',
+          'JPN', 'KOR', 'LVA', 'LTU', 'LUX', 'MEX', 'NLD', 'NZL', 'NOR', 'POL', 'PRT', 'SVK', 'SVN', 'ESP', 'SWE', 'CHE', 'TUR', 'GBR', 'USA',
+        ]),
+      }),
+      // O&M as a share of capex per year, so cheaper PV is cheaper to run: $20/kWp·yr on $667/kWp, the
+      // bottom-up estimate of engine/designs/solar-array.js, inside IRENA 2025's all-in $11.23 (non-OECD)
+      // to $21.26 (OECD) per kW·yr (p. 69). Used where a site has no market price (regional, above).
+      fixedOmFracPerYear: 20 / 667,
       lcoeRefYieldKWhPerKWpYear: 2000, // reference sunbelt yield for quoting $/kWh
       lifeYears: 25,
       exogenousDeclinePerYear: 0.06,
@@ -347,6 +386,36 @@
     return Math.max(pvCfg.floorUsdPerKWp || 0, exo);
   }
 
+  // A site's solar price as a multiple of the scenario's world-average price (DEFAULTS.pv.regional): its
+  // country's 2025 price, else its region's, over the world average. 1 for a designed array, which
+  // prices itself from its parts, and with regional prices off.
+  function pvSiteFactor(pvCfg, site) {
+    const usd = siteMarketUsdPerKWp(pvCfg, site);
+    return usd ? usd / pvCfg.regional.worldUsdPerKWp : 1;
+  }
+  // A site's 2025 market price of solar (USD/kWp): its country's, else its region's; null where neither
+  // is known, for a designed array, and with regional prices off.
+  function siteMarketUsdPerKWp(pvCfg, site) {
+    const r = pvCfg?.regional;
+    if (!pvCfg?.regionalPrices || pvCfg.array || !(r?.worldUsdPerKWp > 0) || !site) return null;
+    const usd = r.byCountry?.[site.country] ?? r.byRegion?.[r.regionOf?.[site.country]];
+    return usd > 0 ? usd : null;
+  }
+  // A site's solar upkeep per year as a share of its solar capital: IRENA's all-in upkeep for the site's
+  // group (OECD or not) over the site's own 2025 price; the scenario's share where the site has no price.
+  function pvSiteOmFraction(pvCfg, site) {
+    const usd = siteMarketUsdPerKWp(pvCfg, site);
+    const om = pvCfg?.regional?.upkeepUsdPerKWpYear;
+    if (!usd || !om) return pvOmFraction(pvCfg);
+    return (pvCfg.regional.oecd?.includes(site.country) ? om.oecd : om.other) / usd;
+  }
+  // This year's PV price at a site: the year's price × the site's factor, no dearer than the
+  // idiot-index squeeze allows.
+  function sitePvUsdPerKWp(ctx, site) {
+    const f = pvSiteFactor(ctx.cfg.pv, site);
+    return f === 1 ? ctx.pvUsdPerKWp : squashUsd(ctx.cfg, 'pv', ctx.pvUsdPerKWp * f, ctx.floors);
+  }
+
   function scaleFactor(scaleCfg, sizeKgPerDay, refKgPerDay) {
     if (!(sizeKgPerDay > 0) || !(refKgPerDay > 0)) return 1;
     const f = (sizeKgPerDay / refKgPerDay) ** ((scaleCfg.exponent ?? 1) - 1);
@@ -403,10 +472,10 @@
   // life, plus the kind's own upkeep and, for a store that wears out sooner, its replacement reserve),
   // relative to solar's: the weights under which the plant design minimises the yearly cost per unit of
   // output (Utilization.designPlant costs.weights).
-  function designWeights(pathway, cfg, util) {
+  function designWeights(pathway, cfg, util, pvOmFrac = pvOmFraction(cfg.pv)) {
     const life = Math.max(1, Math.min(Number(pathway.assetLifeYears) || cfg.pv.lifeYears, cfg.pv.lifeYears));
     const crf = 1 / Math.max(annuityFactor(cfg.finance.discountRate, life), 1e-12);
-    const solar = crf + pvOmFraction(cfg.pv);
+    const solar = crf + pvOmFrac;
     const store = s => crf + (Number(s?.fixedOmFrac) || 0) + Math.max(0, 1 / Math.max(1, Number(s?.lifeYears) || life) - 1 / life);
     return {
       equipment: (crf + (Number(pathway.fixedOmFracPerYear) || 0)) / solar,
@@ -421,7 +490,7 @@
   // not: they are scaled to what the plant uses (evaluatePlant).
   // Returned as capex at the yearly charge per $ of capex (capital recovery + PV upkeep), so the design can
   // add it to the capex it divides by output.
-  function designFixedUsd(pathway, cfg, sizeKgPerDay, integration, variableOmDelta) {
+  function designFixedUsd(pathway, cfg, sizeKgPerDay, integration, variableOmDelta, pvOmFrac = pvOmFraction(cfg.pv)) {
     if (cfg.upkeep?.model !== 'staffed') return 0;
     let { steps, solidsSteps } = upkeepSteps(pathway, cfg, sizeKgPerDay);
     let allowanceUsd = sizeKgPerDay * 365 * Math.max(0, (Number(pathway.variableOmUsdPerKg) || 0) + variableOmDelta) * (1 - upkeepConsumablesShare(cfg));
@@ -433,7 +502,7 @@
     const crew = crewUsdPerYear(cfg.upkeep, steps, solidsSteps).usd;
     if (!(crew < allowanceUsd)) return 0;
     const life = Math.max(1, Math.min(Number(pathway.assetLifeYears) || cfg.pv.lifeYears, cfg.pv.lifeYears));
-    return crew / (1 / Math.max(annuityFactor(cfg.finance.discountRate, life), 1e-12) + pvOmFraction(cfg.pv));
+    return crew / (1 / Math.max(annuityFactor(cfg.finance.discountRate, life), 1e-12) + pvOmFrac);
   }
 
   // A site's solar ceiling (kWp): its suitable land × build.landUseShare at pv.landHaPerKWp, and at
@@ -1172,6 +1241,9 @@
     const perKgDay = capexByTech(pathway, cfg);
     const sfByClass = classScaleFactors(pathway, cfg, sizeKgPerDay, perKgDay, sf);
     const siteMult = Number(site.capexMultiplier) || 1;
+    // Solar at this site's own market price and upkeep (pvSiteFactor, pvSiteOmFraction), not the world average.
+    const pvUsdAtSite = sitePvUsdPerKWp(ctx, site) * siteMult;
+    const pvOmFrac = pvSiteOmFraction(cfg.pv, site);
 
     const processByTech = {};
     const refCapexByTech = {};
@@ -1301,7 +1373,7 @@
       for (const cls of TECH_CLASSES) if (cls !== 'storage') capex24ByClass[cls] = processByTech[cls];
       const storageFactor = ctx.costFactors.storage ?? 1;
       const opexDesign = designedOpex(pathway, cfg);
-      const fixedUsd = designFixedUsd(pathway, cfg, sizeKgPerDay, integration, opexDesign.variableOmDelta);
+      const fixedUsd = designFixedUsd(pathway, cfg, sizeKgPerDay, integration, opexDesign.variableOmDelta, pvOmFrac);
       // Designs depend on this year's costs: cache them for the year. Make or buy sets supply pressures and
       // the costs that ride on output, so it is part of the design.
       const designKey = pathway.id + '|' + site.id + '|' + sizeKgPerDay + '|' + integration.map(item => item.supplierId + ':' + item.share).join(',') + '|' + Math.round(fixedUsd);
@@ -1309,8 +1381,8 @@
       if (!design) {
         design = Utilization.designPlant(profile, site, sizeKgPerDay, {
           fixedUsd,
-          weights: designWeights(pathway, cfg, util),
-          pvUsdPerKWp: ctx.pvUsdPerKWp * siteMult,
+          weights: designWeights(pathway, cfg, util, pvOmFrac),
+          pvUsdPerKWp: pvUsdAtSite,
           batteryUsdPerKWh: (ctx.storagePrices?.battery ?? util.battery.usdPerKWh * storageFactor) * siteMult,
           thermalUsdPerKWh: (ctx.storagePrices?.thermal ?? util.thermal.usdPerKWh * storageFactor) * siteMult,
           bufferUsdPerKg: ctx.storagePrices
@@ -1380,7 +1452,7 @@
     }
     const outputFactor = design ? design.outputFactor : 1;
     const annualKg = sizeKgPerDay * 365 * outputFactor;
-    let pvCapex = pvKWp * ctx.pvUsdPerKWp * siteMult;
+    let pvCapex = pvKWp * pvUsdAtSite;
     // Land beyond the PV array that the process itself covers, bought at the site's land price and
     // counted against the site's land ceiling with the array: the plant's plot on its layout (unit pads
     // at their design rate along the pipe rack, gaps and tank farm included), and any process area the
@@ -1412,7 +1484,7 @@
     // Recipe fixed O&M applies to process equipment; stores carry their own O&M (below).
     const storageUsd = design ? design.storageUsd : 0;
     // PV O&M scales with PV capex (constant O&M/capex ratio), so cheap solar is cheap to run too.
-    let pvOm = pvCapex * pvOmFraction(cfg.pv);
+    let pvOm = pvCapex * pvOmFrac;
     let storageOm = design ? design.storageFixedOmUsdPerYear : 0;
     let equipmentOm = (processCapex - storageUsd) * (Number(pathway.fixedOmFracPerYear) || 0);
     let feedCost = annualKg * feedUsdPerKg;
@@ -2871,6 +2943,8 @@
     TECH_CLASSES,
     solarLcoe,
     pvCapexFromLcoe,
+    pvSiteFactor,
+    pvSiteOmFraction,
     squashUsd,
     liveFloors,
     squashFactor,

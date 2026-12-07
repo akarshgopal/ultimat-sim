@@ -19,7 +19,7 @@ Twelve recipes take the site's ethylene and methanol on to the plastics: polyeth
 | Polyethylene | $0.85/kg | $1.08 | $0.33 | $0.46 | ethylene |
 | Propylene | $0.755 | $1.51 | $0.47 | $0.47 | methanol |
 | Polypropylene | $0.83 | $1.10 | $0.51 | $0.51 | propylene |
-| PVC | $0.72 | $1.18 | −$0.03 | $0.08 | ethylene |
+| PVC | $0.72 | $1.17 | −$0.03 | $0.08 | ethylene |
 | Ethanol | $0.55 | $0.67 | $0.17 | $0.31 | ethylene |
 | Ethylene glycol | $0.45 | $1.05 | $0.21 | $0.34 | ethylene |
 | Paraxylene | $0.86 | $2.12 | $0.68 | $0.68 | methanol |
@@ -27,9 +27,9 @@ Twelve recipes take the site's ethylene and methanol on to the plastics: polyeth
 | PET | $0.78 | $0.91 | $0.52 | $0.57 | terephthalic acid |
 | Acetic acid | $0.45 | $0.63 | $0.16 | $0.17 | methanol |
 | Vinyl acetate | $0.84 | $0.91 | $0.25 | $0.34 | ethylene, acetic acid |
-| EVA encapsulant film | $1.50 | $1.58 | $0.30 | $0.50 | ethylene |
+| EVA encapsulant film | $1.50 | $1.57 | $0.30 | $0.50 | ethylene |
 
-None of the twelve pays today. The encapsulant film comes closest (1.06× its price), on bought ethylene and vinyl acetate: film sells at $1.50/kg against about $0.83 of monomer, a margin that moves with the resin price, which ran from 8,700 to 13,050 CNY/t in the first half of 2026 (SMM). Vinyl acetate and PET are 9–16% above price on bought feed; ethanol, terephthalic acid, polyethylene and polypropylene 22–32%; acetic acid 41%; PVC 64%. Glycol costs 2.3× its price: at China's top-grade ethylene use, the 0.60 kg of ethylene alone costs more than the $0.45 the glycol sells for. Propylene and paraxylene, made from bought methanol, cost 2.0–2.5×. At the frontier all twelve are below price.
+None of the twelve pays today. The encapsulant film comes closest (1.06× its price), on bought ethylene and vinyl acetate: film sells at $1.50/kg against about $0.83 of monomer, a margin that moves with the resin price, which ran from 8,700 to 13,050 CNY/t in the first half of 2026 (SMM). Vinyl acetate and PET are 9–16% above price on bought feed; ethanol, terephthalic acid, polyethylene and polypropylene 22–32%; acetic acid 41%; PVC 63%. Glycol costs 2.3× its price: at China's top-grade ethylene use, the 0.60 kg of ethylene alone costs more than the $0.45 the glycol sells for. Propylene and paraxylene, made from bought methanol, cost 2.0–2.5×. At the frontier all twelve are below price.
 
 **PVC and the cell room.** PVC is 57% chlorine. A plant may now take a feed from the coproduct of a unit it builds to sell something else: the PVC plant builds a chlor-alkali cell room sized so its chlorine covers the plant (0.65 kg of caustic soda per kg of PVC), uses the chlorine and sells the caustic and hydrogen. PVC costs $0.44/kg before those sales. At today's caustic and hydrogen prices the sales pay for all of it, which is the same credit the caustic row takes for its chlorine; both cannot be true at world scale. Read PVC as $0.44/kg, 0.61× its price. Today the cell room does not pay and PVC buys its chlorine.
 

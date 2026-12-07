@@ -246,6 +246,13 @@ function facts({ board, fmt }) {
     ['| Engine t | 0.86 | 0.75 | **{} (lean)** |', fmt(L.minTurndown, 2)],
     ['It runs the lean line at an output factor of {} today and {} at the frontier', fmt(td('today', null).ev.utilization.outputFactor, 2), fmt(td('frontier', null).ev.utilization.outputFactor, 2)],
     ['well above its {} floor', fmt(L.minTurndown, 2)],
+    (() => {
+      // What a floor costs against the engine's own choice, today and at the frontier.
+      const extra = (base, t) => td(base, t).row.lcopUsdPerKg - td(base, null).row.lcopUsdPerKg;
+      const say = v => (v < 5e-4 ? 'nothing' : 'a little');
+      const below = TD.filter(t => t != null && t < L.minTurndown).every(t => ['today', 'frontier'].every(b => Math.abs(extra(b, t)) < 5e-4));
+      return [`A floor of {} costs ${say(extra('today', TD[0]))} today and ${say(extra('frontier', TD[0]))} at the frontier; any floor below {} ${below ? 'changes nothing' : 'CHANGES THE COST'}.`, fmt(TD[0], 2), fmt(L.minTurndown, 2)];
+    })(),
     ['(the deep shell costs ~${} per kg/day more and returns nothing)', fmt(DP.installedUsdPerKgDay - L.installedUsdPerKgDay, 0)],
     // Scoreboard
     ['| Today | recipe | blocked | {}× | {} | {} | energy {}, smelter {}, bauxite {}, Bayer {}, carbon anode {} |', ratio('aToday'), cost('aToday', 2), fmt(al('aToday').energyKWhPerKg, 1), item('aToday', 'energy'), item('aToday', UNIT), item('aToday', 'bauxite'), item('aToday', 'bayer-alumina'), item('aToday', 'carbon-anode')],

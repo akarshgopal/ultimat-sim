@@ -127,7 +127,7 @@ against $0.298 for Bosch and $0.311 for the methane detour. Missing the resistan
 | | Cost | vs market |
 |---|---|---|
 | Carbon, today's cell and today's solar | $2.26/kg | 4.8× |
-| Carbon, lean cell on today's solar | $0.87/kg | 1.85× |
+| Carbon, lean cell on today's solar | $0.80/kg | 1.71× |
 | Carbon, today's cell at the frontier | $0.51/kg | 1.10× |
 | Carbon, frontier | $0.072/kg | 0.15× |
 

@@ -20,7 +20,7 @@ function facts({ board, fmt }) {
   const L = D.design(lean);
   const R = D.RECIPE;
   const lc = (p, pv) => D.lcoc(p, SITE, { pvUsdPerKWp: pv });
-  const [T758, T76, L758, L76] = [[today, 758], [today, 76], [lean, 758], [lean, 76]].map(([p, pv]) => lc(p, pv));
+  const [T667, T67, L667, L67] = [[today, 667], [today, 67], [lean, 667], [lean, 67]].map(([p, pv]) => lc(p, pv));
   const oT = D.simulatorOverride(today);
   const oL = D.simulatorOverride(lean);
   const perTYr = v => v * 1000 / 365;
@@ -66,13 +66,13 @@ function facts({ board, fmt }) {
   const choice = (label, over) => {
     const p = { ...lean, ...over };
     const d = D.design(p);
-    return [`| ${label} | {} | {} | {} | {} → {} |`, fmt.sig(d.installedUsdPerKgDay, 3), fmt(d.kWhPerKg, 2), fmt(d.idiotIndex, 1), fmt.sig(lc(p, 758).usdPerKg, 2), fmt.sig(lc(p, 76).usdPerKg, 2)];
+    return [`| ${label} | {} | {} | {} | {} → {} |`, fmt.sig(d.installedUsdPerKgDay, 3), fmt(d.kWhPerKg, 2), fmt(d.idiotIndex, 1), fmt.sig(lc(p, 667).usdPerKg, 2), fmt.sig(lc(p, 67).usdPerKg, 2)];
   };
   const sweepRow = (label, key, values) => {
     const ds = values.map(v => ({ p: { ...lean, [key]: v }, d: D.design({ ...lean, [key]: v }) }));
     return [`| ${label} | ${ds.map(() => '{}').join(' / ')} | ${ds.map(() => '{}').join(' / ')} | | ${ds.map(() => '{}→{}').join(' / ')} |`,
       ...ds.map(x => fmt.sig(x.d.installedUsdPerKgDay, 3)), ...ds.map(x => fmt(x.d.kWhPerKg, 2)),
-      ...ds.flatMap(x => [fmt.sig(lc(x.p, 758).usdPerKg, 2), fmt.sig(lc(x.p, 76).usdPerKg, 2)])];
+      ...ds.flatMap(x => [fmt.sig(lc(x.p, 667).usdPerKg, 2), fmt.sig(lc(x.p, 67).usdPerKg, 2)])];
   };
   const silica = D.design({ ...lean, sorbent: 'amine-silica' });
   const resistive = D.design({ ...lean, heatSupply: 'resistive' });
@@ -142,11 +142,11 @@ function facts({ board, fmt }) {
     ['| Sorbent inventory per kg CO₂/day | {} kg at ${}/kg | {} kg at ${}/kg |', fmt(T.sorbentKgPerKgDay, 1), fmt(T.sorbent.usdPerKg, 0), fmt(L.sorbentKgPerKgDay, 2), fmt(L.sorbent.usdPerKg, 0)],
     ['| Sorbent replacement | ${}/kg CO₂ ({} cycles) | ${}/kg CO₂ ({} cycles) |', fmt(T.sorbentUsdPerKgCO2, 2), fmt.int(T.sorbent.lifeCycles), fmt.sig(L.sorbentUsdPerKgCO2, 2), fmt.int(L.sorbent.lifeCycles)],
     ['| Chamber steel per t/yr | {} kg (doors {} kg/m² face) | {} kg (doors {} kg/m² face) |', fmt(perTYr(T.chamber.steelKgPerKgDay), 0), fmt(T.chamber.doorsKgPerM2Face, 0), fmt(perTYr(L.chamber.steelKgPerKgDay), 0), fmt(L.chamber.doorsKgPerM2Face, 0)],
-    ['| CO₂ on sunlight, PV $758/kWp | ${}/kg (unit ${}, PV ${}, sorbent ${}) | ${}/kg (unit ${}, PV ${}, sorbent ${}) |',
-      fmt(T758.usdPerKg, 2), fmt(T758.parts.unit, 2), fmt(T758.parts.pv, 2), fmt(T758.parts.sorbent, 2),
-      fmt(L758.usdPerKg, 3), fmt(L758.parts.unit, 3), fmt(L758.parts.pv, 3), fmt(L758.parts.sorbent, 3)],
-    ['| CO₂ on sunlight, PV $76/kWp | ${}/kg | **${}/kg** (unit ${}, PV ${}, sorbent ${}) |', fmt(T76.usdPerKg, 2), fmt(L76.usdPerKg, 3), fmt(L76.parts.unit, 3), fmt(L76.parts.pv, 3), fmt(L76.parts.sorbent, 3)],
-    ['| Oversizing for sun hours (PV $758 → $76) | {}× → {}× | {}× → {}× |', fmt(T758.nameplateFactor, 1), fmt(T76.nameplateFactor, 1), fmt(L758.nameplateFactor, 1), fmt(L76.nameplateFactor, 1)],
+    ['| CO₂ on sunlight, PV $667/kWp | ${}/kg (unit ${}, PV ${}, sorbent ${}) | ${}/kg (unit ${}, PV ${}, sorbent ${}) |',
+      fmt(T667.usdPerKg, 2), fmt(T667.parts.unit, 2), fmt(T667.parts.pv, 2), fmt(T667.parts.sorbent, 2),
+      fmt(L667.usdPerKg, 3), fmt(L667.parts.unit, 3), fmt(L667.parts.pv, 3), fmt(L667.parts.sorbent, 3)],
+    ['| CO₂ on sunlight, PV $67/kWp | ${}/kg | **${}/kg** (unit ${}, PV ${}, sorbent ${}) |', fmt(T67.usdPerKg, 2), fmt(L67.usdPerKg, 3), fmt(L67.parts.unit, 3), fmt(L67.parts.pv, 3), fmt(L67.parts.sorbent, 3)],
+    ['| Oversizing for sun hours (PV $667 → $67) | {}× → {}× | {}× → {}× |', fmt(T667.nameplateFactor, 1), fmt(T67.nameplateFactor, 1), fmt(L667.nameplateFactor, 1), fmt(L67.nameplateFactor, 1)],
     ['The lean sensible-heat terms are before {}% bed-to-bed recovery. Today\'s preset lands at ${} against the pack\'s ${}. Its sorbent makeup is {}× the recipe\'s ${}/kg',
       fmt.pct(L.params.heatRecoveryFrac, 0), fmt(T.installedUsdPerKgDay, 0), fmt(R.dac.usdPerKgDay, 0), fmt(oT.dac.consumablesFactor, 1), fmt(R.dac.consumablesKgPerKg * R.dac.consumablesUsdPerKg, 2)],
 

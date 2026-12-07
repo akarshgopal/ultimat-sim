@@ -84,7 +84,10 @@ test('lean sun-following beats today baseload, and flexibility removes batteries
   const today = D.simulatorOverride(D.PRESETS.today.params);
   const lean = D.simulatorOverride(D.PRESETS.lean.params);
   const leanBase = Object.fromEntries(Object.entries(lean).map(([u, o]) => [u, { ...o, flexible: false }]));
-  for (const [name, mk] of [['today PV', units => ({ designs: { units } })], ['frontier', frontier]]) {
+  // Today's PV at the world-average price at every site, so both designs are judged at the same site (Chile).
+  // At each market's own price the firm plant moves to India's cheaper solar (×0.82), where the stacks
+  // following the sun into an H₂ buffer win even at today's stack price.
+  for (const [name, mk] of [['today PV', units => ({ pv: { regionalPrices: false }, designs: { units } })], ['frontier', frontier]]) {
     const t = rank(mk(today));
     const lb = rank(mk(leanBase));
     const lf = rank(mk(lean));

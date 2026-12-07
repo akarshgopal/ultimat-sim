@@ -55,7 +55,7 @@ function facts({ board, fmt }) {
   const chinaIn = china('leanAll').costRatio <= 1;
   const frontierPv = 1.5 * L.materialsUsdPerKWp;
   return [
-    ['${}/kWp (IRENA 2023), {} ¢/kWh', usd(D.RECIPE.usdPerKWp), fmt(T.recipeUsdPerKWh * 100, 2)],
+    ['${}/kWp (IRENA 2025), {} ¢/kWh', usd(D.RECIPE.usdPerKWp), fmt(T.recipeUsdPerKWh * 100, 2)],
     ['raw materials of the simulator\'s own PV bill of materials, ${}/kWp', usd(Bom.materialsUsdPerUnit('pv'))],
     ['a tenth of today\'s price is ${}/kWp', fmt(D.RECIPE.usdPerKWp / 10, 0)],
 
@@ -93,17 +93,18 @@ function facts({ board, fmt }) {
     ['| East-west tents, 10° | {} | {} | {} | {} | {} |', ...mountRow('east-west')],
     ['| Laid flat | {} | {} | {} | {} | {} |', ...mountRow('flat')],
 
-    ['| Today\'s scenario (IRENA 2023 solar) | {}% | {}% |', share('today'), abundant('today')],
+    ['| Today\'s scenario (IRENA 2025 solar) | {}% | {}% |', share('today'), abundant('today')],
     ['| + this design\'s "today" array | {}% | {}% |', share('arrayToday'), abundant('arrayToday')],
     ['| + the buildable-now array | {}% | {}% |', share('arrayNow'), abundant('arrayNow')],
-    ['| Every other design lean, IRENA 2023 solar | {}% | {}% |', share('leanOthers'), abundant('leanOthers')],
+    ['| Every other design lean, IRENA 2025 solar | {}% | {}% |', share('leanOthers'), abundant('leanOthers')],
     ['| Every other design lean + the buildable-now array, tents everywhere | {}% | {}% |', share('leanAllTents'), abundant('leanAllTents')],
     ['| …trackers everywhere | {}% | {}% |', share('leanAllTracker'), abundant('leanAllTracker')],
     ['| …the mounting chosen per material | {}% | {}% |', share('leanAll'), abundant('leanAll')],
     ['| Frontier with solar assumed at a tenth of today | {}% | {}% |', share('frontierAssumed'), abundant('frontierAssumed')],
     ['| Frontier with the lean array at 1.5× its materials | {}% | {}% |', share('frontier'), abundant('frontier')],
 
-    ['Either alone takes the feasible share from {}% to {}%; together they reach {}%', share('today'), share('arrayNow'), share('leanAll')],
+    [`**The array that can be ordered today is worth ${board('arrayNow').totals.feasibleShare > board('leanOthers').totals.feasibleShare ? 'more than' : 'no more than'} every other lean design together.**`],
+    ['Alone it takes the feasible share from {}% to {}%; every other lean design together, on today\'s market solar, reaches {}%; together they reach {}%', share('today'), share('arrayNow'), share('leanOthers'), share('leanAll')],
     ['takes hydrogen from ${} → ${}/kg', fmt(cost('leanOthers', 'hydrogen'), 2), fmt(cost('leanAll', 'hydrogen'), 2)],
     ['ammonia ${} → ${}/kg', fmt(cost('leanOthers', 'ammonia'), 2), fmt(cost('leanAll', 'ammonia'), 2)],
     ['diesel ${} → ${}/kg.', fmt(cost('leanOthers', 'diesel'), 2), fmt(cost('leanAll', 'diesel'), 2)],

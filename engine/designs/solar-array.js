@@ -1,7 +1,7 @@
 // Solar array for a solar-only plant — parametric design of the thing every recipe runs on.
 //
 // Electricity (PV + storage + land) is the largest cost item of most materials in the abundance
-// scoreboard, and until this design it was an input: $758/kWp today (IRENA 2023), a tenth of that at
+// scoreboard, and until this design it was an input: $667/kWp today (IRENA 2025), a tenth of that at
 // the frontier. This module builds the array up from what it is made of and how it is put in the
 // ground, so the price of a kWh at the plant's bus is an output:
 //   • the module — glass, silicon, silver or copper metallization, encapsulant, frame, and the factories'
@@ -25,8 +25,8 @@
 //
 // Basis: per kWp (DC, STC). Screening-grade; every assumption is in DEFAULTS with its source.
 // Sources: IEA PVPS T12-33:2026 (life-cycle inventories: module, mounting and cable masses), ITRPV 17th
-// ed. 2026 (silver, polysilicon, efficiency), IRENA Renewable Power Generation Costs 2023/2024 (cost
-// structure), NREL Q1 2022–2024 benchmarks (labour hours, O&M), OPIS/InfoLink module spot prices 2026,
+// ed. 2026 (silver, polysilicon, efficiency), IRENA Renewable Power Generation Costs 2023–2025 (installed
+// cost, its split and upkeep), NREL Q1 2022–2024 benchmarks (labour hours, O&M), OPIS/InfoLink module spot prices 2026,
 // EN 1991-1-4 Table 7.6 (wind force on monopitch canopies), Ilse et al. 2019 (soiling), PVGIS 5.3.
 (function exposeSolarArrayDesign(root, factory) {
   const node = typeof module === 'object' && module.exports;
@@ -39,7 +39,7 @@
 })(globalThis, (Bom, Utilization) => {
   const price = material => Bom.COMMODITIES[material].usdPerKg;
   // The simulator's own solar input (engine/company.js DEFAULTS.pv): what the factors are relative to.
-  const RECIPE = Object.freeze({ usdPerKWp: 758, fixedOmUsdPerKWpYear: 20, landHaPerKWp: 0.0016, lifeYears: 25, systemLoss: 0.14, refYieldKWhPerKWpYear: 2000 });
+  const RECIPE = Object.freeze({ usdPerKWp: 667, fixedOmUsdPerKWpYear: 20, landHaPerKWp: 0.0016, lifeYears: 25, systemLoss: 0.14, refYieldKWhPerKWpYear: 2000 });
   const GLASS_KG_PER_M2_MM = 2.5;
   // Conductors: resistivity (Ω·m at ~60 °C operating) × density (kg/m³).
   const CONDUCTOR = Object.freeze({
@@ -237,14 +237,16 @@
 
   const PRESETS = Object.freeze({
     today: Object.freeze({
-      label: 'Today: grid-connected utility plant, world average (IRENA 2023, $758/kW)',
+      label: 'Today: grid-connected utility plant, world average (IRENA 2025, $667/kW)',
       params: Object.freeze({
         efficiency: 0.215,
         polysiliconGPerW: 2.0,
         silverMgPerW: 10,
         metallizationCopperMgPerW: 0,
         frameAlKgPerM2: 1.07,
-        moduleConversionUsdPerKWp: 150, // 2023 module price ~$0.22/W
+        // Module ~$0.145/W with the materials above: Europe's 2025 high-efficiency module price was
+        // $0.15/Wp (pvXchange, in IRENA 2025 p. 65). Calibrates the preset to IRENA's $667/kW (2025).
+        moduleConversionUsdPerKWp: 70,
         mount: 'fixed',
         gcr: 0.3,
         structureMfg: 2.6,

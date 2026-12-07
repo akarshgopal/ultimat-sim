@@ -104,8 +104,8 @@ The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents
 | Every other design lean + the buildable-now array, tents everywhere | 80% | 36% |
 | …trackers everywhere | 65% | 16% |
 | …the mounting chosen per material | 84% | 36% |
-| Frontier with solar assumed at a tenth of today | 94% | 87% |
-| Frontier with the lean array at 1.5× its materials | 94% | 87% |
+| Frontier with solar assumed at a tenth of today | 94% | 88% |
+| Frontier with the lean array at 1.5× its materials | 94% | 88% |
 
 - **The array that can be ordered today is worth as much as every other lean design together.** Either alone takes the feasible share from 8% to 33%; together they reach 84%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.41 → $0.86/kg, ammonia $0.56 → $0.17/kg and diesel $1.65 → $0.74/kg.
 - **That 84% includes Chinese bulk cement at parity, and should be read as 65–84%.** With every lean design and the buildable array on tents, clinker costs $39.8/t against China's $40/t, a cost-to-price ratio of 0.996; on trackers it is 1.006. The tier is 19% of world tonnage. A result that turns on a tenth of a percent is not a result.

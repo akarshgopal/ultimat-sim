@@ -34,6 +34,9 @@ const { createMegCase } = require('../cases/meg');
 const { createParaxyleneCase } = require('../cases/paraxylene');
 const { createPtaCase } = require('../cases/pta');
 const { createPetCase } = require('../cases/pet');
+const { createAceticAcidCase } = require('../cases/acetic-acid');
+const { createVinylAcetateCase } = require('../cases/vinyl-acetate');
+const { createEvaCase } = require('../cases/eva');
 const { createCementCase } = require('../cases/cement');
 const { createCuEwCase } = require('../cases/cu-ew');
 const { createMaglutCase } = require('../cases/maglut');
@@ -87,6 +90,9 @@ const ISLANDS = [
   { product: 'paraxylene', aliases: ['paraxylene', 'px'], unit: 'mta-px', cases: [[createParaxyleneCase, 'paraxylene-product', ['mta-px']]] },
   { product: 'pta', aliases: ['pta', 'terephthalic-acid'], unit: 'pta-oxidation', cases: [[createPtaCase, 'pta-product', ['pta-oxidation']]] },
   { product: 'pet', aliases: ['pet', 'polyester'], unit: 'pet-polycondensation', cases: [[createPetCase, 'pet-product', ['pet-polycondensation']]] },
+  { product: 'acetic-acid', aliases: ['acetic-acid', 'acetic'], unit: 'acetic-acid', cases: [[createAceticAcidCase, 'acetic-acid-product', ['acetic-acid']]] },
+  { product: 'vinyl-acetate', aliases: ['vinyl-acetate', 'vam'], unit: 'vam', cases: [[createVinylAcetateCase, 'vinyl-acetate-product', ['vam']]] },
+  { product: 'eva', aliases: ['eva', 'eva-film', 'encapsulant'], unit: 'eva-film', cases: [[createEvaCase, 'eva-product', ['eva-film']]] },
   { product: 'carbon', aliases: ['carbon', 'solid-carbon'], unit: 'co2-carbon', cases: [[createCo2CarbonCase, 'carbon-product', ['co2-carbon']]] },
   { product: 'magnesium-metal', aliases: ['magnesium-metal', 'mg'], unit: 'magnesium-smelter', cases: [[createMgElectrolysisCase, 'magnesium-product', ['magnesium-smelter']]] },
   { product: 'titanium-tetrachloride', aliases: ['titanium-tetrachloride', 'ticl4'], unit: 'ticl4-chlorination', cases: [[createTicl4Case, 'ticl4-product', ['ticl4-chlorination']]] },

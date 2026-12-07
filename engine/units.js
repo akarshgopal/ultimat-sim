@@ -1081,6 +1081,47 @@ const petPolycondensation = reaction({
     glycolLoss: { substance: 'C2H6O2', molPerProductMol: 0.037, phase: 'liquid' },
   },
 });
+// Methanol carbonylation, CH3OH + CO → CH3COOH (Rh or Ir with methyl iodide, 170–200 °C, 30–45 bar), with the CO
+// made on site from CO2 and hydrogen by reverse water-gas shift: net CH3OH + CO2 + H2 → CH3COOH + H2O.
+// Yields 99% on methanol and 94% on CO (KBR/Chiyoda Acetica); the CO not converted leaves as CO2 and
+// hydrogen. 1 kWh/kg is an estimate for the shift heat (0.2), compression and distillation: no public figure found.
+const aceticAcid = reaction({
+  product: 'C2H4O2', electricityKWhPerKg: 1,
+  inputs: { methanol: { substance: 'CH3OH', molPerProductMol: 1.0101010101 }, co2: { substance: 'CO2', molPerProductMol: 1.06382978723 }, hydrogen: { substance: 'H2', molPerProductMol: 1.06382978723 } },
+  outputs: {
+    aceticAcid: { substance: 'C2H4O2', molPerProductMol: 1, phase: 'liquid' },
+    water: { substance: 'H2O', molPerProductMol: 1, phase: 'liquid' },
+    carbonDioxide: { substance: 'CO2', molPerProductMol: 0.063829787234, phase: 'gas' },
+    purgeHydrogen: { substance: 'H2', molPerProductMol: 0.063829787234, phase: 'gas' },
+    purge: { substance: 'CH3OH', molPerProductMol: 0.010101010101, phase: 'liquid' },
+  },
+});
+// Gas-phase acetoxylation over Pd–Au, C2H4 + CH3COOH + ½ O2 → C4H6O2 + H2O (160 °C, 8 bar), 8–10% of the
+// ethylene converted a pass. 0.36 kg ethylene and 0.71 kg acetic acid per kg (a plant-report figure: 90.5% and
+// 98% yield); the rest is counted as burned to CO2 and water. 1.5 kWh/kg is an estimate for the recycle
+// compressor and the distillation train: no public figure found.
+const vinylAcetate = reaction({
+  product: 'C4H6O2', electricityKWhPerKg: 1.5,
+  inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 1.10497237569 }, aceticAcid: { substance: 'C2H4O2', molPerProductMol: 1.01792114695 }, oxygen: { substance: 'O2', molPerProductMol: 0.850759420979 } },
+  outputs: {
+    vinylAcetate: { substance: 'C4H6O2', molPerProductMol: 1, phase: 'liquid' },
+    water: { substance: 'H2O', molPerProductMol: 1.24578704529, phase: 'liquid' },
+    carbonDioxide: { substance: 'CO2', molPerProductMol: 0.245787045288, phase: 'gas' },
+  },
+});
+// High-pressure free-radical copolymerization of ethylene and vinyl acetate, then film casting with
+// peroxide, silane and stabilizers. The polymer is counted as 8 C2H4 : 1 C4H6O2 (27.7% vinyl acetate by
+// mass; solar grades are 28–33%). Monomer 1.02 kg/kg and 1.25 kWh/kg for the resin (EU BREF Polymers 2007,
+// 18% VA grade), plus 1.9 kWh/kg for the film line (a trade report: 0.8 kWh per m² of 420 g film).
+const evaFilm = reaction({
+  product: 'EVA', electricityKWhPerKg: 3.15,
+  inputs: { ethylene: { substance: 'C2H4', molPerProductMol: 8.16 }, vinylAcetate: { substance: 'C4H6O2', molPerProductMol: 1.02 } },
+  outputs: {
+    eva: { substance: 'EVA', molPerProductMol: 1, phase: 'solid' },
+    purge: { substance: 'C2H4', molPerProductMol: 0.16, phase: 'gas' },
+    purgeVinylAcetate: { substance: 'C4H6O2', molPerProductMol: 0.02, phase: 'liquid' },
+  },
+});
 // MgCl2 → Mg + Cl2, molten-salt electrolysis at ~700 °C. 18 kWh/kg Mg = cell 13 (Norsk Hydro cell
 // 12–13 kWh/kg; I.G. Farben 15–18, Alcan multipolar 10.5–11.5: Mater. Trans. 66(7) 2025 review)
 // + 5 screening for drying the bought magnesium chloride to anhydrous cell feed and melting it
@@ -1652,6 +1693,9 @@ const OUTLET_CONDITIONS = Object.freeze({
   'mta-px': { paraxylene: { T_C: 30, P_bar: 1, phase: 'liquid' }, lightGas: { T_C: 40, P_bar: 5 }, hydrogen: { T_C: 40, P_bar: 5 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // paraxylene off the crystallizer; LPG; hydrogen-rich gas; process water
   'pta-oxidation': { pta: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' }, carbonDioxide: { T_C: 40, P_bar: 1 } }, // dried purified acid; reaction water
   'pet-polycondensation': { pet: { T_C: 60, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' }, glycolLoss: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // chips off the solid-state reactor; esterification water
+  'acetic-acid': { aceticAcid: { T_C: 40, P_bar: 1, phase: 'liquid' }, water: { T_C: 40, P_bar: 1, phase: 'liquid' }, carbonDioxide: { T_C: 40, P_bar: 1 }, purgeHydrogen: { T_C: 40, P_bar: 1 }, purge: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // glacial acid off the drying and heavy-ends columns
+  'vam': { vinylAcetate: { T_C: 40, P_bar: 1, phase: 'liquid' }, water: { T_C: 40, P_bar: 1, phase: 'liquid' }, carbonDioxide: { T_C: 40, P_bar: 1 } }, // inhibited monomer off the finishing column; CO₂ from the carbonate wash
+  'eva-film': { eva: { T_C: 30, P_bar: 1 }, purge: { T_C: 40, P_bar: 1 }, purgeVinylAcetate: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // rolled film off the casting line
   'co2-carbon': { carbon: { T_C: 60, P_bar: 1 }, oxygen: { T_C: 60, P_bar: 1 } }, // carbon pressed, washed and dried; anode oxygen cooled against the CO₂ feed
   'magnesium-smelter': { magnesium: { T_C: 40, P_bar: 1, phase: 'solid' }, chlorine: { T_C: 40, P_bar: 1 } }, // metal cast to ingot; cell chlorine cooled and dried
   'ticl4-chlorination': { titaniumTetrachloride: { T_C: 30, P_bar: 1, phase: 'liquid' }, carbonDioxide: { T_C: 40, P_bar: 1 } }, // distilled TiCl₄; scrubbed off-gas
@@ -2126,6 +2170,30 @@ const UNIT_DEFS = {
       pet: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true }, glycolLoss: { direction: 'out', kind: 'material', required: true },
     },
     evaluate: petPolycondensation,
+  },
+  'acetic-acid': {
+    kind: 'converter',
+    ports: {
+      methanol: { direction: 'in', kind: 'material', required: true }, co2: { direction: 'in', kind: 'material', required: true }, hydrogen: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      aceticAcid: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true }, carbonDioxide: { direction: 'out', kind: 'material', required: true }, purgeHydrogen: { direction: 'out', kind: 'material', required: true }, purge: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: aceticAcid,
+  },
+  'vam': {
+    kind: 'converter',
+    ports: {
+      ethylene: { direction: 'in', kind: 'material', required: true }, aceticAcid: { direction: 'in', kind: 'material', required: true }, oxygen: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      vinylAcetate: { direction: 'out', kind: 'material', required: true }, water: { direction: 'out', kind: 'material', required: true }, carbonDioxide: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: vinylAcetate,
+  },
+  'eva-film': {
+    kind: 'converter',
+    ports: {
+      ethylene: { direction: 'in', kind: 'material', required: true }, vinylAcetate: { direction: 'in', kind: 'material', required: true }, electricity: { direction: 'in', kind: 'electricity', required: true },
+      eva: { direction: 'out', kind: 'material', required: true }, purge: { direction: 'out', kind: 'material', required: true }, purgeVinylAcetate: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: evaFilm,
   },
   'soda-ash-carbonation': {
     kind: 'converter',

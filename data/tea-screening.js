@@ -445,6 +445,23 @@ const prices = {
     'Screening $0.78/kg: bottle-grade PET $750–800/t fob China through 2025 (trade-press summaries; ChemOrbis year-end wrap for the chain). Not a contract.',
     [{ label: 'ChemOrbis, 31 Dec 2025 — Asian PET bottle markets wrap up 2025', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' }]
   ),
+  'acetic-acid': row(
+    0.45, '$/kg', 'screening', 'SunSirs China spot, Dec 2026; 2025 export values',
+    'China spot 3,307 CNY/t on 6 Dec 2026 (SunSirs), about $0.46/kg at 7.2 CNY/USD (the exchange rate is an assumption); 2025 export values $300/t from China and $474/t from the US → $0.45/kg. Spot, not a contract.',
+    [{ label: 'SunSirs acetic acid, China spot 3,306.67 CNY/t on 6 Dec 2026', url: 'https://www.sunsirs.com/uk/prodetail-218.html' },
+      { label: 'Credence Research plant report — 2025 export values: China about $300/t, US about $474/t', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
+  ),
+  'vinyl-acetate': row(
+    0.8, '$/kg', 'screening', 'Credence Research plant report, 2025 basis',
+    'Merchant price about $730/t in Asia and $930/t on the US Gulf Coast (2025 basis) → $0.80/kg. A market-report figure, not a quoted series.',
+    [{ label: 'Credence Research plant report — merchant VAM about $730/t Asia, $930/t US Gulf Coast (2025 basis)', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
+  ),
+  eva: row(
+    2, '$/kg', 'screening', 'same $2.00/kg as the eva-encapsulant purchase row',
+    'Solar EVA film at the same $2.00/kg as the eva-encapsulant purchase row of this file, so make-vs-buy compares like with like. Trade reports put transparent 420 g/m² film at 6.7–8.8 CNY/m² in 2024–2025, $2.2–2.9/kg at 7.2 CNY/USD (the exchange rate is an assumption), and solar-grade resin at 11,000 CNY/t ($1.5/kg) in Nov 2026. Screening.',
+    [{ label: 'China PV encapsulation film report — transparent EVA film 8.8 CNY/m² at end-2025, 420 g resin per m² (unattributed trade report; indicative)', url: 'https://faxiangongchang.com/en/reports/china-pv-encapsulation-film-2026' },
+      { label: 'Taikuo, EVA market prices 2026 — solar-grade resin 11,000–11,100 CNY/t on 3 Nov 2026', url: 'https://taikuoplastic.com/news/eva-market-prices-2026/' }]
+  ),
   carbon: row(
     0.50, '$/kg', 'screening', 'calcined petroleum coke band; same value as carbon-anode',
     'Solid carbon sold as a calcined-coke substitute (anodes, reductant, recarburizer) at $0.50/kg, the same value as the carbon-anode purchase row. Calcined petroleum coke traded at ~$418/t FOB in 2024 and ~$470/t in 2025 (trade-weighted, PRM Elements), $710/t in 2022. Carbon black is a dearer, smaller market (~$1–1.6/kg) that needs a grade this model does not make. Screening, not a contract and not a carbon-black price.',
@@ -687,6 +704,17 @@ const costs = {
     0.45, '$/kg', 'screening', 'purchase at the meg screening price',
     'Purchased ethylene glycol at the MEG sale price of this file. Screening, not a contract.',
     [{ label: 'ChemOrbis, 31 Dec 2025 — Asian PET chain: MEG $450/t, PTA $625/t, paraxylene $860/t cfr China', url: 'https://www.chemorbis.com/en/premium-plastics-news/Asian-PET-bottle-markets-wrap-up-2025-firm-on-cost-support-demand-recovery-still-absent/2025/12/31/956552' }]
+  ),
+  'acetic-acid-feed': row(
+    0.45, '$/kg', 'screening', 'purchase at the acetic-acid screening price',
+    'Purchased acetic acid at the acetic acid sale price of this file. Screening, not a contract.',
+    [{ label: 'SunSirs acetic acid, China spot 3,306.67 CNY/t on 6 Dec 2026', url: 'https://www.sunsirs.com/uk/prodetail-218.html' },
+      { label: 'Credence Research plant report — 2025 export values: China about $300/t, US about $474/t', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
+  ),
+  'vinyl-acetate-feed': row(
+    0.8, '$/kg', 'screening', 'purchase at the vinyl-acetate screening price',
+    'Purchased vinyl acetate at the vinyl acetate sale price of this file. Screening, not a contract.',
+    [{ label: 'Credence Research plant report — merchant VAM about $730/t Asia, $930/t US Gulf Coast (2025 basis)', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' }]
   ),
   'carbon-feed': row(
     0.50, '$/kg', 'screening', 'purchase at the carbon screening price',
@@ -1155,6 +1183,35 @@ const packs = {
       { label: 'Zhengzhou Commodity Exchange PTA handbook — 0.855 t PTA and 0.335 t MEG per t PET', url: 'https://english.czce.com.cn/en/rootfiles/2023/03/30/1681344050124601-1681344050137474.pdf' },
       { label: 'IEEFA, Aug 2024 — Corpus Christi Polymers: $1.1B planned, $1.86B spent, $3.3B estimate', url: 'https://ieefa.org/sites/default/files/2024-08/Corpus%20Christi%20Polymers%20IEEFA%200824.pdf' }],
   }),
+  'acetic-acid': pack({
+    capexIntensity: 260, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.02, assetLifeYears: 20,
+    quality: 'screening', source: 'Celanese 2019 proposal plus an estimate for the shift reactor',
+    note: 'installedCapex = 260 $/(kg acid/day) × capacity (scale exponent omitted) ≈ $710 per annual tonne. Celanese proposed an 800 kt/y carbonylation plant for about $425M in 2019 ($530/t·y), buying its CO; a third is added here for the reverse water-gas shift that makes CO from CO₂ and hydrogen (an estimate). Energy (the unit param) 1 kWh/kg is an estimate: no public utility figure was found. Variable O&M $0.02/kg is catalyst and methyl iodide make-up (an estimate).',
+    evidence: [{ label: 'KBR/Chiyoda Acetica brochure — yield 99% on methanol, 94% on CO; 170–180 °C, 33–45 bar', url: 'https://www.kbr.com/en/document/3721' },
+      { label: 'CHEManager, 29 Jan 2019 — Celanese: 800,000 t/y acetic acid plant, about $425M', url: 'https://chemanager-online.com/en/news/celanese-mulls-us-acetic-acid-plant' },
+      { label: 'EU LVOC BREF 2017 — carbonylation at 33–36 barg, 150–200 °C', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/JRC109279_LVOC_Bref.pdf' }],
+  }),
+  'vam': pack({
+    capexIntensity: 365, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.03, assetLifeYears: 20,
+    quality: 'screening', source: 'market-report plant range; INEOS Hull announcement',
+    note: 'installedCapex = 365 $/(kg VAM/day) × capacity (scale exponent omitted) ≈ $1,000 per annual tonne. A market report puts a 300 kt/y plant at $280–500M ($930–1,670/t·y); INEOS announced a 300 kt/y plant at Hull for £150M in 2019 (about $650/t·y, headline only). Feeds per kg (the unit reaction): ethylene 0.36, acetic acid 0.71, from the same report (stoichiometric 0.33 and 0.70); the lost ethylene and acid are counted as burned, which takes 0.32 kg oxygen against the report\'s 0.25. Energy 1.5 kWh/kg is an estimate: no public utility figure was found.',
+    evidence: [{ label: 'Credence Research plant report — 0.36 t ethylene, 0.71 t acetic acid, 0.25 t O₂ per t VAM; 300 kt/y plant $280–500M', url: 'https://www.credenceresearch.com/plant-projects/vinyl-acetate-monomer-manufacturing-plant-project-report' },
+      { label: 'Chemical Engineering technology profile — vinyl acetate from ethylene, acetic acid and oxygen; 8–10% ethylene conversion a pass', url: 'https://chemengonline.com/technology-profile-production-of-vinyl-acetate' },
+      { label: 'ICIS, 27 Feb 2019 — INEOS chooses Hull for £150M VAM plant (headline)', url: 'https://www.icis.com/resources/news/2019/02/27/10324742/ineos-chooses-hull-for-150m-vam-plant-as-part-of-1bn-overall-uk-investment/' },
+      { label: 'EU LVOC BREF 2017 — 160 °C, 8 barg, Pd/Au on silica', url: 'https://eippcb.jrc.ec.europa.eu/sites/default/files/2019-11/JRC109279_LVOC_Bref.pdf' }],
+  }),
+  'eva-film': pack({
+    capexIntensity: 1000, intensityUnit: '$/(kg/day)',
+    fixedOmPercent: 4, variableOm: 0.45, assetLifeYears: 20,
+    quality: 'screening', source: 'Hanwha/GS Energy EVA plant; Changzhou Better Film plant',
+    note: 'installedCapex = 1,000 $/(kg film/day) × capacity (scale exponent omitted): the resin plant at $1,410 per annual tonne (Hanwha Solutions and GS Energy, 300 kt/y for $423M, 2022) and the film plant at $1,350 (Changzhou Better Film, $125M for 20 GW of film, about 92 kt/y at 11,000 m²/MW and 0.42 kg/m²). Energy (the unit param) 3.15 kWh/kg: 1.25 for the resin (EU BREF Polymers 2007, 18% VA grade) and 1.9 for the film line (0.8 kWh/m² in an unattributed trade report). Variable O&M $0.45/kg is the peroxide, silane and stabilizers, 1.5 CNY/m² in the same report.',
+    evidence: [{ label: 'EU BREF Polymers 2007, Table 3.10 — EVA (18% VA): monomer 1,020 kg/t, direct power 1,250 kWh/t', url: 'https://bureau-industrial-transformation.jrc.ec.europa.eu/sites/default/files/2019-11/pol_bref_0807.pdf' },
+      { label: 'Hanwha, 7 Sep 2022 — H&G Chemical: 300,000 t/y EVA, 590 bn KRW ($422.6M)', url: 'https://hanwha.com/newsroom/news/press-releases/hanwha-solutions-expands-investment-in-korean-solar-energy-amidst-growing-global-solar-industry.do' },
+      { label: 'PV Tech, 14 Jan 2022 — Changzhou Better Film: RMB 800M for 20 GW of EVA film', url: 'https://www.pv-tech.org/changzhou-better-film-to-invest-u' },
+      { label: 'China PV encapsulation film report — 0.8 kWh and 1.5 CNY of additives per m² of film (unattributed; indicative)', url: 'https://faxiangongchang.com/en/reports/china-pv-encapsulation-film-2026' }],
+  }),
   'soda-ash-carbonation': pack({
     capexIntensity: 250, intensityUnit: '$/(kg Na2CO3/day)',
     fixedOmPercent: 4, variableOm: 0.01, assetLifeYears: 20,
@@ -1484,6 +1541,21 @@ const demand = {
     2e8, 'kg/year', 'screening', 'pet regional ceiling',
     `200 kt/y screening offtake ceiling, a small slice of the ~95 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
     [{ label: 'Textile Exchange Materials Market Report 2025 — polyester fibre about 78 Mt in 2024, 12% of it recycled', url: 'https://textileexchange.org/knowledge-center/reports/materials-market-report-2025/' }]
+  ),
+  'acetic-acid': row(
+    2e8, 'kg/year', 'screening', 'acetic-acid regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~19 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'ChemAnalyst acetic acid market — global demand about 18.5 Mt in 2023 (search-result figure; page not opened)', url: 'https://chemanalyst.com/industry-report/acetic-acid-market-609' }]
+  ),
+  'vinyl-acetate': row(
+    2e8, 'kg/year', 'screening', 'vinyl-acetate regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~7 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'ChemAnalyst vinyl acetate market — demand about 6.9 Mt in 2024 (search-result figure; page not opened; another report says 8.3 Mt in 2025)', url: 'https://www.chemanalyst.com/industry-report/vinyl-acetate-monomer-market-605' }]
+  ),
+  eva: row(
+    2e8, 'kg/year', 'screening', 'eva regional ceiling',
+    `200 kt/y screening offtake ceiling, a small slice of the ~2 Mt/y world market. Not a contract. ${DEMAND_REGION}`,
+    [{ label: 'China PV encapsulation film report — global encapsulant shipments about 3.8 bn m² in 2025 (unattributed trade report; indicative)', url: 'https://faxiangongchang.com/en/reports/china-pv-encapsulation-film-2026' }]
   ),
   carbon: row(
     1e8, 'kg/year', 'screening', 'calcined-coke-grade carbon regional ceiling',

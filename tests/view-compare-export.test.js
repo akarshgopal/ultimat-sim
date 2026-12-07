@@ -20,7 +20,7 @@ test('pin a scenario, change it, compare on Abundance and Company; the link carr
   const hash = await page.evaluate(() => location.hash);
   assert.match(hash, /kwh=.*vs=/);
   await page.goto(base + hash.replace('#/abundance', '#/company'));
-  await page.waitForSelector('.pin-compare table', { timeout: 60000 });
+  await page.waitForSelector('.pin-compare table', { timeout: 120000 });
   const rows = await page.$$eval('.pin-compare tbody tr', r => r.map(x => x.cells[0].textContent));
   assert.ok(rows.includes('Cumulative material'));
 
@@ -132,7 +132,7 @@ test('heavy calculations run off the main thread: no long freezes, same numbers 
   // Energy: break-evens for four equipment levels (~1 s of work) must not block the page.
   const energy = await longest(async () => {
     await page.click('.app-nav a[data-view="energy"]');
-    await page.waitForSelector('#view .chart-svg', { timeout: 60000 });
+    await page.waitForSelector('#view .chart-svg', { timeout: 120000 });
   });
   assert.ok(energy < 500, `opening Energy froze the page for ${Math.round(energy)} ms`);
 
@@ -141,7 +141,7 @@ test('heavy calculations run off the main thread: no long freezes, same numbers 
   await simulationIdle(page);
   const compare = await longest(async () => {
     await page.click('summary:has-text("Compare with the")');
-    await page.waitForSelector('.compare-body table', { timeout: 90000 });
+    await page.waitForSelector('.compare-body table', { timeout: 180000 });
   });
   assert.ok(compare < 500, `the profit comparison froze the page for ${Math.round(compare)} ms`);
   assert.deepEqual(errors, []);

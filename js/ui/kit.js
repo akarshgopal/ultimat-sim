@@ -104,6 +104,7 @@
     titanium: 'titanium metal aerospace', salt: 'sodium chloride', caustic: 'sodium hydroxide lye',
     magnesium: 'magnesium chloride', 'magnesium-metal': 'mg light metal alloy', 'soda-ash': 'sodium carbonate glass',
     polyethylene: 'pe hdpe ldpe plastic polymer', polypropylene: 'pp plastic polymer', propylene: 'propene olefin', pvc: 'polyvinyl chloride vinyl plastic pipe',
+    'acetic-acid': 'ethanoic vinegar acetyl', 'vinyl-acetate': 'vam monomer', eva: 'encapsulant film ethylene vinyl acetate solar',
     ethanol: 'alcohol fuel solvent', meg: 'ethylene glycol antifreeze polyester', paraxylene: 'px xylene aromatics', pta: 'terephthalic acid polyester', pet: 'polyester bottle fibre plastic polymer',
     carbon: 'coke carbon black anode graphite', 'titanium-tetrachloride': 'ticl4 titanium chloride', gluconic: 'food chemical', 'hydrogen-peroxide': 'bleach h2o2',
   };

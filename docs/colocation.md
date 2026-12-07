@@ -12,30 +12,39 @@ Every number here comes from `node scripts/colocation.cjs`, run at the frontier 
 
 ## Polymers
 
-Nine recipes take the site's ethylene and methanol on to the plastics: polyethylene, propylene and polypropylene, PVC, ethanol, ethylene glycol, paraxylene, terephthalic acid and PET. Each is one unit that buys its feeds, and the company makes a feed on site when that is cheaper.
+Twelve recipes take the site's ethylene and methanol on to the plastics: polyethylene, propylene and polypropylene, PVC, ethanol, ethylene glycol, paraxylene, terephthalic acid and PET, and the PV module's encapsulant by way of acetic acid and vinyl acetate. Each is one unit that buys its feeds, and the company makes a feed on site when that is cheaper.
 
 | Product | Price | Today | Frontier | Frontier, oxygen unsold | Largest frontier cost |
 |---|---|---|---|---|---|
 | Polyethylene | $0.85/kg | $1.01 | $0.27 | $0.40 | ethylene |
-| Propylene | $0.78 | $1.58 | $0.47 | $0.47 | methanol |
-| Polypropylene | $0.83 | $1.00 | $0.49 | $0.49 | propylene |
-| PVC | $0.72 | $1.07 | $0.35 | $0.43 | bought chlorine |
+| Propylene | $0.78 | $1.58 | $0.38 | $0.38 | methanol |
+| Polypropylene | $0.83 | $1.00 | $0.43 | $0.43 | propylene |
+| PVC | $0.72 | $1.07 | −$0.06 | $0.03 | ethylene |
 | Ethanol | $0.55 | $0.90 | $0.18 | $0.29 | ethylene |
 | Ethylene glycol | $0.45 | $0.71 | $0.15 | $0.25 | ethylene |
 | Paraxylene | $0.86 | $2.39 | $0.72 | $0.72 | methanol |
 | Terephthalic acid | $0.625 | $0.70 | $0.51 | $0.51 | paraxylene |
 | PET | $0.78 | $0.93 | $0.52 | $0.55 | terephthalic acid |
+| Acetic acid | $0.45 | $0.55 | $0.16 | $0.17 | methanol |
+| Vinyl acetate | $0.80 | $0.94 | $0.24 | $0.32 | ethylene, acetic acid |
+| EVA encapsulant film | $2.00 | $1.68 | $0.41 | $0.57 | ethylene |
 
-None pays today. Polyethylene, polypropylene, terephthalic acid and PET are 12–20% above price on bought monomer; PVC, ethanol and glycol are 50–65% above; the monomers made from bought methanol cost two to three times their price. At the frontier all nine are below price.
+Only the encapsulant film pays today, on bought ethylene and vinyl acetate, because film sells for more than twice its resin; film prices have fallen by more than half since 2022, so that margin is not safe. Polyethylene, polypropylene, terephthalic acid and PET are 12–20% above price on bought monomer; PVC, ethanol and glycol are 50–65% above; the monomers made from bought methanol cost two to three times their price. At the frontier all twelve are below price.
+
+**PVC and the cell room.** PVC is 57% chlorine. A plant may now take a feed from the coproduct of a unit it builds to sell something else: the PVC plant builds a chlor-alkali cell room sized so its chlorine covers the plant (0.65 kg of caustic soda per kg of PVC), uses the chlorine and sells the caustic and hydrogen. PVC costs $0.40/kg before those sales. At today's caustic and hydrogen prices the sales pay for all of it, which is the same credit the caustic row takes for its chlorine; both cannot be true at world scale. Read PVC as $0.40/kg, 0.55× its price. Today the cell room does not pay and PVC buys its chlorine.
+
+**The module's encapsulant.** The PV module buys 0.067 kg of EVA film per kg. Made on site it takes the module from $0.787 to $0.701/kg at the frontier.
 
 **Limits.**
 
 - The ethylene-based rows lean on ethylene's oxygen credit, about $0.11/kg of ethylene. The third column prices oxygen at nothing and is the safer reading.
 - The olefin recipes are stoichiometric and understate methanol by 15–25% against published methanol-to-olefins balances (2.6–3.2 kg per kg of olefins against 2.29 here).
-- Propylene costs twice ethylene because the ethylene route has an engineered synthesis design and the propylene route buys the screening methanol recipe.
-- PVC buys its chlorine at $0.30/kg. The site's chlor-alkali cells make chlorine as a coproduct, and the engine cannot yet size a supplier by its coproduct. The electric dichloroethane cracker is unproven.
+- Propylene takes the methanol-to-olefins design, as one light-olefins plant with a different catalyst and recycle. It still costs more than ethylene before credits ($0.38 against $0.34) because its methanol comes from the stand-alone methanol recipe.
+- The electric dichloroethane cracker in the PVC plant is unproven. The cell room and the PVC plant are firmed separately, so the cell room runs a few percent more hours and sells its spare chlorine.
+- Acetic acid makes its CO from CO₂ and hydrogen by reverse water-gas shift. Its energy (1 kWh/kg), the shift reactor's cost and vinyl acetate's energy (1.5 kWh/kg) are estimates: no public utility figures were found. The film line's energy and additives come from one unattributed trade report.
+- The acetic acid plant sits four levels below the module, one more than a site integrates, so it buys its methanol when the module is the plant being built.
 - Paraxylene's yield (57% of methanol carbon) is an estimate; no public mass balance was found. Its light paraffins (0.83 kg per kg) are burned on site for no credit.
-- The polymerization, glycol, aromatics and acid plant costs are screening estimates scaled from a few announced projects.
+- The polymerization, glycol, aromatics and terephthalic acid plant costs are screening estimates scaled from a few announced projects.
 - The markets overlap: polyethylene is counted beside the ethylene it is made from, and so are polypropylene and propylene, and PET and its three intermediates. The scoreboard's world tonnage counts each row.
 
 ## What the new neighbours do

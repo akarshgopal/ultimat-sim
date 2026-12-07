@@ -1,5 +1,5 @@
 {
-  "inputsHash": "a0351bb38525bd9452eb34633b316a4d8132f135e13d53b2d13dcff2a458285c",
+  "inputsHash": "c2acde15e3a8bed19c88a4343aa77a7b5702c314662c4871e25187fe4f847620",
   "docs": {
     "carbon.md": [
       "Four electrons per carbon atom is 8.93 kAh per kg",
@@ -59,7 +59,7 @@
       "| Carbon, today's cell at the frontier | $0.53/kg | 1.06× |",
       "| Carbon, frontier | $0.072/kg | 0.14× |",
       "Without the oxygen credit the frontier carbon costs $0.20/kg",
-      "Silicon metal at the frontier is $0.56/kg and titanium $2.87/kg",
+      "Silicon metal at the frontier is $0.56/kg and titanium $0.85/kg",
       "against a $0.50/kg market"
     ],
     "dac.md": [
@@ -119,7 +119,7 @@
       "| Frontier, every lean design except DAC | blocked 1.02× ($0.41: gas-blower 0.11, energy 0.11, other 0.09, consumables 0.05) | blocked 4.79× / feasible 0.76× ($0.76: energy 0.24, gas-blower 0.21, other 0.11, consumables 0.11) | blocked 3.60× ($0.18) |",
       "| Frontier, today's DAC | blocked 1.39× (consumables 0.35) | blocked 6.77× / blocked 1.07× (consumables 0.69) | blocked 0.99× ($0.050) |",
       "| Frontier, every lean design | **abundant 0.43×** ($0.170: energy 0.08, other 0.05, methanol 0.02, consumables 0.01) | blocked 1.90× / **abundant 0.30×** ($0.300: energy 0.18, sabatier 0.04, other 0.04, consumables 0.02) | **abundant 0.33×** ($0.017) |",
-      "Frontier feasible share: 86.9% without the lean DAC, 94.4% with it (today 8.5%). Bulk pipeline gas stays blocked either way: e-methane costs 1.90× its price even with every lean design.",
+      "Frontier feasible share: 87.0% without the lean DAC, 94.4% with it (today 8.5%). Bulk pipeline gas stays blocked either way: e-methane costs 1.90× its price even with every lean design.",
       "the CO₂ line of urea ($0.095 → $0.012/kg), MTO ethylene ($0.160 → $0.053) and FT diesel ($0.509 → $0.065).",
       "With it, the DAC unit and fans cost $0.009/kg of methanol and $0.016/kg of methane",
       "**Today's DAC design does not help at the frontier** (1.39× and 1.07× LNG): its sorbent makeup alone is $0.35/kg methanol and $0.69/kg methane.",
@@ -380,9 +380,9 @@
       "Sun-following removes the battery (60 MWh) and H₂ buffer (11.4 t); the engine oversizes the loop and PSA ~3.5–3.6× on ~7 full-load h/day",
       "a 5 kW/t·day hold-hot heater, VFDs and the 7.6-minute makeup-gas buffer add $2.4/kg/day (1.5%); hot standby costs 0.004 kWh/kg",
       "| Today, recipe | blocked $1.46 (energy 0.65, ammonia 0.57, electrolyzer 0.16) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 8.5% |",
-      "| Today, lean loop only | blocked $0.88 (energy 0.50, electrolyzer 0.36, other 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 12.2% |",
+      "| Today, lean loop only | blocked $0.88 (energy 0.50, electrolyzer 0.36, other 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 12.1% |",
       "| Today, lean electrolyzer | blocked $1.17 (energy 0.65, ammonia 0.45, asu 0.07) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 8.5% |",
-      "| Today, lean electrolyzer + loop | blocked $0.56 (energy 0.50, other 0.07, ammonia 0.05) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 12.2% |",
+      "| Today, lean electrolyzer + loop | blocked $0.56 (energy 0.50, other 0.07, ammonia 0.05) | blocked $0.70 (`urea`: ammonia-feed 0.30, urea 0.22) | 12.1% |",
       "| Frontier, recipes | abundant $0.106 (other 0.07, energy 0.07, ammonia 0.03) | feasible $0.207 (`green-urea`: co2-feed 0.10, other 0.07) | 85.5% |",
       "| Frontier, every lean design except this | abundant $0.109 (energy 0.08, other 0.07, ammonia 0.04) | abundant $0.086 (`green-urea`: energy 0.05, other 0.04) | 94.4% |",
       "| Frontier, every lean design | abundant $0.060 (other 0.07, energy 0.06, ammonia 0.009) | abundant $0.061 (`green-urea`: other 0.04, energy 0.04) | 94.4% |",
@@ -714,8 +714,8 @@
       "| Every other design lean + the buildable-now array, tents everywhere | 80% | 36% |",
       "| …trackers everywhere | 65% | 16% |",
       "| …the mounting chosen per material | 84% | 36% |",
-      "| Frontier with solar assumed at a tenth of today | 94% | 87% |",
-      "| Frontier with the lean array at 1.5× its materials | 94% | 87% |",
+      "| Frontier with solar assumed at a tenth of today | 94% | 88% |",
+      "| Frontier with the lean array at 1.5× its materials | 94% | 88% |",
       "Either alone takes the feasible share from 8% to 33%; together they reach 84%",
       "takes hydrogen from $3.41 → $0.86/kg",
       "ammonia $0.56 → $0.17/kg",

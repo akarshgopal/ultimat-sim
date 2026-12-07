@@ -89,6 +89,13 @@ const PRODUCT_ALIASES = {
   'terephthalic-acid': 'pta',
   pet: 'pet',
   polyester: 'pet',
+  'acetic-acid': 'acetic-acid',
+  acetic: 'acetic-acid',
+  'vinyl-acetate': 'vinyl-acetate',
+  vam: 'vinyl-acetate',
+  eva: 'eva',
+  'eva-film': 'eva',
+  encapsulant: 'eva',
   carbon: 'carbon',
   'solid-carbon': 'carbon',
   'magnesium-metal': 'magnesium-metal',
@@ -1806,6 +1813,30 @@ const RATIO_ISLANDS = Object.freeze({
     }),
     sec: { 'pet-polycondensation': perKg(1.1) },
   },
+  'acetic-acid': {
+    unitLabel: 'acetic-acid',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'acetic-acid', product: 'acetic-acid', sinkLabel: 'acetic-acid',
+      reactionKey: 'aceticAcid', sinkIds: ['acetic-acid-product', 'acetic-acid'],
+    }),
+    sec: { 'acetic-acid': perKg(1) },
+  },
+  'vinyl-acetate': {
+    unitLabel: 'vam',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'vam', product: 'vinyl-acetate', sinkLabel: 'vinyl-acetate',
+      reactionKey: 'vinylAcetate', sinkIds: ['vinyl-acetate-product', 'vinyl-acetate'],
+    }),
+    sec: { 'vam': perKg(1.5) },
+  },
+  eva: {
+    unitLabel: 'eva-film',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'eva-film', product: 'eva', sinkLabel: 'eva',
+      reactionKey: 'eva', sinkIds: ['eva-product', 'eva'],
+    }),
+    sec: { 'eva-film': perKg(3.15) },
+  },
   carbon: {
     unitLabel: 'co2-carbon',
     chain: definition => singleConverterChain(definition, {
@@ -2033,7 +2064,7 @@ function normalizeProduct(product) {
   const key = String(product ?? '').trim().toLowerCase();
   const normalized = PRODUCT_ALIASES[key];
   if (!normalized) {
-    throw new Error('Unknown product. Use CH4, H2, methanol, ammonia, lithium, salt, module, steel, ethylene, diesel, urea, titanium, soda-ash, carbon, magnesium-metal, titanium-tetrachloride, polyethylene, propylene, polypropylene, pvc, ethanol, meg, paraxylene, pta, pet, float-glass, cement, copper, or ndpr');
+    throw new Error('Unknown product. Use CH4, H2, methanol, ammonia, lithium, salt, module, steel, ethylene, diesel, urea, titanium, soda-ash, carbon, magnesium-metal, titanium-tetrachloride, acetic-acid, vinyl-acetate, eva, polyethylene, propylene, polypropylene, pvc, ethanol, meg, paraxylene, pta, pet, float-glass, cement, copper, or ndpr');
   }
   return normalized;
 }

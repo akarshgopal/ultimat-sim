@@ -251,6 +251,10 @@
         'paraxylene-feed': 'paraxylene',
         'pta-feed': 'pta',
         'meg-feed': 'meg',
+        // The module's encapsulant: acetic acid → vinyl acetate → EVA film.
+        'acetic-acid-feed': 'acetic-acid',
+        'vinyl-acetate-feed': 'vinyl-acetate',
+        'eva-encapsulant': 'eva',
       }),
       // Products a site can also get as the coproduct of a unit it builds to sell something else:
       // product → the pathways allowed to supply it that way. The unit is sized so its coproduct covers the
@@ -822,7 +826,6 @@
     const chain = [...(ctx.integrationChain || []), pathway.id];
     const unitCtx = { ...ctx, integrationDepth: depth + 1, integrationChain: chain, sellsProduct: false };
     const coproductSuppliers = ctx.cfg.integration?.coproductSuppliers || {};
-    const allSuppliers = new Map([...ctx.suppliers.values()].flat().map(p => [p.id, p]));
     // The plant's own byproducts come first: a supplier makes only what they leave short.
     // The byproducts of the plants above come first too (a snapshot: the netting in evaluatePlant does
     // the accounting, so a stream promised to two units is used once and the other buys).
@@ -877,8 +880,10 @@
       }
       // No unit makes it more cheaply as its product: a unit that makes it beside something it sells.
       let co = null;
-      for (const id of coproductSuppliers[product] || []) {
-        const supplier = allSuppliers.get(id);
+      // Only for the plant being built: a captive unit's feed may yet be met by a neighbour's byproduct
+      // (the titanium loop's chlorine), which this plan cannot see.
+      for (const id of depth === 0 ? coproductSuppliers[product] || [] : []) {
+        const supplier = [...ctx.suppliers.values()].flat().find(p => p.id === id);
         const stream = supplier && (supplier.coproducts || []).find(c => c.product === product && c.kgPerKg > 0);
         if (!stream || chain.includes(id)) continue;
         if (ctx.sitesById && !siteAllowsPathway(site, supplier, ctx.sitesById)) continue;

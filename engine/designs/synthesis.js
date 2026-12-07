@@ -38,6 +38,8 @@
     methanol: Object.freeze({ usdPerKgDay: 480 / 2.284364, kWhPerKg: 1.14 / 2.284364, refKgPerDay: 1000 * 2.284364, pathwayId: 'green-mto', alsoPathways: Object.freeze(['methanol']) }),
     sabatier: Object.freeze({ usdPerKgDay: 300, kWhPerKg: 1, refKgPerDay: 1000, pathwayId: 'sabatier', alsoPathways: Object.freeze(['coastal']) }),
     mto: Object.freeze({ usdPerKgDay: 192.15, kWhPerKg: 4, refKgPerDay: 1000, pathwayId: 'mto', alsoPathways: Object.freeze(['green-mto']) }),
+    // Methanol-to-propylene: the same plant per kg of olefin (the 'propylene' pathway); it takes the mto factors.
+    mtp: Object.freeze({ usdPerKgDay: 192.15, kWhPerKg: 4, refKgPerDay: 1000, pathwayId: 'propylene' }),
   });
   const PRODUCT = Object.freeze({ methanol: 'methanol', sabatier: 'methane', mto: 'ethylene' });
 

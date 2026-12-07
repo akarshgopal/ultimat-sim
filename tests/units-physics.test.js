@@ -68,6 +68,9 @@ const CASES = [
   { unit: 'mta-px', product: 'paraxylene', sec: 4, inlets: { methanol: material('CH3OH', 5e4, 'liquid') } },
   { unit: 'pta-oxidation', product: 'pta', sec: 0.45, inlets: { paraxylene: material('C8H10', 5e4, 'liquid'), oxygen: material('O2', 5e4, 'gas') } },
   { unit: 'pet-polycondensation', product: 'pet', sec: 1.1, inlets: { pta: material('C8H6O4', 5e4), meg: material('C2H6O2', 5e4, 'liquid') } },
+  { unit: 'acetic-acid', product: 'aceticAcid', sec: 1, inlets: { methanol: material('CH3OH', 5e4, 'liquid'), co2: material('CO2', 5e4, 'gas'), hydrogen: material('H2', 5e4, 'gas') } },
+  { unit: 'vam', product: 'vinylAcetate', sec: 1.5, inlets: { ethylene: material('C2H4', 5e4, 'gas'), aceticAcid: material('C2H4O2', 5e4, 'liquid'), oxygen: material('O2', 5e4, 'gas') } },
+  { unit: 'eva-film', product: 'eva', sec: 3.15, inlets: { ethylene: material('C2H4', 5e4, 'gas'), vinylAcetate: material('C4H6O2', 5e4, 'liquid') } },
   { unit: 'magnesium-smelter', product: 'magnesium', sec: 18, inlets: { magnesiumChloride: material('MgCl2', 1e3) } },
   { unit: 'ticl4-chlorination', product: 'titaniumTetrachloride', sec: 0.5, inlets: { rutile: material('TiO2', 1e3), chlorine: material('Cl2', 1e3, 'gas'), carbon: material('C', 1e3) } },
   {
@@ -182,6 +185,10 @@ const STOICHIOMETRY = [
   { unit: 'mta-px', consumed: { methanol: 14 * 32.04186 / 106.165 }, outlets: { paraxylene: 1 * 106.165 / 106.165, lightGas: 2 * 44.09558 / 106.165, hydrogen: 1 * 2.01588 / 106.165, water: 14 * 18.01528 / 106.165 } },
   { unit: 'pta-oxidation', consumed: { paraxylene: 1.03 * 106.165 / 166.1308, oxygen: 3.315 * 31.9988 / 166.1308 }, outlets: { pta: 1 * 166.1308 / 166.1308, water: 2.15 * 18.01528 / 166.1308, carbonDioxide: 0.24 * 44.0095 / 166.1308 } },
   { unit: 'pet-polycondensation', consumed: { pta: 1 * 166.1308 / 192.1681, meg: 1.037 * 62.06784 / 192.1681 }, outlets: { pet: 1 * 192.1681 / 192.1681, water: 2 * 18.01528 / 192.1681, glycolLoss: 0.037 * 62.06784 / 192.1681 } },
+  // The polymer chain (engine/units.js): kg per kg of product from the molar masses.
+  { unit: 'acetic-acid', consumed: { methanol: 1.0101010101 * 32.04186 / 60.05196, co2: 1.06382978723 * 44.0095 / 60.05196, hydrogen: 1.06382978723 * 2.01588 / 60.05196 }, outlets: { aceticAcid: 1 * 60.05196 / 60.05196, water: 1 * 18.01528 / 60.05196, carbonDioxide: 0.063829787234 * 44.0095 / 60.05196, purgeHydrogen: 0.063829787234 * 2.01588 / 60.05196, purge: 0.010101010101 * 32.04186 / 60.05196 } },
+  { unit: 'vam', consumed: { ethylene: 1.10497237569 * 28.0532 / 86.08924, aceticAcid: 1.01792114695 * 60.05196 / 86.08924, oxygen: 0.850759420979 * 31.9988 / 86.08924 }, outlets: { vinylAcetate: 1 * 86.08924 / 86.08924, water: 1.24578704529 * 18.01528 / 86.08924, carbonDioxide: 0.245787045288 * 44.0095 / 86.08924 } },
+  { unit: 'eva-film', consumed: { ethylene: 8.16 * 28.0532 / 310.5145, vinylAcetate: 1.02 * 86.08924 / 310.5145 }, outlets: { eva: 1 * 310.5145 / 310.5145, purge: 0.16 * 28.0532 / 310.5145, purgeVinylAcetate: 0.02 * 86.08924 / 310.5145 } },
   // MgCl2 → Mg + Cl2
   { unit: 'magnesium-smelter', consumed: { magnesiumChloride: 95.205 / 24.305 }, outlets: { magnesium: 1, chlorine: 70.9 / 24.305 } },
   // TiO2 + 2 Cl2 + C → TiCl4 + CO2

@@ -133,7 +133,7 @@ against $0.298 for Bosch and $0.311 for the methane detour. Missing the resistan
 
 against a $0.50/kg market. The frontier figure includes selling 2.66 kg of oxygen per kg of carbon. Oxygen has no market at that scale ([co-location](../colocation.md)). Without the oxygen credit the frontier carbon costs $0.20/kg, and that is the number to plan on.
 
-Carbon is not sold; it is made for the neighbours. Silicon metal at the frontier is $0.56/kg and titanium $2.87/kg with this cell on site. In the titanium loop the chlorinator's CO₂ goes back to the cell, so the carbon circulates and the site buys almost no CO₂.
+Carbon is not sold; it is made for the neighbours. Silicon metal at the frontier is $0.56/kg and titanium $0.85/kg with this cell on site. In the titanium loop the chlorinator's CO₂ goes back to the cell, so the carbon circulates and the site buys almost no CO₂.
 
 ## What has to be proven
 

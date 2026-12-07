@@ -28,6 +28,10 @@ const SUBSTANCES = Object.freeze({
   C8H6O4: { elements: { C: 8, H: 6, O: 4 }, molarMassG: 166.1308, charge: 0 },
   // Polyethylene terephthalate repeat unit.
   PET: { elements: { C: 10, H: 8, O: 4 }, molarMassG: 192.1681, charge: 0 },
+  // Acetic acid.
+  C2H4O2: { elements: { C: 2, H: 4, O: 2 }, molarMassG: 60.05196, charge: 0 },
+  // Vinyl acetate monomer.
+  C4H6O2: { elements: { C: 4, H: 6, O: 2 }, molarMassG: 86.08924, charge: 0 },
   // n=12 paraffin diesel/syncrude proxy (dodecane). Not a full FT slate.
   C12H26: { elements: { C: 12, H: 26 }, molarMassG: 170.33484, charge: 0 },
   CH3OH: { elements: { C: 1, H: 4, O: 1 }, molarMassG: 32.04186, charge: 0 },
@@ -92,7 +96,8 @@ const SUBSTANCES = Object.freeze({
   // SX-EW plates Cu²⁺; screening treats contained Cu as this substance (1 mol = 63.546 g).
   Cu: { elements: { Cu: 1 }, molarMassG: 63.546, charge: 0 },
   // Encapsulant film mass proxy, not a polymer chain model.
-  EVA: { elements: { C: 4, H: 6, O: 2 }, molarMassG: 86.09, charge: 0 },
+  // EVA copolymer counted as 8 C2H4 : 1 vinyl acetate (27.7% VA by mass; solar grades are 28–33%).
+  EVA: { elements: { C: 20, H: 38, O: 2 }, molarMassG: 310.5145, charge: 0 },
   // Soda-lime screening proxy. Distinct key from SiO2 even though mass matches; quartz stays SiO2.
   FloatGlass: { elements: { Si: 1, O: 2 }, molarMassG: 60.0843, charge: 0 },
   // 1 mol ≡ 1 kg screening grey clinker / CEM I Portland proxy. Gypsum ~5% omitted.

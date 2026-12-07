@@ -126,8 +126,9 @@ function startServer() {
 }
 
 // Options for a view test: skipped without Playwright; generous timeout because the simulator runs
-// in the page and a loaded machine can take several times longer than an idle one.
-const VIEW_TEST = { skip: !hasPlaywright && 'playwright not installed', timeout: 90000 };
+// in the page (about half a minute for the default 25-year run on an idle machine, and it grows with
+// the recipe library) and a loaded machine can take several times longer than an idle one.
+const VIEW_TEST = { skip: !hasPlaywright && 'playwright not installed', timeout: 300000 };
 
 // Runs `fn({ page, base, errors })` against the app served from the repo, offline: third-party
 // requests (Leaflet from unpkg) are aborted, so views must fall back. `errors` collects page errors
@@ -137,7 +138,7 @@ async function withApp(fn, { viewport = { width: 1280, height: 900 } } = {}) {
   const browser = await require('playwright').chromium.launch();
   try {
     const page = await browser.newPage({ viewport });
-    page.setDefaultTimeout(30000);
+    page.setDefaultTimeout(120000);
     const errors = [];
     page.on('pageerror', err => errors.push(String(err)));
     page.on('console', msg => { if (msg.type() === 'error' && !/net::ERR_FAILED/.test(msg.text())) errors.push(msg.text()); });

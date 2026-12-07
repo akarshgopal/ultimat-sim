@@ -1,5 +1,5 @@
 {
-  "inputsHash": "c2acde15e3a8bed19c88a4343aa77a7b5702c314662c4871e25187fe4f847620",
+  "inputsHash": "6e9d1ac8f1c1485f88cb2942de4cd05b2ef29f42f1210a2d7d1649abca4f1f9d",
   "docs": {
     "carbon.md": [
       "Four electrons per carbon atom is 8.93 kAh per kg",
@@ -59,7 +59,7 @@
       "| Carbon, today's cell at the frontier | $0.53/kg | 1.06× |",
       "| Carbon, frontier | $0.072/kg | 0.14× |",
       "Without the oxygen credit the frontier carbon costs $0.20/kg",
-      "Silicon metal at the frontier is $0.56/kg and titanium $0.85/kg",
+      "Silicon metal at the frontier is $0.56/kg and titanium $2.87/kg",
       "against a $0.50/kg market"
     ],
     "dac.md": [

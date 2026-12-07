@@ -97,7 +97,7 @@ function createCo2CarbonCase() {
       { label: '"Electrochemical conversion of CO₂ into value-added carbon with desirable structures via molten carbonates electrolysis" — Li₂CO₃ at 750 °C, 12,800–20,500 kWh/t carbon at 50–300 mA/cm²', url: MOLTEN_CARBONATE_ENERGY },
       { label: 'Licht group 2024, A new electrolyte for molten carbonate decarbonization — 0.6 A/cm² at 770 °C in 64% SrCO₃ / 35% Li₂CO₃', url: LICHT_STRONTIUM_2024 },
       { label: "Nur'aini et al. 2025, Comparative analysis of molten salt electrolytes for solid carbon production — faradaic efficiency up to 94.9% in molten carbonate", url: NURAINI_2025 },
-      { label: 'PRM Elements — calcined petcoke FOB ~$418/t 2024, ~$470/t 2025 (screening carbon sale $0.50/kg, not a contract)', url: PRM_CALCINED_COKE },
+      { label: 'PRM Elements — calcined petcoke FOB ~$418/t 2024, ~$470/t 2025 (carbon sale at $0.47/kg, not a contract)', url: PRM_CALCINED_COKE },
     ],
     notes: 'Purchased CO₂ → solid carbon + oxygen at the Mejillones map point, by electrolysis in molten carbonate (CO₂ → C + O₂, four electrons per carbon; floor 9.1 kWh/kg). Laboratory and pilot scale only: the numbers are today\'s cell of engine/designs/carbon.js (pure Li₂CO₃, 0.2 A/cm², 1.86 V). No hydrogen and no water. FEED_MARGIN 1.05 on the CO₂. Not a plant quote.',
   };

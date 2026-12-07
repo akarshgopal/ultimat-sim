@@ -26,6 +26,7 @@ const baseConfig = which => {
 const board = (config, pathways = PATHWAYS) =>
   C.abundanceScoreboard({ pathways, markets: MARKETS, sites: SITES, config }, { sizeMultiple: S.RANK_SIZE_MULTIPLE });
 const pct = v => `${(100 * v).toFixed(1)}%`;
+const shares = t => `${pct(t.feasibleShare)} (${pct(t.abundantShare)})`;
 
 // ---------------------------------------------------------------- part 1: engine-wide settings
 // Each patch edits a fresh copy of the scenario's engine config.
@@ -59,7 +60,9 @@ const SETTINGS = [
   { label: 'Heat store $150 → $210/kWh_th (top of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 210 } }; } },
   { label: 'Electrolyzer $1,500 → $800/kW (Chinese alkaline, 2025)', pathways: scaleClass('electrolyzer', 800 / 1500) },
   { label: 'Electrolyzer $1,500 → $2,200/kW (outside China, 2025)', pathways: scaleClass('electrolyzer', 2200 / 1500) },
-  { label: 'Steady units turn down to 70% → 90%', patch: c => { c.utilization = { ...c.utilization, baseloadMinTurndown: 0.9 }; } },
+  { label: 'Steady units turn down to 70% → 90% (where a design sets its own, it stands)', patch: c => { c.utilization = { ...c.utilization, baseloadMinTurndown: 0.9 }; } },
+  { label: 'Operator wage $60,000 → $30,000 a year', patch: c => { c.upkeep = { ...c.upkeep, operatorUsdPerYear: 30000 }; } },
+  { label: 'Operator wage $60,000 → $90,000 a year', patch: c => { c.upkeep = { ...c.upkeep, operatorUsdPerYear: 90000 }; } },
   { label: 'Plant cost ∝ size^0.85 → size^0.7 (typical of process plants)', patch: c => { c.scale = { ...c.scale, exponent: 0.7 }; } },
   { label: 'Plant costs back at 1 t/day (no source-plant anchors; before this pass)', pathways: P => { for (const p of P) for (const n of p.flowsheet?.nodes || []) delete n.capexRefKgPerDay; } },
   { label: 'Process plant costs with no stated plant size taken as the cost at the scoreboard size, not at the recipe size (×2 at the scoreboard size)', pathways: anchorUnsized(S.RANK_SIZE_MULTIPLE) },
@@ -68,8 +71,8 @@ const SETTINGS = [
 function settingsTable() {
   const bases = ['today', 'frontier'];
   const ref = Object.fromEntries(bases.map(b => [b, board(baseConfig(b))]));
-  const lines = ['| Setting | Feasible share today | Frontier | Rows that change status (today; frontier) |', '|---|---|---|---|'];
-  lines.push(`| *As set* | ${pct(ref.today.totals.feasibleShare)} | ${pct(ref.frontier.totals.feasibleShare)} | |`);
+  const lines = ['| Setting | Feasible (abundant) today | Frontier | Rows that change status (today; frontier) |', '|---|---|---|---|'];
+  lines.push(`| *As set* | ${shares(ref.today.totals)} | ${shares(ref.frontier.totals)} | |`);
   for (const s of SETTINGS) {
     const cells = [];
     const flips = [];
@@ -79,7 +82,7 @@ function settingsTable() {
       let P = PATHWAYS;
       if (s.pathways) { P = structuredClone(PATHWAYS); s.pathways(P); }
       const r = board(c, P);
-      cells.push(pct(r.totals.feasibleShare));
+      cells.push(shares(r.totals));
       const was = new Map(ref[b].rows.map(row => [row.key, row.status]));
       const changed = r.rows.filter(row => was.get(row.key) !== row.status).map(row => `${row.key} ${was.get(row.key)} → ${row.status}`);
       flips.push(changed.length ? changed.join(', ') : 'none');
@@ -129,29 +132,40 @@ function estimatesTable() {
   const bases = ['today', 'frontier'];
   const cfg = Object.fromEntries(bases.map(b => [b, baseConfig(b)]));
   const ref = Object.fromEntries(bases.map(b => [b, board(cfg[b])]));
+  // The config the scoreboard priced the row with: the scenario's, or the solar array the row chose
+  // (pv.variants; the scoreboard ranks each recipe on each array on offer and keeps the cheapest).
+  const rowConfig = (b, row) => {
+    const c = cfg[b];
+    const v = (c.pv?.variants || []).find(x => JSON.stringify(x.choice) === JSON.stringify(row.arrayChoice));
+    return v ? { ...c, pv: { ...v.pv, variants: null }, idiotIndex: { ...(c.idiotIndex || {}), ...(v.idiotIndex || {}) } } : c;
+  };
   const evalRow = (P, b, row) => {
     const size = find(PATHWAYS, row.pathwayId).refOutputKgPerDay * S.RANK_SIZE_MULTIPLE;
-    const ev = C.evaluateAtYear({ pathways: P, markets: MARKETS, sites: SITES, config: cfg[b] }, row.pathwayId, row.siteId, size, 0);
-    return ev ? ev.lcopUsdPerKg : NaN;
+    const ev = C.evaluateAtYear({ pathways: P, markets: MARKETS, sites: SITES, config: rowConfig(b, row) }, row.pathwayId, row.siteId, size, 0);
+    // Less the coproduct credit the row's world market cannot absorb, as the scoreboard counts it.
+    return ev ? ev.lcopUsdPerKg + (row.unsellableCoproductUsdPerKg || 0) : NaN;
   };
   const lines = ['| Estimate | Product | Today $/kg (× price) | Moved | Frontier $/kg (× price) | Moved |', '|---|---|---|---|---|---|'];
   for (const e of ESTIMATES) {
-    for (const key of e.products) {
+    e.products.forEach((key, i) => {
       const cells = [];
       for (const b of bases) {
         const row = ref[b].rows.find(r => r.key === key);
         if (!row) { cells.push('—', '—'); continue; }
         const p0 = evalRow(PATHWAYS, b, row);
+        // The price the scoreboard compares with: the market price as delivered from the row's site.
+        const price = row.costRatio ? row.lcopUsdPerKg / row.costRatio : row.priceUsdPerKg;
         const moved = e.variants.map(([name, patch]) => {
           const P = structuredClone(PATHWAYS);
           patch(P);
           const v = evalRow(P, b, row);
-          return `${name}: ${v.toFixed(3)} (${(v / row.priceUsdPerKg).toFixed(2)}×)`;
+          return `${name}: ${v.toFixed(3)} (${(v / price).toFixed(2)}×)`;
         });
-        cells.push(`${p0.toFixed(3)} (${(p0 / row.priceUsdPerKg).toFixed(2)}×)`, moved.join('; '));
+        cells.push(`${p0.toFixed(3)} (${(p0 / price).toFixed(2)}×)`, moved.join('; '));
       }
-      lines.push(`| ${e.label} | ${key} | ${cells.join(' | ')} |`);
-    }
+      // The estimate is named on its first product's row only.
+      lines.push(`| ${i ? '' : e.label} | ${key} | ${cells.join(' | ')} |`);
+    });
   }
   return lines.join('\n');
 }

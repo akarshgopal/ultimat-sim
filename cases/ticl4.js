@@ -88,7 +88,7 @@ function createTicl4Case() {
       carbon: {
         stream: clone(node('carbon-feed').params.stream),
         quality: 'user-assumption',
-        evidence: 'Purchased calcined petroleum coke assumed available at screening $0.50/kg plant-gate, the carbon sale price. FEED_MARGIN 1.05 on the stoich 1 mol C / mol TiCl₄. Not a coke contract.',
+        evidence: 'Purchased calcined petroleum coke at $0.47/kg plant-gate, the carbon sale price: the 2025 trade-weighted FOB price (~$470/t, PRM Elements). FEED_MARGIN 1.05 on the stoich 1 mol C / mol TiCl₄. Not a coke contract.',
       },
     },
     meteo: {
@@ -110,7 +110,7 @@ function createTicl4Case() {
         { label: 'USGS MCS 2026 titanium mineral concentrates — rutile ≥ 95% TiO₂ f.o.b. Australia 2025e $1,140/t', url: USGS_TI_MINERALS_2026 },
       ]),
       chlorinePurchase: right('purchase', 'assumed', 'Purchased chlorine assumed available at screening $0.30/kg; not a contract'),
-      carbonPurchase: right('purchase', 'assumed', 'Purchased calcined coke assumed available at screening $0.50/kg; not a contract', [
+      carbonPurchase: right('purchase', 'assumed', 'Purchased calcined coke at the 2025 trade-weighted FOB price, $0.47/kg; not a contract', [
         { label: 'PRM Elements — calcined petcoke FOB ~$418/t 2024, ~$470/t 2025', url: PRM_CALCINED_COKE },
       ]),
     },
@@ -119,7 +119,7 @@ function createTicl4Case() {
       { label: 'Solar: PVGIS-ERA5, 2005–2023 monthly at Mejillones (−23.100, −70.448); annual E_y 1923.52 kWh/kWp, totals.fixed E_d 5.27', url: PVGIS_URL },
       { label: 'USGS MCS 2026 titanium mineral concentrates — rutile ≥ 95% TiO₂ f.o.b. Australia 2025e $1,140/t; world rutile mine production 450 kt TiO₂', url: USGS_TI_MINERALS_2026 },
       { label: 'USGS MCS 2026 titanium — world sponge production 2025e 370,000 t (the TiCl₄ market this recipe supplies)', url: USGS_TI_2026 },
-      { label: 'PRM Elements — calcined petcoke FOB ~$418/t 2024, ~$470/t 2025 (screening coke purchase $0.50/kg)', url: PRM_CALCINED_COKE },
+      { label: 'PRM Elements — calcined petcoke FOB ~$418/t 2024, ~$470/t 2025 (coke purchase at $0.47/kg)', url: PRM_CALCINED_COKE },
     ],
     notes: 'Purchased rutile + purchased chlorine + purchased coke → titanium tetrachloride at the Mejillones map point. Stoich TiO₂ + 2 Cl₂ + C → TiCl₄ + CO₂ with FEED_MARGIN 1.05 on purchases; CO₂ vented (0.23 kg per kg TiCl₄). Rutile is counted as TiO₂, so the ≤ 5% gangue and the iron and other chloride wastes it makes are not modelled; real chlorinators burn more coke to a CO/CO₂ mix. SEC 0.5 kWh/kg is screening electricity for gas handling, condensation and distillation — the chlorination is exothermic. CAPEX intensity is a screening order of magnitude (no published chlorination-section cost found). TiCl₄ sale is the same screening $1.50/kg the Kroll case pays. Rutile carries screening bulk-dry-shortsea freight $0.03/kg. Not a chloride-pigment plant. Cash sign whatever falls out. Not bankable. Chile CAPEX× 1.05 on the chlorination island + solar-pv.',
   };

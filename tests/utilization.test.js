@@ -60,6 +60,20 @@ test('baseload block: stored through the night, never below the turndown floor',
   assert.equal(U.baseDesign(solar, 0, 0, 1000, store(300)).outputFactor, 1);
 });
 
+test('a recipe whose energy total differs from its units\' keeps their turndown', () => {
+  // The profile reconciles the units' energy to the recipe total; the energy-weighted turndown must not
+  // move with it (it once did, by 1/scale: at 0.6× energy the steady units were asked for 117%).
+  const p = pathway('meg');
+  const unit = p.flowsheet.nodes.find(n => n.kind === 'converter').unit;
+  const designUnits = { [unit]: { minTurndown: 0.7 } };
+  const lean = { ...p, electricityKWhPerKg: p.electricityKWhPerKg * 0.6 };
+  const a = U.operatingProfile(p, cfg, designUnits);
+  const b = U.operatingProfile(lean, cfg, designUnits);
+  close(b.baseKWh, 0.6 * a.baseKWh, 1e-9);
+  close(a.baseMinTurndown, 0.7, 1e-9);
+  close(b.baseMinTurndown, 0.7, 1e-9);
+});
+
 test('plant designs: cheap stacks follow the sun, dear ones run on batteries; kilns are firmed on heat storage', () => {
   const mej = site('chile-mejillones');
   // stackScale: the electrolyzer's price as a share of the recipe's ($1,500/kW).
@@ -96,8 +110,8 @@ test('validation: solar-only green H₂ and NH₃ costs land in published bands 
   // IEA Global Hydrogen Review 2024: renewable (solar PV) electrolytic H₂ roughly $4–9/kg today.
   const h2 = bestYear0('green-hydrogen');
   assert.ok(h2.lcopUsdPerKg > 4 && h2.lcopUsdPerKg < 9, `green H₂ $${h2.lcopUsdPerKg.toFixed(2)}/kg`);
-  // IRENA Innovation Outlook: Renewable Ammonia (2022): ~$720–1,400/t; band widened 25% for our
-  // $1,000/kWp PV starting point.
+  // IRENA Innovation Outlook: Renewable Ammonia (2022): ~$720–1,400/t, widened 25% each way here
+  // (a screening cost on solar alone, at the company's $758/kWp PV).
   const nh3 = bestYear0('green-ammonia');
   assert.ok(nh3.lcopUsdPerKg > 0.54 && nh3.lcopUsdPerKg < 1.75, `green NH₃ $${nh3.lcopUsdPerKg.toFixed(2)}/kg`);
 });

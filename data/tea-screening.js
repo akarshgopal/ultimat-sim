@@ -95,7 +95,6 @@ const TELGERAFCHI_MG_2023 = 'https://doi.org/10.3389/fchem.2023.1192202';
 const SMM_CALCINED_COKE = 'https://news.metal.com/newscontent/103281656-supply-demand-imbalance-analysis-of-calcined-coke-market-trends-smm-aluminum-industry-conference';
 const PRM_CALCINED_COKE = 'https://prmelements.io/calcined-petcoke-cpc-market-overview-2021-2025/';
 const NREL_DLE = 'https://doi.org/10.2172/1782801';
-const NREL_ATB = 'https://atb.nrel.gov/';
 const NREL_ATB_DOI = 'https://doi.org/10.25984/2377191';
 const DOE_H2 = 'https://www.energy.gov/eere/fuelcells/hydrogen-production-electrolysis';
 const NREL_PEM = 'https://www.nrel.gov/docs/fy24osti/87625.pdf';
@@ -125,6 +124,7 @@ const IEA_ELEC = 'https://www.iea.org/reports/electricity-2024';
 const IEA_ELEC_2026 = 'https://www.iea.org/reports/electricity-2026';
 const EIA_EPA = 'https://www.eia.gov/electricity/annual/';
 const TT_GCMI = 'https://publications.turnerandtownsend.com/global-construction-market-intelligence-2026/methodology';
+const IRENA_COSTS_2023 = 'https://www.irena.org/Publications/2024/Sep/Renewable-Power-Generation-Costs-in-2023';
 const IRENA_COSTS_2024 = 'https://www.irena.org/Publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024';
 const WB_ICP = 'https://www.worldbank.org/en/programs/icp/brief/ICP2021';
 const UNCTAD_TRANSPORT = 'https://unctad.org/publication/trade-and-transport-dataset';
@@ -1323,13 +1323,13 @@ const packs = {
     ],
   }),
   'solar-pv': pack({
-    capexIntensity: 1000, intensityUnit: '$/kWp',
+    capexIntensity: 758, intensityUnit: '$/kWp',
     fixedOmPerCapacity: 20, assetLifeYears: 25, precompute: true,
-    quality: 'screening', source: 'NREL ATB PV family',
-    note: 'installedCapex = 1000 $/kWp × kWp; fixedOM = 20 $/kWp·y × kWp (scale exponent omitted). Round $1000/kWp screening, NREL ATB utility-PV order (~$1/W). Not NREL ATB site-adjusted and not a vendor quote.',
+    quality: 'screening', source: 'IRENA Renewable Power Generation Costs in 2023: utility PV, global weighted average',
+    note: 'installedCapex = 758 $/kWp × kWp; fixedOM = 20 $/kWp·y × kWp (scale exponent omitted). $758/kW is IRENA\'s 2023 global weighted-average total installed cost for utility-scale PV, the figure the company and the scoreboard use (engine/company.js DEFAULTS.pv.capexUsdPerKWp), so the recipe cases and the engine price solar alike. Upkeep $20/kWp·y is the bottom-up estimate of engine/designs/solar-array.js; IRENA\'s 2023 database mean is $10.3/kW·y. Not a vendor quote.',
     evidence: [
-      { label: 'NREL Annual Technology Baseline (family cite; not a plant quote)', url: NREL_ATB },
-      { label: 'NREL ATB 2024 cost and performance data (DOI)', url: NREL_ATB_DOI, doi: '10.25984/2377191' },
+      { label: 'IRENA, Renewable Power Generation Costs in 2023 — utility-scale PV global weighted-average total installed cost $758/kW', url: IRENA_COSTS_2023 },
+      { label: 'NREL ATB 2024 cost and performance data (DOI; the earlier $1,000/kWp screening order)', url: NREL_ATB_DOI, doi: '10.25984/2377191' },
     ],
   }),
 };
@@ -2143,12 +2143,12 @@ const priceByRegion = {
   },
 };
 
-// Cited solar-pv TIC overlays. Replaces pack $1000/kWp × location multiplier for solar-pv
+// Cited solar-pv TIC overlays. Replaces the pack's $758/kWp × location multiplier for solar-pv
 // only — IRENA module/BOS spread is wider than the damped process-plant CAPEX×. Not EPC quotes.
 const solarCapexByRegion = {
   india: row(
     525, '$/kWp', 'screening', 'IRENA 2024 India utility-PV TIC',
-    'India utility-scale solar TIC screening overlay $525/kWp (IRENA Renewable Power Generation Costs in 2024; vs US ~$1,058/kW). Replaces pack $1000/kWp × India 0.75 process-plant CAPEX× for solar-pv only. Not a Mundra EPC quote.',
+    'India utility-scale solar TIC screening overlay $525/kWp (IRENA Renewable Power Generation Costs in 2024; vs US ~$1,058/kW). Replaces the pack price ($758/kWp) × India 0.75 process-plant CAPEX× for solar-pv only. Not a Mundra EPC quote.',
     [{ label: 'IRENA Renewable Power Generation Costs in 2024 — India utility-PV TIC ~$525/kW (not a plant quote)', url: IRENA_COSTS_2024 }]
   ),
 };

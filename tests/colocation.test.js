@@ -99,7 +99,7 @@ test('upkeep: people are counted over the site, never above the recipe allowance
   assert.ok(site.upkeep.labourUsd < big.upkeep.labourUsd + alone.upkeep.labourUsd);
 });
 
-test('the titanium loop closes on one site: magnesium, chlorine and carbon circulate; rutile and a little CO2 are bought', () => {
+test('the titanium loop closes on one site: magnesium, chlorine and carbon circulate; only rutile is bought', () => {
   const { loadApp } = require('../scripts/lib/node-app.cjs');
   const app = loadApp();
   const config = structuredClone(app.Store.toConfig({ ...app.Store.defaults(), ...app.Store.FRONTIER }));
@@ -107,13 +107,19 @@ test('the titanium loop closes on one site: magnesium, chlorine and carbon circu
   const input = { pathways: app.FoundryPathways.PATHWAYS, markets: app.FoundryMarkets.MARKETS, sites: app.FoundrySites.SITES, config };
   const ev = app.FoundryCompany.evaluateAtYear(input, 'ti-kroll', 'chile-mejillones', 10000);
   assert.equal(ev.integration.map(i => i.supplierId).sort().join(), 'mg-electrolysis,ticl4');
-  // Carbon circulates too: the chlorinator's CO2 goes back to the carbon cell, less the feed margins.
-  assert.equal(ev.purchasedIntermediates.join(), 'co2-feed');
-  assert.ok(ev.feedsKgPerYear.find(f => f.id === 'co2-feed').kg / ev.annualKg < 0.12);
-  assert.equal(ev.integration.find(i => i.supplierId === 'ticl4').integration.map(i => i.supplierId).join(), 'co2-carbon');
+  // Carbon circulates too: the chlorinator's CO2 goes back to the carbon cell. Sized to the carbon the
+  // chlorinator burns, the cell takes exactly the CO2 the chlorinator makes (both recipes are
+  // stoichiometric), so none is bought. (Taken at its own design's output, the cell once made 7% more
+  // carbon than was used and bought ~0.07 kg of CO2 per kg of titanium to do it.)
+  assert.equal(ev.purchasedIntermediates.join(), '');
+  const ticl4 = ev.integration.find(i => i.supplierId === 'ticl4');
+  assert.equal(ticl4.integration.map(i => i.supplierId).join(), 'co2-carbon');
+  const co2PerKgTicl4 = app.FoundryPathways.PATHWAYS.find(p => p.id === 'ticl4').coproducts.find(c => c.product === 'co2').kgPerKg;
+  const co2Fed = ev.internalUse.filter(u => u.product === 'co2').reduce((t, u) => t + u.kgPerYear, 0);
+  assert.ok(Math.abs(co2Fed - co2PerKgTicl4 * ticl4.needKgPerYear) < 1e-6 * co2Fed, `${co2Fed} vs ${co2PerKgTicl4 * ticl4.needKgPerYear}`);
   assert.equal(ev.internalUse.map(u => u.product).sort().join(), 'chlorine,co2,magnesium');
   assert.ok(!ev.sales.some(s => s.product === 'chlorine' || s.product === 'magnesium' || s.product === 'co2'));
-  assert.equal(ev.feedsKgPerYear.filter(f => f.usdPerKg >= 0).map(f => f.id).sort().join(), 'co2-feed,rutile');
+  assert.equal(ev.feedsKgPerYear.filter(f => f.usdPerKg >= 0).map(f => f.id).sort().join(), 'rutile');
   // The cost breakdown of the nested tree adds up to the plant's gross cost.
   const row = app.FoundryCompany.abundanceScoreboard(input, { sizeMultiple: 100 }).rows.find(r => r.product === 'titanium'); // the first buyer tier: every tier is the same plant
   const sum = row.costItems.reduce((t, i) => t + i.usdPerKg, 0);

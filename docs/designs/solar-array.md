@@ -128,7 +128,7 @@ Each costs up to 6% on the price of a kWh, 9% together, and none of them changes
 
 ## The company on one array or two, and how it weighs land
 
-The company simulation builds every plant on the scenario's array. Two things were tried against that, over the default 25 years on five scenarios: the frontier and today's prices with every lean design and the buildable array (both at 10% market share and 2% land use), and the frontier at 100% market share with 2%, 10% and 25% land use.
+The company simulation builds every plant on the scenario's array. Two things were tried against that, over the default 25 years on five scenarios: the frontier and today's prices with every lean design and the buildable array (both at 10% market share and 2% land use), and the frontier at 100% market share with 2%, 10% and 25% land use. These runs predate the pass that grounded the model's estimates ([assumptions](../assumptions.md)), so their totals are not today's (the README has those); the comparison between the pickers is what they show.
 
 | Cumulative Gt | Frontier | Today's prices | 2% land | 10% land | 25% land |
 |---|---|---|---|---|---|

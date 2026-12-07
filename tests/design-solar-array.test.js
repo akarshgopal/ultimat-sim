@@ -110,8 +110,14 @@ test('in the simulator: today\'s array leaves the scoreboard where it was; the b
   const cost = (b, key) => b.rows.find(r => r.key === key).lcopUsdPerKg;
   const base = board({});
   const today = board(configFor(D.PRESETS.today.params));
-  for (const key of ['cement:china', 'hydrogen', 'ammonia']) within(cost(today, key), cost(base, key), 0.04, key);
-  within(today.totals.feasibleShare, base.totals.feasibleShare, 0.02, 'feasible share');
+  // Every material costs what it did, within 4%.
+  const priced = base.rows.filter(r => Number.isFinite(r.lcopUsdPerKg));
+  assert.ok(priced.length > 20);
+  for (const row of priced) within(cost(today, row.key), row.lcopUsdPerKg, 0.04, row.key);
+  // The feasible share can still step where a material sits on the line (aluminium, blocked at 0.96× its
+  // price on the base board, feasible at 0.95× on today's array), so it is held to a point and a half.
+  assert.ok(Math.abs(today.totals.feasibleShare - base.totals.feasibleShare) < 0.015, `${today.totals.feasibleShare} vs ${base.totals.feasibleShare}`);
+  assert.ok(Math.abs(today.totals.abundantShare - base.totals.abundantShare) < 0.005, `${today.totals.abundantShare} vs ${base.totals.abundantShare}`);
   const lean = board(configFor(D.PRESETS['lean-2026'].params));
   // The kiln falls less than hydrogen: its overnight heat store costs the same on either array.
   assert.ok(cost(lean, 'cement:china') < 0.65 * cost(base, 'cement:china'));

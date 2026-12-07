@@ -182,6 +182,10 @@
       flexKWh *= scale;
       baseKWh *= scale;
       baseThermalKWh *= scale;
+      // The turndown weights scale with the energy they weigh, or the weighted turndown would drift
+      // by 1/scale (a recipe at 0.6× its units' energy would ask its steady units for 117%).
+      baseTurndownKWh *= scale;
+      thermalTurndownKWh *= scale;
     }
     const flexShareByClass = {};
     for (const cls of new Set([...Object.keys(capex.flex), ...Object.keys(capex.base)])) {

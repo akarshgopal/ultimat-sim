@@ -1,5 +1,6 @@
 // Precomputes the company simulation for the default scenario, so the views that show it can open
-// without the ~5 s run most visitors would otherwise wait for (js/store.js fetches it).
+// without the run most visitors would otherwise wait for (most of a minute: ~30,000 plant evaluations a
+// year over 25 years; js/store.js fetches it).
 //
 // The run is made with the browser's own code: the scripts index.html loads, up to and including
 // js/store.js, are evaluated here in page order, and the config is Store.toConfig(Store.defaults()).

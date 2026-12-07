@@ -1142,6 +1142,23 @@
     return -capexUsd + (annualCash * af) / (1 + r) ** (cfg.build.leadTimeYears || 0);
   }
 
+  // A captive unit's size, output, solar, land and capital × f: the share of it a plant folds in
+  // (evaluatePlant scales each unit to what the plant uses). Its cost per kg does not change.
+  function scaleSupplierPlant(plant, f) {
+    const times = obj => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, typeof v === 'number' ? v * f : v]));
+    return {
+      ...plant,
+      sizeKgPerDay: plant.sizeKgPerDay * f,
+      annualKg: plant.annualKg * f,
+      pvKWp: plant.pvKWp * f,
+      landHa: plant.landHa * f,
+      capex: { ...times(plant.capex), byTech: times(plant.capex.byTech) },
+    };
+  }
+  function scaleCaptive(items, f) {
+    return (items || []).map(item => ({ ...item, integration: scaleCaptive(item.integration, f), supplierPlant: scaleSupplierPlant(item.supplierPlant, f) }));
+  }
+
   // ctx: a yearContext() result; its optional suppliers (Map product → pathways) and sitesById enable
   // integration.
   function evaluatePlant(recipePathway, site, sizeKgPerDay, ctx) {
@@ -1694,19 +1711,23 @@
       // People and consumables behind the recipe's variable O&M (DEFAULTS.upkeep), captive suppliers included.
       upkeep,
       // supplierPlant: the captive unit as this plant folded it in (a captive unit can differ from the same
-      // pathway built on its own: it takes no coproduct supplier of its own).
-      integration: integration.map(({ unit, ...item }) => ({
-        ...item,
-        integration: unit.integration,
-        supplierPlant: {
-          sizeKgPerDay: unit.sizeKgPerDay,
-          annualKg: unit.annualKg,
-          lcopUsdPerKg: unit.lcopUsdPerKg,
-          pvKWp: unit.pvKWp,
-          landHa: unit.landHa,
-          capex: { ...unit.capex, byTech: { ...unit.capex.byTech } },
-        },
-      })),
+      // pathway built on its own: it takes no coproduct supplier of its own), scaled to what the plant uses
+      // (sizedFactor; a unit built for its coproduct is taken as planned), its own captive units with it.
+      integration: integration.map(({ unit, ...item }) => {
+        const s = item.sizedFactor ?? 1;
+        return {
+          ...item,
+          integration: scaleCaptive(unit.integration, s),
+          supplierPlant: scaleSupplierPlant({
+            sizeKgPerDay: unit.sizeKgPerDay,
+            annualKg: unit.annualKg,
+            lcopUsdPerKg: unit.lcopUsdPerKg,
+            pvKWp: unit.pvKWp,
+            landHa: unit.landHa,
+            capex: unit.capex,
+          }, s),
+        };
+      }),
       utilization: design ? {
         strategy: design.strategy,
         outputFactor: design.outputFactor,

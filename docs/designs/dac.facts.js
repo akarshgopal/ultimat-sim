@@ -32,7 +32,7 @@ function facts({ board, fmt }) {
     return r;
   };
   const methanol = name => board(name).row('methanol');
-  const bulk = name => find(name, r => r.key === 'methane:bulk', 'methane:bulk');
+  const bulk = name => find(name, r => r.key === 'methane:bulk-feedstock', 'methane:bulk-feedstock');
   const lng = name => find(name, r => r.key === 'methane:lng-asia', 'methane:lng-asia');
   const europe = name => find(name, r => r.key === 'methane:lng-europe', 'methane:lng-europe');
   const co2 = name => board(name).row('co2');
@@ -184,7 +184,7 @@ function facts({ board, fmt }) {
     ['Sorbent sensible heat ({} kWh/kg at {} mmol/g × {}% utilization)', fmt(L.energy.heat.sensibleSorbentKWh, 2), fmt(L.sorbent.eqCapacityMolPerKg, 0), fmt.pct(L.params.adsorbUtilization, 0)],
 
     // Abundance scoreboard.
-    ['| | e-methanol ({} Mt, ${}) | e-methane: bulk gas ({} Mt, ${}) / Asian LNG ({} Mt, ${}) | CO₂ ({} Mt, ${}) |',
+    ['| | e-methanol ({} Mt, ${}) | e-methane: feedstock gas ({} Mt, ${}) / Asian LNG ({} Mt, ${}) | CO₂ ({} Mt, ${}) |',
       fmt(methanol('today').worldDemandT / 1e6, 0), fmt(methanol('today').priceUsdPerKg, 2), fmt.int(bulk('today').worldDemandT / 1e6), fmt(bulk('today').priceUsdPerKg, 2),
       fmt(lng('today').worldDemandT / 1e6, 0), fmt(lng('today').priceUsdPerKg, 2), fmt(co2('today').worldDemandT / 1e6, 0), fmt(co2('today').priceUsdPerKg, 2)],
     tableRow('Today, recipe', [cell(methanol('today'), { items: 3 }), gasCell('today', { items: 3 }), cell(co2('today'), { items: 3 })]),

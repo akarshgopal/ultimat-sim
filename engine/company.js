@@ -2595,6 +2595,7 @@
             priceUsdPerKg: tier.usdPerKg,
             costRatio: ratio,
             status: ratio <= abundantRatio ? 'abundant' : ratio <= 1 ? 'feasible' : 'blocked',
+            ...(tier.electric ? { electric: tier.electric } : {}),
           });
         }
         continue;
@@ -2602,8 +2603,40 @@
       row.key = key;
       rows.push(row);
     }
+    // A tier that only burns the product is a demand for energy: judge it against electricity doing the
+    // same job, at the electricity price of the scoreboard plant that runs the same way (tier.electric).
+    for (const r of rows) {
+      if (!r.electric) continue;
+      const like = rows.filter(x => x.product === r.electric.like && x.effectiveEnergyUsdPerKWh > 0 && !x.electric)
+        .reduce((a, x) => (!a || x.effectiveEnergyUsdPerKWh < a.effectiveEnergyUsdPerKWh ? x : a), null);
+      if (!like) continue;
+      const usdPerKg = r.electric.kWhPerKg * like.effectiveEnergyUsdPerKWh;
+      const ratio = usdPerKg / r.priceUsdPerKg;
+      const item = { kind: 'energy', id: 'energy', label: r.electric.label, usdPerKg };
+      Object.assign(r, {
+        servedBy: 'electricity',
+        energyService: true,
+        pathwayId: null,
+        siteId: like.siteId,
+        lcopUsdPerKg: usdPerKg,
+        unsellableCoproductUsdPerKg: 0,
+        costRatio: ratio,
+        energyKWhPerKg: r.electric.kWhPerKg,
+        effectiveEnergyUsdPerKWh: like.effectiveEnergyUsdPerKWh,
+        costBreakdownUsdPerKg: { energy: usdPerKg },
+        nonEnergyUsdPerKg: 0,
+        costItems: [item],
+        blocker: item,
+        designChoice: null,
+        arrayChoice: null,
+        status: ratio <= abundantRatio ? 'abundant' : ratio <= 1 ? 'feasible' : 'blocked',
+      });
+    }
     rows.sort((a, b) => b.worldDemandT - a.worldDemandT);
-    const sumT = pred => rows.filter(pred).reduce((t, r) => t + r.worldDemandT, 0);
+    // Tonnage burned for energy is not a demand for the material: it is listed, judged against
+    // electricity, and left out of the material totals and the blocker list.
+    const sumT = pred => rows.filter(r => !r.energyService && pred(r)).reduce((t, r) => t + r.worldDemandT, 0);
+    const energyRows = rows.filter(r => r.energyService);
     const ok = r => r.status === 'feasible' || r.status === 'abundant';
     const totalT = sumT(() => true);
     const feasibleT = sumT(ok);
@@ -2611,7 +2644,7 @@
     // World tonnage held back by each blocker (blocked markets only): the priority list.
     const blockers = new Map();
     for (const r of rows) {
-      if (r.status !== 'blocked' || !r.blocker) continue;
+      if (r.status !== 'blocked' || !r.blocker || r.energyService) continue;
       const u = r.blocker.kind + ':' + r.blocker.id;
       const e = blockers.get(u) || { kind: r.blocker.kind, id: r.blocker.id, label: r.blocker.label, worldDemandT: 0, products: [] };
       e.worldDemandT += r.worldDemandT;
@@ -2628,8 +2661,10 @@
         uncoveredT: sumT(r => r.status === 'no-pathway' || r.status === 'coproduct'),
         feasibleShare: totalT > 0 ? feasibleT / totalT : 0,
         abundantShare: totalT > 0 ? abundantT / totalT : 0,
-        markets: rows.length,
-        feasibleMarkets: rows.filter(ok).length,
+        markets: rows.length - energyRows.length,
+        feasibleMarkets: rows.filter(r => !r.energyService && ok(r)).length,
+        energyServiceT: energyRows.reduce((t, r) => t + r.worldDemandT, 0),
+        energyServiceFeasibleT: energyRows.filter(ok).reduce((t, r) => t + r.worldDemandT, 0),
       },
       blockers: [...blockers.values()].sort((a, b) => b.worldDemandT - a.worldDemandT),
     };

@@ -39,7 +39,20 @@ test('a laddered market is scored tier by tier and sells at its marginal buyer\'
   const demand = tiers.reduce((a, r) => a + r.worldDemandT, 0);
   close(demand, C.marketDemandT(MARKETS.methane, C.DEFAULTS.startYear), 1e-9);
   // Same plant, so a tier is feasible exactly when its price covers the cost.
+  for (const r of tiers.filter(x => !x.energyService)) assert.equal(r.lcopUsdPerKg, tiers.find(x => !x.energyService).lcopUsdPerKg);
   for (const r of tiers) assert.equal(r.status !== 'blocked', r.lcopUsdPerKg <= r.priceUsdPerKg);
+  // Gas burned for power or heat is judged against electricity and left out of the material totals.
+  const burned = tiers.filter(r => r.energyService);
+  assert.deepEqual(burned.map(r => r.tier).sort(), ['bulk-heat', 'bulk-power']);
+  for (const r of burned) {
+    close(r.lcopUsdPerKg, r.electric.kWhPerKg * r.effectiveEnergyUsdPerKWh, 1e-12);
+    assert.equal(r.pathwayId, null);
+  }
+  close(s.totals.energyServiceT, burned.reduce((a, r) => a + r.worldDemandT, 0), 1e-9);
+  close(s.totals.worldDemandT + s.totals.energyServiceT, s.rows.reduce((a, r) => a + r.worldDemandT, 0), 1e-9);
+  const shares = Object.fromEntries(ladder.filter(t => t.id.startsWith('bulk-')).map(t => [t.id, t.share]));
+  const bulk = shares['bulk-power'] + shares['bulk-heat'] + shares['bulk-feedstock'];
+  assert.ok(Math.abs(shares['bulk-feedstock'] / bulk - 0.051) < 0.002, 'IEA 2023: non-energy use is 5% of gas');
   // The company walks down the ladder as its share grows.
   const cfg = C.mergeConfig({});
   close(C.realizedPrice(cfg, MARKETS.methane, null, 0), ladder[0].usdPerKg);

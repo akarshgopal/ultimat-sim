@@ -124,7 +124,7 @@ function facts({ board, fmt }) {
     ['1.5 × ${} = ${}/kWp', fmt(L.materialsUsdPerKWp, 1), fmt(frontierPv, 0)],
     ['frontier hydrogen ${} → ${}/kg', fmt(cost('frontierAssumed', 'hydrogen'), 3), fmt(cost('frontier', 'hydrogen'), 3)],
     ['frontier diesel ${} → ${}/kg, against ${} on tents', fmt(cost('frontierAssumed', 'diesel'), 3), fmt(cost('frontier', 'diesel'), 3), fmt(cost('frontierTents', 'diesel'), 3)],
-    ['bulk methane stays blocked at {}× its price ({}× on tents)', fmt(board('frontier').rows.find(r => r.key === 'methane:bulk').costRatio, 2), fmt(board('frontierTents').rows.find(r => r.key === 'methane:bulk').costRatio, 2)],
+    ['bulk methane stays blocked at {}× its price ({}× on tents)', fmt(board('frontier').rows.find(r => r.key === 'methane:bulk-feedstock').costRatio, 2), fmt(board('frontierTents').rows.find(r => r.key === 'methane:bulk-feedstock').costRatio, 2)],
   ];
 }
 

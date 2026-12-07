@@ -92,7 +92,7 @@
         const t = board.totals;
         const track = el('div', { class: 'ab-track' });
         for (const k of ORDER) {
-          const tonnes = board.rows.filter(r => r.status === k).reduce((a, r) => a + r.worldDemandT, 0);
+          const tonnes = board.rows.filter(r => r.status === k && !r.energyService).reduce((a, r) => a + r.worldDemandT, 0);
           if (!(tonnes > 0)) continue;
           const seg = el('span', { title: `${STATUS[k].label}: ${mt(tonnes)}/yr (${UI.pct(tonnes / t.worldDemandT, 0)})` });
           seg.style.width = (tonnes / t.worldDemandT * 100) + '%';
@@ -154,6 +154,7 @@
               + vsPinned(now.totals.abundantShare, pinnedBoard?.totals.abundantShare, 1)),
             UI.kpi('Today → frontier', `${UI.pct(today.totals.feasibleShare, 0)} → ${UI.pct(frontier.totals.feasibleShare, 0)}`, 'share of tonnage feasible'),
             UI.kpi('Not yet covered', mt(now.totals.uncoveredT) + '/yr', 'no pathway, or coproduct only'),
+            UI.kpi('Burned for energy', mt(now.totals.energyServiceT) + '/yr', `gas for heat and power, outside the totals; ${mt(now.totals.energyServiceFeasibleT)}/yr cheaper as electricity`),
           );
           barsHost.replaceChildren(...[legend, bar('Today', today), pinnedBoard ? bar('Pinned', pinnedBoard) : null, bar('Your scenario', now), bar('Frontier', frontier)].filter(Boolean));
 
@@ -174,6 +175,7 @@
             { key: 'name', label: 'Material', get: r => UI.productName(r.product) + (r.tier ? ' ' + r.name : ''),
               render: r => [el('a', { href: href('markets', r.product), text: UI.productName(r.product) }),
                 r.tier ? el('span', { class: 'cell-sub', text: r.name.split(' — ').slice(1).join(' — ') }) : null,
+                r.energyService ? el('span', { class: 'cell-sub', title: 'Burned for energy, so judged against solar electricity made where the gas would be burned. Not counted in the material totals.', text: 'Energy, not material: judged against electricity, outside the totals' }) : null,
                 r.pathwayId ? el('a', { class: 'cell-sub', href: href('pathways', r.pathwayId), text: pathwayName(r.pathwayId) + (r.siteId ? ' · ' + (Store.siteById.get(r.siteId)?.name || r.siteId) : '') }) : null] },
             { key: 'demand', label: 'World demand', csvLabel: 'World demand (t/yr)', num: true, get: r => r.worldDemandT, render: r => UI.tonnes(r.worldDemandT) + '/yr' },
             { key: 'price', label: 'Price', csvLabel: 'Price ($/kg)', num: true, get: r => r.priceUsdPerKg, render: r => UI.usdKg(r.priceUsdPerKg) + '/kg' },

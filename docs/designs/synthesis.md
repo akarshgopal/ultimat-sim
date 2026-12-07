@@ -86,14 +86,14 @@ The green-mto plant (100 t C₂H₄/day) at the frontier:
 
 Today = default config. Frontier as above. Cell: status, cost ÷ price, $/kg, top items.
 
-| | e-methanol (106 Mt, $0.40) | methane, bulk tier (3.0 Gt, $0.16) | ethylene (157 Mt, $0.80) |
+| | e-methanol (106 Mt, $0.40) | methane, feedstock tier (0.2 Gt, $0.16) | ethylene (157 Mt, $0.80) |
 |---|---|---|---|
 | Today, recipe | blocked 8.76× ($3.504: energy 2.36, gas-blower 0.60) | blocked 49.16× ($7.759: energy 5.54, gas-blower 1.14) | blocked 1.97× (mto, $1.575: methanol-feed 0.91, energy 0.59) |
 | Today, lean synthesis only | blocked 8.78× ($3.511: energy 2.37, gas-blower 0.61) | blocked 48.19× ($7.605: energy 5.41, gas-blower 1.14) | blocked 1.29× (mto, $1.029: methanol-feed 0.91, mto 0.04) |
 | Frontier, every lean design except synthesis | abundant 0.46× ($0.184: energy 0.09, other 0.05) | blocked 2.08× ($0.328: energy 0.21, sabatier 0.04) | abundant 0.42× (green-mto, $0.335: energy 0.25, other 0.08) |
 | Frontier, every lean design | abundant 0.43× ($0.170: energy 0.08, other 0.05) | blocked 1.90× ($0.300: energy 0.18, sabatier 0.04) | abundant 0.30× (green-mto, $0.237: energy 0.15, other 0.07) |
 
-The synthesis design does not change the frontier feasible share (72.1%); its effect is ethylene's energy line ($0.278 → $0.180/kg), because batteries and the H₂ buffer disappear. Ethylene is abundant either way; its scoreboard cost carries $0.067/kg of O₂ credit the world oxygen market cannot absorb. Methane's bulk tier (92% of the tonnage) stays blocked; the Asian LNG tier ($1.00/kg) is abundant at 0.30×.
+The synthesis design does not change the frontier feasible share (94.4%); its effect is ethylene's energy line ($0.278 → $0.180/kg), because batteries and the H₂ buffer disappear. Ethylene is abundant either way; its scoreboard cost carries $0.067/kg of O₂ credit the world oxygen market cannot absorb. Methane's feedstock tier (5% of the tonnage) stays blocked; the Asian LNG tier ($1.00/kg) is abundant at 0.30×.
 
 ## Architecture
 

@@ -90,6 +90,23 @@ const PV_KG_PER_KWP = 52.7; // 11.6 kg/m² ÷ 0.220 kW/m² — same as TeaScreen
 const TI_ROADMAP = 'https://roadmap.terraformindustries.com/';
 const KG_CH4_PER_MMBTU = 1055.06 / 55.5; // HHV 55.5 MJ/kg → 19.0 kg/MMBtu
 
+// What bulk gas is used for: IEA World Energy Balances Highlights, world, natural gas, 2023 (TJ, net
+// calorific). Power is electricity, CHP and heat plants; heat is industry, buildings and agriculture, the
+// energy industry's own use and losses, and transport (mostly pipeline compressors); feedstock is non-energy
+// use. A burned tier is a demand for energy, not for methane, so the scoreboard judges it against solar
+// electricity doing the same job (`electric`): kWh that replace one kg of gas, at the electricity price of a
+// scoreboard plant that runs the same way (`like`). Both are set against the best gas plant, not the fleet:
+// a 60% combined cycle (50 MJ/kg LHV → 8.3 kWh of electricity per kg) and a 100% efficient burner replaced
+// by resistance heat with no heat pump (13.9 kWh/kg). Power pays what a smelter pays for round-the-clock
+// electricity; heat pays what an electric cement kiln with a heat store pays.
+const GAS_LHV_KWH_PER_KG = 50 / 3.6;
+const BULK_GAS_USES = [
+  { id: 'power', label: 'burned for power', tj: 41248735 + 14467160 + 2720088, electric: { kWhPerKg: 0.6 * GAS_LHV_KWH_PER_KG, like: 'aluminium', label: 'Round-the-clock solar electricity in place of a gas power station' } },
+  { id: 'heat', label: 'burned for heat', tj: 28355933 + 19522562 + 9062908 + 552676 + 4978 + 174353 + 12980408 + 1327393 + 857420 + 1066216 + 6474479, electric: { kWhPerKg: GAS_LHV_KWH_PER_KG, like: 'cement', label: 'Solar electric heat with a heat store in place of a gas burner' } },
+  { id: 'feedstock', label: 'chemical feedstock', tj: 7506665 },
+];
+const BULK_GAS_TJ = BULK_GAS_USES.reduce((a, u) => a + u.tj, 0);
+
 // Terraform Industries' methane price ladder ($/MMBtu, market $/yr), as tiers of world demand.
 function methaneLadder() {
   const tiers = [
@@ -101,7 +118,9 @@ function methaneLadder() {
     ['bulk', 'Bulk pipeline gas (Henry Hub)', 3, 427e9],
   ].map(([id, label, usdPerMMBtu, usdPerYear]) => ({ id, label, usdPerKg: usdPerMMBtu / KG_CH4_PER_MMBTU, t: usdPerYear / usdPerMMBtu * KG_CH4_PER_MMBTU / 1000 }));
   const total = tiers.reduce((a, x) => a + x.t, 0);
-  return tiers.map(({ t, ...x }) => Object.freeze({ ...x, share: t / total }));
+  return tiers.flatMap(({ t, ...x }) => (x.id === 'bulk'
+    ? BULK_GAS_USES.map(u => Object.freeze({ ...x, id: `bulk-${u.id}`, label: `${x.label}, ${u.label}`, share: t / total * u.tj / BULK_GAS_TJ, ...(u.electric ? { electric: Object.freeze(u.electric) } : {}) }))
+    : [Object.freeze({ ...x, share: t / total })]));
 }
 
 const MARKETS = {
@@ -277,8 +296,9 @@ const MARKETS = {
       { label: 'IEA Global Energy Review 2025 — natural gas demand +2.7% (+115 bcm) in 2024', url: IEA_GAS_2025 },
       { label: 'IEA Gas 2025 — demand growth slowed to <1% in 2025', url: IEA_GAS_2025_ES },
       { label: 'Terraform Industries scale-up roadmap — methane price ladder ($/MMBtu and market $/yr per buyer tier), company estimates', url: TI_ROADMAP },
+      { label: 'IEA World Energy Balances Highlights — world natural gas by flow, 2023: electricity, CHP and heat plants 58.4 EJ, final and own-use combustion 80.4 EJ, non-energy use 7.5 EJ', url: 'https://www.iea.org/data-and-statistics/data-product/world-energy-balances-highlights' },
     ],
-    note: 'World gas ~4,300 bcm (implied by IEA +115 bcm = +2.7%) × 0.72 kg/m³ ≈ 3.1 Gt. Sold down Terraform Industries\' price ladder: packaged pure methane $495/MMBtu, off-grid $45, western-US RNG $35, Asian LNG spot $19, European gas $16, bulk Henry Hub $3 (≈ $0.16/kg); its tier market sizes sum to ~2.9 Gt and are rescaled to this demand. 92% of the tonnage is bulk gas at $3/MMBtu. Company estimates, screening.',
+    note: 'World gas ~4,300 bcm (implied by IEA +115 bcm = +2.7%) × 0.72 kg/m³ ≈ 3.1 Gt. Sold down Terraform Industries\' price ladder: packaged pure methane $495/MMBtu, off-grid $45, western-US RNG $35, Asian LNG spot $19, European gas $16, bulk Henry Hub $3 (≈ $0.16/kg); its tier market sizes sum to ~2.9 Gt and are rescaled to this demand. 92% of the tonnage is bulk gas at $3/MMBtu. Company estimates, screening. The bulk tier is split by what the gas is for (IEA 2023): 40% burned for power, 55% burned for heat, 5% chemical feedstock. The burned tiers are demands for energy, and the scoreboard judges them against solar electricity made where the gas would be burned; it does not price moving that electricity. Feedstock gas mostly becomes ammonia, methanol and hydrogen, which have their own rows.',
   },
   methanol: {
     name: 'Methanol',

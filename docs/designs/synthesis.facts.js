@@ -126,15 +126,15 @@ function facts({ board, fmt }) {
     return [head, [fmt(r.costRatio, 2), fmt(r.lcopUsdPerKg, 3), ...items.map(i => fmt(i.usdPerKg, 2))]];
   };
   const sbRow = (label, name) => {
-    const cs = ['methanol', 'methane:bulk', 'ethylene'].map(k => cell(name, k));
+    const cs = ['methanol', 'methane:bulk-feedstock', 'ethylene'].map(k => cell(name, k));
     return [`| ${label} | ${cs.map(c => c[0]).join(' | ')} |`, ...cs.flatMap(c => c[1])];
   };
   const eth = name => rowOf(name, 'ethylene');
-  const ch4 = name => rowOf(name, 'methane:bulk');
+  const ch4 = name => rowOf(name, 'methane:bulk-feedstock');
   const meoh = name => rowOf(name, 'methanol');
   const lng = rowOf('frontier', 'methane:lng-asia');
   const unitItem = (name, key, id) => rowOf(name, key).costItems.find(i => i.id === id)?.usdPerKg ?? 0;
-  const synUnitMax = Math.max(unitItem('frontier', 'methane:bulk', 'sabatier'), unitItem('frontier', 'methanol', 'methanol'));
+  const synUnitMax = Math.max(unitItem('frontier', 'methane:bulk-feedstock', 'sabatier'), unitItem('frontier', 'methanol', 'methanol'));
   const feasible = name => board(name).totals.feasibleShare;
   const ch4Market = app().FoundryMarkets.MARKETS.methane;
   const same = (a, b) => {
@@ -220,7 +220,7 @@ function facts({ board, fmt }) {
     ['the synthesis unit is ≤ ${}/kg of methane or methanol', fmt(synUnitMax, 2)],
 
     // Abundance scoreboard
-    ['| | e-methanol ({} Mt, ${}) | methane, bulk tier ({} Gt, ${}) | ethylene ({} Mt, ${}) |', fmt(meoh('frontier').worldDemandT / 1e6, 0), fmt(meoh('frontier').priceUsdPerKg, 2), fmt(ch4('frontier').worldDemandT / 1e9, 1), fmt(ch4('frontier').priceUsdPerKg, 2), fmt(eth('frontier').worldDemandT / 1e6, 0), fmt(eth('frontier').priceUsdPerKg, 2)],
+    ['| | e-methanol ({} Mt, ${}) | methane, feedstock tier ({} Gt, ${}) | ethylene ({} Mt, ${}) |', fmt(meoh('frontier').worldDemandT / 1e6, 0), fmt(meoh('frontier').priceUsdPerKg, 2), fmt(ch4('frontier').worldDemandT / 1e9, 1), fmt(ch4('frontier').priceUsdPerKg, 2), fmt(eth('frontier').worldDemandT / 1e6, 0), fmt(eth('frontier').priceUsdPerKg, 2)],
     sbRow('Today, recipe', 'today'),
     sbRow('Today, lean synthesis only', 'todayLean'),
     sbRow('Frontier, every lean design except synthesis', 'frontierRecipe'),
@@ -228,7 +228,7 @@ function facts({ board, fmt }) {
     ['The synthesis design does not change the frontier feasible share ({}%)', same(fmt.pct(feasible('frontier')), fmt.pct(feasible('frontierRecipe')))],
     ['ethylene\'s energy line (${} → ${}/kg)', fmt(eth('frontierRecipe').costBreakdownUsdPerKg.energy, 3), fmt(eth('frontier').costBreakdownUsdPerKg.energy, 3)],
     [`Ethylene is ${same(eth('frontier').status, eth('frontierRecipe').status)} either way; its scoreboard cost carries \${}/kg of O₂ credit the world oxygen market cannot absorb`, fmt(eth('frontier').unsellableCoproductUsdPerKg, 3)],
-    [`Methane's bulk tier ({}% of the tonnage) stays ${ch4('frontier').status}; the Asian LNG tier (\${}/kg) is ${lng.status} at {}×`, fmt.pct(ch4Market.priceLadder.find(t => t.id === 'bulk').share, 0), fmt(lng.priceUsdPerKg, 2), fmt(lng.costRatio, 2)],
+    [`Methane's feedstock tier ({}% of the tonnage) stays ${ch4('frontier').status}; the Asian LNG tier (\${}/kg) is ${lng.status} at {}×`, fmt.pct(ch4Market.priceLadder.find(t => t.id === 'bulk-feedstock').share, 0), fmt(lng.priceUsdPerKg, 2), fmt(lng.costRatio, 2)],
 
     // Architecture
     ['(~{} t/day at the {} t/day scale, {} modules)', fmt(LM.scaleKgPerDay / LM.turndown.modules / 1000, 0), fmt(LM.scaleKgPerDay / 1000, 0), fmt.int(LM.turndown.modules)],

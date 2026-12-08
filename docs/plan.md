@@ -38,15 +38,26 @@ What each budget buys, best recipe first, over 38 sites in 17 countries (the `--
 | $1B | sea salt 1.8, silicon metal 3.0, titanium tetrachloride 3.2, lime 3.5, PV modules 3.6, oxygen 3.7 |
 | $10B | silicon metal 3.0, PV modules 3.2, cement 3.7, oxygen 4.0, lime 4.3, caustic soda 5.0 |
 
-Five recipes pay back sooner than lime at small budgets. Each fails one of the three tests:
+Five recipes pay back sooner than lime at small budgets. The screen below (`--first`) puts numbers on the comparison at $10M: how much of the spend is array, whether the plant cost comes from a named plant, and the payback with one thing worse at a time.
 
-- **Titanium tetrachloride** is a toxic liquid with a handful of buyers, and $100M of it is 9% of the world market.
-- **Titanium sponge** at 1 t/day is a batch process nobody runs that small, sold to a few aerospace-qualified buyers.
-- **Solar salt** pays at $54/t only next to a buyer, and it is evaporation ponds: a $10M salt works has 2.5 MWp of array against lime's 11 MWp, so it teaches little about building arrays. It is cheap to add beside any coastal plant and is in the company runs.
-- **Oxygen** has to be piped to a user next door; the model's best site for it is a Chilean port, not a customer.
-- **Silicon metal's** furnace does not shrink: nobody runs one at 200 kg/day, and the model's small-plant cost for it is not anchored to a real plant.
+| Recipe | Size | Payback | Array share of spend | Share of its market | Plant cost from a named plant | Plant cost ×2 | Prices −20% | Array at the US market price |
+|---|---|---|---|---|---|---|---|---|
+| Titanium tetrachloride | 30 t/day | 1.5 years | 11% | 0.74% | no | 2.9 | 2.8 | 2.0 |
+| Sea salt | 353 t/day | 1.8 | 4% | 0.05% | no | 3.5 | 2.4 | 2.0 |
+| Titanium sponge | 1.2 t/day | 4.0 | 6% | 0.12% | no | 8.4 | 6.9 | 4.9 |
+| Oxygen | 156 t/day | 4.1 | 17% | 0.02% | no | 6.9 | 5.3 | 6.7 |
+| Silicon metal | 2.1 t/day | 4.3 | 12% | 0.02% | no | 8.1 | 5.8 | 6.0 |
+| Lime | 25 t/day | 5.2 | 20% | 0.06% | yes, at 22× this size | 9.6 | 6.8 | 10.3 |
+| Cement | 35 t/day | 6.1 | 18% | 0.004% | yes, at 150× this size | 10.8 | 8.1 | 11.0 |
 
-Their plant costs at small size are also less well sourced than lime's now is.
+What the screen says, and what it does not:
+
+- **Lime is the only one of the six whose plant cost is sourced,** and it spends the most on array. It is also the most exposed: at the US market price for an array it takes 10.3 years. That exposure is the point of the early stages, which exist to prove the cheap array.
+- **Titanium tetrachloride and sea salt beat lime under every stress in the table,** even at twice their plant cost. The model does not rule them out. What rules them out as a first product is outside it: titanium tetrachloride is a toxic liquid with a handful of buyers (and $100M of it is 9% of the world market), and salt at $54/t pays only next to a buyer, while the model's best salt site is a remote South African port. A salt works is also 4% array, so it teaches little about the thing the company has to learn. Salt is cheap to add beside any coastal plant and is in the company runs.
+- **Titanium sponge and silicon metal do not survive a doubled plant cost** (over 8 years), and neither process runs at 1–2 t/day anywhere, so a doubled cost is a mild assumption.
+- **Oxygen** holds up on numbers but has to be piped to a user next door; the model's best site for it is a Chilean port, not a customer.
+
+So the choice of lime rests on two model outputs (sourced cost, array share) and two judgments the model does not make (who buys titanium tetrachloride, where salt can be sold). Sourcing a plant cost for the salt works and a delivered salt price by region would turn the second judgment into a number.
 
 ## The lime plant at each size
 

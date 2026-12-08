@@ -1,6 +1,6 @@
 // The capital ladder behind docs/plan.md: what each budget from $10k to $10B can build that pays, and what a
 // company does with $100M, $1B and $10B. Today's prices and recipes; the only design is the solar array that
-// can be ordered in 2026. Run: node scripts/capital-ladder.mjs [--plants] [--lime] [--company]
+// can be ordered in 2026. Run: node scripts/capital-ladder.mjs [--plants] [--lime] [--company] [--first]
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,6 +66,42 @@ export function ladder(budget, { pricesFactor = 1 } = {}) {
     if (best) rows.push(best);
   }
   return rows.sort((a, b) => a.payback - b.payback);
+}
+
+// The first-product screen: each recipe that pays at a budget, at its best site, with the numbers that
+// separate a first product from a later one. What the plant spends on array (the thing the company must
+// learn to build), how far the plant is from the size its cost was published for, how much of its market
+// it has to win, and its payback with one thing worse at a time. `sourced` is null where the recipe's
+// plant cost names no plant; those rows also get the plant at twice the cost.
+export const FIRST_STRESS = { plantCost: 2, prices: 0.8 };
+export function firstProduct(budget, top = 7) {
+  const rows = [];
+  for (const r of ladder(budget).slice(0, top)) {
+    const id = r.ev.pathwayId, site = r.site, base = PATHWAYS.find(p => p.id === id);
+    const dear = PATHWAYS.map(p => (p.id !== id ? p : { ...p,
+      capexByTechUsdPerKgDay: { ...p.capexByTechUsdPerKgDay, process: FIRST_STRESS.plantCost * p.capexByTechUsdPerKgDay.process },
+      flowsheet: { ...p.flowsheet, nodes: p.flowsheet.nodes.map(n => (Number(n.capexUsdPerKgDay) > 0 ? { ...n, capexUsdPerKgDay: FIRST_STRESS.plantCost * n.capexUsdPerKgDay } : n)) } }));
+    const run = (pathwaysIn, markets, config) => {
+      const ev = plantFor({ pathways: pathwaysIn, markets, sites: SITES, config }, id, site.id, budget);
+      return ev && ev.annualCash > 0 ? ev.capex.total / ev.annualCash : Infinity;
+    };
+    const anchors = base.flowsheet.nodes.filter(n => Number(n.capexUsdPerKgDay) > 0);
+    const sourcedCapex = anchors.filter(n => Number(n.capexRefKgPerDay) > 0).reduce((a, n) => a + n.capexUsdPerKgDay, 0);
+    const allCapex = anchors.reduce((a, n) => a + n.capexUsdPerKgDay, 0);
+    const sourceSize = Math.max(0, ...anchors.map(n => Number(n.capexRefKgPerDay) || 0));
+    const m = MARKETS[r.ev.product], tiers = m?.priceLadder?.some(t => t.countries) ? m.priceLadder : null;
+    const tier = tiers && (tiers.find(t => t.countries?.includes(site.country)) || tiers.find(t => !t.countries));
+    const marketKg = m?.worldDemandTPerYear * 1000 * (tier ? tier.share : 1);
+    rows.push({ id, site, ev: r.ev, payback: r.payback,
+      arrayShare: r.ev.capex.pv / r.ev.capex.total,
+      marketShare: marketKg ? r.ev.annualKg / marketKg : null,
+      sourcedShare: allCapex ? sourcedCapex / allCapex : 0,
+      sizeOverSource: sourceSize ? r.ev.sizeKgPerDay / sourceSize : null,
+      paybackPlantDear: run(dear, MARKETS, { pv }),
+      paybackPricesLow: run(PATHWAYS, marketsFor(site.country, FIRST_STRESS.prices), { pv }),
+      paybackMarketArray: run(PATHWAYS, MARKETS, { pv: {} }) });
+  }
+  return rows;
 }
 
 export function company(equity, overrides = {}) {
@@ -135,6 +171,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         for (const p of r.plants) { const b = (by[p.pathwayId] ||= { n: 0, capex: 0, sites: new Set(), first: Infinity }); b.n += 1; b.capex += p.capexUsd || 0; b.sites.add(p.siteId); b.first = Math.min(b.first, p.onlineYear ?? Infinity); }
         for (const [k, b] of Object.entries(by).sort((a, c) => c[1].capex - a[1].capex)) console.log(`  ${k}: ${b.n} plants, ${money(b.capex)}, first online ${b.first}, at ${[...b.sites].slice(0, 4).join(', ')}${b.sites.size > 4 ? ` +${b.sites.size - 4}` : ''}`);
       }
+    }
+  }
+  if (args.includes('--first')) {
+    const yrs = v => (Number.isFinite(v) ? v.toFixed(1) : 'never');
+    console.log('\nfirst-product screen | budget | recipe | site | t/day | payback yr | array share of spend | share of its market | plant cost from a named plant | size ÷ that plant | payback, plant ×2 | payback, prices −20% | payback, array at market price');
+    for (const budget of [1e7, 1e8]) for (const r of firstProduct(budget)) {
+      console.log(`${money(budget)} | ${r.id} | ${r.site.name} | ${(r.ev.sizeKgPerDay / 1000).toPrecision(3)} | ${yrs(r.payback)} | ${(100 * r.arrayShare).toFixed(0)}% | ${r.marketShare == null ? '—' : (100 * r.marketShare).toPrecision(2) + '%'} | ${(100 * r.sourcedShare).toFixed(0)}% | ${r.sizeOverSource == null ? '—' : r.sizeOverSource.toPrecision(2)} | ${yrs(r.paybackPlantDear)} | ${yrs(r.paybackPricesLow)} | ${yrs(r.paybackMarketArray)}`);
     }
   }
   if (all || args.includes('--lime')) {

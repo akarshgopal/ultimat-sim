@@ -52,17 +52,17 @@ One of the twelve pays today, barely: the encapsulant film (0.98× its price), o
 
 ## What the new neighbours do
 
-Scoreboard cost at the frontier, with the new units on site against buying their products, as measured with every plant at 100 t/day (at the plants' published sizes float glass is $0.101/kg and the PV module $0.677/kg made on site; the bought-feed column was not rerun):
+Scoreboard cost at the frontier, with the new units on site against buying their products (`node scripts/colocation.cjs`):
 
 | Product | Buying the feed | Made on site | Units added |
 |---|---|---|---|
 | Titanium | $8.45/kg | $2.93/kg | TiCl₄ chlorinator, magnesium cells, CO₂ electrolysis cell for carbon |
-| Float glass | $0.164/kg | $0.107/kg | soda ash from caustic and captured CO₂ |
+| Float glass | $0.161/kg | $0.101/kg | soda ash from caustic and captured CO₂ |
 | Silicon metal | $0.732/kg | $0.550/kg | CO₂ electrolysis cell for carbon |
-| PV module | $0.741/kg | $0.698/kg | glass, silicon and EVA film upstream |
+| PV module | $0.723/kg | $0.677/kg | glass, silicon and EVA film upstream |
 | Polysilicon | $2.537/kg | $2.360/kg | carbon |
 
-Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.919 → $0.830/kg.
+Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.919 → $0.829/kg.
 
 **The titanium loop closes.** The Kroll reactor turns TiCl₄ and magnesium into titanium and magnesium chloride. On one site the magnesium chloride (3.98 kg per kg of titanium) goes back to the magnesium cells, and the cells' chlorine (2.96 kg) goes back to the chlorinator. The chlorinator's CO₂ (0.92 kg) goes back to the carbon cell, which returns it as the carbon the chlorinator burns. Magnesium, chlorine and carbon all circulate. The site buys rutile (1.67 kg per kg of titanium) and sells titanium and 0.67 kg of oxygen. At 10 t/d at Mejillones that is $3.00/kg against $8.47 when TiCl₄ and magnesium are bought.
 
@@ -116,7 +116,7 @@ Ammonia at 1,000 t/d falls from $0.068 to $0.025/kg.
 
 Three things follow:
 
-- **At 100 t/d a single plant hardly changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100× their reference size (100 t/d for most, 1,000 t/d for aluminium and silicon metal), or at the size of the plant their cost was published for where that is larger. The rows that move are the chains, where one crew runs every unit on the site: ethylene $0.327 → $0.314, propylene $0.541 → $0.472, polyethylene $0.364 → $0.330, PET $0.618 → $0.524, paraxylene $0.793 → $0.676, EVA film $0.355 → $0.305, and aluminium $0.851 → $0.830. The overhead stack comes down with plant size and with the number of units a crew shares.
+- **At 100 t/d a single plant hardly changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100× their reference size (100 t/d for most, 1,000 t/d for aluminium and silicon metal), or at the size of the plant their cost was published for where that is larger. The rows that move are the chains, where one crew runs every unit on the site: ethylene $0.327 → $0.314, propylene $0.541 → $0.472, polyethylene $0.354 → $0.269, PET $0.610 → $0.465, paraxylene $0.793 → $0.676, EVA film $0.339 → $0.227, and aluminium $0.849 → $0.829. The overhead stack comes down with plant size and with the number of units a crew shares.
 - **Below about 100 t/d the allowance is smaller than a crew.** The model charges the allowance, which means small plants are assumed to run unattended on a remote-operations budget. That is a design requirement for the $10k to $1M rungs, not a result.
 - **The crew counts are lean and coarse.** 15 operators for a 1,000 t/d ammonia plant with its electrolyzers is below current practice, and the correlation is fed one step per recipe unit where it was fitted on equipment counts. The 70% people share is one setting for every recipe; a reagent-heavy recipe is protected only by its solids crew being large. The wage, the 4.5 and the 2.73 are settings (`upkeep` in the engine defaults); `upkeep.model: 'flat'` restores the constants.
 

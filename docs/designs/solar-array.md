@@ -99,17 +99,17 @@ The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents
 |---|---|---|
 | Today's scenario (IRENA 2025 solar) | 11% | 3% |
 | + this design's "today" array | 12% | 3% |
-| + the buildable-now array | 34% | 10% |
-| Every other design lean, IRENA 2025 solar | 13% | 7% |
-| Every other design lean + the buildable-now array, tents everywhere | 61% | 14% |
-| …trackers everywhere | 63% | 16% |
-| …the mounting chosen per material | 63% | 16% |
-| Frontier with solar assumed at a tenth of today | 94% | 87% |
-| Frontier with the lean array at 1.5× its materials | 94% | 87% |
+| + the buildable-now array | 33% | 10% |
+| Every other design lean, IRENA 2025 solar | 13% | 6% |
+| Every other design lean + the buildable-now array, tents everywhere | 43% | 16% |
+| …trackers everywhere | 47% | 16% |
+| …the mounting chosen per material | 47% | 16% |
+| Frontier with solar assumed at a tenth of today | 95% | 87% |
+| Frontier with the lean array at 1.5× its materials | 95% | 87% |
 
-- **The array that can be ordered today is worth more than every other lean design together.** Alone it takes the feasible share from 11% to 34%; every other lean design together, on today's market solar, reaches 13%; together they reach 63%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.06 → $0.86/kg, ammonia $0.51 → $0.17/kg and diesel $1.64 → $0.74/kg.
-- **Chinese bulk cement is not in that 63%.** With every lean design and the buildable array on tents, clinker costs $56.0/t against China's $40/t, a cost-to-price ratio of 1.399; on trackers it is 1.397. Energy is $33/t of it, most of that the heat store that carries the kiln through the night. The tier is 19% of world tonnage.
-- **Mounting is a per-material choice.** Trackers make the fuels and chemicals cheaper, because their electrolyzers and DAC run longer: diesel is $0.82/kg on tents and $0.74 on trackers, and industrial CO₂ and caustic soda are feasible only on trackers. A kiln or glass furnace on a heat store gains nothing from a longer day and takes the tents. Tents everywhere gives 61%, trackers everywhere 63%, the better of the two per material 63%.
+- **The array that can be ordered today is worth more than every other lean design together.** Alone it takes the feasible share from 11% to 33%; every other lean design together, on today's market solar, reaches 13%; together they reach 47%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.06 → $0.86/kg, ammonia $0.51 → $0.17/kg and diesel $1.64 → $0.74/kg.
+- **Chinese bulk cement is not in that 47%.** With every lean design and the buildable array on tents, clinker costs $56.0/t against China's $40/t, a cost-to-price ratio of 1.399; on trackers it is 1.397. Energy is $33/t of it, most of that the heat store that carries the kiln through the night. The tier is 18% of world tonnage.
+- **Mounting is a per-material choice.** Trackers make the fuels and chemicals cheaper, because their electrolyzers and DAC run longer: diesel is $0.82/kg on tents and $0.74 on trackers, and industrial CO₂ and caustic soda are feasible only on trackers. A kiln or glass furnace on a heat store gains nothing from a longer day and takes the tents. Tents everywhere gives 43%, trackers everywhere 47%, the better of the two per material 47%.
 - **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $53.5 = $80/kWp on tents, where the frontier had assumed $76. Squeezed to their materials, trackers win for every material, since the scoreboard does not ration land: frontier hydrogen $0.294 → $0.309/kg and frontier diesel $0.204 → $0.202/kg, against $0.232 on tents. No material changes status, and bulk methane stays blocked at 1.90× its price (2.05× on tents): 30 kWh/kg is not an array problem.
 
 ## How much the unmeasured numbers matter
@@ -118,13 +118,13 @@ Three numbers in this design are derived or fitted, not measured on such an arra
 
 | | $/kWp | kWh/kWp·yr | ¢/kWh | Feasible | Status changes |
 |---|---|---|---|---|---|
-| As designed | 175 | 1,890 | 1.08 | 63% | — |
-| Tents with no air passing behind the modules | 175 | 1,847 | 1.10 | 63% | none |
-| Twice the soiling rate | 175 | 1,879 | 1.08 | 63% | none |
-| Twice the structure steel | 188 | 1,891 | 1.14 | 63% | none |
-| All three | 188 | 1,837 | 1.18 | 63% | none |
+| As designed | 175 | 1,890 | 1.08 | 47% | — |
+| Tents with no air passing behind the modules | 175 | 1,847 | 1.10 | 47% | none |
+| Twice the soiling rate | 175 | 1,879 | 1.08 | 47% | none |
+| Twice the structure steel | 188 | 1,891 | 1.14 | 47% | none |
+| All three | 188 | 1,837 | 1.18 | 47% | none |
 
-Each costs up to 6% on the price of a kWh, 9% together, and none of them changes any material's status: the 63% at today's prices holds.
+Each costs up to 6% on the price of a kWh, 9% together, and none of them changes any material's status: the 47% at today's prices holds.
 
 ## The company on one array or two, and how it weighs land
 

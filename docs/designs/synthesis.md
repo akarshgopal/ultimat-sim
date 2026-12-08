@@ -67,7 +67,7 @@ $/kg of product at the best site, scoreboard size (100 × reference), from `rank
 |---|---|---|---|---|---|---|
 | green-mto (ethylene) | today PV | 3.889 | 4.037 | 3.529 | **3.334** | 3.889 |
 | green-mto (ethylene) | frontier | 0.317 | 0.341 | 0.273 | **0.227** | 0.806 (not squeezed) |
-| mto (purchased MeOH) | today PV | 1.505 | 1.511 | **1.290** | 1.294 | 1.505 |
+| mto (purchased MeOH) | today PV | 1.387 | 1.392 | **1.171** | 1.175 | 1.387 |
 | mto (purchased MeOH) | frontier | 0.590 | 0.622 | 0.557 | **0.504** | 0.891 (not squeezed) |
 | sabatier (methane) | today PV | 5.491 | 5.432 | **5.384** | 5.388 | 5.491 |
 | sabatier (methane) | frontier | 0.353 | 0.356 | 0.346 | **0.323** | 0.498 (not squeezed) |
@@ -86,14 +86,14 @@ The green-mto plant (100 t C₂H₄/day) at the frontier:
 
 Today = default config. Frontier as above. Cell: status, cost ÷ price, $/kg, top items.
 
-| | e-methanol (106 Mt, $0.40) | methane, feedstock tier (0.2 Gt, $0.16) | ethylene (157 Mt, $0.80) |
+| | e-methanol (106 Mt, $0.36) | methane, feedstock tier (0.2 Gt, $0.16) | ethylene (157 Mt, $0.80) |
 |---|---|---|---|
-| Today, recipe | blocked 6.33× ($2.532: energy 1.38, gas-blower 0.60) | blocked 34.79× ($5.491: energy 3.26, gas-blower 1.14) | blocked 1.88× (mto, $1.505: methanol-feed 1.18, energy 0.21) |
-| Today, lean synthesis only | blocked 6.33× ($2.532: energy 1.39, gas-blower 0.61) | blocked 34.14× ($5.388: energy 3.19, gas-blower 1.14) | blocked 1.62× (mto, $1.294: methanol-feed 1.18, energy 0.06) |
-| Frontier, every lean design except synthesis | abundant 0.46× ($0.184: energy 0.09, other 0.05) | blocked 2.08× ($0.328: energy 0.21, sabatier 0.04) | feasible 0.51× (green-mto, $0.409: energy 0.28, other 0.09) |
-| Frontier, every lean design | abundant 0.43× ($0.170: energy 0.08, other 0.05) | blocked 1.90× ($0.300: energy 0.18, sabatier 0.04) | abundant 0.39× (green-mto, $0.314: energy 0.19, other 0.08) |
+| Today, recipe | blocked 7.04× ($2.532: energy 1.38, gas-blower 0.60) | blocked 34.79× ($5.491: energy 3.26, gas-blower 1.14) | blocked 1.73× (mto, $1.387: methanol-feed 1.07, energy 0.21) |
+| Today, lean synthesis only | blocked 7.03× ($2.532: energy 1.39, gas-blower 0.61) | blocked 34.14× ($5.388: energy 3.19, gas-blower 1.14) | blocked 1.47× (mto, $1.175: methanol-feed 1.07, energy 0.06) |
+| Frontier, every lean design except synthesis | feasible 0.51× ($0.184: energy 0.09, other 0.05) | blocked 2.08× ($0.328: energy 0.21, sabatier 0.04) | feasible 0.51× (green-mto, $0.409: energy 0.28, other 0.09) |
+| Frontier, every lean design | abundant 0.47× ($0.170: energy 0.08, other 0.05) | blocked 1.90× ($0.300: energy 0.18, sabatier 0.04) | abundant 0.39× (green-mto, $0.314: energy 0.19, other 0.08) |
 
-The synthesis design does not change the frontier feasible share (94.4%); its effect is ethylene's energy line ($0.324 → $0.231/kg), because batteries and the H₂ buffer disappear. Ethylene is feasible without the design and abundant with it; its scoreboard cost carries $0.119/kg of O₂ credit the world oxygen market cannot absorb. Methane's feedstock tier (5% of the tonnage) stays blocked; the Asian LNG tier ($1.00/kg) is abundant at 0.30×.
+The synthesis design does not change the frontier feasible share (94.6%); its effect is ethylene's energy line ($0.324 → $0.231/kg), because batteries and the H₂ buffer disappear. Ethylene is feasible without the design and abundant with it; its scoreboard cost carries $0.119/kg of O₂ credit the world oxygen market cannot absorb. Methane's feedstock tier (5% of the tonnage) stays blocked; the Asian LNG tier ($1.00/kg) is abundant at 0.30×.
 
 ## Architecture
 

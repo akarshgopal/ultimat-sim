@@ -15,7 +15,7 @@ const CASES_DIR = path.join(__dirname, '..', 'cases');
 // BOM glass/EVA/module): their reactions close mass by recipe, not elements
 // (see tests/units-physics.test.js), so a graph containing one cannot close
 // the element ledger.
-const LUMPED_UNITS = new Set(['cement', 'float-glass', 'bayer-alumina', 'pv-module']);
+const LUMPED_UNITS = new Set(['cement', 'lime-kiln', 'float-glass', 'bayer-alumina', 'pv-module']);
 
 const FACTORIES = fs.readdirSync(CASES_DIR)
   .filter(file => file.endsWith('.js') && file !== '_shared.js')

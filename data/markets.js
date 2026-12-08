@@ -40,6 +40,7 @@ const USGS_N_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-nitrogen.
 const USGS_SI_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-silicon.pdf';
 const USGS_AL_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-aluminum.pdf';
 const USGS_CEMENT_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-cement.pdf';
+const USGS_LIME_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-lime.pdf';
 const USGS_CU_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-copper.pdf';
 const USGS_STEEL_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-iron-steel.pdf';
 const USGS_TI_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium.pdf';
@@ -131,7 +132,7 @@ const MARKETS = {
     worldDemandTPerYear: 290000 * LI_TO_LCE, // ≈ 1.54 Mt LCE
     demandYear: 2025,
     growthPerYear: 0.12,
-    priceUsdPerKg: 14,
+    priceUsdPerKg: 9,
     priceBandUsdPerKg: [8, 30],
     priceElasticity: 0.9,
     quality: 'cited',
@@ -139,7 +140,7 @@ const MARKETS = {
       { label: 'USGS MCS 2026 Lithium — world mine production 2025e 290,000 t Li content (222,000 t in 2024)', url: USGS_LI_2026 },
       { label: 'IEA Global Critical Minerals Outlook 2025 — outlook for key minerals (lithium demand growth family)', url: 'https://www.iea.org/reports/global-critical-minerals-outlook-2025/outlook-for-key-minerals' },
     ],
-    note: 'USGS 290 kt Li × 5.323 = ~1.54 Mt LCE, matching the TeaScreening LCE-proxy price ($14/kg). Growth 12%/y is screening (USGS +31% 2024→25; IEA scenarios several-fold by 2030); thin, volatile market.',
+    note: 'USGS 290 kt Li × 5.323 = ~1.54 Mt LCE, matching the TeaScreening LCE-proxy price ($9/kg, USGS 2025). Growth 12%/y is screening (USGS +31% 2024→25; IEA scenarios several-fold by 2030); thin, volatile market.',
   },
   bromine: {
     name: 'Bromine',
@@ -160,7 +161,7 @@ const MARKETS = {
     worldDemandTPerYear: 49e6 / K2O_IN_MOP, // ≈ 82 Mt product
     demandYear: 2025,
     growthPerYear: 0.025,
-    priceUsdPerKg: 0.35,
+    priceUsdPerKg: 0.3475,
     priceBandUsdPerKg: [0.25, 0.6],
     priceElasticity: 0.4,
     quality: 'cited',
@@ -173,7 +174,7 @@ const MARKETS = {
     worldDemandTPerYear: 270e6,
     demandYear: 2025,
     growthPerYear: 0.01,
-    priceUsdPerKg: 0.06,
+    priceUsdPerKg: 0.054,
     priceBandUsdPerKg: [0.03, 0.1],
     priceElasticity: 0.3,
     quality: 'cited',
@@ -186,7 +187,7 @@ const MARKETS = {
     worldDemandTPerYear: 160e6,
     demandYear: 2025,
     growthPerYear: 0.01,
-    priceUsdPerKg: 0.02,
+    priceUsdPerKg: 0.013,
     priceBandUsdPerKg: [0.01, 0.04],
     priceElasticity: 0.3,
     quality: 'cited',
@@ -244,7 +245,7 @@ const MARKETS = {
     worldDemandTPerYear: 160e6 * N_TO_NH3, // ≈ 194 Mt NH3
     demandYear: 2025,
     growthPerYear: 0.015,
-    priceUsdPerKg: 0.45,
+    priceUsdPerKg: 0.496,
     priceBandUsdPerKg: [0.3, 0.7],
     priceElasticity: 0.4,
     quality: 'cited',
@@ -307,7 +308,7 @@ const MARKETS = {
     worldDemandTPerYear: 97e6,
     demandYear: 2024,
     growthPerYear: 0.03,
-    priceUsdPerKg: 0.4,
+    priceUsdPerKg: 0.36,
     priceBandUsdPerKg: [0.25, 0.55],
     priceElasticity: 0.4,
     quality: 'cited',
@@ -339,7 +340,7 @@ const MARKETS = {
     worldDemandTPerYear: 28e6 * 365 * 0.158987 * 0.835, // ≈ 1.36 Gt
     demandYear: 2024,
     growthPerYear: 0,
-    priceUsdPerKg: 0.9,
+    priceUsdPerKg: 0.73,
     priceBandUsdPerKg: [0.7, 1.1],
     priceElasticity: 0.3,
     quality: 'screening',
@@ -374,7 +375,7 @@ const MARKETS = {
     worldDemandTPerYear: 201e6,
     demandYear: 2024,
     growthPerYear: 0.02,
-    priceUsdPerKg: 0.4,
+    priceUsdPerKg: 0.423,
     priceBandUsdPerKg: [0.3, 0.55],
     priceElasticity: 0.4,
     quality: 'cited',
@@ -849,6 +850,27 @@ const MARKETS = {
       { label: 'Business Standard (Nov 2025) — all-India average cement ₹355–365 per 50 kg bag in Q2 FY26', url: 'https://www.business-standard.com/industry/news/top-cement-companies-post-strong-q2-on-better-realisations-volumes-125112001093_1.html' },
     ],
     note: 'Sold down regional buyer tiers: US/EU/Japan (~0.3 Gt) at the USGS US mill value $160/t; India and the rest of the world (~1.8 Gt) at ~$80/t (all-India ₹355–365 per bag ≈ ₹7,200/t ≈ $82/t retail; Southeast Asia, Middle East, Africa and Latin America span ~$45–120/t, screening); China (~1.7 Gt) at bulk P.O 42.5 ~281 yuan/t ≈ $40/t (NBS). Very freight-limited: reachable market is regional (~300 km by land).',
+  },
+  lime: {
+    name: 'Quicklime',
+    basis: 'quicklime',
+    worldDemandTPerYear: 420e6,
+    demandYear: 2025,
+    growthPerYear: 0.005,
+    priceUsdPerKg: 0.08,
+    priceBandUsdPerKg: [0.06, 0.26],
+    priceElasticity: 0.3,
+    // Regional buyer tiers, highest price first: lime slakes in damp air and is sold within a few hundred km of the kiln.
+    priceLadder: [
+      { id: 'us', label: 'United States (USGS value at plant)', usdPerKg: 0.26, share: 15 / 420 },
+      { id: 'high-income', label: 'Europe, Japan, Korea, Canada, Australia (estimate)', usdPerKg: 0.15, share: 32 / 420 },
+      { id: 'rest', label: 'China and the rest of the world (estimate)', usdPerKg: 0.08, share: 373 / 420 },
+    ].map(Object.freeze),
+    quality: 'screening',
+    sources: [
+      { label: 'USGS MCS 2026 Lime — world production 2025e 420 Mt (China 310 Mt, India 17 Mt, US 15 Mt); US quicklime average value at plant 2025e $260/t', url: USGS_LIME_2026 },
+    ],
+    note: 'Sold down regional buyer tiers. Only the US tier has a source: 15 Mt at the USGS average value at the plant, $260/t in 2025 ($133/t in 2021, so the price has doubled in four years). The other two prices are estimates with no published average behind them: 32 Mt in Europe, Japan, Korea, Canada and Australia (USGS country production) at $150/t, and the remaining 373 Mt at $80/t. Steelmaking is the largest use, then chemicals, flue-gas treatment, construction and water treatment.',
   },
   'copper-cathode': {
     name: 'Refined copper cathode',

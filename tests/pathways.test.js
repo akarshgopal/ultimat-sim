@@ -153,6 +153,7 @@ function solvedTotals(definition, productSinkIds) {
 
 for (const { id, factory, file, sinks } of [
   { id: 'cement', file: '../cases/cement', factory: 'createCementCase', sinks: ['cement-product'] },
+  { id: 'lime', file: '../cases/lime', factory: 'createLimeCase', sinks: ['lime-product'] },
   { id: 'green-ammonia', file: '../cases/green-ammonia', factory: 'createGreenAmmoniaCase', sinks: ['ammonia-product'] },
   { id: 'silicon', file: '../cases/silicon', factory: 'createSiliconCase', sinks: ['module'] },
 ]) {

@@ -869,6 +869,51 @@ function cementKiln({ inlets, requestedActivity, capacity, params = {} }) {
   };
 }
 
+// Quicklime from high-calcium limestone: CaCO3 → CaO + CO2 at ~900 °C. Activity = kg quicklime / day.
+// The product is 95% CaO and 5% the stone's own insolubles, so 1 kg takes 0.95 × 100.0868/56.0774 + 0.05 =
+// 1.7455 kg of stone (fed as CaCO3) and gives 0.95 × 44.0095/56.0774 = 0.7455 kg of CO2 (1.7455 − 0.7455 = 1).
+// Electrically heated, the kiln burns nothing, so that CO2 leaves undiluted.
+// SEC 1.15 kWh/kg is energy-as-electricity: 3.9 GJ/t (1.083 kWh/kg), the middle of the 3.6–4.2 GJ/t that
+// parallel-flow regenerative shaft kilns use (EU lime benchmark study, table 3; the reaction itself is
+// 3.18 MJ/kg CaO), plus 0.07 kWh/kg estimated for the quarry, crushing, screening, fans and dispatch.
+// Not hydrated lime, not dolime, not a rotary kiln. Extra feed mol > 1e-12 throws.
+const LIME_FEEDS = Object.freeze({
+  limestone: { substance: 'CaCO3', kgPerKg: 1.7455, param: 'limestoneKgPerKg' },
+});
+
+function limeKiln({ inlets, requestedActivity, capacity, params = {} }) {
+  const requested = nonnegative(requestedActivity, 'requestedActivity');
+  const installed = nonnegative(capacity, 'capacity');
+  const sec = nonnegative(Number(params.electricityKWhPerKg ?? 1.15), 'electricityKWhPerKg');
+  const electricity = validateStream(inlets.electricity, 'electricity');
+  const { activity, intensities, firstFeed, requestedInputs, consumed, limitedBy } = massIntensityFeeds(
+    LIME_FEEDS, inlets, params, { requested, installed, sec, electricity }
+  );
+  const co2KgPerKg = carbonateRemainderKgPerKg(intensities);
+  return {
+    activity,
+    requestedInputs,
+    consumed,
+    outlets: {
+      lime: {
+        kind: 'material',
+        mol: { Quicklime: activity * 1000 / SUBSTANCES.Quicklime.molarMassG },
+        phase: 'solid',
+        T_C: firstFeed.T_C,
+        P_bar: firstFeed.P_bar,
+      },
+      carbonDioxide: {
+        kind: 'material',
+        mol: { CO2: activity * co2KgPerKg * 1000 / SUBSTANCES.CO2.molarMassG },
+        phase: 'gas',
+        T_C: firstFeed.T_C,
+        P_bar: firstFeed.P_bar,
+      },
+    },
+    limitedBy,
+  };
+}
+
 // Heap-leach SX-EW screening island: purchased Cu-in-PLS → LME-grade cathode.
 // Not a mine, not a heap pad, not a smelter, not electrorefining of anodes.
 // Faraday: Cu²⁺ + 2e⁻ → Cu; anode H₂O → ½O₂ + 2H⁺. Acid regenerates to raffinate
@@ -1706,6 +1751,7 @@ const OUTLET_CONDITIONS = Object.freeze({
   'pv-module': { module: { T_C: 25, P_bar: 1 } },
   'float-glass': { glass: { T_C: 50, P_bar: 1 }, carbonDioxide: { T_C: 250, P_bar: 1 } }, // ribbon off the annealing lehr; batch CO₂ in the flue
   cement: { cement: { T_C: 100, P_bar: 1 }, carbonDioxide: { T_C: 350, P_bar: 1 } }, // clinker off the cooler; preheater exhaust
+  'lime-kiln': { lime: { T_C: 100, P_bar: 1 }, carbonDioxide: { T_C: 300, P_bar: 1 } }, // lime off the cooling zone; kiln off-gas after the preheating zone
   'copper-ew': { cathode: { T_C: 25, P_bar: 1 } },
   'hydrogen-dri': { steel: { T_C: 50, P_bar: 1 }, water: { T_C: 40, P_bar: 1, phase: 'liquid' } }, // cold-discharged DRI; top-gas condensate
   'pellet-plant': { pellets: { T_C: 100, P_bar: 1 }, gangue: { T_C: 40, P_bar: 1 } }, // pellets off the cooler
@@ -2101,6 +2147,16 @@ const UNIT_DEFS = {
       carbonDioxide: { direction: 'out', kind: 'material', required: true },
     },
     evaluate: cementKiln,
+  },
+  'lime-kiln': {
+    kind: 'converter',
+    ports: {
+      limestone: { direction: 'in', kind: 'material', required: true },
+      electricity: { direction: 'in', kind: 'electricity', required: true },
+      lime: { direction: 'out', kind: 'material', required: true },
+      carbonDioxide: { direction: 'out', kind: 'material', required: true },
+    },
+    evaluate: limeKiln,
   },
   'copper-ew': {
     kind: 'converter',

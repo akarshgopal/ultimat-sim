@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/haber-bosch.js` (tes
 
 ## Why this unit
 
-The recipe basis is $1,900 (loop) + $313 (ASU) per kg NH₃/day and 0.6 + 0.206 kWh/kg: a *small-plant* price in which almost nothing is steel. The engine scales it with a 0.85 exponent and a 0.4 floor, so a world-scale plant still pays $760/kg/day for the loop. At today's PV with the lean electrolyzer, green ammonia (200 Mt/yr) costs $1.10/kg against $0.45, and the `ammonia` unit is its largest item after energy ($0.45/kg). Recipe loops are also baseload, so a solar plant firms them with batteries and an H₂ buffer.
+The recipe basis is $1,900 (loop) + $313 (ASU) per kg NH₃/day and 0.6 + 0.206 kWh/kg: a *small-plant* price in which almost nothing is steel. The engine scales it with a 0.85 exponent and a 0.4 floor, so a world-scale plant still pays $760/kg/day for the loop. At today's PV with the lean electrolyzer, green ammonia (200 Mt/yr) costs $1.10/kg against $0.50, and the `ammonia` unit is its largest item after energy ($0.45/kg). Recipe loops are also baseload, so a solar plant firms them with batteries and an H₂ buffer.
 
 ## Requirements
 
@@ -90,19 +90,19 @@ Green-ammonia $/kg on the abundance scoreboard (best site, 100 t/day plants), wi
 
 `abundanceScoreboard` (sizeMultiple 100, best site). Cell: status, $/kg (top items).
 
-| Scenario | Ammonia (200 Mt, $0.45) | Urea (213 Mt, $0.40) | Feasible share |
+| Scenario | Ammonia (200 Mt, $0.50) | Urea (213 Mt, $0.42) | Feasible share |
 |---|---|---|---|
-| Today, recipe | blocked $1.40 (energy 0.59, ammonia 0.56, electrolyzer 0.16) | blocked $0.72 (`urea`: ammonia-feed 0.30, urea 0.22) | 11.5% |
-| Today, lean loop only | blocked $0.87 (energy 0.48, electrolyzer 0.36, other 0.07) | blocked $0.72 (`urea`: ammonia-feed 0.30, urea 0.22) | 11.5% |
-| Today, lean electrolyzer | blocked $1.10 (energy 0.59, ammonia 0.45, asu 0.07) | blocked $0.72 (`urea`: ammonia-feed 0.30, urea 0.22) | 11.5% |
+| Today, recipe | blocked $1.40 (energy 0.59, ammonia 0.56, electrolyzer 0.16) | blocked $0.74 (`urea`: ammonia-feed 0.33, urea 0.22) | 11.5% |
+| Today, lean loop only | blocked $0.87 (energy 0.48, electrolyzer 0.36, other 0.07) | blocked $0.74 (`urea`: ammonia-feed 0.33, urea 0.22) | 11.5% |
+| Today, lean electrolyzer | blocked $1.10 (energy 0.59, ammonia 0.45, asu 0.07) | blocked $0.74 (`urea`: ammonia-feed 0.33, urea 0.22) | 11.5% |
 | Today, lean electrolyzer + loop | blocked $0.51 (energy 0.44, other 0.07, ammonia 0.05) | blocked $0.71 (`urea`: ammonia-feed 0.34, energy 0.15) | 11.5% |
-| Frontier, recipes | abundant $0.105 (other 0.07, energy 0.07, ammonia 0.03) | feasible $0.206 (`green-urea`: co2-feed 0.10, other 0.07) | 86.6% |
-| Frontier, every lean design except this | abundant $0.109 (energy 0.08, other 0.07, ammonia 0.04) | abundant $0.085 (`green-urea`: energy 0.05, other 0.04) | 94.4% |
-| Frontier, every lean design | abundant $0.060 (other 0.07, energy 0.06, ammonia 0.009) | abundant $0.058 (`urea`: ammonia-feed 0.08, co2-feed 0.01) | 94.4% |
+| Frontier, recipes | abundant $0.105 (other 0.07, energy 0.07, ammonia 0.03) | abundant $0.206 (`green-urea`: co2-feed 0.10, other 0.07) | 87.2% |
+| Frontier, every lean design except this | abundant $0.109 (energy 0.08, other 0.07, ammonia 0.04) | abundant $0.085 (`green-urea`: energy 0.05, other 0.04) | 94.6% |
+| Frontier, every lean design | abundant $0.060 (other 0.07, energy 0.06, ammonia 0.009) | abundant $0.058 (`urea`: ammonia-feed 0.08, co2-feed 0.01) | 94.6% |
 
-- **At today's PV no loop makes green ammonia feasible**: with the lean electrolyzer and loop it costs $0.51/kg against $0.45, and electricity alone is $0.44/kg. The lean loop removes the equipment blocker ($0.45 → $0.05), so ammonia becomes mostly an energy problem.
+- **At today's PV no loop makes green ammonia feasible**: with the lean electrolyzer and loop it costs $0.51/kg against $0.50, and electricity alone is $0.44/kg. The lean loop removes the equipment blocker ($0.45 → $0.05), so ammonia becomes mostly an energy problem.
 - **At the frontier ammonia is abundant even on the recipe**, because the idiot-index squeeze already caps the recipe loop at its class floor. The lean loop takes it from $0.109 to $0.060/kg; what remains is energy and other O&M.
-- At today's PV urea is made from bought ammonia (`urea` pathway, $0.717/kg at Yanbu); with the lean loop it makes its own at Mundra, for $0.710/kg; at the frontier `urea` makes its own ammonia, and the lean loop takes it from $0.085 to $0.058/kg (see `docs/designs/urea.md`).
+- At today's PV urea is made from bought ammonia (`urea` pathway, $0.743/kg at Yanbu); with the lean loop it makes its own at Mundra, for $0.710/kg; at the frontier `urea` makes its own ammonia, and the lean loop takes it from $0.085 to $0.058/kg (see `docs/designs/urea.md`).
 
 ## Architecture
 

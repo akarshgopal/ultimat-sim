@@ -38,6 +38,7 @@ const { createAceticAcidCase } = require('../cases/acetic-acid');
 const { createVinylAcetateCase } = require('../cases/vinyl-acetate');
 const { createEvaCase } = require('../cases/eva');
 const { createCementCase } = require('../cases/cement');
+const { createLimeCase } = require('../cases/lime');
 const { createCuEwCase } = require('../cases/cu-ew');
 const { createMaglutCase } = require('../cases/maglut');
 const { createReeSxCase } = require('../cases/ree-sx');
@@ -98,6 +99,7 @@ const ISLANDS = [
   { product: 'titanium-tetrachloride', aliases: ['titanium-tetrachloride', 'ticl4'], unit: 'ticl4-chlorination', cases: [[createTicl4Case, 'ticl4-product', ['ticl4-chlorination']]] },
   { product: 'float-glass', aliases: ['float-glass', 'glass', 'solar-glass'], unit: 'float-glass', cases: [[createFloatGlassCase, 'glass', ['float-glass']]] },
   { product: 'cement', aliases: ['cement', 'clinker', 'cem-i', 'portland'], unit: 'cement', cases: [[createCementCase, 'cement-product', ['cement']]] },
+  { product: 'lime', aliases: ['lime', 'quicklime'], unit: 'lime-kiln', cases: [[createLimeCase, 'lime-product', ['lime-kiln']]] },
   { product: 'copper', aliases: ['copper', 'cu', 'cathode', 'cu-ew', 'copper-cathode'], unit: 'copper-ew', cases: [[createCuEwCase, 'cathode-product', ['copper-ew']]] },
   {
     product: 'ndpr', aliases: ['ndpr', 'nd-pr', 'ndpr-oxide', 'ndpr-oxide-separated', 'nd2o3', 'maglut'], unit: 'ree-chromatography',

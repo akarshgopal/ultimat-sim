@@ -61,6 +61,7 @@
     urea: { symbol: 'reactor', prefix: 'R', type: 'Urea synthesis and granulation', T: '180–200 °C', P: '140–160 bar', loops: [['FFIC', 'NH₃ : CO₂ ratio (2 : 1)'], ['TIC', 'reactor temperature'], ['PIC', 'synthesis pressure']] },
     'hydrogen-dri': { symbol: 'furnace', prefix: 'F', type: 'H₂ shaft furnace (DRI)', T: '800–1000 °C', P: '1–8 bar', loops: [['FIC', 'reducing gas flow'], ['TIC', 'gas preheat temperature'], ['AIT', 'top-gas H₂O'], ['WIC', 'pellet feed rate']] },
     'pellet-plant': { symbol: 'kiln', prefix: 'F', type: 'Pelletizing and induration', T: '1250–1350 °C', P: 'atmospheric', loops: [['WIC', 'concentrate feed rate'], ['TIC', 'induration temperature']] },
+    'lime-kiln': { symbol: 'kiln', prefix: 'F', type: 'Electric lime kiln', T: '900–1100 °C', P: 'atmospheric', loops: [['WIC', 'stone feed rate'], ['TIC', 'burning-zone temperature'], ['AIT', 'residual CO₂ in lime']] },
     cement: { symbol: 'kiln', prefix: 'F', type: 'Electric clinker kiln', T: '1400–1450 °C', P: 'atmospheric', loops: [['WIC', 'raw meal feed rate'], ['TIC', 'burning-zone temperature'], ['AIT', 'free lime']] },
     'float-glass': { symbol: 'furnace', prefix: 'F', type: 'Electric float-glass furnace', T: '1500–1600 °C', P: 'atmospheric', loops: [['WIC', 'batch feed rate'], ['TIC', 'melt temperature'], ['LIC', 'glass level']] },
     'mg-si': { symbol: 'furnace', prefix: 'F', type: 'Submerged-arc furnace', T: '~2000 °C', P: 'atmospheric', loops: [['JIC', 'electrode power'], ['WIC', 'charge feed rate'], ['TIC', 'tap temperature']] },

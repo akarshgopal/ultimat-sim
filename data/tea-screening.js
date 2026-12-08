@@ -54,6 +54,8 @@ const USGS_SAND_IND = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-sand-in
 const USGS_STONE = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-stone-crushed.pdf';
 const LC3_INDIA_2016 = 'https://lc3.ch/wp-content/uploads/2023/03/An-economic-analysis-of-the-production-of-limestone-calcined-clay-cement-in-India-2016.pdf';
 const USGS_CEMENT = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-cement.pdf';
+const USGS_LIME = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-lime.pdf';
+const EU_LIME_BENCHMARK = 'https://climate.ec.europa.eu/system/files/2016-11/bm_study-lime_en.pdf';
 const USGS_COPPER = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-copper.pdf';
 const SANTA_CRUZ_PFS_2026 = 'https://www.sec.gov/Archives/edgar/data/1879016/000110465926109810/tm2625798d1_ex99-1.htm';
 const MARIMACA_DFS_2025 = 'https://marimaca.com/wp-content/uploads/2026/07/25-10-09-Marimaca-Oxide-Deposit-NI-43-101-Technical-Report-Feasibility-Study_FINAL.pdf';
@@ -100,6 +102,10 @@ const DOE_H2 = 'https://www.energy.gov/eere/fuelcells/hydrogen-production-electr
 const NREL_PEM = 'https://www.nrel.gov/docs/fy24osti/87625.pdf';
 const IEA_NH3 = 'https://www.iea.org/reports/ammonia-technology-roadmap';
 const USGS_N = 'https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-nitrogen.pdf';
+const USGS_N_2026 = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-nitrogen.pdf';
+const WB_PINK_JAN_2026 = 'https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Pink-Sheet-January-2026.pdf';
+const EIA_ULSD_NYH = 'https://fred.stlouisfed.org/series/ADFUELNYH';
+const METHANEX_Q4_2025 = 'https://www.methanex.com/wp-content/uploads/Q4-2025.pdf';
 const WB_PINK = 'https://www.worldbank.org/en/research/commodity-markets';
 const IEA_H2 = 'https://www.iea.org/reports/global-hydrogen-review-2024';
 const IEA_DAC = 'https://www.iea.org/reports/direct-air-capture-2022/executive-summary';
@@ -182,9 +188,9 @@ const prices = {
     [{ label: 'IEA Global Hydrogen Review 2024 (industrial/grey–blue H₂ family; screening $2.00/kg)', url: IEA_H2 }]
   ),
   lithium: row(
-    14, '$/kg', 'cited', 'USGS MCS 2025 lithium',
-    'USGS MCS 2025 battery-grade Li₂CO₃ annual avg ~$14,000/t (2024e). Model product is Li salt / LiCl-like — LCE proxy for screening, not a LiCl contract.',
-    [{ label: 'USGS Mineral Commodity Summaries 2025 — Lithium (battery-grade Li₂CO₃ ~$14,000/t 2024e)', url: USGS_LI }]
+    9, '$/kg', 'cited', 'USGS MCS 2026 lithium',
+    'USGS MCS 2026: battery-grade Li₂CO₃ annual average $9,000/t in 2025 (2024: $11,800/t; spot c.i.f. China rose from ~$9,300/t in the second half). Model product is Li salt / LiCl-like — LCE proxy, not a LiCl contract.',
+    [{ label: 'USGS Mineral Commodity Summaries 2026 — Lithium (battery-grade Li₂CO₃ $9,000/t, 2025)', url: USGS_LI_2026 }]
   ),
   bromine: row(
     3.1, '$/kg', 'cited', 'USGS MCS 2024 bromine',
@@ -192,19 +198,22 @@ const prices = {
     [{ label: 'USGS Mineral Commodity Summaries 2024 — Bromine (import unit value ~$3.10/kg, 2023)', url: USGS_BR }]
   ),
   potash: row(
-    0.35, '$/kg', 'cited', 'USGS MCS 2024 potash',
-    'USGS MCS potash ~$300–400/t muriate order; mid ~$0.35/kg screening of that band. Not a KCl contract.',
-    [{ label: 'USGS Mineral Commodity Summaries 2024 — Potash (~$300–400/t muriate order)', url: USGS_K }]
+    0.3475, '$/kg', 'cited', 'World Bank Pink Sheet, 2025 average',
+    'World Bank Pink Sheet (January 2026): potassium chloride (muriate of potash), granular spot CFR Brazil, 2025 average $347.5/t of product ($295.1 in 2024, $383.2 in 2023). USGS MCS 2026 puts US MOP at $600/t K₂O f.o.b. mine (≈$366/t of 61% K₂O product). Not a KCl contract.',
+    [
+      { label: 'World Bank Commodity Price Data (Pink Sheet), January 2026 — potassium chloride $347.5/t, 2025', url: WB_PINK_JAN_2026 },
+      { label: 'USGS Mineral Commodity Summaries 2026 — Potash (MOP $600/t K₂O f.o.b. mine, 2025e)', url: USGS_K_2026 },
+    ]
   ),
   salt: row(
-    0.06, '$/kg', 'screening', 'industrial NaCl band',
-    'Industrial NaCl ~$40–80/t band; mid ~$0.06/kg. Screening — no single USGS $/kg row pinned.',
-    [{ label: 'Industrial NaCl ~$40–80/t commodity band (screening mid $0.06/kg)', url: USGS_SALT }]
+    0.054, '$/kg', 'cited', 'USGS MCS 2026 salt, rock salt 2025e',
+    'USGS MCS 2026: US rock salt average unit value f.o.b. mine $54/t in 2025e ($52.95 in 2024), the bulk grade a solar-salt field competes with for chemical and de-icing use. USGS values US solar salt at $150/t, but that average includes pelleted and packaged salt, so the bulk rock-salt value is used. Not a contract.',
+    [{ label: 'USGS Mineral Commodity Summaries 2026 — Salt (rock salt $54/t, solar salt $150/t incl. packaged, 2025e)', url: USGS_SALT_2026 }]
   ),
   gypsum: row(
-    0.02, '$/kg', 'screening', 'bulk gypsum band',
-    'Bulk gypsum ~$10–30/t; mid ~$0.02/kg screening. Not a wallboard quote.',
-    [{ label: 'Bulk gypsum ~$10–30/t commodity band (screening mid $0.02/kg)', url: USGS_GYP }]
+    0.013, '$/kg', 'cited', 'USGS MCS 2026 gypsum, crude 2025e',
+    'USGS MCS 2026: crude gypsum annual average $13/t f.o.b. mine in 2025e ($12 in 2024). Calcined gypsum is $62/t; the brine hub sells crude. Not a wallboard quote.',
+    [{ label: 'USGS Mineral Commodity Summaries 2026 — Gypsum (crude $13/t f.o.b. mine, 2025e)', url: USGS_GYP_2026 }]
   ),
   magnesium: row(
     0.08, '$/kg', 'screening', 'brine Mg compound band',
@@ -223,9 +232,9 @@ const prices = {
     [{ label: 'NaOH ~$300–600/t commodity band (screening mid $0.45/kg)', url: null }]
   ),
   ammonia: row(
-    0.45, '$/kg', 'screening', 'NH3 fertilizer band',
-    'NH₃ ~$300–600/t; mid $0.45/kg screening (IEA/fertilizer market order). Not an offtake quote.',
-    [{ label: 'IEA Ammonia Technology Roadmap (fertilizer-market order; screening mid $0.45/kg)', url: IEA_NH3 }]
+    0.496, '$/kg', 'cited', 'USGS MCS 2026 nitrogen, Gulf Coast 2025e',
+    'USGS MCS 2026: average ammonia price f.o.b. US Gulf Coast $450 per short ton in 2025e = $496/t ($440 in 2024, $470 in 2023, $1,070 in 2022; weekly range in 2025 $357–492 through September). Not an offtake quote.',
+    [{ label: 'USGS Mineral Commodity Summaries 2026 — Nitrogen (fixed), ammonia $450/short ton f.o.b. Gulf Coast, 2025e', url: USGS_N_2026 }]
   ),
   oxygen: row(
     0.05, '$/kg', 'screening', 'industrial O2',
@@ -243,9 +252,9 @@ const prices = {
     [{ label: 'EIA Henry Hub natural gas spot price (monthly)', url: EIA_HH }]
   ),
   methanol: row(
-    0.4, '$/kg', 'screening', 'commodity MeOH band',
-    'Screening mid of commodity methanol ~$250–500/t band ($0.40/kg). Not a plant quote.',
-    [{ label: 'Commodity methanol ~$250–500/t band (screening mid $0.40/kg); not a plant quote', url: IRENA_MEOH }]
+    0.36, '$/kg', 'cited', 'Methanex average realized price, 2025',
+    'Methanex, the largest methanol seller (9.5 Mt sold in 2025), reports an average realized price of $361/t for 2025 ($355 in 2024), after contract discounts and across all regions. Spot CFR China ran lower (Argus: ~$300/t in March to ~$260/t in October 2025). Not a plant quote.',
+    [{ label: 'Methanex Q4 2025 report — average realized price $361/t for 2025', url: METHANEX_Q4_2025 }]
   ),
   ethylene: row(
     0.8, '$/kg', 'screening', 'commodity ethylene band',
@@ -256,11 +265,11 @@ const prices = {
     ]
   ),
   diesel: row(
-    0.90, '$/kg', 'screening', 'commodity diesel/gasoil band',
-    'Screening mid of commodity diesel/gasoil ~$0.70–1.10/kg (EIA ULSD wholesale / World Bank pink-sheet gasoil family; ~$2.20–3.50/gal at ~3.2 kg/gal). Not a green e-diesel premium and not a contract.',
+    0.73, '$/kg', 'cited', 'EIA NY Harbor ULSD spot, 2025 average',
+    'EIA: New York Harbor ultra-low-sulfur No. 2 diesel spot, 2025 annual average $2.329/gal ($2.426 in 2024), at ~3.2 kg/gal = $0.73/kg. A wholesale spot price before distribution and tax, which is what a producer is paid. Not a green e-diesel premium and not a contract.',
     [
-      { label: 'EIA gasoline and diesel fuel update (ULSD wholesale family; screening mid $0.90/kg of ~$0.70–1.10/kg, not a contract)', url: EIA_DIESEL },
-      { label: 'World Bank commodity markets / pink sheet (gasoil family context; screening mid, not a contract)', url: WB_PINK },
+      { label: 'EIA via FRED — NY Harbor ULSD No. 2 diesel spot, annual ($2.329/gal in 2025)', url: EIA_ULSD_NYH },
+      { label: 'EIA gasoline and diesel fuel update', url: EIA_DIESEL },
     ]
   ),
   naphtha: row(
@@ -272,13 +281,9 @@ const prices = {
     ]
   ),
   urea: row(
-    0.4, '$/kg', 'screening', 'fertilizer urea band',
-    'Fertilizer urea mid of recent ~$350–450/t bands ($0.40/kg). Screening, not a Black Sea / Middle East contract.',
-    [
-      { label: 'IEA Ammonia Technology Roadmap (ammonia/fertilizer family; screening urea mid $0.40/kg, not a contract)', url: IEA_NH3 },
-      { label: 'USGS MCS 2025 nitrogen (fixed) — ammonia/fertilizer family context; urea offtake is screening', url: USGS_N },
-      { label: 'World Bank commodity markets / pink sheet (urea family context; screening mid of ~$350–450/t, not a Black Sea contract)', url: WB_PINK },
-    ]
+    0.423, '$/kg', 'cited', 'World Bank Pink Sheet, 2025 average',
+    'World Bank Pink Sheet (January 2026): urea, prill spot f.o.b. Middle East, 2025 average $422.7/t ($338.3 in 2024, $358.0 in 2023). Not a contract.',
+    [{ label: 'World Bank Commodity Price Data (Pink Sheet), January 2026 — urea $422.7/t, 2025', url: WB_PINK_JAN_2026 }]
   ),
   water: row(
     0.001, '$/kg', 'screening', 'process water',
@@ -381,6 +386,13 @@ const prices = {
     [
       { label: 'Fraunhofer ISE Photovoltaics Report (glass mass share 0.6745 of 11.6 kg/m²; $/m² band is screening)', url: FRAUNHOFER_PV_REPORT },
       { label: 'Glass for Europe LCA of float glass (commodity float family; sale uses the existing solar-glass screening band)', url: GFE_FLOAT_LCA },
+    ]
+  ),
+  lime: row(
+    0.08, '$/kg', 'screening', 'estimate: quicklime outside the high-income markets, the bottom of the lime price ladder',
+    'Quicklime outside the US, Europe, Japan and Korea, an estimate of $80/t with no published average behind it: the bottom rung of the lime ladder in data/markets.js. The rung with a source is the US one: USGS MCS 2026 lime, average value of quicklime at the plant 2025e $260/t (2021–24: $132.8 / $149.9 / $184.6 / $261.4, so the price has doubled in four years and may not hold). Bulk quicklime at the plant, not hydrated lime ($280/t) and not a bagged retail price.',
+    [
+      { label: 'USGS MCS 2026 lime — quicklime average value at plant 2025e $260/t; US production 15 Mt worth about $4.0 billion (the US rung of the markets.js ladder, not the value used here)', url: USGS_LIME },
     ]
   ),
   cement: row(
@@ -516,19 +528,19 @@ const costs = {
     [{ label: 'Seawater intake screening $0.001/kg; not an intake tariff', url: null }]
   ),
   'salt-feed': row(
-    0.06, '$/kg', 'screening', 'industrial NaCl band',
-    'Purchased salt-feed aligned with salt product band (~$0.06/kg). Screening, not a local quote.',
-    [{ label: 'Salt-feed screening $0.06/kg, aligned with industrial NaCl product band', url: USGS_SALT }]
+    0.054, '$/kg', 'cited', 'USGS MCS 2026 salt, rock salt 2025e',
+    'Purchased salt at the salt sale price of this file (USGS rock salt $54/t f.o.b. mine, 2025e), so make-vs-buy compares like with like. Not a local quote.',
+    [{ label: 'USGS Mineral Commodity Summaries 2026 — Salt (rock salt $54/t, 2025e)', url: USGS_SALT_2026 }]
   ),
   'ammonia-feed': row(
-    0.45, '$/kg', 'screening', 'purchase at fertilizer NH3 screening',
-    'Purchase at fertilizer NH₃ screening, mirroring the ammonia sale price ($0.45/kg). Screening, not a fertilizer NH₃ contract.',
-    [{ label: 'IEA Ammonia Technology Roadmap (fertilizer-market order; purchase at screening mid $0.45/kg)', url: IEA_NH3 }]
+    0.496, '$/kg', 'cited', 'purchase at the ammonia price',
+    'Purchase at the ammonia sale price of this file (USGS f.o.b. Gulf Coast $450/short ton = $496/t, 2025e). Not a fertilizer NH₃ contract.',
+    [{ label: 'USGS Mineral Commodity Summaries 2026 — Nitrogen (fixed), ammonia $450/short ton f.o.b. Gulf Coast, 2025e', url: USGS_N_2026 }]
   ),
   'methanol-feed': row(
-    0.4, '$/kg', 'screening', 'purchase at screening MeOH',
-    'Purchase at screening methanol, mirroring the methanol sale price ($0.40/kg). Screening, not a methanol contract. Does not change the methanol sale price.',
-    [{ label: 'Commodity methanol ~$250–500/t band (purchase at screening mid $0.40/kg); not a plant quote', url: IRENA_MEOH }]
+    0.36, '$/kg', 'cited', 'purchase at the methanol price',
+    'Purchase at the methanol sale price of this file (Methanex average realized price $361/t, 2025). Not a methanol contract.',
+    [{ label: 'Methanex Q4 2025 report — average realized price $361/t for 2025', url: METHANEX_Q4_2025 }]
   ),
   'co2-feed': row(
     0.05, '$/kg', 'screening', 'industrial CO2 purchase',
@@ -1042,6 +1054,20 @@ const packs = {
       { label: 'Glass for Europe LCA of float glass (gate-to-gate SEC family; CAPEX intensity is the Burrows conversion, not a GfE CAPEX quote)', url: GFE_FLOAT_LCA },
     ],
   }),
+  'lime-kiln': pack({
+    capexIntensity: 70, intensityUnit: '$/(kg lime/day)',
+    sourcePlantKgPerDay: 590000, // the average US quicklime plant: 15 Mt/yr from 70 plants (USGS)
+    capexIntensityBand: { low: 45, mid: 70, high: 120 },
+    // Refractory, wear parts and bags, taken as the cement plant's $5/t.
+    fixedOmPercent: 4, variableOm: 0.005, assetLifeYears: 20,
+    quality: 'screening', source: 'estimate: quicklime plant, quarry to dispatch',
+    note: 'installedCapex = 70 × capacity at 590 t/day, the average US plant. An estimate: no lime plant cost with a traceable source was found. It is set above the cement plant ($60 per kg/day, from seven published plants), though a shaft-kiln lime plant has no raw mill, rotary kiln, clinker cooler or cement mill, because lime plants are built 5–20 times smaller than cement lines. A trade-press report of a 600 t/day lime plant for US$40M ($67 per kg/day) is in the same range but could not be traced to its source. The electric kiln itself is unproven at this size: the first commercial one (SMA Mineral with SaltX and thyssenkrupp Polysius, Norway, 40,000 t/yr, €24M from Enova) is due in 2027. Energy is the unit param 1.15 kWh/kg, not this pack.',
+    evidence: [
+      { label: 'Global Cement (5 Aug 2025) — thyssenkrupp Polysius to supply the electric kiln for SMA Mineral\'s 40,000 t/yr zero-emission quicklime plant in Norway; €24M from Enova (total cost not stated)', url: 'https://www.globalcement.com/news/19719-thyssenkrupp-polysius-to-supply-kiln-for-zero-emission-quicklime-plant' },
+      { label: 'EU lime benchmark study (Ecofys/Fraunhofer for the European Commission), table 3 — parallel-flow regenerative kilns 3.6–4.2 GJ/t lime (energy family; not a capex source)', url: EU_LIME_BENCHMARK },
+      { label: 'USGS MCS 2026 lime — 70 US quicklime plants made 15 Mt in 2025e: about 210 kt/y, 590 t/day, each (plant-size context)', url: USGS_LIME },
+    ],
+  }),
   cement: pack({
     capexIntensity: 60, intensityUnit: '$/(kg cement/day)',
     capexIntensityBand: { low: 35, mid: 60, high: 90 },
@@ -1535,6 +1561,11 @@ const demand = {
       { label: 'Glass for Europe LCA of float glass (commodity-family context; offtake cap is screening)', url: GFE_FLOAT_LCA },
     ]
   ),
+  lime: row(
+    2e8, 'kg/year', 'screening', 'lime screening regional ceiling',
+    '200 kt/y screening offtake ceiling: one 600 t/day kiln line, about 1% of the 15 Mt the US makes a year (USGS MCS 2026). Not a contract.',
+    [{ label: 'USGS MCS 2026 lime (US production 15 Mt in 2025e; the 200 kt/y ceiling is screening offtake, not production)', url: USGS_LIME }]
+  ),
   cement: row(
     5e8, 'kg/year', 'screening', 'USGS cement screening regional ceiling',
     `500 kt/y screening offtake ceiling. Tiny slice of grey cement; a typical 1.5 Mtpa dry line is ~1.5 Mt/y. USGS MCS 2026 US portland/blended/masonry 2025e ~84 Mt and world ~4 Gt are commodity context — this ceiling is screening offtake, not a mill contract. ${DEMAND_REGION}`,
@@ -1951,6 +1982,11 @@ const demandAsiaChina = inheritDemand(demand, ASIA_CHINA_INHERIT_NOTE, {
       { label: 'Burrows & Fthenakis 2015 (float-line capacity family; 500 kt/y China ceiling is screening offtake, not production)', url: BURROWS_PV_GLASS, doi: '10.1016/j.solmat.2014.09.028' },
       { label: 'Glass for Europe LCA of float glass (commodity-family context; China ceiling is screening offtake)', url: GFE_FLOAT_LCA },
     ]
+  ),
+  lime: row(
+    2e9, 'kg/year', 'screening', 'lime China/Asia ceiling',
+    '2 Mt/y China/Asia screening ceiling against the 310 Mt China makes a year (USGS MCS 2026). Not a contract.',
+    [{ label: 'USGS MCS 2026 lime (China 310 Mt in 2025e; the 2 Mt/y ceiling is screening offtake, not production)', url: USGS_LIME }]
   ),
   cement: row(
     5e9, 'kg/year', 'screening', 'USGS cement China/Asia ceiling',

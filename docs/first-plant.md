@@ -2,6 +2,8 @@
 
 At today's prices, with today's recipe kiln, the solar array that can be ordered in 2026 and a heat store at what its makers quote for 2025 installations, the plant to build first is an electric clinker line. Nothing in it waits on a lean design. `node scripts/first-plant.mjs` prints every number below.
 
+This note predates the lime recipe. Lime sells for more, needs a simpler kiln and pays at a hundredth of this plant's size, so [the capital plan](plan.md) starts there and comes to clinker later. The plan also prices the cement plant at the size it was quoted for, which makes this line's plant about $200M instead of $77M.
+
 ## The plant
 
 One 3,000 t/day line (1.08 Mt/yr at 98.6% output) at Assab, the cheapest site on the list:

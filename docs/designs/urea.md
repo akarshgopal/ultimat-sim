@@ -4,7 +4,7 @@ Status: concept design + build plan. Model: `engine/designs/urea.js` (tested in 
 
 ## Why this unit
 
-Urea is the largest nitrogen product (213 Mt/yr at $0.40/kg). At today's PV it costs $0.72/kg on the recipe, and after bought ammonia ($0.30/kg) the `urea` unit's equipment is the largest item ($0.22/kg). The recipe's $1,140 per kg/day (≈ $3,100 per t/yr at 1 t/day) is a small-plant number, and its 0.8 kWh/kg is an "electricity as total energy" stand-in for a plant that really runs on steam.
+Urea is the largest nitrogen product (213 Mt/yr at $0.42/kg). At today's PV it costs $0.74/kg on the recipe, and after bought ammonia ($0.33/kg) the `urea` unit's equipment is the largest item ($0.22/kg). The recipe's $1,140 per kg/day (≈ $3,100 per t/yr at 1 t/day) is a small-plant number, and its 0.8 kWh/kg is an "electricity as total energy" stand-in for a plant that really runs on steam.
 
 ## Requirements
 
@@ -70,7 +70,7 @@ The overall reaction 2 NH₃(l) + CO₂(g) → urea + H₂O is **exothermic** (a
 | Surplus LP steam | 0.290 → recompressed to the stripper at COP 3.5: **0.087 kWh_e** |
 | Stripper heat still bought (resistive, 95%) | 0.196 |
 
-Without recompression the surplus is rejected to air and the unit takes 0.63 kWh/kg, 0.50 of it heat. With it, 0.41 kWh/kg, about half heat and half electricity. The engine's `thermal` flag is all-or-nothing, so the recompression design is firmed as electricity and `heatStore` as heat. Recompression still wins at today's PV ($0.463 vs $0.481/kg urea) and at the frontier ($0.058 vs $0.060).
+Without recompression the surplus is rejected to air and the unit takes 0.63 kWh/kg, 0.50 of it heat. With it, 0.41 kWh/kg, about half heat and half electricity. The engine's `thermal` flag is all-or-nothing, so the recompression design is firmed as electricity and `heatStore` as heat. Recompression still wins at today's PV ($0.489 vs $0.507/kg urea) and at the frontier ($0.058 vs $0.060).
 
 ### Synthesis knobs (lean, 100 t/day; levelized $/kg = unit capex at 9.4% CRF / 365 + kWh × $0.045)
 
@@ -125,24 +125,24 @@ The HP loop holds a hot, pressurized carbamate solution that must not crystalliz
 
 | $/kg urea (best of `urea` / `green-urea`) | Today's PV | Frontier |
 |---|---|---|
-| Lean, baseload (firmed as electricity; turndown 50%) | **0.463** | **0.058** |
-| Lean, heat-store firmed (`heatStore`) | 0.481 | 0.060 |
-| Lean, sun-following (`sunFollowing`) | 0.466 | 0.060 |
+| Lean, baseload (firmed as electricity; turndown 50%) | **0.489** | **0.058** |
+| Lean, heat-store firmed (`heatStore`) | 0.507 | 0.060 |
+| Lean, sun-following (`sunFollowing`) | 0.492 | 0.060 |
 
 Frontier = idiot-index target 1.5 with `Bom.floors()`, every other design lean, the solar array included (at 1.5× its raw materials, the mounting chosen per material). **Run the urea unit baseload** today, let the HB loop upstream follow the sun, and buffer liquid NH₃ between them (the engine's $0.5/kg tank capacity is negligible). At the frontier the margin is small (3%): the squeeze makes oversizing cheap, but the battery still comes out a hair ahead of oversizing the unit. Two parallel trains would let a plant turn down to 25% at night by blocking one in, at the cost of a second HP train.
 
 ### Abundance scoreboard
 
-`abundanceScoreboard` (sizeMultiple 100, best site). Urea row: status, cost ÷ $0.40, best pathway and top items.
+`abundanceScoreboard` (sizeMultiple 100, best site). Urea row: status, cost ÷ $0.42, best pathway and top items.
 
 | Scenario | Recipe urea unit | Today preset | **Lean preset** |
 |---|---|---|---|
-| Today, no other designs | blocked 1.79× (`urea`, $0.717); ammonia-feed 0.301, urea 0.223, co2-feed 0.095 | blocked 1.71× (`urea`, $0.682) | **blocked 1.16× (`urea`, $0.463)**; ammonia-feed 0.301, co2-feed 0.095, urea 0.032 |
-| Frontier, every other design lean | abundant 0.25× (`urea`, $0.099); ammonia-feed 0.082, other 0.025 | abundant 0.21× (`urea`, $0.083) | **abundant 0.15× (`urea`, $0.058)**; ammonia-feed 0.082, co2-feed 0.012, other 0.005, energy 0.004 |
+| Today, no other designs | blocked 1.76× (`urea`, $0.743); ammonia-feed 0.327, urea 0.223, co2-feed 0.095 | blocked 1.67× (`urea`, $0.708) | **blocked 1.16× (`urea`, $0.489)**; ammonia-feed 0.327, co2-feed 0.095, urea 0.032 |
+| Frontier, every other design lean | abundant 0.23× (`urea`, $0.099); ammonia-feed 0.082, other 0.025 | abundant 0.20× (`urea`, $0.083) | **abundant 0.14× (`urea`, $0.058)**; ammonia-feed 0.082, co2-feed 0.012, other 0.005, energy 0.004 |
 
-With recipes only, the frontier urea row is feasible at 0.52× ($0.206). The feasible share of world tonnage does not change with this design (11.5% today, 94.4% at the frontier); it moves urea from 0.25× to 0.15× of price at the frontier, mostly through energy (0.51×) and variable O&M (0.18×), since the squeeze already caps equipment.
+With recipes only, the frontier urea row is abundant at 0.49× ($0.206). The feasible share of world tonnage does not change with this design (11.5% today, 94.6% at the frontier); it moves urea from 0.23× to 0.14× of price at the frontier, mostly through energy (0.51×) and variable O&M (0.18×), since the squeeze already caps equipment.
 
-**Next blocker:** at today's PV, the bought ammonia, 0.567 kg × ($0.45 + $0.08 freight) = $0.301/kg urea, 65% of the lean cost. At the frontier the largest items are the in-house ammonia chain ($0.082) and CO₂ made in-house ($0.012). The items are gross: the byproducts the site sells take $0.047/kg back off. CO₂ comes from the `dac-co2` recipe at $0.012/kg urea instead of 0.733 kg × ($0.05 + $0.08 freight) = $0.095 bought.
+**Next blocker:** at today's PV, the bought ammonia, 0.567 kg × ($0.50 + $0.08 freight) = $0.327/kg urea, 67% of the lean cost. At the frontier the largest items are the in-house ammonia chain ($0.082) and CO₂ made in-house ($0.012). The items are gross: the byproducts the site sells take $0.047/kg back off. CO₂ comes from the `dac-co2` recipe at $0.012/kg urea instead of 0.733 kg × ($0.05 + $0.08 freight) = $0.095 bought.
 
 ## Architecture
 

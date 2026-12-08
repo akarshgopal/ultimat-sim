@@ -74,7 +74,7 @@ function createUreaCase() {
       ammonia: {
         stream: clone(node('ammonia-feed').params.stream),
         quality: 'user-assumption',
-        evidence: 'Purchased fertilizer NH₃ assumed available at screening $0.45/kg plant-gate plus screening chile-coast-container freight $0.08/kg (~$80/t; not a Maersk quote). chile-coast-container is the existing container family band (not a Chile-origin claim for Walvis). Not a green-NH₃ electrolyzer path and not a fertilizer contract.',
+        evidence: 'Purchased fertilizer NH₃ assumed available at $0.496/kg plant-gate (USGS 2025, Gulf Coast) plus screening chile-coast-container freight $0.08/kg (~$80/t; not a Maersk quote). chile-coast-container is the existing container family band (not a Chile-origin claim for Walvis). Not a green-NH₃ electrolyzer path and not a fertilizer contract.',
       },
       co2: {
         stream: clone(node('co2-feed').params.stream),
@@ -97,7 +97,7 @@ function createUreaCase() {
       gridImport: right('grid', 'unverified', 'Unverified grid access; zero authorized imports. Plant uses on-site PV sized to the urea SEC proxy.', [
         { label: 'Wikipedia: Walvis Bay (context, not an interconnection)', url: WALVIS_URL },
       ]),
-      ammoniaPurchase: right('purchase', 'assumed', 'Purchased NH₃ assumed available at fertilizer screening $0.45/kg; not a green-NH₃ path and not a contract', [
+      ammoniaPurchase: right('purchase', 'assumed', 'Purchased NH₃ assumed available at the USGS 2025 Gulf Coast price, $0.496/kg; not a green-NH₃ path and not a contract', [
         { label: 'IEA Ammonia Technology Roadmap (fertilizer-market order; screening purchase, not a contract)', url: IEA_NH3 },
       ]),
       co2Purchase: right('purchase', 'assumed', 'Purchased industrial CO₂ assumed available at screening $0.05/kg; not DAC full chain', [
@@ -107,9 +107,9 @@ function createUreaCase() {
     evidence: [
       { label: 'Walvis Bay geography', url: WALVIS_URL },
       { label: 'Solar: PVGIS-ERA5, 2005–2023 monthly at Walvis Bay (−22.957, 14.505); annual E_y 2000.67 kWh/kWp, totals.fixed E_d 5.48', url: PVGIS_URL },
-      { label: 'IEA Ammonia Technology Roadmap (ammonia/fertilizer family; screening urea $0.40/kg and NH₃-feed $0.45/kg)', url: IEA_NH3 },
+      { label: 'IEA Ammonia Technology Roadmap (ammonia/fertilizer family; context; urea is priced at the World Bank 2025 average $0.423/kg and the NH₃ feed at USGS $0.496/kg)', url: IEA_NH3 },
       { label: 'USGS MCS 2025 nitrogen (fixed) — fertilizer-family context', url: USGS_N },
-      { label: 'World Bank commodity markets / pink sheet (urea family ~$350–450/t; screening mid $0.40/kg, not a Black Sea contract)', url: WB_PINK },
+      { label: 'World Bank commodity markets / pink sheet (urea 2025 average $422.7/t → $0.423/kg; not a Black Sea contract)', url: WB_PINK },
     ],
     notes: 'Purchased NH₃+CO₂ → screening urea at the Walvis map point. Not the green-NH₃ electrolyzer path (that demo stays separate). Overall stoich 2 NH₃ + CO₂ → urea + H₂O only; not carbamate recycle and not granulation. SEC 0.8 kWh/kg is an electricity-as-total-energy proxy for a steam-heavy plant (real urea is heat-dominated). Sale is screening urea $0.40/kg plant-gate, net of screening bulk-dry-shortsea freight $0.03/kg (bulk fertilizer offtake OOM; not a Namport quote; screening FOB vs landed). Purchased fertilizer NH₃ and industrial CO₂ carry screening chile-coast-container freight $0.08/kg (existing container family band; not a Chile-origin claim for Walvis). Not a logistics model. Cash sign whatever falls out. Not bankable. Southern Africa CAPEX× 0.95 unchanged.',
   };

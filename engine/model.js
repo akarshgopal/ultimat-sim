@@ -105,6 +105,8 @@ const SUBSTANCES = Object.freeze({
   // 1 mol ≡ 1 kg screening grey clinker / CEM I Portland proxy. Gypsum ~5% omitted.
   // Not Bogue mineralogy (C3S/C2S/C3A/C4AF). Distinct from CaCO3 limestone feed.
   PortlandCement: { elements: { Ca: 1 }, molarMassG: 1000, charge: 0 },
+  // 1 mol ≡ 1 kg commercial quicklime: 95% CaO, 5% the stone's own insolubles. Not hydrated lime, not dolime.
+  Quicklime: { elements: { Ca: 1 }, molarMassG: 1000, charge: 0 },
   // 1 mol ≡ 1 kg finished module mass; not a molecule.
   PVmodule: { elements: { Si: 1 }, molarMassG: 1000, charge: 0 },
   // 1 mol ≡ 1 kg screening bauxite ore. Al content / gangue / gibbsite vs boehmite

@@ -111,6 +111,8 @@ const PRODUCT_ALIASES = {
   clinker: 'cement',
   'cem-i': 'cement',
   portland: 'cement',
+  lime: 'lime',
+  quicklime: 'lime',
   // SX-EW cathode; TEA sale key `copper-cathode`.
   copper: 'copper',
   cu: 'copper',
@@ -1877,6 +1879,14 @@ const RATIO_ISLANDS = Object.freeze({
     }),
     sec: { cement: perKg(1.05) },
   },
+  lime: {
+    unitLabel: 'lime-kiln',
+    chain: definition => singleConverterChain(definition, {
+      unit: 'lime-kiln', product: 'lime', sinkLabel: 'lime',
+      reactionKey: 'lime', sinkIds: ['lime', 'quicklime', 'lime-product'],
+    }),
+    sec: { 'lime-kiln': perKg(1.15) },
+  },
   copper: {
     unitLabel: 'copper-ew',
     chain: definition => singleConverterChain(definition, {
@@ -2064,7 +2074,7 @@ function normalizeProduct(product) {
   const key = String(product ?? '').trim().toLowerCase();
   const normalized = PRODUCT_ALIASES[key];
   if (!normalized) {
-    throw new Error('Unknown product. Use CH4, H2, methanol, ammonia, lithium, salt, module, steel, ethylene, diesel, urea, titanium, soda-ash, carbon, magnesium-metal, titanium-tetrachloride, acetic-acid, vinyl-acetate, eva, polyethylene, propylene, polypropylene, pvc, ethanol, meg, paraxylene, pta, pet, float-glass, cement, copper, or ndpr');
+    throw new Error('Unknown product. Use CH4, H2, methanol, ammonia, lithium, salt, module, steel, ethylene, diesel, urea, titanium, soda-ash, carbon, magnesium-metal, titanium-tetrachloride, acetic-acid, vinyl-acetate, eva, polyethylene, propylene, polypropylene, pvc, ethanol, meg, paraxylene, pta, pet, float-glass, cement, lime, copper, or ndpr');
   }
   return normalized;
 }

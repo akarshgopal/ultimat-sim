@@ -50,6 +50,7 @@ const NAMES = {
   'aluminium.js': 'Primary aluminium from bauxite (Bayer + Hall–Héroult)',
   'bioforge.js': 'Gluconic acid + H2O2 from purchased dextrose (Bioforge)',
   'cement.js': 'Clinker from own-quarry limestone + clay',
+  'lime.js': 'Quicklime from own-quarry limestone in an electric kiln',
   'oxygen-asu.js': 'Oxygen by cryogenic air separation on solar',
   'sea-salt.js': 'Solar sea salt from evaporation ponds',
   'chlor-alkali.js': 'Caustic soda + chlorine by membrane chlor-alkali on solar',
@@ -98,7 +99,7 @@ const NAMES = {
 const SIZE_ALIAS = {
   methane: 'methane', hydrogen: 'h2', methanol: 'methanol', ammonia: 'ammonia', lithium: 'lithium',
   salt: 'salt', 'pv-module': 'pv-module', steel: 'steel', ethylene: 'ethylene', diesel: 'diesel',
-  urea: 'urea', titanium: 'titanium', 'float-glass': 'float-glass', cement: 'cement',
+  urea: 'urea', titanium: 'titanium', 'float-glass': 'float-glass', cement: 'cement', lime: 'lime',
   'copper-cathode': 'copper-cathode', 'ndpr-oxide-separated': 'ndpr-oxide-separated', 'ndpr-oxide': 'ndpr-oxide',
   'soda-ash': 'soda-ash', carbon: 'carbon', 'magnesium-metal': 'magnesium-metal', 'titanium-tetrachloride': 'titanium-tetrachloride',
   'acetic-acid': 'acetic-acid', 'vinyl-acetate': 'vinyl-acetate', eva: 'eva',

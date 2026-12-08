@@ -31,7 +31,7 @@ Sections:
 | Steady-unit turndown | 70% of rate | Judgment for kilns, smelters and synthesis loops | Estimated |
 | Discount rate | 8% | Judgment | Estimated |
 | Debt | 50% of capex at 7% over 15 years | Judgment | Estimated; company runs only |
-| Plant cost vs size | capex ∝ size^0.85, never below 0.4× the reference intensity. 14 plant-cost packs carry the size of the plant their cost was quoted for, and the law starts there; the rest start at the recipe's reference size (1 t/day for most) | Exponent: judgment between modular kit (~0.9–1.0) and process plants (~0.6–0.7) | Exponent estimated; the 14 anchors grounded; the other packs have no stated plant size (see [Plant size](#plant-size)) |
+| Plant cost vs size | capex ∝ size^0.85, never below 0.4× the reference intensity. 15 plant-cost packs carry the size of the plant their cost was quoted for, and the law starts there; the rest start at the recipe's reference size (1 t/day for most) | Exponent: judgment between modular kit (~0.9–1.0) and process plants (~0.6–0.7) | Exponent estimated; the 14 anchors grounded; the other packs have no stated plant size (see [Plant size](#plant-size)) |
 | Location factors | China 0.8, India 0.75, Levant 0.85, Gulf 0.9, US Gulf 1.0, Chile 1.05, Australia 1.15, Europe 1.2 | Turner & Townsend building-cost indices and World Bank ICP construction price levels, damped because process equipment is traded | Estimated (direction grounded, size judged). They scale each recipe's plant cost once, for the region its case names (`REGION` in `cases/*.js`; Atacama/Chile in 18 of the 49 cases), when the recipes are built; the engine then charges that plant cost at every site (each site's `capexMultiplier` is 1). Only solar is priced per site |
 | Process plant across sites | The same at every site | None: no per-site factor is applied | Estimated (a modelling choice). A plant on the US Gulf and one in Morocco cost the same; only their solar, land, freight and weather differ |
 | Crew | Operators per shift = √(6.29 + 31.7 × solids steps² + 0.23 × steps), × 4.5 operators per position, × $60,000 a year, × 2.73 for supervision, laboratory and overheads; one crew per site; never more than the recipe's own O&M allowance less the 30% of it taken as consumables | Turton et al., *Analysis, Synthesis and Design of Chemical Processes*, eq. 8.3 and the 2.73 overhead factor; staff growing with the 0.25 power of capacity (Peters & Timmerhaus) | Method grounded; the $60,000 wage and the 30% consumables share are estimated |
@@ -90,26 +90,26 @@ Both tables start from the scoreboard as set: year 0, each material at its best 
 
 | Setting | Feasible (abundant) today | Frontier | Rows that change status (today; frontier) |
 |---|---|---|---|
-| *As set* | 11.5% (3.0%) | 94.4% (86.7%) | |
-| Discount rate 8% → 6% | 12.3% (3.0%) | 94.4% (86.7%) | aluminium blocked → feasible, magnesium-metal blocked → feasible; none |
-| Discount rate 8% → 10% | 10.5% (3.0%) | 94.4% (86.3%) | caustic feasible → blocked; meg abundant → feasible |
-| Solar at the world average ($667/kWp) at every site, not at each market's own 2025 price | 12.3% (3.0%) | — | aluminium blocked → feasible; — |
-| Solar back at IRENA 2023's $758/kWp world average at every site (the default before this pass) | 11.5% (3.0%) | — | none; — |
-| Solar upkeep at the bottom-up $20/kWp·yr at every site, not IRENA's $21.26 (OECD) and $11.23 (elsewhere) | 11.5% (3.0%) | — | none; — |
-| Battery $125 → $142 per usable kWh (2026 rack rise passed through) | 11.5% (3.0%) | 94.4% (86.7%) | none; none |
-| Battery back at $350/kWh (the default before this pass) | 6.8% (3.0%) | 94.4% (86.7%) | oxygen feasible → blocked, caustic feasible → blocked; none |
-| Heat store $150 → $85/kWh_th (bottom of the 2025 range) | 12.3% (3.0%) | 94.4% (86.7%) | aluminium blocked → feasible; none |
-| Heat store $150 → $210/kWh_th (top of the 2025 range) | 11.5% (3.0%) | 94.4% (86.7%) | none; none |
-| Electrolyzer $1,500 → $800/kW (Chinese alkaline, 2025) | 11.5% (4.0%) | 94.4% (86.7%) | caustic feasible → abundant, titanium-tetrachloride feasible → abundant; none |
-| Electrolyzer $1,500 → $2,200/kW (outside China, 2025) | 10.5% (3.0%) | 94.4% (86.7%) | caustic feasible → blocked; none |
-| Steady units turn down to 70% → 90% (where a design sets its own, it stands) | 11.5% (3.0%) | 94.4% (86.7%) | none; none |
-| Operator wage $60,000 → $30,000 a year | 11.5% (3.0%) | 94.4% (86.7%) | none; none |
-| Operator wage $60,000 → $90,000 a year | 11.5% (3.0%) | 94.4% (86.7%) | none; none |
-| Plant cost ∝ size^0.85 → size^0.7 (typical of process plants) | 12.3% (3.0%) | 94.4% (86.7%) | aluminium blocked → feasible; none |
-| Plant costs back at 1 t/day (no source-plant anchors; before this pass) | 13.2% (3.0%) | 94.4% (86.7%) | float-glass blocked → feasible, vinyl-acetate blocked → feasible, eva blocked → feasible, magnesium-metal blocked → feasible; none |
-| Process plant costs with no stated plant size taken as the cost at the scoreboard size, not at the recipe size (×2 at the scoreboard size) | 11.5% (3.0%) | 94.4% (86.7%) | none; none |
+| *As set* | 11.5% (2.9%) | 94.6% (87.3%) | |
+| Discount rate 8% → 6% | 12.3% (3.0%) | 94.6% (87.3%) | aluminium blocked → feasible, lime:us feasible → abundant, magnesium-metal blocked → feasible; none |
+| Discount rate 8% → 10% | 10.2% (2.9%) | 94.6% (85.8%) | caustic feasible → blocked, lime:high-income feasible → blocked; methanol abundant → feasible, meg abundant → feasible |
+| Solar at the world average ($667/kWp) at every site, not at each market's own 2025 price | 12.3% (2.9%) | — | aluminium blocked → feasible; — |
+| Solar back at IRENA 2023's $758/kWp world average at every site (the default before this pass) | 11.5% (2.9%) | — | none; — |
+| Solar upkeep at the bottom-up $20/kWp·yr at every site, not IRENA's $21.26 (OECD) and $11.23 (elsewhere) | 11.5% (2.9%) | — | none; — |
+| Battery $125 → $142 per usable kWh (2026 rack rise passed through) | 11.5% (2.9%) | 94.6% (87.3%) | none; none |
+| Battery back at $350/kWh (the default before this pass) | 7.0% (2.9%) | 94.6% (87.3%) | oxygen feasible → blocked, caustic feasible → blocked; none |
+| Heat store $150 → $85/kWh_th (bottom of the 2025 range) | 12.3% (3.0%) | 94.6% (87.3%) | aluminium blocked → feasible, lime:us feasible → abundant; none |
+| Heat store $150 → $210/kWh_th (top of the 2025 range) | 11.1% (2.9%) | 94.6% (87.3%) | lime:high-income feasible → blocked; none |
+| Electrolyzer $1,500 → $800/kW (Chinese alkaline, 2025) | 11.5% (3.8%) | 94.6% (87.3%) | caustic feasible → abundant, titanium-tetrachloride feasible → abundant; none |
+| Electrolyzer $1,500 → $2,200/kW (outside China, 2025) | 10.6% (2.9%) | 94.6% (87.3%) | caustic feasible → blocked; none |
+| Steady units turn down to 70% → 90% (where a design sets its own, it stands) | 11.5% (2.9%) | 94.6% (87.3%) | none; none |
+| Operator wage $60,000 → $30,000 a year | 11.5% (2.9%) | 94.6% (87.3%) | none; none |
+| Operator wage $60,000 → $90,000 a year | 11.5% (2.9%) | 94.6% (87.3%) | none; none |
+| Plant cost ∝ size^0.85 → size^0.7 (typical of process plants) | 11.9% (2.9%) | 94.6% (87.3%) | aluminium blocked → feasible, lime:high-income feasible → blocked, titanium-tetrachloride feasible → abundant; none |
+| Plant costs back at 1 t/day (no source-plant anchors; before this pass) | 13.1% (3.0%) | 94.6% (87.3%) | float-glass blocked → feasible, lime:us feasible → abundant, vinyl-acetate blocked → feasible, eva blocked → feasible, magnesium-metal blocked → feasible; none |
+| Process plant costs with no stated plant size taken as the cost at the scoreboard size, not at the recipe size (×2 at the scoreboard size) | 11.5% (0.0%) | 94.6% (87.3%) | salt abundant → feasible; none |
 
-The frontier barely moves: it prices solar, storage and equipment at 1.5× their raw materials, so the market-price settings above do not reach it, and only the discount rate moves a status (glycol, 0.46× its price, stops being abundant at 10%). The three solar rows move today only (—): the frontier builds its own array, priced from its parts. Today the batteries matter most: back at $350/kWh they take oxygen and caustic soda off the feasible list, 11.5% → 6.8%. Apart from the plant-size anchors (below), every other setting moves the share by about a point at most: aluminium, at 0.97× its price and just short of paying back, crosses at almost any favourable change (solar at the world average everywhere is one), and caustic soda (0.82×) at an unfavourable one. The basis of today's solar price moves the share by under a point: 12.3% at IRENA 2025's world average everywhere, 11.5% at IRENA 2023's $758 everywhere and 11.5% at each market's own price and upkeep.
+The frontier barely moves: it prices solar, storage and equipment at 1.5× their raw materials, so the market-price settings above do not reach it, and only the discount rate moves a status (glycol and methanol stop being abundant at 10%). The three solar rows move today only (—): the frontier builds its own array, priced from its parts. Today the batteries matter most: back at $350/kWh they take oxygen and caustic soda off the feasible list, 11.5% → 7.0%. Apart from the plant-size anchors (below), every other setting moves the share by about a point at most: aluminium, at 0.97× its price and just short of paying back, crosses at almost any favourable change (solar at the world average everywhere is one), and caustic soda (0.82×) at an unfavourable one. The basis of today's solar price moves the share by under a point: 12.3% at IRENA 2025's world average everywhere, 11.5% at IRENA 2023's $758 everywhere and 11.5% at each market's own price and upkeep.
 
 ### Recipe-level estimates
 
@@ -117,24 +117,24 @@ Each estimate is moved on a copy of the recipes, and the material is re-costed a
 
 | Estimate | Product | Today $/kg (× price) | Moved | Frontier $/kg (× price) | Moved |
 |---|---|---|---|---|---|
-| Process plant costs with no stated plant size, taken as the cost of a plant at the recipe size (1 t/day for most; 10 t/day aluminium); moved to the scoreboard size and 10× it | ammonia | 1.401 (3.11×) | scoreboard size: 1.850 (4.11×); 10× it: 2.217 (4.93×) | 0.060 (0.13×) | scoreboard size: 0.060 (0.13×); 10× it: 0.060 (0.13×) |
-|  | urea | 0.717 (1.79×) | scoreboard size: 0.939 (2.35×); 10× it: 1.122 (2.80×) | 0.058 (0.15×) | scoreboard size: 0.058 (0.15×); 10× it: 0.058 (0.15×) |
-|  | methanol | 2.532 (6.33×) | scoreboard size: 2.574 (6.43×); 10× it: 2.608 (6.52×) | 0.170 (0.43×) | scoreboard size: 0.170 (0.43×); 10× it: 0.170 (0.43×) |
-|  | ethylene | 1.505 (1.88×) | scoreboard size: 1.583 (1.98×); 10× it: 1.646 (2.06×) | 0.314 (0.39×) | scoreboard size: 0.314 (0.39×); 10× it: 0.314 (0.39×) |
+| Process plant costs with no stated plant size, taken as the cost of a plant at the recipe size (1 t/day for most; 10 t/day aluminium); moved to the scoreboard size and 10× it | ammonia | 1.401 (2.82×) | scoreboard size: 1.850 (3.73×); 10× it: 2.217 (4.47×) | 0.060 (0.12×) | scoreboard size: 0.060 (0.12×); 10× it: 0.060 (0.12×) |
+|  | urea | 0.743 (1.76×) | scoreboard size: 0.965 (2.28×); 10× it: 1.148 (2.71×) | 0.058 (0.14×) | scoreboard size: 0.058 (0.14×); 10× it: 0.058 (0.14×) |
+|  | methanol | 2.532 (7.04×) | scoreboard size: 2.574 (7.15×); 10× it: 2.608 (7.24×) | 0.170 (0.47×) | scoreboard size: 0.170 (0.47×); 10× it: 0.170 (0.47×) |
+|  | ethylene | 1.387 (1.73×) | scoreboard size: 1.465 (1.83×); 10× it: 1.528 (1.91×) | 0.314 (0.39×) | scoreboard size: 0.314 (0.39×); 10× it: 0.314 (0.39×) |
 |  | cement:high-income | 0.108 (0.67×) | scoreboard size: 0.121 (0.75×); 10× it: 0.131 (0.82×) | 0.017 (0.11×) | scoreboard size: 0.017 (0.11×); 10× it: 0.017 (0.11×) |
 |  | steel | 0.612 (1.53×) | scoreboard size: 0.788 (1.97×); 10× it: 0.933 (2.33×) | 0.252 (0.63×) | scoreboard size: 0.252 (0.63×); 10× it: 0.252 (0.63×) |
-|  | aluminium | 2.779 (0.97×) | scoreboard size: 3.354 (1.17×); 10× it: 3.818 (1.33×) | 0.830 (0.29×) | scoreboard size: 0.844 (0.29×); 10× it: 0.855 (0.30×) |
+|  | aluminium | 2.777 (0.97×) | scoreboard size: 3.353 (1.17×); 10× it: 3.817 (1.33×) | 0.829 (0.29×) | scoreboard size: 0.843 (0.29×); 10× it: 0.854 (0.30×) |
 | Ethanol (ethylene hydration) plant $365/(kg/day): no quote found | ethanol | 0.669 (1.22×) | ×0.5: 0.630 (1.15×); ×1.5: 0.707 (1.29×) | 0.172 (0.31×) | ×0.5: 0.170 (0.31×); ×1.5: 0.173 (0.32×) |
-| Paraxylene yield 4.2 kg methanol/kg: pilot data only | paraxylene | 2.123 (2.47×) | 3.5: 1.841 (2.14×); 5.6: 2.686 (3.12×) | 0.676 (0.79×) | 3.5: 0.582 (0.68×); 5.6: 0.863 (1.00×) |
+| Paraxylene yield 4.2 kg methanol/kg: pilot data only | paraxylene | 1.954 (2.27×) | 3.5: 1.700 (1.98×); 5.6: 2.461 (2.86×) | 0.676 (0.79×) | 3.5: 0.582 (0.68×); 5.6: 0.863 (1.00×) |
 |  | pet | 0.905 (1.16×) | 3.5: 0.905 (1.16×); 5.6: 0.905 (1.16×) | 0.524 (0.67×) | 3.5: 0.470 (0.60×); 5.6: 0.655 (0.84×) |
-| Paraxylene plant $500/(kg/day): IEA MTA cost plus an estimate | paraxylene | 2.123 (2.47×) | ×0.7: 2.091 (2.43×); ×1.5: 2.176 (2.53×) | 0.676 (0.79×) | ×0.7: 0.675 (0.78×); ×1.5: 0.678 (0.79×) |
-| Reverse water-gas shift for acetic acid's CO, a third of its plant cost | acetic-acid | 0.633 (1.41×) | none: 0.591 (1.31×); double: 0.676 (1.50×) | 0.160 (0.36×) | none: 0.158 (0.35×); double: 0.163 (0.36×) |
+| Paraxylene plant $500/(kg/day): IEA MTA cost plus an estimate | paraxylene | 1.954 (2.27×) | ×0.7: 1.922 (2.24×); ×1.5: 2.007 (2.33×) | 0.676 (0.79×) | ×0.7: 0.675 (0.78×); ×1.5: 0.678 (0.79×) |
+| Reverse water-gas shift for acetic acid's CO, a third of its plant cost | acetic-acid | 0.612 (1.36×) | none: 0.569 (1.27×); double: 0.655 (1.46×) | 0.160 (0.36×) | none: 0.158 (0.35×); double: 0.163 (0.36×) |
 | Vinyl acetate feed ratios from a market report | vinyl-acetate | 0.911 (1.09×) | stoichiometric: 0.879 (1.05×); +10%: 0.972 (1.16×) | 0.251 (0.30×) | stoichiometric: 0.245 (0.29×); +10%: 0.265 (0.32×) |
 | PTA's acetic acid loss inside its $0.03/kg O&M (0.06 t/t priced explicitly) | pta | 0.765 (1.22×) | $0.057/kg: 0.792 (1.27×) | 0.490 (0.78×) | $0.057/kg: 0.498 (0.80×) |
-| MTO by-products (0.30 kg C₄+ per kg) burned for no credit | ethylene | 1.505 (1.88×) | credit $0.20/kg: 1.475 (1.84×) | 0.314 (0.39×) | credit $0.20/kg: 0.267 (0.33×) |
+| MTO by-products (0.30 kg C₄+ per kg) burned for no credit | ethylene | 1.387 (1.73×) | credit $0.20/kg: 1.357 (1.70×) | 0.314 (0.39×) | credit $0.20/kg: 0.267 (0.33×) |
 |  | polyethylene | 1.079 (1.27×) | credit $0.20/kg: 1.079 (1.27×) | 0.330 (0.39×) | credit $0.20/kg: 0.302 (0.36×) |
 | Process steam counted 1:1 as electricity (heat pumps at 0.6×) | meg | 1.051 (2.34×) | ×0.6: 0.969 (2.15×) | 0.207 (0.46×) | ×0.6: 0.189 (0.42×) |
-|  | acetic-acid | 0.633 (1.41×) | ×0.6: 0.587 (1.31×) | 0.160 (0.36×) | ×0.6: 0.151 (0.33×) |
+|  | acetic-acid | 0.612 (1.36×) | ×0.6: 0.566 (1.26×) | 0.160 (0.36×) | ×0.6: 0.151 (0.33×) |
 |  | ethanol | 0.669 (1.22×) | ×0.6: 0.642 (1.17×) | 0.172 (0.31×) | ×0.6: 0.165 (0.30×) |
 | China location factor 0.8 on Chinese plant quotes (0.6) | pta | 0.765 (1.22×) | 0.6: 0.804 (1.29×) | 0.490 (0.78×) | 0.6: 0.492 (0.79×) |
 |  | eva | 1.574 (1.06×) | 0.6: 1.706 (1.15×) | 0.305 (0.20×) | 0.6: 0.313 (0.21×) |
@@ -152,10 +152,10 @@ Each row of `data/tea-screening.js` and `data/markets.js` was read against its o
 
 | | Grounded | Derived | Estimated | Total |
 |---|---|---|---|---|
-| Plant-cost packs | 15 | 3 | 31 | 49 |
-| Prices | 27 | 3 | 21 | 51 |
-| Costs (bought feeds, utilities) | 17 | 1 | 26 | 44 |
-| Market demand | 37 | 8 | 5 | 50 |
+| Plant-cost packs | 15 | 3 | 32 | 50 |
+| Prices | 35 | 3 | 14 | 52 |
+| Costs (bought feeds, utilities) | 20 | 1 | 23 | 44 |
+| Market demand | 38 | 8 | 5 | 51 |
 | Market price | 26 | 3 | 21 | 50 |
 | Regional factors (location, power, solar, freight) | 3 | 0 | 21 | 24 |
 
@@ -190,6 +190,7 @@ $ per kg/day of the pack's own product (per m³/day for water, per Nm³/day for 
 | titanium-kroll | 8,000 | Estimated | — | "Small Kroll island OOM" |
 | float-glass | 300 | Grounded | 600 (the middle of the 500–700 t/day lines) | Burrows and Fthenakis 2015: $150–200M for a 500–700 t/day line |
 | cement | 60 | Grounded | 4,110–8,219 (1.5–3 Mt/yr peers; in the note, not the field) | Seven plant costs at $32–79 and an industry $120–250 per t·yr of clinker |
+| lime-kiln | 70 | Estimated | 590 (the average US plant: 15 Mt/yr from 70 plants, USGS) | No lime plant cost with a traceable source was found; set above cement's 60 because lime plants are far smaller |
 | copper-ew | 750 | Grounded | 208 (76 kt/yr) | SX-EW line items $630–880: Santa Cruz $132M for 76 kt/yr up to Marimaca |
 | iac-leach | 18,250 per kg REO/day | Estimated | — | "~$50,000 per annual tonne"; not bankable |
 | ree-chromatography | 27,375 | Estimated | — | Set between iac-leach and NETL 2020's $153,000 per t·yr (825 t/yr) |
@@ -219,7 +220,9 @@ $ per kg/day of the pack's own product (per m³/day for water, per Nm³/day for 
 
 The grounded rows cite a dated figure from a named source beside the value. The rest:
 
-**Prices, estimated** (screening band mids unless stated): hydrogen $2.00/kg (a "grey–blue blend", IEA cited as family); lithium $14/kg (USGS Li₂CO₃ used for a LiCl-like product); potash $0.35; salt $0.06; gypsum $0.02; magnesium compounds $0.08; chlorine $0.30 (a judgment between China "near zero" and Intratec Europe $503/t and US $723/t); caustic $0.45; ammonia $0.45; oxygen $0.05 (no source); CO₂ $0.05 (set equal to the purchase row); methanol $0.40; ethylene $0.80; diesel $0.90; naphtha $0.65; urea $0.40; process water $0.001; PV module $2.85 ($0.15/W); DRI/HBI (steel) $0.40; float glass $0.42 (solar glass at $2.50–4.00/m², the mid, at 7.8 kg/m²); TiCl₄ $1.50 (no price series found).
+**Prices, estimated** (screening band mids unless stated): hydrogen $2.00/kg (a "grey–blue blend", IEA cited as family); magnesium compounds $0.08; chlorine $0.30 (a judgment between China "near zero" and Intratec Europe $503/t and US $723/t); caustic $0.45; oxygen $0.05 (no source); CO₂ $0.05 (set equal to the purchase row); ethylene $0.80; naphtha $0.65; quicklime outside the US ($0.15 in Europe, Japan, Korea, Canada and Australia, $0.08 elsewhere; no published average found); process water $0.001; PV module $2.85 ($0.15/W); DRI/HBI (steel) $0.40; float glass $0.42 (solar glass at $2.50–4.00/m², the mid, at 7.8 kg/m²); TiCl₄ $1.50 (no price series found).
+
+**Prices grounded in the December 2026 pass**, each at its 2025 published average: lithium $14 → $9/kg (USGS, $9,000/t lithium carbonate); potash $0.35 → $0.3475 (World Bank, KCl CFR Brazil); salt $0.06 → $0.054 (USGS, rock salt); gypsum $0.02 → $0.013 (USGS, crude); ammonia $0.45 → $0.496 (USGS, $450 per short ton, Gulf Coast); diesel $0.90 → $0.73 (EIA, New York Harbor ultra-low-sulfur diesel $2.329/gal at about 3.2 kg/gal); urea $0.40 → $0.423 (World Bank); methanol $0.40 → $0.36 (Methanex, average realized price $361/t). Quicklime in the US, $0.26, is USGS's 2025 value at the plant. With these prices and the lime recipe added (420 Mt, of which the 47 Mt in rich countries is feasible today), the scoreboard reads 11.5% of world tonnage feasible today and 94.6% at the frontier (2.9% and 87.3% abundant); the two tables under [What the estimates move](#what-the-estimates-move) were regenerated after this pass.
 
 **Prices, derived**: the rare-earth baskets (other-reo $33.61, Dy/Tb oxide $340.19, light REO $17.50), from the Longnan clay assay (Deng and Kendall 2019) at USGS 2026 separated-oxide prices.
 
@@ -239,12 +242,12 @@ Ranked by how much of a large market's cost they carry. Figures are from `data/p
 
 1. **The air blower of direct air capture, 1.5 $/(Nm³/day)**, from a band of $0.5–5. It is the largest piece of plant in every chain that captures CO₂ from air: 2,010 of the 2,809 $/(kg/day) of the CO₂ recipe, and 5,440 of 9,579 in the e-methane recipe. Methane is the largest market by tonnage.
 2. **The methane price ladder's premium tiers**: Terraform's estimates. They are sold first, so they, not Henry Hub, decide whether e-methane earns anything.
-3. **Diesel at $0.90/kg**, the mid of a $0.70–1.10 band, on the largest market by value (≈$1.2 trillion a year).
+3. **The lime recipe's plant, $70 per kg/day at 590 t/day**, and its prices outside the US. No lime plant cost with a traceable source was found, and the first commercial electric lime kiln is due in 2027. The [capital plan](plan.md) starts with lime; doubled, its $100M plant pays back in 5.6 years instead of 3.9.
 4. **Bought CO₂ at $0.05/kg.** No plant stands behind it, and the file's own capture recipe carries 2,809 $/(kg/day) of plant. Recipes that buy CO₂ (Fischer–Tropsch diesel, 3.1 kg/kg; e-MTO, 4.1 kg/kg; carbon, 3.7 kg/kg) look far cheaper than recipes that capture it.
-5. **Hydrogen at $2.00/kg**, bought and sold. The recipe that buys hydrogen for diesel pays $0.88 of it per kg against a $0.90 diesel price.
+5. **Hydrogen at $2.00/kg**, bought and sold. The recipe that buys hydrogen for diesel pays $0.88 of it per kg against a $0.73 diesel price.
 6. **Leach solution at $9.36/kg of copper**, which leaves $0.34/kg of the $9.70 cathode price for the whole electrowinning plant; each point of payable is $0.10/kg.
 7. **Process plant at one price everywhere.** The location factors (0.75–1.2) scale each recipe's plant cost once, for the region its case was written for, and every site then pays that cost; solar is the only capital priced per site. Construction in Australia or the US costs more than in the Gulf or China, so the scoreboard's site choices favour the dear markets' sites more than they should wherever process plant is a large share of cost.
-8. **The ammonia pack, 2,000 $/(kg/day)**: 1,900 of the 2,763 in green ammonia, 1,080 of the 2,707 in green urea (where the urea pack, also an order of magnitude, adds 1,140). At full output its capital charge alone is ≈$0.56/kg, more than the $0.45 ammonia price.
+8. **The ammonia pack, 2,000 $/(kg/day)**: 1,900 of the 2,763 in green ammonia, 1,080 of the 2,707 in green urea (where the urea pack, also an order of magnitude, adds 1,140). At full output its capital charge alone is ≈$0.56/kg, more than the $0.496 ammonia price.
 9. **Ethylene at $0.80/kg**, a $0.50–1.10 band: the ethylene market and the bought feed of polyethylene, PVC, MEG, ethanol and vinyl acetate.
 10. **Oxygen at $0.05/kg**, with no source: a co-product credit worth 20% of the hydrogen price, 28% of ethylene's from e-MTO and 19% of diesel's from e-FT. Shipping it as liquid ($0.08/kg) already costs more than this.
 

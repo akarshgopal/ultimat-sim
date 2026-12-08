@@ -35,14 +35,14 @@ test('frontier PVC takes its chlorine from an on-site cell room and sells the ca
   assert.ok(item.makeUsdPerKg < item.buyUsdPerKg);
 });
 
-test('today the cell room pays on batteries at 2025 prices; at $350/kWh PVC buys its chlorine', () => {
+test('today the cell room pays on batteries at 2025 prices; at $400/kWh PVC buys its chlorine', () => {
   // The cell room runs steady, so its night power comes from the battery: its price decides make or buy.
   const ev = C.evaluateAtYear(input({}), 'pvc', 'namibia-walvis-bay', 1e6, 0);
   const item = ev.integration.find(i => i.coproduct);
   assert.equal(item?.supplierId, 'chlor-alkali');
   assert.ok(item.makeUsdPerKg < item.buyUsdPerKg);
   const dear = input({});
-  dear.config.utilization = { ...(dear.config.utilization || {}), battery: { ...(dear.config.utilization?.battery || {}), usdPerKWh: 350 } };
+  dear.config.utilization = { ...(dear.config.utilization || {}), battery: { ...(dear.config.utilization?.battery || {}), usdPerKWh: 400 } }; // at $350 making it still wins, $0.292 against $0.30/kg bought
   const old = C.evaluateAtYear(dear, 'pvc', 'namibia-walvis-bay', 1e6, 0);
   assert.ok(!old.integration.some(i => i.coproduct));
   assert.ok(old.feedsKgPerYear.some(f => f.id === 'chlorine-feed'));

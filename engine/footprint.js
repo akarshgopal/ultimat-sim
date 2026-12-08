@@ -69,6 +69,7 @@ const PROCESS_LABELS = Object.freeze({
   'pv-module': 'PV module (BOM)',
   'float-glass': 'Float glass',
   cement: 'Cement kiln',
+  'lime-kiln': 'Lime kiln',
   'copper-ew': 'Copper SX-EW',
   'aluminium-smelter': 'Aluminium smelter',
   'hydrogen-dri': 'Hydrogen DRI',
@@ -500,6 +501,22 @@ const PROCESS_INTENSITIES = Object.freeze({
       Object.freeze({
         label: 'Screening dry-process cement-island pad 4 m²/(kg cement/h) (range 1–12); not a plot survey and not a quarry. USGS MCS cement is commodity context, not a measured kiln layout.',
         url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-cement.pdf',
+      }),
+    ]),
+  }),
+  'lime-kiln': Object.freeze({
+    id: 'lime-kiln',
+    label: PROCESS_LABELS['lime-kiln'],
+    basis: 'kgPerHour',
+    intensity: 2,
+    unitLabel: 'm²/(kg lime/h)',
+    range: Object.freeze([0.5, 6]),
+    floorM2: 40,
+    quality: 'screening',
+    evidence: Object.freeze([
+      Object.freeze({
+        label: 'Screening pad for a shaft-kiln lime plant, 2 m²/(kg lime/h) (range 0.5–6): half the cement island, with no raw mill, rotary kiln or cement mill. An estimate, not a plot survey and not a quarry.',
+        url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-lime.pdf',
       }),
     ]),
   }),
@@ -1081,7 +1098,7 @@ function padBuffer(node) {
 
 const PER_HOUR_UNITS = [
   'sabatier', 'methanol', 'urea', 'mto', 'ft-liquids', 'mg-si', 'polysilicon', 'pv-module',
-  'float-glass', 'cement', 'copper-ew', 'hydrogen-dri', 'pellet-plant', 'titanium-kroll',
+  'float-glass', 'cement', 'lime-kiln', 'copper-ew', 'hydrogen-dri', 'pellet-plant', 'titanium-kroll',
   'soda-ash-carbonation', 'co2-carbon', 'magnesium-smelter', 'ticl4-chlorination',
   'acetic-acid', 'vam', 'eva-film',
   'pe-polymerization', 'mtp', 'pp-polymerization', 'vcm-pvc', 'ethylene-hydration', 'meg-plant', 'mta-px', 'pta-oxidation', 'pet-polycondensation',

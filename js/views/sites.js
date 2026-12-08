@@ -276,7 +276,7 @@
     const config = Store.toConfig(Store.scenario);
     config.build.allowPathways = null;
     config.build.allowSites = [site.id];
-    return Company.rankOpportunities({ pathways: Store.PATHWAYS, markets: Store.MARKETS, sites: Store.SITES, config }, { sizeMultiple: Store.RANK_SIZE_MULTIPLE });
+    return Company.rankOpportunities({ pathways: Store.PATHWAYS, markets: Store.MARKETS, sites: Store.SITES, config }, { sizeMultiple: Store.RANK_SIZE_MULTIPLE, atSourceSize: true });
   }
 
   function mountDetail(root, { Store, UI, href, params }) {
@@ -318,7 +318,7 @@
           UI.card('Site', null, [facts, site.notes ? el('div', { class: 'site-notes' }, [el('h3', { text: 'Data notes' }), el('p', { text: site.notes })]) : null]),
           UI.card('Location', 'ringed: this site; filled: other sites with plants', map.el),
         ]),
-        UI.card('Pathways this site can host', `Year-0 economics of a ${Store.RANK_SIZE_MULTIPLE}× reference-size plant at this site, in the current scenario. Faded rows lose money here (NPV < 0). Click a row for the pathway.`, pathBox),
+        UI.card('Pathways this site can host', `Year-0 economics of a ${Store.RANK_SIZE_MULTIPLE}× reference-size plant (or the plant its cost was published for, where larger) at this site, in the current scenario. Faded rows lose money here (NPV < 0). Click a row for the pathway.`, pathBox),
         UI.card('Plants built here', 'In the current run.', plantBox),
       ]),
     );

@@ -592,12 +592,17 @@
 
   // Year-0 opportunity ranking for the current scenario (fast, main thread).
   // One plant size for every year-0 cost the app shows (Abundance, Energy, Pathways, Sites), so the
-  // same recipe at the same site has the same cost on every page: 100× the case's reference output.
+  // same recipe at the same site has the same cost on every page: 100× the case's reference output, or the
+  // size of the plant its cost was published for where that is larger (Company.rankSizeKgPerDay).
   const RANK_SIZE_MULTIPLE = 100;
   function rank(sizeMultiple = RANK_SIZE_MULTIPLE) {
     const config = toConfig(scenario);
     config.build.allowPathways = null; // rank every pathway; views mark excluded ones
-    return Company.rankOpportunities({ pathways: PATHWAYS, markets: MARKETS, sites: SITES, config }, { sizeMultiple });
+    return Company.rankOpportunities({ pathways: PATHWAYS, markets: MARKETS, sites: SITES, config }, { sizeMultiple, atSourceSize: true });
+  }
+  // The plant size (kg/day) every year-0 cost of a recipe uses.
+  function rankSizeKgPerDay(pathway) {
+    return Company.rankSizeKgPerDay(Company.mergeConfig(toConfig(scenario)), pathway, RANK_SIZE_MULTIPLE, true);
   }
 
   globalThis.Store = Object.freeze({
@@ -653,5 +658,6 @@
     abundance,
     FRONTIER,
     RANK_SIZE_MULTIPLE,
+    rankSizeKgPerDay,
   });
 })();

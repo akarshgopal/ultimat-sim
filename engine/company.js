@@ -2550,6 +2550,18 @@
   }
 
   // Static snapshot: best site per pathway at a given size multiple, year 0 costs, no market share.
+  // The plant size a ranking or the scoreboard prices a recipe at: `multiple` × its reference output, or,
+  // with `atSourceSize`, the size of the plant its costliest-to-shrink unit was priced from where that is
+  // larger (a unit's `capexRefKgPerDay`, in kg/day of the recipe's product). A cement line is judged at
+  // 2 Mt/yr, not at 100 t/day, which nobody builds.
+  function rankSizeKgPerDay(cfg, pathway, multiple, atSourceSize) {
+    let size = pathway.refOutputKgPerDay * multiple;
+    if (atSourceSize) {
+      for (const n of pathway.flowsheet?.nodes || []) if (Number(n.capexRefKgPerDay) > size) size = Number(n.capexRefKgPerDay);
+    }
+    return Math.min(cfg.build.maxPlantKgPerDay, size);
+  }
+
   function rankOpportunities(input = {}, opts = {}) {
     const { cfg, markets, sites, sitesById, pathways } = normalizeInputs(input);
     const yearIndex = Number(opts.yearIndex) || 0;
@@ -2563,7 +2575,7 @@
     const only = opts.pathwayIds ? new Set(opts.pathwayIds) : null;
     for (const pathway of pathways) {
       if (only && !only.has(pathway.id)) continue;
-      const size = Math.min(cfg.build.maxPlantKgPerDay, pathway.refOutputKgPerDay * multiple);
+      const size = rankSizeKgPerDay(cfg, pathway, multiple, opts.atSourceSize);
       const best = bestSite(pathway, opts.siteFilter ? sites.filter(opts.siteFilter) : sites, size, ctx, (a, b) => a.lcopUsdPerKg < b.lcopUsdPerKg);
       if (!best) continue;
       const infinite = (pathway.feeds || []).reduce((sum, feed) => sum
@@ -2637,7 +2649,7 @@
       return yearContext(cfg, markets, createState(cfg), 0, cfg.startYear, {}, { suppliers, sitesById });
     };
     const bestAt = (pathway, ctx) => bestSite(pathway, allSites,
-      Math.min(base.build.maxPlantKgPerDay, pathway.refOutputKgPerDay * sizeMultiple), ctx, (a, b) => a.npv > b.npv);
+      rankSizeKgPerDay(base, pathway, sizeMultiple, opts.atSourceSize !== false), ctx, (a, b) => a.npv > b.npv);
     const ctxCache = new Map();
     const ctxAt = usdPerKWh => {
       const key = usdPerKWh.toPrecision(6);
@@ -2696,10 +2708,12 @@
   //   flowsheet unit's equipment (by its capex share, after designs.units), each purchased feed,
   //   energy (PV + storage + land) and other O&M. blocker = costItems[0], i.e. what to design (a
   //   unit), make cheaper (a feed) or power more cheaply (energy) next for this material.
-  // Year 0, best site (lowest LCOP), plants at opts.sizeMultiple (default 100) × reference size, no
+  // Year 0, best site (lowest LCOP), plants at opts.sizeMultiple (default 100) × reference size or at their
+  // source plant's size where that is larger (opts.atSourceSize, default true), no
   // company market share.
   function abundanceScoreboard(input = {}, opts = {}) {
     const cfg = mergeConfig(input.config);
+    const atSourceSize = opts.atSourceSize !== false;
     const baseCfg = cfg;
     const markets = input.markets || {};
     const pathways = input.pathways || [];
@@ -2713,7 +2727,7 @@
     const regional = []; // regional markets: each tier's best plant among its own sites
     // Every recipe ranked under one config, its unit variants included; `tag` marks rows not on the base.
     const rankUnder = (config, merged, isBase, tag) => {
-      const rows = rankOpportunities({ ...input, config }, { sizeMultiple: opts.sizeMultiple || 100 });
+      const rows = rankOpportunities({ ...input, config }, { sizeMultiple: opts.sizeMultiple || 100, atSourceSize });
       if (!isBase) for (const r of rows) cfgOf.set(r, merged);
       const units = merged.designs?.units || {};
       for (const [unit, d] of Object.entries(units)) {
@@ -2724,7 +2738,7 @@
         for (const v of d.variants) {
           const vConfig = { ...(config || {}), designs: { ...(config?.designs || {}), units: { ...units, [unit]: v.override } } };
           const vMerged = mergeConfig(vConfig);
-          for (const r of rankOpportunities({ ...input, config: vConfig }, { sizeMultiple: opts.sizeMultiple || 100, pathwayIds: ids })) {
+          for (const r of rankOpportunities({ ...input, config: vConfig }, { sizeMultiple: opts.sizeMultiple || 100, atSourceSize, pathwayIds: ids })) {
             r.designChoice = { unit, ...v.choice };
             cfgOf.set(r, vMerged);
             rows.push(r);
@@ -2742,7 +2756,7 @@
           // `anySite` marks a region the site list does not represent: its row asks whether the best
           // site anywhere reaches that region's price, though a plant there still sells at it.
           const siteFilter = tier.anySite ? () => true : tier.countries ? s => tier.countries.includes(s.country) : s => !listed.has(s.country);
-          for (const r of rankOpportunities({ ...input, config }, { sizeMultiple: opts.sizeMultiple || 100, pathwayIds: ids, siteFilter })) {
+          for (const r of rankOpportunities({ ...input, config }, { sizeMultiple: opts.sizeMultiple || 100, atSourceSize, pathwayIds: ids, siteFilter })) {
             r.regionTier = `${key}:${tier.id}`;
             if (!isBase) cfgOf.set(r, merged);
             if (tag) r.arrayChoice = tag;
@@ -2865,6 +2879,7 @@
         const items = costItems(asBuiltPathway(pathwayById.get(best.pathwayId), usedCfg, best.integration, supplierLookup(captiveSuppliers(usedCfg, pathways))), best, usedCfg);
         return {
           siteId: best.siteId,
+          sizeKgPerDay: best.sizeKgPerDay,
           lcopUsdPerKg: best.lcopUsdPerKg,
           // Coproduct credit the plant would earn on its own but that world markets cannot absorb.
           unsellableCoproductUsdPerKg: best.unsellableCoproductUsdPerKg || 0,
@@ -3014,6 +3029,7 @@
     evaluateAtYear,
     simulateCompany,
     rankOpportunities,
+    rankSizeKgPerDay,
     mergeConfig,
   };
 });

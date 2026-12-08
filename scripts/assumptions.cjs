@@ -148,7 +148,7 @@ function estimatesTable() {
     return v ? { ...c, pv: { ...v.pv, variants: null }, idiotIndex: { ...(c.idiotIndex || {}), ...(v.idiotIndex || {}) } } : c;
   };
   const evalRow = (P, b, row) => {
-    const size = find(PATHWAYS, row.pathwayId).refOutputKgPerDay * S.RANK_SIZE_MULTIPLE;
+    const size = row.sizeKgPerDay || find(PATHWAYS, row.pathwayId).refOutputKgPerDay * S.RANK_SIZE_MULTIPLE;
     const ev = C.evaluateAtYear({ pathways: P, markets: MARKETS, sites: SITES, config: rowConfig(b, row) }, row.pathwayId, row.siteId, size, 0);
     // Less the coproduct credit the row's world market cannot absorb, as the scoreboard counts it.
     return ev ? ev.lcopUsdPerKg + (row.unsellableCoproductUsdPerKg || 0) : NaN;

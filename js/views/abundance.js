@@ -50,7 +50,7 @@
       ];
       const leverRow = (label, sub, group) => el('div', { class: 'field' }, [
         el('span', { class: 'field-label' }, [el('span', { text: label }), el('small', { text: sub })]), group]);
-      root.append(UI.card('World material tonnage', 'each material’s best recipe at its best site, built today (year 0) at 100× reference size and selling at today’s price', [
+      root.append(UI.card('World material tonnage', 'each material’s best recipe at its best site, built today (year 0) at 100× reference size, or at the size of the plant its cost was published for where that is larger, and selling at today’s price', [
         kpis,
         el('div', { class: 'ab-bars' }),
         el('p', { class: 'muted ab-defs' }, [

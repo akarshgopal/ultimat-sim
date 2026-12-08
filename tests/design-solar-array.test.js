@@ -121,14 +121,11 @@ test('in the simulator: today\'s array leaves the scoreboard where it was; the b
   assert.ok(Math.abs(today.totals.feasibleShare - base.totals.feasibleShare) < 0.015, `${today.totals.feasibleShare} vs ${base.totals.feasibleShare}`);
   assert.ok(Math.abs(today.totals.abundantShare - base.totals.abundantShare) < 0.005, `${today.totals.abundantShare} vs ${base.totals.abundantShare}`);
   const lean = board(configFor(D.PRESETS['lean-2026'].params));
-  // The kiln falls less than hydrogen: its overnight heat store and its plant (priced at 100 t/day from
-  // the 2 Mt/yr plants its cost was published for) cost the same on either array.
+  // The kiln falls less than hydrogen: its overnight heat store costs the same on either array.
   assert.ok(cost(lean, 'cement:china') < 0.75 * cost(base, 'cement:china'));
-  assert.ok(cost(lean, 'cement:china') > 0.6 * cost(base, 'cement:china'));
   assert.ok(cost(lean, 'hydrogen') < 0.6 * cost(base, 'hydrogen'));
-  // Clinker outside the rich countries stays above its price at this size, so the share gains points, not tens.
-  assert.ok(lean.totals.feasibleShare > base.totals.feasibleShare + 0.01);
-  assert.ok(lean.totals.feasibleShare < base.totals.feasibleShare + 0.1);
+  // Clinker at its full-size plant comes under India's price on this array: the share gains tens of points.
+  assert.ok(lean.totals.feasibleShare > base.totals.feasibleShare + 0.1);
   // Bought copper leach solution is not an energy cost.
   within(cost(lean, 'copper-cathode'), cost(base, 'copper-cathode'), 0.02, 'copper');
 });

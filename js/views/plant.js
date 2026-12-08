@@ -1352,7 +1352,7 @@
       root.append(crumbs, el('div', { class: 'empty' }, [`No pathway “${pathwayId}”. `, el('a', { href: planHref(Store, DEFAULT_PATHWAY), text: 'Open the green ammonia plant' })]));
       return null;
     }
-    const multiple = Number(path[3]) > 0 ? Number(path[3]) : Store.RANK_SIZE_MULTIPLE;
+    const multiple = Number(path[3]) > 0 ? Number(path[3]) : Store.rankSizeKgPerDay(pathway) / pathway.refOutputKgPerDay;
     const askedYear = Number(path[4]) > 0 ? Math.round(Number(path[4])) : null;
 
     const head = el('div', { class: 'view-title' }, [el('h1', { text: 'Plant design: ' + UI.pathwayLabel(pathway) })]);

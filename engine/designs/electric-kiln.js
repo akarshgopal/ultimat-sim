@@ -35,7 +35,7 @@
   const PROCESS_MATERIALS_FRACTION = Bom.floors().process.floorFraction;
 
   const DEFAULTS = Object.freeze({
-    plantKgPerDay: 100000, // the plant the abundance scoreboard prices (1,000 kg/day reference × 100)
+    plantKgPerDay: 5000000, // the plant the abundance scoreboard prices: the 2 Mt/yr source plant, capped at 5,000 t/day
     // ---- heat balance, MJ per kg clinker
     reactionMJPerKg: 1.75, // theoretical heat of clinker formation (calcination 2.1 less silicate formation)
     clinkerCpKJPerKgK: 1.05, // mean, 25 → 1,450 °C
@@ -89,7 +89,7 @@
   });
 
   const CONTROLS = Object.freeze([
-    { key: 'plantKgPerDay', label: 'Plant size', unit: 'kg clinker/day', min: 10000, max: 10000000, step: 10000, hint: 'Scoreboard plants are 100 t/day; a world-scale kiln line makes 3,000–10,000 t/day' },
+    { key: 'plantKgPerDay', label: 'Plant size', unit: 'kg clinker/day', min: 10000, max: 10000000, step: 10000, hint: 'The scoreboard prices a 5,000 t/day line; world-scale kiln lines make 3,000–10,000 t/day' },
     { key: 'coolerRecovery', label: 'Cooler heat recovery', min: 0.5, max: 0.9, step: 0.01, hint: 'Clinker heat returned to the kiln and calciner; grate coolers ~0.65–0.75' },
     { key: 'exhaustKgPerKg', label: 'Exhaust gas', unit: 'kg/kg clinker', min: 0.52, max: 2.5, step: 0.02, hint: '0.52 kg is the process CO₂ alone; a fuel-fired kiln vents ~2.2 kg' },
     { key: 'exhaustC', label: 'Exhaust temperature', unit: '°C', min: 150, max: 400, step: 10 },

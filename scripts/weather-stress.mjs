@@ -105,7 +105,7 @@ export function stress(config, sizeMultiple = 100) {
     const site = SITES.find(s => s.id === siteId);
     const g = hourlySeries(site, cfg.pv?.array || null);
     const pathway = PATHWAYS.find(p => p.id === r.pathwayId);
-    const size = Math.min(cfg.build.maxPlantKgPerDay, pathway.refOutputKgPerDay * sizeMultiple);
+    const size = C.rankSizeKgPerDay(cfg, pathway, sizeMultiple, true);
     const ev = C.evaluateAtYear(input, r.pathwayId, siteId, size, 0);
     const blocks = ev?.utilization?.blocks;
     if (!g || !blocks) return null;

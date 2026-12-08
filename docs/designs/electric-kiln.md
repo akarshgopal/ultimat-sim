@@ -37,7 +37,7 @@ The plant is the recipe's quarry-to-pack cement plant at the same size, adjusted
 
 | | Today | Lean |
 |---|---|---|
-| Installed, per kg clinker/day (100 t/day plant) | $113.4 (0.99× recipe) | $104.9 (0.91× recipe) |
+| Installed, per kg clinker/day (5,000 t/day plant) | $65.0 (1.02× recipe) | $59.5 (0.93× recipe) |
 
 CemZero found the electrified plant's equipment cost about the same as a conventional one (€144M against €145M).
 
@@ -45,13 +45,13 @@ CemZero found the electrified plant's equipment cost about the same as a convent
 
 | Clinker, best site, today's solar | Cost | vs India tier ($80/t) |
 |---|---|---|
-| Recipe kiln | $142/t | 1.77× (blocked) |
-| Today electric kiln | $137/t | 1.71× (blocked) |
-| Lean electric kiln | $119/t | 1.48× (blocked) |
+| Recipe kiln | $120/t | 1.50× (blocked) |
+| Today electric kiln | $116/t | 1.46× (blocked) |
+| Lean electric kiln | $100/t | 1.24× (blocked) |
 
-At today's solar prices the lean kiln is blocked in the 1.8 Gt India-and-rest-of-world tier: energy is $66 of its $119/t, most of it the heat store that carries the kiln through the night, at $150/kWh_th (the middle of its makers' 2025 range). At $85/kWh_th, the bottom of that range, it is $109/t (1.36×, blocked), and the scoreboard goes from 11% to 12% of world tonnage.
+At today's solar prices the lean kiln is blocked in the 1.8 Gt India-and-rest-of-world tier: energy is $66 of its $100/t, most of it the heat store that carries the kiln through the night, at $150/kWh_th (the middle of its makers' 2025 range). At $85/kWh_th, the bottom of that range, it is $89/t (1.11×, blocked), and the scoreboard goes from 11% to 12% of world tonnage.
 
-These are 100 t/day plants, the scoreboard's size, where a cement plant costs $115 per kg/day: its published cost is $63 at 2 Mt/yr and the scale law carries it down. No one builds a cement line that small. A 3,000 t/day recipe line on the array that can be ordered in 2026 makes clinker at $80/t at Assab, India's price ([the first cement line](../first-plant.md)).
+These are 5,000 t/day lines: the scoreboard prices a plant at the size its cost was published for (2 Mt/yr for cement, capped at 5,000 t/day), not at 100 t/day, which nobody builds. On the array that can be ordered in 2026 a 3,000 t/day recipe line makes clinker at $80/t at Assab, India's price ([the first cement line](../first-plant.md)).
 
 ## Build plan
 

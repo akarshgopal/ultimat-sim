@@ -16,24 +16,26 @@ Twelve recipes take the site's ethylene and methanol on to the plastics: polyeth
 
 | Product | Price | Today | Frontier | Frontier, oxygen unsold | Largest frontier cost |
 |---|---|---|---|---|---|
-| Polyethylene | $0.85/kg | $1.08 | $0.33 | $0.46 | ethylene |
-| Propylene | $0.755 | $1.51 | $0.47 | $0.47 | methanol |
-| Polypropylene | $0.83 | $1.10 | $0.51 | $0.51 | propylene |
-| PVC | $0.72 | $1.17 | −$0.03 | $0.08 | ethylene |
+| Polyethylene | $0.85/kg | $1.02 | $0.27 | $0.40 | ethylene |
+| Propylene | $0.755 | $1.39 | $0.47 | $0.47 | methanol |
+| Polypropylene | $0.83 | $1.01 | $0.45 | $0.45 | propylene |
+| PVC | $0.72 | $0.91 | −$0.13 | −$0.02 | ethylene |
 | Ethanol | $0.55 | $0.67 | $0.17 | $0.31 | ethylene |
-| Ethylene glycol | $0.45 | $1.05 | $0.21 | $0.34 | ethylene |
-| Paraxylene | $0.86 | $2.12 | $0.68 | $0.68 | methanol |
-| Terephthalic acid | $0.625 | $0.77 | $0.49 | $0.49 | paraxylene |
-| PET | $0.78 | $0.91 | $0.52 | $0.57 | terephthalic acid |
-| Acetic acid | $0.45 | $0.63 | $0.16 | $0.17 | methanol |
-| Vinyl acetate | $0.84 | $0.91 | $0.25 | $0.34 | ethylene, acetic acid |
-| EVA encapsulant film | $1.50 | $1.57 | $0.30 | $0.50 | ethylene |
+| Ethylene glycol | $0.45 | $0.90 | $0.14 | $0.27 | ethylene |
+| Paraxylene | $0.86 | $1.95 | $0.68 | $0.68 | methanol |
+| Terephthalic acid | $0.625 | $0.69 | $0.42 | $0.42 | paraxylene |
+| PET | $0.78 | $0.88 | $0.47 | $0.51 | terephthalic acid |
+| Acetic acid | $0.45 | $0.54 | $0.12 | $0.13 | methanol |
+| Vinyl acetate | $0.84 | $0.86 | $0.19 | $0.28 | ethylene, acetic acid |
+| EVA encapsulant film | $1.50 | $1.39 | $0.23 | $0.43 | ethylene |
 
-None of the twelve pays today. The encapsulant film comes closest (1.06× its price), on bought ethylene and vinyl acetate: film sells at $1.50/kg against about $0.83 of monomer, a margin that moves with the resin price, which ran from 8,700 to 13,050 CNY/t in the first half of 2026 (SMM). Vinyl acetate and PET are 9–16% above price on bought feed; ethanol, terephthalic acid, polyethylene and polypropylene 22–32%; acetic acid 41%; PVC 63%. Glycol costs 2.3× its price: at China's top-grade ethylene use, the 0.60 kg of ethylene alone costs more than the $0.45 the glycol sells for. Propylene and paraxylene, made from bought methanol, cost 2.0–2.5×. At the frontier all twelve are below price.
+Each plant is priced at the size its cost was published for where that is larger than 100 t/day (polyethylene 712 t/day, PVC 2,330, glycol 2,050, terephthalic acid 5,000). The oxygen-unsold column was not rerun at those sizes: it is the frontier column plus the oxygen credit measured at 100 t/day, which is a credit per kg and does not depend on plant size.
+
+One of the twelve pays today, barely: the encapsulant film (0.98× its price), on bought ethylene and vinyl acetate: film sells at $1.50/kg against about $0.83 of monomer, a margin that moves with the resin price, which ran from 8,700 to 13,050 CNY/t in the first half of 2026 (SMM). Vinyl acetate is 4% above price on bought feed; terephthalic acid and PET 12–13%; polyethylene, acetic acid, ethanol and polypropylene 20–22%; PVC 27%. Glycol costs 2.0× its price: at China's top-grade ethylene use, the 0.60 kg of ethylene alone costs more than the $0.45 the glycol sells for. Propylene and paraxylene, made from bought methanol, cost 1.8–2.3×. At the frontier all twelve are below price.
 
 **PVC and the cell room.** PVC is 57% chlorine. A plant may now take a feed from the coproduct of a unit it builds to sell something else: the PVC plant builds a chlor-alkali cell room sized so its chlorine covers the plant (0.65 kg of caustic soda per kg of PVC), uses the chlorine and sells the caustic and hydrogen. PVC costs $0.44/kg before those sales. At today's caustic and hydrogen prices the sales pay for all of it, which is the same credit the caustic row takes for its chlorine; both cannot be true at world scale. Read PVC as $0.44/kg, 0.61× its price. Today the cell room does not pay and PVC buys its chlorine.
 
-**The module's encapsulant.** The PV module buys 0.067 kg of EVA film per kg. Made on site it takes the module from $0.773 to $0.698/kg at the frontier.
+**The module's encapsulant.** The PV module buys 0.067 kg of EVA film per kg. Made on site it took the module from $0.773 to $0.698/kg at the frontier when both were priced at 100 t/day; at the plants' published sizes the module is $0.677/kg.
 
 **Limits.**
 
@@ -45,12 +47,12 @@ None of the twelve pays today. The encapsulant film comes closest (1.06× its pr
 - The film line's energy (0.45 kWh/kg) and additives (1.17 wt%) come from a film maker's audited filings and a permitted formulation; the resin's energy from the Versalis licence. The film's price is First Applied's 2025 average, which blends EVA with dearer POE film.
 - The acetic acid plant sits four levels below the module, one more than a site integrates, so it buys its methanol when the module is the plant being built.
 - Paraxylene's yield (57% of methanol carbon) is an estimate; no public mass balance was found. Its light paraffins (0.83 kg per kg) are burned on site for no credit.
-- Plant costs come from announced projects and company filings (the packs in `data/tea-screening.js` list them). The ethanol and aromatics plants have none and are estimates. Where the source names its plant (150 kt to 2.5 Mt a year), the cost is anchored at that size and scaled down to the scoreboard's 100 t/day by the 0.85 power law, which makes it 1.2–1.9× the quoted cost per unit of capacity. The olefin plants are designs (`engine/designs/synthesis.js`) and are not anchored ([assumptions](assumptions.md#plant-size)).
+- Plant costs come from announced projects and company filings (the packs in `data/tea-screening.js` list them). The ethanol and aromatics plants have none and are estimates. Where the source names its plant (150 kt to 2.5 Mt a year), the cost is anchored at that size and the scoreboard prices the plant at that size (up to 5,000 t/day), so it pays the quoted cost per unit of capacity. The olefin plants are designs (`engine/designs/synthesis.js`) and are not anchored ([assumptions](assumptions.md#plant-size)).
 - The markets overlap: polyethylene is counted beside the ethylene it is made from, and so are polypropylene and propylene, and PET and its three intermediates. The scoreboard's world tonnage counts each row.
 
 ## What the new neighbours do
 
-Scoreboard cost at the frontier, with the new units on site against buying their products:
+Scoreboard cost at the frontier, with the new units on site against buying their products, as measured with every plant at 100 t/day (at the plants' published sizes float glass is $0.101/kg and the PV module $0.677/kg made on site; the bought-feed column was not rerun):
 
 | Product | Buying the feed | Made on site | Units added |
 |---|---|---|---|
@@ -114,7 +116,7 @@ Ammonia at 1,000 t/d falls from $0.068 to $0.025/kg.
 
 Three things follow:
 
-- **At 100 t/d a single plant hardly changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100× their reference size (100 t/d for most, 1,000 t/d for aluminium and silicon metal). The rows that move are the chains, where one crew runs every unit on the site: ethylene $0.327 → $0.314, propylene $0.541 → $0.472, polyethylene $0.364 → $0.330, PET $0.618 → $0.524, paraxylene $0.793 → $0.676, EVA film $0.355 → $0.305, and aluminium $0.851 → $0.830. The overhead stack comes down with plant size and with the number of units a crew shares.
+- **At 100 t/d a single plant hardly changes.** A minimum crew costs about what the recipe constants allowed. The scoreboard ranks plants at 100× their reference size (100 t/d for most, 1,000 t/d for aluminium and silicon metal), or at the size of the plant their cost was published for where that is larger. The rows that move are the chains, where one crew runs every unit on the site: ethylene $0.327 → $0.314, propylene $0.541 → $0.472, polyethylene $0.364 → $0.330, PET $0.618 → $0.524, paraxylene $0.793 → $0.676, EVA film $0.355 → $0.305, and aluminium $0.851 → $0.830. The overhead stack comes down with plant size and with the number of units a crew shares.
 - **Below about 100 t/d the allowance is smaller than a crew.** The model charges the allowance, which means small plants are assumed to run unattended on a remote-operations budget. That is a design requirement for the $10k to $1M rungs, not a result.
 - **The crew counts are lean and coarse.** 15 operators for a 1,000 t/d ammonia plant with its electrolyzers is below current practice, and the correlation is fed one step per recipe unit where it was fitted on equipment counts. The 70% people share is one setting for every recipe; a reagent-heavy recipe is protected only by its solids crew being large. The wage, the 4.5 and the 2.73 are settings (`upkeep` in the engine defaults); `upkeep.model: 'flat'` restores the constants.
 

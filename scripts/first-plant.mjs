@@ -41,6 +41,25 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const b = rows[0].ev;
   console.log('\nbest site plant:', JSON.stringify({ site: rows[0].id, annualKt: b.annualKg / 1e6, pvMWp: b.pvKWp / 1000, landHa: b.landHa, capex: b.capex, life: b.lifeYears, npvAtTopTier: b.npv, price: b.priceUsdPerKg, energyKWhPerKg: b.energyKWhPerKg, cPerKWh: b.effectiveEnergyUsdPerKWh, breakdown: b.costBreakdownUsdPerKg, util: { strategy: b.utilization?.strategy, thermalKWh: b.utilization?.thermalKWh, batteryKWh: b.utilization?.batteryKWh, storageUsd: b.utilization?.storageUsd, outputFactor: b.utilization?.outputFactor }, feeds: b.feedsKgPerYear.map(f => [f.id, f.kg / b.annualKg, f.usdPerKg]), upkeep: b.upkeep }, null, 0));
+  // The same line at other heat-store prices, and with the plant costing half as much again.
+  const at = (cfg, siteId, pathways = PATHWAYS) => {
+    const ev = C.evaluateAtYear({ pathways, markets: MARKETS, sites: SITES, config: cfg }, 'cement', siteId, SIZE, 0);
+    return `${usd(ev.lcopUsdPerKg * 1000, 1)}/t, ${usd((ev.capex.process + ev.capex.pv + ev.capex.land) / 1e6)}M`;
+  };
+  const three = ['eritrea-assab', 'india-mundra', 'texas-corpus-christi'];
+  console.log('\nheat store $/kWh | ' + three.join(' | '));
+  for (const p of [85, 150, 210]) console.log(`${p} | ` + three.map(s => at({ ...config, utilization: { thermal: { usdPerKWh: p } } }, s)).join(' | '));
+  const dearer = PATHWAYS.map(p => (p.id !== 'cement' ? p : { ...p, capexByTechUsdPerKgDay: { ...p.capexByTechUsdPerKgDay, process: 1.5 * p.capexByTechUsdPerKgDay.process },
+    flowsheet: { ...p.flowsheet, nodes: p.flowsheet.nodes.map(n => (n.unit === 'cement' ? { ...n, capexUsdPerKgDay: 1.5 * n.capexUsdPerKgDay } : n)) } }));
+  console.log('plant cost ×1.5 | ' + three.map(s => at(config, s, dearer)).join(' | '));
+
+  // What else is below its price with the same array and nothing else changed.
+  const board = C.abundanceScoreboard(input);
+  console.log('\nbelow price on this array: ' + board.rows.filter(r => r.costRatio <= 1.05).sort((a, b) => a.costRatio - b.costRatio)
+    .map(r => `${r.key} ${r.costRatio.toFixed(2)} (${r.siteId})`).join(', '));
+  console.log('polymers and fuels: ' + board.rows.filter(r => /^(polyethylene|methane:lng-europe|methanol|ammonia|hydrogen|vinyl-acetate|eva|diesel|urea)$/.test(r.key))
+    .map(r => `${r.key} ${r.costRatio.toFixed(2)}`).join(', '));
+
   const st = stress(config);
   console.log('\nweather: typical', st.typicalFeasibleShare, 'firmed', st.weatherFeasibleFirmedShare, 'resited', st.weatherFeasibleResitedShare);
   for (const r of st.rows.filter(x => x.product === 'cement')) console.log(r.key, r.siteId, 'typical', r.costRatio.toFixed(2), 'real', r.weather?.costRatio.toFixed(2), 'trip days', r.weather && (100 * r.weather.tripDayShare).toFixed(1) + '%', 'firmed', r.weather?.firmedCostRatio.toFixed(2), 'store×', r.weather?.storeMultiple, 'resited', r.resited && `${r.resited.siteId} ${r.resited.firmedCostRatio.toFixed(2)}`);

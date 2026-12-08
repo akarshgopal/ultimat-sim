@@ -79,7 +79,7 @@ On cost the three are close. Per kg Fe: today $0.448 battery-firmed, $0.457 sun-
 | Frontier | lean, sun-following | feasible | green-h2-dri | 0.63× | |
 | Frontier | **lean, heat store** | feasible | green-h2-dri | **0.63×** | concentrate 0.207, other 0.038, energy 0.023, unit 0.004 |
 
-With recipes only, the frontier steel row is feasible at 0.69×. The design does not change the feasible share of world tonnage (11.5% today, 94.6% at the frontier): at the frontier the idiot-index squeeze already caps the recipe shaft, and today steel stays blocked by its feeds.
+With recipes only, the frontier steel row is feasible at 0.69×. The design does not change the feasible share of world tonnage (11.1% today, 94.6% at the frontier): at the frontier the idiot-index squeeze already caps the recipe shaft, and today steel stays blocked by its feeds.
 
 ### What blocks steel after the shaft
 

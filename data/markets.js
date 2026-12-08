@@ -838,10 +838,12 @@ const MARKETS = {
     priceBandUsdPerKg: [0.035, 0.2],
     priceElasticity: 0.3,
     // Regional buyer tiers, highest price first: cement hardly travels, so each region sells at its own price.
+    // The only Chinese site here is a Tibetan salt lake far from any cement buyer, so China's row is judged on
+    // the best site anywhere (`anySite`): it asks whether solar cement can reach China's price at all.
     priceLadder: [
-      { id: 'high-income', label: 'US, Europe, Japan (US mill value)', usdPerKg: 0.16, share: 0.3 / 3.8 },
+      { id: 'high-income', label: 'US, Europe, Japan (US mill value)', usdPerKg: 0.16, share: 0.3 / 3.8, countries: ['USA', 'ESP', 'AUS', 'ISR'] },
       { id: 'india-rest', label: 'India and the rest of the world', usdPerKg: 0.08, share: 1.8 / 3.8 },
-      { id: 'china', label: 'China (bulk P.O 42.5)', usdPerKg: 0.04, share: 1.7 / 3.8 },
+      { id: 'china', label: 'China (bulk P.O 42.5)', usdPerKg: 0.04, share: 1.7 / 3.8, countries: ['CHN'], anySite: true },
     ].map(Object.freeze),
     quality: 'cited',
     sources: [
@@ -862,15 +864,18 @@ const MARKETS = {
     priceElasticity: 0.3,
     // Regional buyer tiers, highest price first: lime slakes in damp air and is sold within a few hundred km of the kiln.
     priceLadder: [
-      { id: 'us', label: 'United States (USGS value at plant)', usdPerKg: 0.26, share: 15 / 420 },
-      { id: 'high-income', label: 'Europe, Japan, Korea, Canada, Australia (estimate)', usdPerKg: 0.15, share: 32 / 420 },
-      { id: 'rest', label: 'China and the rest of the world (estimate)', usdPerKg: 0.08, share: 373 / 420 },
+      { id: 'us', label: 'United States (USGS value at plant)', usdPerKg: 0.26, share: 15 / 420, countries: ['USA'] },
+      { id: 'high-income', label: 'Europe, Japan, Korea, Canada, Australia (below the EU import unit value)', usdPerKg: 0.15, share: 32 / 420, countries: ['ESP', 'AUS', 'ISR'] },
+      { id: 'rest', label: 'China and the rest of the world (below the cheapest export unit values)', usdPerKg: 0.08, share: 373 / 420 },
     ].map(Object.freeze),
     quality: 'screening',
     sources: [
       { label: 'USGS MCS 2026 Lime — world production 2025e 420 Mt (China 310 Mt, India 17 Mt, US 15 Mt); US quicklime average value at plant 2025e $260/t', url: USGS_LIME_2026 },
+      { label: 'IndexBox, quicklime European Union 2024 — export unit value $188/t, import $161/t', url: 'https://www.indexbox.io/blog/quicklime-european-union-market-overview-2024-2/' },
+      { label: 'IndexBox, quicklime world 2024 — export unit value $154/t; Germany $222/t, China $87/t', url: 'https://www.indexbox.io/blog/quicklime-world-market-overview-2024-6/' },
+      { label: 'IndexBox, quicklime Asia-Pacific 2024 — export $108/t, import $113/t', url: 'https://www.indexbox.io/blog/quicklime-asia-pacific-market-overview-2024-4/' },
     ],
-    note: 'Sold down regional buyer tiers. Only the US tier has a source: 15 Mt at the USGS average value at the plant, $260/t in 2025 ($133/t in 2021, so the price has doubled in four years). The other two prices are estimates with no published average behind them: 32 Mt in Europe, Japan, Korea, Canada and Australia (USGS country production) at $150/t, and the remaining 373 Mt at $80/t. Steelmaking is the largest use, then chemicals, flue-gas treatment, construction and water treatment.',
+    note: 'Sold in regions: a plant sells at the price of the region it stands in. The US tier is 15 Mt at the USGS average value at the plant, $260/t in 2025 ($133/t in 2021, so the price has doubled in four years). Outside the US no kiln-gate average was found, only customs unit values (IndexBox, 2024), which are prices at the border and so above the kiln gate. Europe, Japan, Korea, Canada and Australia, 32 Mt (USGS country production), are set at $150/t, under the EU import unit value of $161/t and export value of $188/t; nothing was found for Australia, Japan or Korea alone. The remaining 373 Mt are set at $80/t, under China\'s export value of $87/t and level with Russia\'s $80/t. Steelmaking is the largest use, then chemicals, flue-gas treatment, construction and water treatment.',
   },
   'copper-cathode': {
     name: 'Refined copper cathode',

@@ -26,7 +26,9 @@
   // 1,000 kg/day reference (TeaScreening 'cement' $60 × Chile 1.05), 1.05 kWh/kg (an
   // electricity-as-total-energy proxy for ~3.4 GJ/t of kiln fuel plus ~0.1 kWh/kg of electricity).
   const RECIPE = Object.freeze({
-    cement: Object.freeze({ usdPerKgDay: 63, kWhPerKg: 1.05, pathwayId: 'cement', refKgPerDay: 1000 }),
+    // sourceKgPerDay: the plants the $60 was quoted for make 1.5–3 Mt/yr; the scale law starts at 2 Mt/yr
+    // (TeaScreening 'cement' sourcePlantKgPerDay), so a smaller plant costs more per kg/day than the quote.
+    cement: Object.freeze({ usdPerKgDay: 63, kWhPerKg: 1.05, pathwayId: 'cement', refKgPerDay: 1000, sourceKgPerDay: 2e9 / 365 }),
   });
   const ENGINE_SCALE = Object.freeze({ exponent: 0.85, floorFactor: 0.4 });
   // Bill-of-materials floor of a process plant (data/bom.js 'process'): raw materials ÷ installed cost.
@@ -100,7 +102,15 @@
     return { ...DEFAULTS, ...params };
   }
 
+  // The recipe plant at a size: the engine's law from the size the cost was quoted for.
   function recipeAtSize(kgPerDay, recipe = RECIPE.cement) {
+    const f = (kgPerDay / recipe.sourceKgPerDay) ** (ENGINE_SCALE.exponent - 1);
+    return recipe.usdPerKgDay * Math.max(ENGINE_SCALE.floorFactor, f);
+  }
+  // What the engine multiplies a designed unit's capexFactor by at that size: the recipe's cost on the
+  // law from its 1 t/day reference (engine/company.js evaluatePlant). The factors below are taken against
+  // this, so the designed plant costs what design() says.
+  function engineBaseAtSize(kgPerDay, recipe = RECIPE.cement) {
     const f = (kgPerDay / recipe.refKgPerDay) ** (ENGINE_SCALE.exponent - 1);
     return recipe.usdPerKgDay * Math.max(ENGINE_SCALE.floorFactor, Math.min(1, f));
   }
@@ -184,11 +194,11 @@
     // The plant scales with the recipe (it is the recipe plant, adjusted), so the engine's global
     // scale law applies; the factors hold at this plant size.
     return { cement: {
-      capexFactor: d.vsRecipe.capexFactor,
+      capexFactor: d.installedUsdPerKgDay / engineBaseAtSize(d.params.plantKgPerDay),
       refMultiple: d.params.plantKgPerDay / RECIPE.cement.refKgPerDay,
       scaleExponent: ENGINE_SCALE.exponent,
       energyFactor: d.vsRecipe.energyFactor,
-      materialsFactor: d.materialsUsdPerKgDay / d.recipeUsdPerKgDay,
+      materialsFactor: d.materialsUsdPerKgDay / engineBaseAtSize(d.params.plantKgPerDay),
       flexible: false,
       thermal: true,
       minTurndown: d.params.minTurndown,
@@ -206,6 +216,7 @@
     PRESETS,
     CONTROLS,
     recipeAtSize,
+    engineBaseAtSize,
     heatBalance,
     design,
     scaleCurve,

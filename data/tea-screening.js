@@ -389,9 +389,12 @@ const prices = {
     ]
   ),
   lime: row(
-    0.08, '$/kg', 'screening', 'estimate: quicklime outside the high-income markets, the bottom of the lime price ladder',
-    'Quicklime outside the US, Europe, Japan and Korea, an estimate of $80/t with no published average behind it: the bottom rung of the lime ladder in data/markets.js. The rung with a source is the US one: USGS MCS 2026 lime, average value of quicklime at the plant 2025e $260/t (2021–24: $132.8 / $149.9 / $184.6 / $261.4, so the price has doubled in four years and may not hold). Bulk quicklime at the plant, not hydrated lime ($280/t) and not a bagged retail price.',
+    0.08, '$/kg', 'screening', 'below the cheapest 2024 export unit values (China $87/t, Russia $80/t)',
+    'Quicklime outside the US and Europe, the bottom rung of the lime ladder in data/markets.js: $80/t. Customs unit values compiled by IndexBox for 2024: China exports $87/t, Russia $80/t, Asia-Pacific exports $108/t and imports $113/t, India imports $109/t CIF (2023), world exports $154/t. These are prices at the border, which include some freight and lean to better grades, so the price at a kiln gate is lower; no published kiln-gate average outside the US was found. The US rung: USGS MCS 2026 lime, average value of quicklime at the plant 2025e $260/t (2021–24: $132.8 / $149.9 / $184.6 / $261.4, so the price has doubled in four years and may not hold). Bulk quicklime, not hydrated lime ($280/t) and not a bagged retail price.',
     [
+      { label: 'IndexBox, quicklime world market overview 2024 — export unit value $154/t; Germany $222/t, China $87/t', url: 'https://www.indexbox.io/blog/quicklime-world-market-overview-2024-6/' },
+      { label: 'IndexBox, quicklime Europe 2024 — export $185/t, import $163/t; Russia exports $80/t', url: 'https://www.indexbox.io/blog/quicklime-europe-market-overview-2024-4/' },
+      { label: 'IndexBox, quicklime Asia-Pacific 2024 — export $108/t, import $113/t', url: 'https://www.indexbox.io/blog/quicklime-asia-pacific-market-overview-2024-4/' },
       { label: 'USGS MCS 2026 lime — quicklime average value at plant 2025e $260/t; US production 15 Mt worth about $4.0 billion (the US rung of the markets.js ladder, not the value used here)', url: USGS_LIME },
     ]
   ),
@@ -1055,28 +1058,32 @@ const packs = {
     ],
   }),
   'lime-kiln': pack({
-    capexIntensity: 70, intensityUnit: '$/(kg lime/day)',
-    sourcePlantKgPerDay: 590000, // the average US quicklime plant: 15 Mt/yr from 70 plants (USGS)
-    capexIntensityBand: { low: 45, mid: 70, high: 120 },
+    capexIntensity: 128, intensityUnit: '$/(kg lime/day)',
+    sourcePlantKgPerDay: 200e6 / 365, // Calcem, Peru: 200,000 t/yr
+    capexIntensityBand: { low: 56, mid: 128, high: 165 },
     // Refractory, wear parts and bags, taken as the cement plant's $5/t.
     fixedOmPercent: 4, variableOm: 0.005, assetLifeYears: 20,
-    quality: 'screening', source: 'estimate: quicklime plant, quarry to dispatch',
-    note: 'installedCapex = 70 × capacity at 590 t/day, the average US plant. An estimate: no lime plant cost with a traceable source was found. It is set above the cement plant ($60 per kg/day, from seven published plants), though a shaft-kiln lime plant has no raw mill, rotary kiln, clinker cooler or cement mill, because lime plants are built 5–20 times smaller than cement lines. A trade-press report of a 600 t/day lime plant for US$40M ($67 per kg/day) is in the same range but could not be traced to its source. The electric kiln itself is unproven at this size: the first commercial one (SMA Mineral with SaltX and thyssenkrupp Polysius, Norway, 40,000 t/yr, €24M from Enova) is due in 2027. Energy is the unit param 1.15 kWh/kg, not this pack.',
+    quality: 'screening', source: 'Calcem (Unacem / Calidra), Peru: new 200,000 t/yr lime plant for US$70M',
+    note: 'installedCapex = 128 × capacity at 548 t/day: the Calcem plant at Condorcocha, Peru, a new 200,000 t/yr vertical-kiln lime plant for US$70 million, due in 2027 (IDB Invest, Dec 2025). The other whole plant found agrees once scaled: Caltek, Colombia, 90,000 t/yr for US$40M in 2018 is $162 per kg/day at 247 t/day, $144 at 548 t/day by the 0.85 scale law. Kilns added to a plant that already has its quarry, crushing and dispatch cost about half: Carmeuse Winchester, Virginia, two 400 t/day shaft kilns for $45M in 2016 ($56 per kg/day); Graymont Pleasant Gap, Pennsylvania, a 1,200 short ton/day rotary kiln for $69M around 2005 ($63). All four burn fuel. What is assumed, with nothing behind it, is that an electric kiln plant costs the same as a fuel-fired one: the first commercial electric lime kiln (SMA Mineral with SaltX and thyssenkrupp Polysius, Norway, 40,000 t/yr, €24M from Enova, total cost not published) is due in 2027. Costs are in the dollars of their year, not inflated. Energy is the unit param 1.15 kWh/kg, not this pack.',
     evidence: [
+      { label: 'IDB Invest (16 Dec 2025) — Calcem lime plant, Peru: investment of $70 million, initial capacity 200,000 t/yr', url: 'https://idbinvest.org/en/news-media/idb-invest-finances-calcem-boost-lime-production-peru' },
+      { label: 'Global Cement (23 Feb 2018) — Grupo Argos and Grupo Calidra inaugurate a US$40M lime plant at Puerto Triunfo, Colombia, 90,000 t/yr', url: 'https://www.globalcement.com/news/7874-grupo-argos-and-grupo-calidra-inaugurate-us-40m-lime-plant' },
+      { label: 'Industrial Info (30 Jun 2016) — Carmeuse Winchester, Virginia: $45 million for two 400 t/day vertical lime kilns at an existing plant', url: 'https://www.industrialinfo.com/news/article/carmeuse-commissions-new-lime-kilns-in-virginia--252935' },
+      { label: 'Graymont — $69 million kiln at Pleasant Gap, Pennsylvania (capacity 1,200 short tons/day per Industrial Info, 12 Sep 2006)', url: 'https://www.graymont.com/press/graymont-unveils-69-million-investment-in-pleasant-gap/' },
       { label: 'Global Cement (5 Aug 2025) — thyssenkrupp Polysius to supply the electric kiln for SMA Mineral\'s 40,000 t/yr zero-emission quicklime plant in Norway; €24M from Enova (total cost not stated)', url: 'https://www.globalcement.com/news/19719-thyssenkrupp-polysius-to-supply-kiln-for-zero-emission-quicklime-plant' },
       { label: 'EU lime benchmark study (Ecofys/Fraunhofer for the European Commission), table 3 — parallel-flow regenerative kilns 3.6–4.2 GJ/t lime (energy family; not a capex source)', url: EU_LIME_BENCHMARK },
-      { label: 'USGS MCS 2026 lime — 70 US quicklime plants made 15 Mt in 2025e: about 210 kt/y, 590 t/day, each (plant-size context)', url: USGS_LIME },
     ],
   }),
   cement: pack({
     capexIntensity: 60, intensityUnit: '$/(kg cement/day)',
+    sourcePlantKgPerDay: 2e9 / 365, // the published plants make 1.5–3 Mt/yr
     capexIntensityBand: { low: 35, mid: 60, high: 90 },
     // Non-fuel, non-power, non-raw-material variable O&M (refractories, grinding media, explosives,
     // wear parts): ~$5/t. LC3 India 2016 puts the whole cost of clinker at ₹1,100–1,600/t
     // (~$16–24/t) including fuel, power and raw materials, which bounds it.
     fixedOmPercent: 4, variableOm: 0.005, assetLifeYears: 20,
     quality: 'screening', source: 'dry-process grey cement / clinker plant TIC peer band',
-    note: 'installedCapex = 60 × capacity. $/(kg/day) = 0.365 × TIC $M / Mtpa. Published dry-process grey integrated/clinker plants cluster ~$32–79: Dugongo Nacala $192M/2.2 Mtpa cement $32; Samarkand $313M/3 Mtpa $38; PPC Riebeeck $159M/1.5 Mtpa $39 (brownfield); Bamburi Matuga $250M/1.6 Mtpa clinker $57; Cemex Solid original $235M/1.5 Mtpa $57 (2nd line); Dugong Matutuíne $330M/1.8 Mtpa $67; Cemex Solid revised $323M/1.5 $79. Independent industry greenfield $120–250/t-y clinker → $44–91/(kg/day). Screening mid $60. India+40 MW CPP plants and EPC-only equipment contracts excluded. Linear small-plant intensity; 1000 kg/day is not a 5,000 tpd line. SEC is the unit param 1.05 kWh/kg (electricity-as-total-energy), not this pack. Not a quarry concession and not CCUS.',
+    note: 'installedCapex = 60 × capacity at 2 Mt/yr. $/(kg/day) = 0.365 × TIC $M / Mtpa. Published dry-process grey integrated/clinker plants cluster ~$32–79: Dugongo Nacala $192M/2.2 Mtpa cement $32; Samarkand $313M/3 Mtpa $38; PPC Riebeeck $159M/1.5 Mtpa $39 (brownfield); Bamburi Matuga $250M/1.6 Mtpa clinker $57; Cemex Solid original $235M/1.5 Mtpa $57 (2nd line); Dugong Matutuíne $330M/1.8 Mtpa $67; Cemex Solid revised $323M/1.5 $79. Independent industry greenfield $120–250/t-y clinker → $44–91/(kg/day). Screening mid $60. India+40 MW CPP plants and EPC-only equipment contracts excluded. Linear small-plant intensity; 1000 kg/day is not a 5,000 tpd line. SEC is the unit param 1.05 kWh/kg (electricity-as-total-energy), not this pack. Not a quarry concession and not CCUS.',
     evidence: [
       { label: 'Industry greenfield dry-process $120–250 per tonne of annual clinker capacity (quarry-to-pack) → $44–91/(kg/day)', url: CEMENT_CAPEX_BENCH },
       { label: 'Cemex Solid Cement (Antipolo) integrated line 1.5 Mtpa cement; project cost revised $235M → $323M (PSE disclosure) → $57–79/(kg/day)', url: CEMEX_SOLID_TIC },

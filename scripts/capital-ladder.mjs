@@ -19,35 +19,23 @@ const { SITES } = require(path.join(ROOT, 'data/sites.js'));
 // the lithium hub (does not pay at any size) and everything that waits on a lean design.
 export const COUNTRIES = ['USA', 'AUS', 'ESP', 'CHL', 'SAU', 'ARE', 'OMN', 'QAT', 'IND', 'MAR', 'NAM', 'ZAF', 'MEX', 'ISR', 'JOR', 'EGY', 'PER'];
 export const PROVEN = ['sea-salt', 'lime', 'cement', 'oxygen-asu', 'silicon-metal', 'silicon', 'chlor-alkali', 'aluminium', 'float-glass', 'ti-kroll', 'ticl4', 'mg-electrolysis', 'soda-ash', 'cu-ew'];
-// The cement recipe's plant cost ($60 per kg/day) comes from plants of 1.5–3 Mt/yr, but the recipe anchors it at
-// 1 t/day, so the scale law makes a 3,000 t/day line cost a third of what those plants did. Here it is anchored
-// at 2 Mt/yr, as the lime plant and 14 others are at their source sizes.
-const CEMENT_SOURCE_KG_PER_DAY = 2e9 / 365;
-export const PATHWAYS = RECIPES.map(p => (p.id !== 'cement' ? p : { ...p, flowsheet: { ...p.flowsheet,
-  nodes: p.flowsheet.nodes.map(n => (n.unit === 'cement' ? { ...n, capexRefKgPerDay: CEMENT_SOURCE_KG_PER_DAY } : n)) } }));
+export const PATHWAYS = RECIPES;
 export const BUDGETS = [1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10];
 
 const o = A.pvOverride(A.PRESETS['lean-2026'].params);
 export const pv = { capexUsdPerKWp: o.capexUsdPerKWp, floorUsdPerKWp: o.materialsUsdPerKWp, fixedOmFracPerYear: o.fixedOmFracPerYear,
   landHaPerKWp: o.landHaPerKWp, lifeYears: o.lifeYears, lcoeRefYieldKWhPerKWpYear: o.lcoeRefYieldKWhPerKWpYear, array: o.array };
 const sites = SITES.filter(s => COUNTRIES.includes(s.country));
-// Lime and cement sell within a few hundred km, so a site gets its own region's price and market, not the
-// world ladder's top rung. The company runs keep to the countries on the top rungs.
-export const REGIONAL = { lime: { USA: 'us', AUS: 'high-income', ESP: 'high-income', default: 'rest' },
-  cement: { USA: 'high-income', AUS: 'high-income', ESP: 'high-income', default: 'india-rest' } };
-export const COMPANY_COUNTRIES = ['USA', 'ESP', 'AUS'];
-export function marketsFor(country, factor = 1) {
-  const out = {};
-  for (const [k, m] of Object.entries(MARKETS)) {
-    const tier = REGIONAL[k] && m.priceLadder.find(t => t.id === (REGIONAL[k][country] || REGIONAL[k].default));
-    out[k] = tier
-      ? { ...m, priceUsdPerKg: tier.usdPerKg * factor, worldDemandTPerYear: m.worldDemandTPerYear * tier.share, priceLadder: undefined }
-      : { ...m, priceUsdPerKg: m.priceUsdPerKg * factor, priceLadder: m.priceLadder?.map(t => ({ ...t, usdPerKg: t.usdPerKg * factor })) };
-  }
-  return out;
-}
 const pathways = PATHWAYS.filter(p => PROVEN.includes(p.id));
 const money = v => (Math.abs(v) >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : Math.abs(v) >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${(v / 1e3).toFixed(0)}k`);
+// Lime and cement sell near where they are made: the engine gives each site its own region's price
+// (data/markets.js, tiers with `countries`). The company runs keep to the countries on the top tiers.
+export const COMPANY_COUNTRIES = ['USA', 'ESP', 'AUS'];
+export function marketsFor(country, factor = 1) {
+  if (factor === 1) return MARKETS;
+  return Object.fromEntries(Object.entries(MARKETS).map(([k, m]) => [k, { ...m, priceUsdPerKg: m.priceUsdPerKg * factor,
+    priceLadder: m.priceLadder?.map(t => ({ ...t, usdPerKg: t.usdPerKg * factor })) }]));
+}
 
 // The plant of a recipe at a site whose total capex (process, storage, array, land) is the budget.
 export function plantFor(input, pathwayId, siteId, budget) {
@@ -96,6 +84,7 @@ export const CREW = { 1e6: 2, 1e7: 8, 1e8: 30, 1e9: 120 };
 export const CREW_USD_PER_YEAR = 90000;
 export function limeStages(siteId = 'texas-corpus-christi', budgets = [1e6, 1e7, 1e8, 1e9]) {
   const bought = PATHWAYS.map(p => (p.id !== 'lime' ? p : { ...p, feeds: p.feeds.map(f => ({ ...f, usdPerKg: 0.02, freightUsdPerKg: 0.01 })) }));
+  const plantCost = k => bought.map(p => (p.id !== 'lime' ? p : { ...p, capexByTechUsdPerKgDay: { ...p.capexByTechUsdPerKgDay, process: k * p.capexByTechUsdPerKgDay.process }, flowsheet: { ...p.flowsheet, nodes: p.flowsheet.nodes.map(n => (n.unit === 'lime-kiln' ? { ...n, capexUsdPerKgDay: k * n.capexUsdPerKgDay } : n)) } }));
   const variants = [
     ['own quarry', PATHWAYS, {}, 1],
     ['bought stone', bought, {}, 1],
@@ -103,7 +92,8 @@ export function limeStages(siteId = 'texas-corpus-christi', budgets = [1e6, 1e7,
     ['bought stone, array $350/kWp', bought, { pv: { ...pv, capexUsdPerKWp: 350 } }, 1],
     ['bought stone, array $500/kWp', bought, { pv: { ...pv, capexUsdPerKWp: 500 } }, 1],
     ['bought stone, array at the US market price', bought, { pv: {} }, 1],
-    ['bought stone, plant cost ×2', bought.map(p => (p.id !== 'lime' ? p : { ...p, capexByTechUsdPerKgDay: { ...p.capexByTechUsdPerKgDay, process: 2 * p.capexByTechUsdPerKgDay.process }, flowsheet: { ...p.flowsheet, nodes: p.flowsheet.nodes.map(n => (n.unit === 'lime-kiln' ? { ...n, capexUsdPerKgDay: 2 * n.capexUsdPerKgDay } : n)) } })), {}, 1],
+    ['bought stone, plant cost ×1.5', plantCost(1.5), {}, 1],
+    ['bought stone, plant cost ×0.45 (kilns added to a working lime plant)', plantCost(0.45), {}, 1],
     ['bought stone, 1.5 kWh/kg', bought.map(p => (p.id !== 'lime' ? p : { ...p, electricityKWhPerKg: 1.5, flowsheet: { ...p.flowsheet, nodes: p.flowsheet.nodes.map(n => (n.unit === 'lime-kiln' ? { ...n, kWhPerKg: 1.5 } : n)) } })), {}, 1],
   ];
   const rows = [];
@@ -126,7 +116,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const budget of BUDGETS) {
       const low = Object.fromEntries(ladder(budget, { pricesFactor: 0.8 }).map(r => [r.ev.pathwayId, r.payback]));
       for (const r of ladder(budget).slice(0, 6)) {
-        const ev = r.ev, world = marketsFor(r.site.country)[ev.product]?.worldDemandTPerYear * 1000;
+        const ev = r.ev, m = MARKETS[ev.product], ladder = m?.priceLadder?.some(t => t.countries) ? m.priceLadder : null;
+        const tier = ladder && (ladder.find(t => t.countries?.includes(r.site.country)) || ladder.find(t => !t.countries));
+        const world = m?.worldDemandTPerYear * 1000 * (tier ? tier.share : 1);
         console.log(`${money(budget)} | ${ev.pathwayId} | ${r.site.name} | ${(ev.sizeKgPerDay / 1000).toPrecision(3)} | ${world ? (100 * ev.annualKg / world).toPrecision(2) + '%' : '—'} | ${ev.lcopUsdPerKg.toPrecision(3)} | ${ev.priceUsdPerKg.toPrecision(3)} | ${r.payback.toFixed(1)} | ${low[ev.pathwayId]?.toFixed(1) ?? 'never'} | ${ev.pvKWp.toPrecision(3)}`);
       }
     }

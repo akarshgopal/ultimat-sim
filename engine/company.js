@@ -534,7 +534,22 @@
     }
     return ladder[ladder.length - 1].usdPerKg;
   }
-  function realizedPrice(cfg, market, fallbackUsdPerKg, share) {
+  // A regional ladder (tiers with `countries`; the tier without is everywhere else) is for a material that
+  // sells near where it is made: a plant gets its own region's price, whatever the company sells elsewhere,
+  // falling with the company's share of that region as an unladdered market's does, until its sales reach
+  // the region's whole demand; past that, the lowest tier's price.
+  function regionalTier(ladder, country) {
+    if (!country || !ladder?.some(t => t.countries)) return null;
+    return ladder.find(t => t.countries?.includes(country)) || ladder.find(t => !t.countries) || ladder[ladder.length - 1];
+  }
+  function realizedPrice(cfg, market, fallbackUsdPerKg, share, country) {
+    const tier = regionalTier(market?.priceLadder, country);
+    if (tier) {
+      // Inside its region the price gives way as in an unladdered market, with the region as the market.
+      const inTier = Math.max(0, share) / tier.share;
+      if (inTier >= 1 - 1e-12) return Math.min(...market.priceLadder.map(t => t.usdPerKg));
+      return tier.usdPerKg * Math.max(cfg.minPriceFraction, 1 - (Number(market.priceElasticity) || 0) * inTier);
+    }
     if (market?.priceLadder?.length) return ladderPrice(market.priceLadder, Math.max(0, share));
     const p0 = market && Number(market.priceUsdPerKg) > 0 ? Number(market.priceUsdPerKg) : Number(fallbackUsdPerKg) || 0;
     const elasticity = market ? Number(market.priceElasticity) || 0 : 0;
@@ -1512,7 +1527,7 @@
       otherVariable += annualKg * haulUsdPerKg * (soldKgPerKg + boughtKgPerKg);
     }
 
-    const price = ctx.priceFor(pathway.product, null, annualKg);
+    const price = ctx.priceFor(pathway.product, null, annualKg, site.country);
     const sales = [{ product: pathway.product, kgPerYear: annualKg, fallbackUsdPerKg: null }];
     let coproductRevenue = 0;
     for (const co of pathway.coproducts || []) {
@@ -1928,9 +1943,9 @@
       if (!Number.isFinite(demandT)) return 0;
       return (groupKg(cfg, committedKg, group) + extraKg) / 1000 / demandT;
     };
-    const priceFor = (product, fallback, extraKg = 0) => {
+    const priceFor = (product, fallback, extraKg = 0, country = null) => {
       if (!product && !(fallback > 0)) return 0;
-      return realizedPrice(cfg, product ? markets[product] : null, fallback, shareOf(product, extraKg));
+      return realizedPrice(cfg, product ? markets[product] : null, fallback, shareOf(product, extraKg), country);
     };
     // Share-ceiling cap in kg/year per market group, memoized for the year.
     const caps = new Map();
@@ -2057,7 +2072,7 @@
   // Re-price a cached plant evaluation after market shares moved: costs, design and integration
   // are market-independent for the year; only prices, revenue and NPV change.
   function repriceEval(ev, ctx) {
-    const price = ctx.priceFor(ev.product, null, ev.annualKg);
+    const price = ctx.priceFor(ev.product, null, ev.annualKg, ctx.sitesById?.get(ev.siteId)?.country);
     let coproductRevenue = 0;
     for (let i = 1; i < ev.sales.length; i += 1) {
       const sale = ev.sales[i];
@@ -2276,7 +2291,7 @@
       for (const plant of operating) {
         let plantRevenue = 0;
         for (const sale of plant.eval.sales) {
-          const price = opCtx.priceFor(sale.product, sale.fallbackUsdPerKg, 0);
+          const price = opCtx.priceFor(sale.product, sale.fallbackUsdPerKg, 0, sale.product === plant.eval.product ? opCtx.sitesById?.get(plant.eval.siteId)?.country : null);
           plantRevenue += sale.kgPerYear * price;
           addTo(revenueByProduct, sale.product || sale.id, sale.kgPerYear * price);
           if (sale.product) priceByProduct[sale.product] = price;
@@ -2549,7 +2564,7 @@
     for (const pathway of pathways) {
       if (only && !only.has(pathway.id)) continue;
       const size = Math.min(cfg.build.maxPlantKgPerDay, pathway.refOutputKgPerDay * multiple);
-      const best = bestSite(pathway, sites, size, ctx, (a, b) => a.lcopUsdPerKg < b.lcopUsdPerKg);
+      const best = bestSite(pathway, opts.siteFilter ? sites.filter(opts.siteFilter) : sites, size, ctx, (a, b) => a.lcopUsdPerKg < b.lcopUsdPerKg);
       if (!best) continue;
       const infinite = (pathway.feeds || []).reduce((sum, feed) => sum
         + (INFINITE_ORIGINS.includes(feed.origin) ? Number(feed.kgPerKg) || 0 : 0), 0);
@@ -2695,6 +2710,7 @@
     // economics cannot see (a co-product market saturates only at world scale), so each recipe with such
     // a unit is also ranked under each variant and the row keeps the cheapest at world scale.
     const cfgOf = new Map(); // ranked row → the config it was evaluated with (when not the base)
+    const regional = []; // regional markets: each tier's best plant among its own sites
     // Every recipe ranked under one config, its unit variants included; `tag` marks rows not on the base.
     const rankUnder = (config, merged, isBase, tag) => {
       const rows = rankOpportunities({ ...input, config }, { sizeMultiple: opts.sizeMultiple || 100 });
@@ -2716,6 +2732,24 @@
         }
       }
       if (tag) for (const r of rows) r.arrayChoice = tag;
+      // A regional market is made in each region for that region: its best site there, not the world's.
+      for (const [key, market] of Object.entries(input.markets || {})) {
+        const ladder = market?.priceLadder;
+        if (!ladder?.some(t => t.countries)) continue;
+        const listed = new Set(ladder.flatMap(t => t.countries || []));
+        const ids = pathways.filter(p => marketGroupOf(merged, p.product) === key).map(p => p.id);
+        for (const tier of ladder) {
+          // `anySite` marks a region the site list does not represent: its row asks whether the best
+          // site anywhere reaches that region's price, though a plant there still sells at it.
+          const siteFilter = tier.anySite ? () => true : tier.countries ? s => tier.countries.includes(s.country) : s => !listed.has(s.country);
+          for (const r of rankOpportunities({ ...input, config }, { sizeMultiple: opts.sizeMultiple || 100, pathwayIds: ids, siteFilter })) {
+            r.regionTier = `${key}:${tier.id}`;
+            if (!isBase) cfgOf.set(r, merged);
+            if (tag) r.arrayChoice = tag;
+            regional.push(r);
+          }
+        }
+      }
       return rows;
     };
     // The solar array is a choice per material too (pv.variants: [{ choice, pv, idiotIndex }], built by the
@@ -2825,11 +2859,11 @@
         pathwayId: best?.pathwayId ?? coproductOf.get(key) ?? null,
         pathwayCount: new Set(options.map(r => r.pathwayId)).size,
       };
-      if (best) {
+      const detail = best => {
         const b = best.costBreakdownUsdPerKg;
         const usedCfg = cfgOf.get(best) || cfg;
         const items = costItems(asBuiltPathway(pathwayById.get(best.pathwayId), usedCfg, best.integration, supplierLookup(captiveSuppliers(usedCfg, pathways))), best, usedCfg);
-        Object.assign(row, {
+        return {
           siteId: best.siteId,
           lcopUsdPerKg: best.lcopUsdPerKg,
           // Coproduct credit the plant would earn on its own but that world markets cannot absorb.
@@ -2847,15 +2881,26 @@
           designChoice: best.designChoice || null,
           // The array the scoreboard chose for this material, when the array design offers a choice (e.g. { mount: 'tracker' }).
           arrayChoice: best.arrayChoice || null,
-        });
+        };
+      };
+      if (best) {
+        Object.assign(row, detail(best));
+
         if (best.npv >= 0) row.status = row.costRatio <= abundantRatio ? 'abundant' : 'feasible';
       }
       if (best && market.priceLadder?.length) {
         // One row per buyer tier, judged at that tier's price.
         for (const tier of market.priceLadder) {
-          const ratio = best.lcopUsdPerKg / tier.usdPerKg;
+          // A regional tier is judged on the best plant among its own sites; with none there, on the world's best.
+          const local = regional.filter(r => r.regionTier === `${key}:${tier.id}`).map(r => {
+            const w = worldScale(r);
+            if (cfgOf.has(r)) cfgOf.set(w, cfgOf.get(r));
+            return w;
+          }).reduce((a, r) => (!a || r.lcopUsdPerKg < a.lcopUsdPerKg ? r : a), null);
+          const ratio = (local || best).lcopUsdPerKg / tier.usdPerKg;
           rows.push({
             ...row,
+            ...(local ? { ...detail(local), pathwayId: local.pathwayId } : {}),
             key: `${key}:${tier.id}`,
             tier: tier.id,
             name: `${row.name} — ${tier.label}`,

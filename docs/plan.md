@@ -8,21 +8,23 @@ A staged plan to a company that makes bulk materials from sunlight and rock at a
 |---|---|---|---|
 | $10k | A bench kiln on 3 kWp of panels | Which limestone makes saleable lime | No. It buys data |
 | $100k | A 150 kg/day continuous kiln on a 50 kWp array built the cheap way | What the array costs to build, what the kiln uses per kg | No |
-| $1M | A 2.7 t/day lime plant, 1.2 MWp | A year of running; buyers who reorder | Covers its power and stone, not its crew |
-| $10M | A 35 t/day lime plant, 14 MWp | The first plant that pays | Yes: 4.6 years, 6.2 with an 8-person crew |
-| $100M | A 400 t/day lime plant with its own quarry, 159 MWp | A full-size plant, 0.9% of the US lime market | Yes: 3.1 years |
-| $1B | Lime in several regions, then oxygen, salt, silicon metal and PV modules | A company: 366 plants and 21 GWp in 12 years | 12.5× in 12 years (6.8× if prices fall 20%) |
-| $10B | The same, plus cement, aluminium, caustic soda and glass | 251 Mt/yr of material, 243 GWp | 11.2× (7.4×) |
+| $1M | A 1.9 t/day lime plant, 0.9 MWp | A year of running; buyers who reorder | Covers its power and stone, not its crew |
+| $10M | A 38 t/day electric kiln and 15 MWp beside a working lime plant | The first plant that pays | Yes: 4.2 years, 5.5 with an 8-person crew. Built alone it is 25 t/day and 6.6 years |
+| $100M | A 315 t/day lime plant with its own quarry, 125 MWp | A full-size plant, 0.7% of the US lime market | Yes: 4.1 years |
+| $1B | Lime, PV modules from quartz, oxygen, salt, silicon metal | A company: 365 plants and 13.5 GWp in 12 years | 10.5× in 12 years (6.0× if prices fall 20%) |
+| $10B | The same, plus cement, aluminium, caustic soda and glass | 236 Mt/yr of material, 228 GWp | 10.8× (6.5×) |
 
 The first five rows are one product, quicklime, at one place, the Texas coast. The last two are the company simulator restricted to the US, Spain and Australia, to recipes whose process runs commercially today, with three-year builds.
 
+Paybacks here are longer than in the first version of this plan. The lime plant's cost was an estimate of $70 per kg/day; it is now $128, from a plant being built in Peru (below).
+
 ## Why lime
 
-The plan needs a first product that a small plant can sell at a profit with nothing waiting on an invention. Lime fits better than anything else in the model:
+The plan needs a first product with a large market near any site, a process that works small, and a plant that is mostly solar array, since the array is what the company has to learn to build. Lime is not the fastest payback in the model, but it is the only product that has all three:
 
 - **It sells for $260/t.** That is the 2025 average value of quicklime at the plant in the US ([USGS](https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-lime.pdf)), against $160/t for cement. The US makes 15 Mt a year in 70 plants; the world makes 420 Mt.
 - **It is one reaction at 900 °C.** CaCO₃ → CaO + CO₂. Cement clinker needs 1,450 °C, a rotary kiln and two mills. Fuel-fired shaft kilns use 3.6–4.2 GJ per tonne of lime ([EU benchmark study](https://climate.ec.europa.eu/system/files/2016-11/bm_study-lime_en.pdf), table 3); the recipe takes the middle and adds the quarry and fans: 1.15 kWh/kg.
-- **A plant is small.** The average US plant makes 590 t/day. A cement line is ten times that.
+- **A plant is small.** The average US plant makes 590 t/day. A cement line is ten times that. A new 200,000 t/yr plant in Peru costs $70 million ([IDB Invest](https://idbinvest.org/en/news-media/idb-invest-finances-calcem-boost-lime-production-peru)), which is the recipe's plant cost: $128 per kg/day at 548 t/day.
 - **Its only large input besides stone is energy,** and the solar array that can be ordered in 2026 delivers it for about 6 ¢ per kg of lime, heat store included.
 - **Its waste is a product for later.** An electric kiln burns nothing, so the 0.75 kg of CO₂ per kg of lime leaves undiluted.
 
@@ -30,13 +32,21 @@ What each budget buys, best recipe first, over 38 sites in 17 countries (the `--
 
 | Budget | Shortest paybacks |
 |---|---|
-| $1M | titanium tetrachloride 1.8 years, sea salt 2.4, silicon metal 4.5, lime 4.7 |
-| $10M | titanium tetrachloride 1.5, sea salt 1.8, lime 3.6, titanium sponge 4.0, oxygen 4.1, silicon metal 4.3 |
-| $100M | titanium tetrachloride 1.6, sea salt 1.6, titanium sponge 2.9, lime 3.1, oxygen 3.7, silicon metal 3.9 |
-| $1B | sea salt 1.8, lime 2.9, silicon metal 3.0, titanium tetrachloride 3.2, PV modules 3.6, oxygen 3.7 |
-| $10B | silicon metal 3.0, PV modules 3.2, cement 3.7, lime 3.9, oxygen 4.0, caustic soda 5.0 |
+| $1M | titanium tetrachloride 1.8 years, sea salt 2.4, silicon metal 4.5, oxygen 5.6, titanium sponge 6.2, lime 7.2 |
+| $10M | titanium tetrachloride 1.5, sea salt 1.8, titanium sponge 4.0, oxygen 4.1, silicon metal 4.3, lime 5.2 |
+| $100M | titanium tetrachloride 1.6, sea salt 1.6, titanium sponge 2.9, oxygen 3.7, silicon metal 3.9, lime 4.1 |
+| $1B | sea salt 1.8, silicon metal 3.0, titanium tetrachloride 3.2, lime 3.5, PV modules 3.6, oxygen 3.7 |
+| $10B | silicon metal 3.0, PV modules 3.2, cement 3.7, oxygen 4.0, lime 4.3, caustic soda 5.0 |
 
-The three that beat lime early are worse first products. Titanium tetrachloride is a toxic liquid with a handful of buyers, and $100M of it is 9% of the world market. Solar salt pays at $54/t only next to a buyer; it is cheap to add beside any coastal plant and is in the company runs. Silicon metal's furnace does not shrink: nobody runs one at 200 kg/day, and the model's small-plant cost for it is not anchored to a real plant.
+Five recipes pay back sooner than lime at small budgets. Each fails one of the three tests:
+
+- **Titanium tetrachloride** is a toxic liquid with a handful of buyers, and $100M of it is 9% of the world market.
+- **Titanium sponge** at 1 t/day is a batch process nobody runs that small, sold to a few aerospace-qualified buyers.
+- **Solar salt** pays at $54/t only next to a buyer, and it is evaporation ponds: a $10M salt works has 2.5 MWp of array against lime's 11 MWp, so it teaches little about building arrays. It is cheap to add beside any coastal plant and is in the company runs.
+- **Oxygen** has to be piped to a user next door; the model's best site for it is a Chilean port, not a customer.
+- **Silicon metal's** furnace does not shrink: nobody runs one at 200 kg/day, and the model's small-plant cost for it is not anchored to a real plant.
+
+Their plant costs at small size are also less well sourced than lime's now is.
 
 ## The lime plant at each size
 
@@ -44,25 +54,31 @@ At Corpus Christi (`--lime`). "Bought stone" pays $30/t for crushed limestone de
 
 | Budget | Lime | Array | Heat store | Plant / store / array | Cost | Cash a year | Payback | With crew |
 |---|---|---|---|---|---|---|---|---|
-| $1M, bought stone | 2.7 t/day | 1.2 MWp | 1.8 MWh | $500k / $276k / $217k | $191/t | $169k | 5.9 years | never (2 people) |
-| $10M, bought stone | 35 t/day | 14 MWp | 23 MWh | $4.0M / $3.5M / $2.4M | $163/t | $2.2M | 4.6 | 6.2 (8 people) |
-| $100M, own quarry | 401 t/day | 159 MWp | 267 MWh | $32M / $40M / $28M | $101/t | $32M | 3.1 | 3.3 (30 people) |
-| $1B, own quarry | 4,440 t/day | 1.76 GWp | 2.95 GWh | $243M / $443M / $307M | $91/t | $348M | 2.9 | 2.9 (120 people) |
+| $1M, bought stone | 1.9 t/day | 0.9 MWp | 1.3 MWh | $648k / $194k / $153k | $252/t | $107k | 9.3 years | never (2 people) |
+| $10M, bought stone | 25 t/day | 11 MWp | 17 MWh | $5.4M / $2.5M / $2.0M | $204/t | $1.5M | 6.6 | 9.9 (8 people) |
+| $10M, kiln added to a working lime plant | 38 t/day | 15 MWp | 25 MWh | $3.5M / $3.8M / $2.6M | $154/t | $2.4M | 4.2 | 5.5 (8 people) |
+| $100M, own quarry | 315 t/day | 125 MWp | 209 MWh | $46M / $31M / $22M | $129/t | $24M | 4.1 | 4.3 (30 people) |
+| $1B, own quarry | 3,680 t/day | 1.45 GWp | 2.45 GWh | $373M / $367M / $255M | $110/t | $284M | 3.5 | 3.5 (120 people) |
 
-The model charges 4% of the plant's cost a year for upkeep and people. That is $20k at the $1M plant, which hires nobody, so the last column puts in a crew at $90,000 a person (an estimate) and takes the excess out of the cash.
+"Kiln added to a working lime plant" takes 0.45 of the plant cost. Two projects that added kilns to plants which already had a quarry, crushing and dispatch cost about that: Carmeuse in Virginia, $45M for two 400 t/day kilns in 2016 ([Industrial Info](https://www.industrialinfo.com/news/article/carmeuse-commissions-new-lime-kilns-in-virginia--252935)), and Graymont in Pennsylvania, $69M for a 1,200 short ton/day kiln ([Graymont](https://www.graymont.com/press/graymont-unveils-69-million-investment-in-pleasant-gap/)). Those kilns burn fuel; that an electric one costs the same is an assumption.
 
-One thing worse at a time, at $100M on bought stone (base 3.9 years):
+The model charges 4% of the plant's cost a year for upkeep and people. That is $26k at the $1M plant, which hires nobody, so the last column puts in a crew at $90,000 a person (an estimate) and takes the excess out of the cash.
+
+One thing different at a time, at $100M on bought stone (base 5.2 years):
 
 | | Lime cost | Payback |
 |---|---|---|
-| Lime 20% cheaper ($208/t) | $148/t | 5.4 years |
-| Plant costs twice the estimate | $183/t | 5.6 |
-| Kiln uses 1.5 kWh/kg instead of 1.15 | $166/t | 4.8 |
-| Array costs $350/kWp instead of $175 | $174/t | 5.2 |
-| Array costs $500/kWp | $197/t | 6.3 |
-| Array at the US market price ($1,180/kWp, IRENA 2025) | $255/t | 9.5 |
+| Kiln added to a working lime plant (plant cost ×0.45) | $142/t | 3.6 years |
+| Kiln uses 1.5 kWh/kg instead of 1.15 | $195/t | 6.2 |
+| Array costs $350/kWp instead of $175 | $203/t | 6.6 |
+| Plant costs half as much again | $209/t | 6.8 |
+| Lime 20% cheaper ($208/t) | $176/t | 7.3 |
+| Array costs $500/kWp | $226/t | 7.8 |
+| Array at the US market price ($1,180/kWp, IRENA 2025) | $285/t | 11.4 |
 
-**The array decides the plan.** At what US developers pay for a grid-connected solar farm, solar lime does not pay. It pays at $175/kWp, which is a bill of materials at 2026 prices for panels on the ground on a DC bus with no inverters, substation or grid connection ([design](designs/solar-array.md)). Nobody has built that array. Proving its cost is the job of the first three stages, and $350/kWp is the most it can cost for the $100M plant to pay back in about five years.
+**The array decides the plan.** At what US developers pay for a grid-connected solar farm, solar lime costs more than it sells for. It pays at $175/kWp, which is a bill of materials at 2026 prices for panels on the ground on a DC bus with no inverters, substation or grid connection ([design](designs/solar-array.md)). Nobody has built that array. Proving its cost is the job of the first three stages. At $350/kWp the $100M plant on bought stone takes 6.6 years instead of 5.2; much above that the plan stops.
+
+**The site decides the early stages.** A small plant built alone carries a quarry face, crusher, silos and loading it cannot fill. Beside a lime producer or quarry that already has them, the same money buys half as much again of kiln and array, and the partner has the customers.
 
 ## Stage by stage
 
@@ -82,7 +98,7 @@ Energy per kg is not a gate here. A bench kiln loses most of its heat through it
 
 ### $100k: what the array costs, what the kiln uses
 
-Six to nine months, two people. A 50 kWp array built as the design says (panels in east-west tents on the ground, strings on a DC bus), a small battery, and a continuous shaft kiln of about 150 kg/day in which electric elements heat recirculated CO₂. The model's $100k plant is the same size (141 kg/day on 64 kWp) and makes lime at $280/t, above its price.
+Six to nine months, two people. A 50 kWp array built as the design says (panels in east-west tents on the ground, strings on a DC bus), a small battery, and a continuous shaft kiln of about 150 kg/day in which electric elements heat recirculated CO₂. The model's $100k plant is smaller (90 kg/day on 44 kWp) and makes lime at $434/t, well above its price.
 
 Gates:
 1. **Array:** installed cost per kWp and labour hours per kWp, measured, with every line of the design's bill of materials replaced by an invoice. Pass at $350/kWp or less at this size with a priced route to $175 at 10 MWp.
@@ -93,7 +109,7 @@ Gates:
 
 ### $1M: a year of running
 
-Eighteen months. The model's plant: 2.7 t/day, 1.24 MWp, a 1.8 MWh heat store, about 950 t of lime a year, $250k of sales. It sits beside a quarry that sells it stone. It covers its stone and upkeep and does not cover two wages; nobody should finance it expecting a return.
+Eighteen months. The model's plant: 1.9 t/day, 0.9 MWp, a 1.3 MWh heat store, about 680 t of lime a year, $180k of sales. It sits beside a quarry or lime plant that sells it stone, the partner for the next stage if it can be. It covers its stone and upkeep and does not cover two wages; nobody should finance it expecting a return.
 
 Gates:
 1. Array built at $250/kWp or less, all in, at 1 MWp.
@@ -101,16 +117,19 @@ Gates:
 3. The heat store (or batteries in its place) carries the kiln through the night at the model's sizing, and the plant runs 85% of hours over six months that include a winter.
 4. Signed letters of intent for 12,000 t/yr, the output of the next plant.
 5. A stone supply contract and the air and land permits for the next plant, in hand or scheduled.
+6. A site agreement with a working lime plant or quarry for the next plant: stone, crushing, silos and loading from them, lime sold through them or to their customers.
 
 ### $10M: the first plant that pays
 
-Two years to build and fill. 35 t/day, 13.8 MWp, 23 MWh of heat store, eight people. On bought stone it makes lime at $163/t and $2.2M a year of cash: 4.6 years to pay back, 6.2 with the crew, 10 if lime also falls 20%. This is the smallest plant worth financing, and with equipment debt.
+Two years to build and fill. An electric kiln of 38 t/day with 15 MWp and 25 MWh of heat store, eight people, inside the fence of a working lime plant. It makes lime at $154/t and $2.4M a year of cash: 4.2 years to pay back, 5.5 with the crew. This is the smallest plant worth financing, and with equipment debt.
 
-Gates to the next stage: a year at 90% of rated output; lime cost within 15% of the model's; and a limestone deposit under option, because the $100M plant's margin comes from its own quarry ($101/t against $148/t).
+Without a host the same $10M builds a whole 25 t/day plant that makes lime at $204/t and pays back in 6.6 years, 9.9 with the crew, 18 if lime also falls 20%. That one should not be built; if no host can be found, the $10M stage is skipped only by raising the $100M on the strength of the $1M plant's year of data.
+
+Gates to the next stage: a year at 90% of rated output; lime cost within 15% of the model's; and a limestone deposit under option, because the $100M plant's margin comes from its own quarry ($129/t against $176/t).
 
 ### $100M: a full-size plant
 
-Three years. 401 t/day, 159 MWp, 267 MWh, 30 people, its own quarry: $101/t, $32M a year, 3.1 years. It is two-thirds the size of the average US lime plant and 0.9% of the US market. At this size the second and third plants go to other regions, because lime does not travel and one more plant in the same place sells against the first.
+Three years. 315 t/day, 125 MWp, 209 MWh, 30 people, its own quarry: $129/t, $24M a year, 4.1 years. It is half the size of the average US lime plant and 0.7% of the US market. At this size the second and third plants go to other regions, because lime does not travel and one more plant in the same place sells against the first.
 
 ### $1B and $10B: a company
 
@@ -118,18 +137,19 @@ Three years. 401 t/day, 159 MWp, 267 MWh, 30 people, its own quarry: $101/t, $32
 
 | Starting equity | Plants | Array | Material | Revenue in year 12 | Net assets | Prices −20% | No debt |
 |---|---|---|---|---|---|---|---|
-| $100M | 214 | 1.0 GWp | 5.5 Mt/yr | $570M | $1.19B (11.9×) | 6.2× | 9.3× |
-| $1B | 366 | 20.9 GWp | 42 Mt/yr | $5.5B | $12.5B (12.5×) | 6.8× | 7.6× |
-| $10B | 1,010 | 243 GWp | 251 Mt/yr | $46B | $112B (11.2×) | 7.4× | 8.0× |
+| $100M | 231 | 0.9 GWp | 7.4 Mt/yr | $514M | $1.13B (11.3×) | 6.1× | 9.4× |
+| $1B | 365 | 13.5 GWp | 40 Mt/yr | $5.8B | $10.5B (10.5×) | 6.0× | 6.7× |
+| $10B | 878 | 228 GWp | 236 Mt/yr | $45B | $108B (10.8×) | 6.5× | 7.2× |
 
-With $1B it builds lime first ($5.6B over the 12 years, 57 plants), then PV modules from quartz ($7.7B, the array's own supply), oxygen, sea salt and silicon metal. With $10B, cement takes the most capital ($63B, 179 lines) and aluminium, caustic soda and float glass join.
+Lime and cement sell at the price of the region each plant stands in, and that price gives way as the company fills the region.
+
+With $100M the simulator builds no lime: it puts the money into sea salt, titanium tetrachloride and oxygen in Western Australia, which pay back sooner on paper and which the section above argues are not a first business. With $1B it builds PV modules from quartz ($7.8B over the 12 years, the array's own supply), 22 lime plants in Texas ($4.3B), oxygen, sea salt and silicon metal. With $10B, cement takes the most capital ($63B, 198 plants), then aluminium ($26B), lime ($9.4B, 38 plants in Texas, California and Spain), PV modules, float glass and caustic soda.
 
 Read these as an upper bound on a careful run, not a forecast:
 
-- The simulator sells lime down the world price ladder, so its Australian plants get the US price for the first 15 Mt. The plant tables above do not have this fault.
-- It builds a plant the moment one pays. It knows nothing of permits, hiring or a customer's contract cycle.
-- A single $1B lime plant would be 10% of the US market. The simulator spreads plants across sites but does not model a price war. The solar plant's defence in one is its cash cost: about $30/t at $100M, with no fuel to buy.
-- Cement here costs more than in [the first-plant note](first-plant.md): this script anchors the cement plant's cost at the 2 Mt/yr plants it was quoted for, which the recipe does not yet do. A 3,000 t/day line's plant is then about $200M, not $77M.
+- The simulator builds a plant the moment one pays. It knows nothing of permits, hiring or a customer's contract cycle.
+- A single $1B lime plant would be 8% of the US market. The simulator lowers the price as its own share of a region grows but does not model what the incumbents do. The solar plant's defence in a price war is its cash cost: $35/t at $100M, with no fuel to buy.
+- Its 12-year multiples rest on reinvesting every dollar at once and borrowing half of each plant at 7% from the first year.
 
 ## Against Terraform and Rivan
 
@@ -139,25 +159,26 @@ This model, with today's equipment, puts solar methane at $5.49/kg against $0.84
 
 The plan here runs the other way round:
 
-1. **Sell what already pays.** Lime at $260/t has room for an unproven kiln, a doubled plant cost or a 20% price fall. Methane has no room until four designs work at once.
+1. **Sell what already pays.** A full-size lime plant at $260/t pays back in about four years, and in just over five if lime falls 20%. Its unproven parts are the array and the electric kiln. Methane does not pay until four designs work at once.
 2. **Build the same array.** The array is the common part. Every MWp built for lime is a MWp of practice at the cost that fuels will need.
-3. **Collect the CO₂.** Capturing CO₂ from air is $0.94/kg in this model today, and methane takes 2.74 kg of it per kg: $2.57 of the $5.49. A 400 t/day lime kiln gives off 299 t/day of nearly pure CO₂, enough for 109 t/day of methane. It is fossil carbon from the stone, so the fuel is not carbon-neutral; it is carbon used twice.
+3. **Collect the CO₂.** Capturing CO₂ from air is $0.94/kg in this model today, and methane takes 2.74 kg of it per kg: $2.57 of the $5.49. A 315 t/day lime kiln gives off 235 t/day of nearly pure CO₂, enough for 86 t/day of methane. It is fossil carbon from the stone, so the fuel is not carbon-neutral; it is carbon used twice.
 4. **Add fuels at their gates.** The lean electrolyser, synthesis loop and air capture each have a design note with the measurement that would prove it ([designs](designs/)). A company with lime revenue can run those tests on its own site and power.
 
 ## What is checked and what is not
 
 Printed by the scripts from the repo's data and engine: every plant size, cost, payback and company figure above.
 
-Cited: the lime price (USGS, US only), world and US production, kiln energy for fuel-fired kilns, the solar yield at each site (PVGIS), market solar prices (IRENA 2025).
+Cited: the lime price (USGS, US only), world and US production, the cost of a fuel-fired lime plant (four projects), kiln energy for fuel-fired kilns, the solar yield at each site (PVGIS), market solar prices (IRENA 2025), the 2025 methanol price behind the fuels comparison (Methanex annual report, read in the original).
 
 Estimates, in order of how much they matter:
 
 1. **The array at $175/kWp.** A bill of materials, not a built array. Gates at $100k and $1M.
-2. **The lime plant at $70 per kg/day at 590 t/day.** No lime plant cost with a traceable source was found. The first commercial electric lime kiln (SMA Mineral, Norway, 40,000 t/yr) is due in 2027 ([Global Cement](https://www.globalcement.com/news/19719-thyssenkrupp-polysius-to-supply-kiln-for-zero-emission-quicklime-plant)). Doubled, the $100M plant pays back in 5.6 years.
-3. **The heat store at $150/kWh.** Makers' figures for 2025; no installed price is published. It is 40% of the $100M plant.
+2. **That an electric lime plant costs what a fuel-fired one does.** The $128 per kg/day at 548 t/day is a fuel-fired plant (Calcem, Peru, $70M for 200,000 t/yr); a second (Caltek, Colombia, [$40M for 90,000 t/yr](https://www.globalcement.com/news/7874-grupo-argos-and-grupo-calidra-inaugurate-us-40m-lime-plant)) comes out 13% higher once scaled to the same size. The first commercial electric lime kiln (SMA Mineral, Norway, 40,000 t/yr) is due in 2027 and its cost is not published ([Global Cement](https://www.globalcement.com/news/19719-thyssenkrupp-polysius-to-supply-kiln-for-zero-emission-quicklime-plant)). At half as much again, the $100M plant on bought stone pays back in 6.8 years instead of 5.2.
+3. **The heat store at $150/kWh.** Makers' figures for 2025; no installed price is published. It is 31% of the $100M plant.
 4. **The kiln at 1.15 kWh/kg electric.** Taken from fuel-fired kilns. An electric kiln has no flue loss, so it should do better; nobody has published one at size.
-5. **Lime at $260/t.** The US average doubled between 2021 and 2024. Prices outside the US ($150/t in other rich countries, $80/t elsewhere) are estimates with no source.
-6. **Crew sizes and wages**, and every line of the $10k and $100k budgets.
-7. **Stage durations.** About nine years from the first bench test to a running $100M plant if every gate passes first time.
+5. **Lime at $260/t.** The US average doubled between 2021 and 2024. Outside the US no kiln-gate price is published. The model uses $150/t in Europe and other rich countries and $80/t elsewhere, each set just under 2024 customs values ([IndexBox](https://www.indexbox.io/blog/quicklime-world-market-overview-2024-6/): EU imports $161/t, China's exports $87/t, Russia's $80/t). Customs values include some freight. Nothing was found for Australia alone.
+6. **The 0.45 for a kiln added to a working plant.** Two fuel-fired projects, in the dollars of 2005 and 2016, and no agreement with a host yet priced.
+7. **Crew sizes and wages**, and every line of the $10k and $100k budgets.
+8. **Stage durations.** About nine years from the first bench test to a running $100M plant if every gate passes first time.
 
 Not in the model: permits, a quarry's geology, the cost of a sales force, trucking beyond a flat $10/t, tax, and what incumbents do when a new plant opens beside them.

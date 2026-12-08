@@ -113,7 +113,7 @@ const vom = (id, usd) => P => { find(P, id).variableOmUsdPerKg = usd; };
 const all = (...fs) => P => fs.forEach(f => f(P));
 const ESTIMATES = [
   { label: 'Process plant costs with no stated plant size, taken as the cost of a plant at the recipe size (1 t/day for most; 10 t/day aluminium); moved to the scoreboard size and 10× it',
-    products: ['ammonia', 'urea', 'methanol', 'ethylene', 'cement:high-income', 'steel', 'aluminium'],
+    products: ['ammonia', 'urea', 'methanol', 'ethylene', 'steel', 'aluminium'],
     variants: [['scoreboard size', anchorUnsized(S.RANK_SIZE_MULTIPLE)], ['10× it', anchorUnsized(10 * S.RANK_SIZE_MULTIPLE)]] },
   { label: 'Ethanol (ethylene hydration) plant $365/(kg/day): no quote found', products: ['ethanol'],
     variants: [['×0.5', capex('ethanol', 0.5)], ['×1.5', capex('ethanol', 1.5)]] },

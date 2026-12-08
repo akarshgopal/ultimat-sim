@@ -131,12 +131,22 @@ export function stress(config, sizeMultiple = 100) {
     // look for the site with weather data where the firmed plant is cheapest.
     let resited = null;
     if (weather && r.costRatio <= 1 && weather.firmedCostRatio > 1) {
+      // A regional tier (lime, cement) can only move within its own region.
+      const ladder = MARKETS[r.product]?.priceLadder || [];
+      const tier = ladder.find(t => r.key === r.product + ':' + t.id);
+      const listed = new Set(ladder.flatMap(t => t.countries || []));
+      const inRegion = id => {
+        if (!ladder.some(t => t.countries) || !tier || tier.anySite) return true;
+        const country = SITES.find(s => s.id === id)?.country;
+        return tier.countries ? tier.countries.includes(country) : !listed.has(country);
+      };
       for (const id of Object.keys(WEATHER.sites)) {
-        if (id === r.siteId) continue;
+        if (id === r.siteId || !inRegion(id)) continue;
         const w = replayAt(r, id);
         if (w && (!resited || w.firmedCostRatio < resited.firmedCostRatio)) resited = w;
       }
     }
+    if (resited && resited.firmedCostRatio >= weather.firmedCostRatio) resited = null; // nowhere better
     rows.push({ ...pick(r), weather, resited });
   }
   const total = board.totals.worldDemandT;
@@ -154,6 +164,10 @@ export function stress(config, sizeMultiple = 100) {
     weatherFeasibleShare: weatherFeasibleT / total,
     weatherFeasibleFirmedShare: firmedT / total,
     feasibleRows: feasible(rows).length,
+    // Abundant (at or below half the price) on typical days, and still so once firmed.
+    typicalAbundantShare: rows.reduce((t, r) => t + (r.status === 'abundant' ? r.worldDemandT : 0), 0) / total,
+    firmedAbundantShare: rows.reduce((t, r) => t + (r.status === 'abundant' && (!r.weather || r.weather.firmedCostRatio <= 0.5) ? r.worldDemandT : 0), 0) / total,
+    worldDemandT: total,
   };
 }
 
@@ -210,6 +224,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`\n## ${name}: feasible share ${(s.typicalFeasibleShare * 100).toFixed(1)}% on typical days → ${(s.weatherFeasibleShare * 100).toFixed(1)}% on real weather`);
       console.log(`   firmed to ≤ 1 trip day a year: ${(s.weatherFeasibleFirmedShare * 100).toFixed(1)}%`);
       console.log(`   …and failing rows moved to their best site for firmed cost: ${(s.weatherFeasibleResitedShare * 100).toFixed(1)}%`);
+      console.log(`   abundant: ${(s.typicalAbundantShare * 100).toFixed(1)}% on typical days → ${(s.firmedAbundantShare * 100).toFixed(1)}% firmed; of ${(s.worldDemandT / 1e9).toFixed(2)} Gt`);
       for (const r of s.rows.filter(x => x.resited)) console.log(`   ${r.key || r.product}: ${r.siteId} ${r.weather.firmedCostRatio.toFixed(2)} → ${r.resited.siteId} ${r.resited.firmedCostRatio.toFixed(2)} (trips ${(r.resited.tripDayShare * 100).toFixed(1)}% of days, store ${r.resited.firming ? r.resited.firming.storeMultiplier.toFixed(1) + '×' : '—'})`);
       console.log('material'.padEnd(22), 'site'.padEnd(20), 'strategy'.padEnd(14), 'output typ→real', 'trip days', 'cost/price typ→real', 'store × to firm', 'firmed cost/price');
       for (const r of s.rows.filter(x => x.weather).sort((a, b) => b.worldDemandT - a.worldDemandT)) {

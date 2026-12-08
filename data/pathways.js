@@ -646,7 +646,7 @@
           {"id":"clay-feed","unit":"material-source","kind":"source","label":"Clay feed","resource":"kiln-clay"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"cement","unit":"cement","kind":"converter","label":"Cement","kWhPerKg":1.05,"capexUsdPerKgDay":63,"variableOmUsdPerKg":0.005},
+          {"id":"cement","unit":"cement","kind":"converter","label":"Cement","kWhPerKg":1.05,"capexUsdPerKgDay":63,"capexRefKgPerDay":5480000,"variableOmUsdPerKg":0.005},
           {"id":"cement-product","unit":"material-sink","kind":"sink","label":"Cement product","disposition":"product"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"waste"}
         ],
@@ -1922,7 +1922,7 @@
       ],
       "coproducts": [],
       "capexByTechUsdPerKgDay": {
-        "process": 73.5,
+        "process": 134.4,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
@@ -1939,7 +1939,7 @@
           {"id":"limestone-feed","unit":"material-source","kind":"source","label":"Limestone feed","resource":"limestone"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"lime-kiln","unit":"lime-kiln","kind":"converter","label":"Lime kiln","kWhPerKg":1.15,"capexUsdPerKgDay":73.5,"capexRefKgPerDay":590000,"variableOmUsdPerKg":0.005},
+          {"id":"lime-kiln","unit":"lime-kiln","kind":"converter","label":"Lime kiln","kWhPerKg":1.15,"capexUsdPerKgDay":134,"capexRefKgPerDay":548000,"variableOmUsdPerKg":0.005},
           {"id":"lime-product","unit":"material-sink","kind":"sink","label":"Lime product","disposition":"product"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"waste"}
         ],
@@ -3799,7 +3799,7 @@
     }
   ],
   "GENERATED_FROM": {
-    "gitSha": "8870ed1",
+    "gitSha": "3b861c5",
     "caseCount": 47,
     "skipped": [
       {

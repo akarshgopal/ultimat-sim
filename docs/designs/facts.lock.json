@@ -1,5 +1,5 @@
 {
-  "inputsHash": "6a82bd59bfd25fa57978819d9af36d5a2cc90c92df561c8c88fe65def0ce4167",
+  "inputsHash": "103b1e2f87314e13568ed5cb2b29a8ce82bb862962d45b72e0ed9ee724fffc16",
   "docs": {
     "carbon.md": [
       "Four electrons per carbon atom is 8.93 kAh per kg",
@@ -282,6 +282,30 @@
       "| Lean electric kiln | $100/t | 1.24× (blocked) |",
       "At today's solar prices the lean kiln is blocked in the 1.8 Gt India-and-rest-of-world tier: energy is $66 of its $100/t, most of it the heat store that carries the kiln through the night, at $150/kWh_th (the middle of its makers' 2025 range).",
       "At $85/kWh_th, the bottom of that range, it is $89/t (1.11×, blocked), and the scoreboard goes from 11% to 12% of world tonnage."
+    ],
+    "electric-lime-kiln.md": [
+      "| Heat of calcination | 3.02 | 3.02 |",
+      "| Lime heat the cooler does not return | 0.33 (60% returned) | 0.17 (80%) |",
+      "| Exhaust | 0.23 (0.75 kg at 300 °C) | 0.10 (0.75 kg at 150 °C) |",
+      "| Shell | 0.30 | 0.15 |",
+      "| **Heat** | **3.88** | **3.44** |",
+      "| Heater efficiency | 95% | 97% |",
+      "| Quarry, crushing, fans, dispatch | 0.06 kWh/kg | 0.06 kWh/kg |",
+      "| **Total** | **1.19 kWh/kg** | **1.04 kWh/kg** |",
+      "so the lime's heat (0.83 MJ/kg) has to come back",
+      "Preheating the stone takes 1.60 MJ/kg. The CO₂ leaving and the lime's returned heat supply 1.03 MJ of that today (1.32 lean)",
+      "The fuel-fired plant is $134 per kg of lime a day at 548 t/day",
+      "The kiln section is 46% of a plant",
+      "| Quarry, crushing, screening, storage, dispatch | $72.6 | $72.6 |",
+      "| Kiln, less its fuel train and gas handling | $46.4 | $46.4 |",
+      "| Gas handling | $9.3 | $4.6 |",
+      "| Electric heaters with power supply | $12.9 ($240/kW) | $4.8 ($100/kW) |",
+      "| **Installed** | **$141** (1.05× the fuel-fired plant) | **$128** (0.96×) |",
+      "is taken as 10% of the kiln section, and gas handling as 15%",
+      "| $100/kW | $134 | 0.99× |",
+      "| $240/kW | $141 | 1.05× |",
+      "| $500/kW | $155 | 1.15× |",
+      "| $1,000/kW | $182 | 1.35× |"
     ],
     "fischer-tropsch.md": [
       "**Lean design:** 97.6% carbon efficiency. 60% of the naphtha is steam-reformed back to syngas, so 86.5% of what it sells is diesel.",

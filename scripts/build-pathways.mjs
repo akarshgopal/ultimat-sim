@@ -503,6 +503,7 @@ function analyseCase(file, factoryName, factory) {
       assetLifeYears: lifeWeighted,
       infiniteSourceShare: feedMass > 0 ? infiniteMass / feedMass : 1,
       ...(definition.landHaPerKgDay > 0 ? { landHaPerKgDay: definition.landHaPerKgDay } : {}),
+      ...(definition.landInPlantCost ? { landInPlantCost: true } : {}),
       quality: 'screening',
       notes: caveats.length ? `${caveats.join('. ')}.` : 'Screening plant model.',
       flowsheet: flowsheetFor(definition, solved, nodeCapex, new Set(primary.sinkIds), saleSinks, kg, nodeVarOm, nodeSource),

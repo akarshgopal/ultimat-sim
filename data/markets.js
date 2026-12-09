@@ -177,9 +177,17 @@ const MARKETS = {
     priceUsdPerKg: 0.054,
     priceBandUsdPerKg: [0.03, 0.1],
     priceElasticity: 0.3,
-    quality: 'cited',
-    sources: [{ label: 'USGS MCS 2026 Salt — world production 2025e 270 Mt (275 Mt in 2024)', url: USGS_SALT_2026 }],
-    note: 'All grades incl. rock salt for de-icing; the industrial/chemical-grade slice the screening price represents is a subset. Deep, regionally fragmented market; growth screening.',
+    // Bulk salt is worth less than its freight over any distance, so a works sells at its own region's price.
+    priceLadder: [
+      { id: 'us', label: 'United States (USGS rock salt value at the mine)', usdPerKg: 0.054, share: 40 / 270, countries: ['USA'] },
+      { id: 'seaborne', label: 'Rest of the world (Asian import contract less ocean freight)', usdPerKg: 0.042, share: 230 / 270 },
+    ].map(Object.freeze),
+    quality: 'screening',
+    sources: [
+      { label: 'USGS MCS 2026 Salt — world production 2025e 270 Mt (275 Mt in 2024); US production 40 Mt; rock salt $54/t f.o.b. mine', url: USGS_SALT_2026 },
+      { label: 'Canaccord Genuity, BCI Minerals March quarter 2025 — salt imported into Asia ex China ~US$56/t CIF, China US$50/t CIF', url: 'https://www.bciminerals.com.au/wp-content/uploads/2026/01/UTF-8Canaccord_Genuity__BCI_Minerals_MarQ25_report.pdf' },
+    ],
+    note: 'All grades incl. rock salt for de-icing. Sold in regions. The US tier is the 40 Mt the US produces, at the USGS rock salt value at the mine. Everywhere else a works is priced as an exporter into Asia, the largest seaborne market: contracts of US$50–56/t delivered in early 2025, less about $12/t of ocean freight from Western Australia (the freight is an estimate, not a quote) leaves $42/t at the port. Inland prices in India and China are lower still; a buyer next door (a chlor-alkali plant) pays the delivered price and is the exception.',
   },
   gypsum: {
     name: 'Gypsum (crude)',

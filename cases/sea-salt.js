@@ -6,6 +6,7 @@ const ONSLOW_URL = 'https://en.wikipedia.org/wiki/Onslow,_Western_Australia';
 const UNIDO_SALT = 'https://downloads.unido.org/ot/47/93/4793176/10001-15000_12271.pdf';
 const SALT_REVIEW = 'https://doi.org/10.4236/oalib.1114280';
 const MARDIE = 'https://www.miningweekly.com/article/mardie-salt-and-potash-project-australia-2020-09-25';
+const MARDIE_BUDGET = 'https://www.bciminerals.com.au/wp-content/uploads/2026/01/UTF-8Canaccord_Genuity__BCI_Minerals_MarQ25_report.pdf';
 const DAILY_PV_ED = 4.9;
 const SALT_KG_PER_DAY = 1000;
 // Share of the seawater's NaCl the crystallizers recover (UNIDO: ~76% of the salt in saturated
@@ -42,7 +43,8 @@ function createSeaSaltCase() {
             lithiumRecovery: 0, bromideRecovery: 0, magnesiumRecovery: 0, potashRecovery: 0,
             gypsumRecovery: GYPSUM_RECOVERY, saltRecovery: SALT_RECOVERY,
           },
-          economics: tea.bindCapexPack('solar-salt-ponds', { capacity: seawaterKg, region: REGION }),
+          // The pack's cost is an Australian plant's own budget, so the Australian cost multiplier is not applied on top.
+          economics: tea.bindCapexPack('solar-salt-ponds', { capacity: seawaterKg, region: REGION, capexIntensity: tea.packs['solar-salt-ponds'].capexIntensity }),
         },
         { id: 'salt-product', unit: 'material-sink', economics: tea.bindSale('salt', { region: REGION }) },
         { id: 'gypsum-product', unit: 'material-sink', economics: tea.bindSale('gypsum', { region: REGION }) },
@@ -68,6 +70,8 @@ function createSeaSaltCase() {
   };
   // Ponds cover land the PV array does not: ha per kg/day of salt.
   definition.landHaPerKgDay = 365 / (SALT_T_PER_HA_YEAR * 1000);
+  // The Mardie budget is the whole project on its tidal-flat lease, so the pond ground is inside the plant cost.
+  definition.landInPlantCost = true;
   const node = nodeFinder(definition);
   node('power').siteResource = 'electricity';
   node('seawater').siteResource = 'seawater';
@@ -123,9 +127,9 @@ function createSeaSaltCase() {
       { label: 'Onslow geography', url: ONSLOW_URL },
       { label: 'UNIDO, Guidelines for the establishment of solar salt facilities — yields 10–250 t/ha·yr; ~76% of salt in saturated brine deposits', url: UNIDO_SALT },
       { label: 'Ouma et al. 2025, Seawater evaporation salt production review — industrial 32–37 m³ seawater per tonne (theoretical 28.6)', url: SALT_REVIEW },
-      { label: 'Mardie salt and potash project (Pilbara) DFS — A$779M total capex for 4.4 Mt/yr salt + 120 kt/yr SOP, port included', url: MARDIE },
+      { label: 'Mardie salt project (Pilbara) as being built — A$1,443M salt-first budget for 5.35 Mt/yr, port included (Canaccord Genuity, April 2025; BCI annual report 2025)', url: MARDIE_BUDGET },
     ],
-    notes: 'Solar sea salt: seawater pumped into concentrating ponds and crystallizers, evaporated by the sun; gypsum settles out first and is sold, bittern returns to sea. Pond, harvest, wash and port capex at the Mardie DFS (A$177 per t/yr, port and SOP plant included, so conservative). The ponds cover ~100 t salt/ha·yr of land (UNIDO range 10–250), which counts against the land ceiling of the site and is bought at its land price. Screening, not bankable.',
+    notes: 'Solar sea salt: seawater pumped into concentrating ponds and crystallizers, evaporated by the sun; gypsum settles out first and is sold, bittern returns to sea. Pond, harvest, wash and port capex at the budget the Mardie project is being built to (A$270 per t/yr at 5.35 Mt/yr, port included). The ponds cover ~100 t salt/ha·yr of land (UNIDO range 10–250), which counts against the land ceiling of the site; the ground is inside the plant cost (a tidal-flat lease), not bought at the site land price. Screening, not bankable.',
   };
   return definition;
 }

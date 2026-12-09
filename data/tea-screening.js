@@ -850,13 +850,18 @@ const packs = {
     evidence: [{ label: 'Bromine-recovery CAPEX intensity screening ~$800/(kg Br₂/day)', url: null }],
   }),
   'solar-salt-ponds': pack({
-    // Mardie DFS: A$779M for 4.4 Mt/yr salt (+120 kt/yr SOP, port included) → A$177 ≈ US$115 per
-    // t/yr → $42/(kg salt/day); ÷ ~45 kg seawater per kg salt → per kg seawater/day processed.
-    capexIntensity: 42 / 45, intensityUnit: '$/(kg seawater/day)',
+    // Mardie as being built: A$1,443M "salt-first" budget for 5.35 Mt/yr of salt, port included, potash plant
+    // left out. At 0.65 US$/A$: US$938M → US$175 per t/yr → $64/(kg salt/day); ÷ ~45 kg seawater per kg salt.
+    capexIntensity: 64 / 45, intensityUnit: '$/(kg seawater/day)',
+    sourcePlantKgPerDay: 45 * 5.35e9 / 365, // Mardie: 5.35 Mt/yr of salt, as seawater processed
     fixedOmPercent: 3, variableOm: 0.0002, assetLifeYears: 30,
-    quality: 'screening', source: 'Mardie salt project DFS (Pilbara), total capex ÷ salt capacity',
-    note: 'Solar salt ponds, harvesters, wash plant and port: Mardie DFS A$779M total for 4.4 Mt/yr high-purity salt and 120 kt/yr SOP → ~A$177 (US$115) per t/yr → $42/(kg salt/day), quoted per kg seawater/day at ~45 kg seawater per kg salt. Conservative: includes the port and the potash plant. Variable O&M $0.0002/kg seawater ≈ $9/t salt for harvesting and washing (screening).',
-    evidence: [{ label: 'Mardie salt and potash project, Australia — DFS total capex A$779M (direct A$580M + A$199M provisions), 4.4 Mtpa salt + 120 ktpa SOP', url: 'https://www.miningweekly.com/article/mardie-salt-and-potash-project-australia-2020-09-25' }],
+    quality: 'screening', source: 'Mardie salt project (Pilbara) as being built: salt-first budget ÷ salt capacity',
+    note: 'Solar salt ponds, harvesters, wash plant and port at 14,700 t/day of salt: the Mardie project is being built to a "salt-first" budget of A$1,443M including contingency (Canaccord Genuity, April 2025) for up to 5.35 Mt/yr of industrial salt (BCI Minerals annual report 2025) → A$270 (US$175 at 0.65) per t/yr → $64/(kg salt/day), quoted per kg seawater/day at ~45 kg seawater per kg salt. The 2020 feasibility study had A$779M for 4.4 Mt/yr with a potash plant; the budget has since nearly doubled. The export port is inside the figure, so a small works selling by road is overcharged for a jetty it would not build and undercharged for nothing else known. Cross-check: BCI expects A$286M a year of EBITDA at steady state, a 5.0-year payback on the budget. Variable O&M $0.0002/kg seawater ≈ $9/t salt for harvesting and washing (screening).',
+    evidence: [
+      { label: 'Canaccord Genuity, BCI Minerals March quarter 2025 — total "salt-first" budget of A$1,443M incl. contingency; Asian salt import contracts ~US$56/t CIF (ex China), China US$50/t CIF', url: 'https://www.bciminerals.com.au/wp-content/uploads/2026/01/UTF-8Canaccord_Genuity__BCI_Minerals_MarQ25_report.pdf' },
+      { label: 'BCI Minerals Annual Report 2025 — Mardie up to 5.35 Mt/yr of industrial salt, A$286M EBITDA a year at steady state', url: 'https://www.bciminerals.com.au/wp-content/uploads/2026/01/BCI_Minerals_Annual_Report_2025_DIGITAL_SPREADS_FINAL.pdf' },
+      { label: 'Mardie salt and potash project, Australia — 2020 DFS total capex A$779M, 4.4 Mtpa salt + 120 ktpa SOP (superseded)', url: 'https://www.miningweekly.com/article/mardie-salt-and-potash-project-australia-2020-09-25' },
+    ],
   }),
   'asu-oxygen': pack({
     // $73/(kg O₂/day) installed (Thunder Said Energy base case $200 per t/yr of oxygen), quoted per

@@ -1473,10 +1473,13 @@
     // at their design rate along the pipe rack, gaps and tank farm included), and any process area the
     // recipe carries besides (evaporation ponds).
     const plotHa = layoutFor(pathway, sizeKgPerDay, design, profile)?.plotHa || 0;
-    const processLandHa = (Number(pathway.landHaPerKgDay) || 0) * sizeKgPerDay + plotHa;
+    const recipeLandHa = (Number(pathway.landHaPerKgDay) || 0) * sizeKgPerDay;
+    const processLandHa = recipeLandHa + plotHa;
     let landHa = pvKWp * cfg.pv.landHaPerKWp + processLandHa;
     const landUsdPerHa = site.landUsdPerHa > 0 ? site.landUsdPerHa : cfg.defaultLandUsdPerHa;
-    let landCapex = landHa * landUsdPerHa;
+    // Where the recipe's plant cost already holds its own ground (salt ponds on a tidal-flat lease), that
+    // area still counts against the site's land ceiling but is not bought a second time.
+    let landCapex = (landHa - (pathway.landInPlantCost ? recipeLandHa : 0)) * landUsdPerHa;
     let electricityKWhPerYear = kWhPerKg * annualKg;
 
     let feedUsdPerKg = 0;

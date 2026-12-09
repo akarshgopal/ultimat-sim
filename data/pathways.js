@@ -3197,7 +3197,7 @@
         }
       ],
       "capexByTechUsdPerKgDay": {
-        "process": 48.26712,
+        "process": 63.95643,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
@@ -3208,6 +3208,7 @@
       "assetLifeYears": 30,
       "infiniteSourceShare": 1,
       "landHaPerKgDay": 0.00365,
+      "landInPlantCost": true,
       "quality": "screening",
       "notes": "Screening plant model.",
       "flowsheet": {
@@ -3215,7 +3216,7 @@
           {"id":"seawater","unit":"material-source","kind":"source","label":"Seawater","resource":"seawater"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"ponds","unit":"brine-minerals","kind":"converter","label":"Ponds","kWhPerKg":0.018,"capexUsdPerKgDay":48.3,"variableOmUsdPerKg":0.00899},
+          {"id":"ponds","unit":"brine-minerals","kind":"converter","label":"Ponds","kWhPerKg":0.018,"capexUsdPerKgDay":64,"capexRefKgPerDay":14700000,"variableOmUsdPerKg":0.00899},
           {"id":"salt-product","unit":"material-sink","kind":"sink","label":"Salt product","disposition":"product"},
           {"id":"gypsum-product","unit":"material-sink","kind":"sink","label":"Gypsum product","disposition":"coproduct"},
           {"id":"bittern","unit":"material-sink","kind":"sink","label":"Bittern","disposition":"waste"}
@@ -3799,7 +3800,7 @@
     }
   ],
   "GENERATED_FROM": {
-    "gitSha": "3b861c5",
+    "gitSha": "1180839",
     "caseCount": 47,
     "skipped": [
       {

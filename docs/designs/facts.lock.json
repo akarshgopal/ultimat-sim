@@ -1,5 +1,5 @@
 {
-  "inputsHash": "dd8863699d475f3a06435144cb2e44890ff42c390c1d7fc35a8302a8f15c9689",
+  "inputsHash": "6a82bd59bfd25fa57978819d9af36d5a2cc90c92df561c8c88fe65def0ce4167",
   "docs": {
     "carbon.md": [
       "Four electrons per carbon atom is 8.93 kAh per kg",
@@ -711,13 +711,13 @@
       "| Single-axis trackers | 238 | 2,594 | 1.08 | 1.42 | 10.6 |",
       "| East-west tents, 10° | 175 | 1,890 | 1.08 | 0.52 | 8.6 |",
       "| Laid flat | 166 | 1,837 | 1.06 | 0.49 | 8.5 |",
-      "| Today's scenario (IRENA 2025 solar) | 11% | 3% |",
-      "| + this design's \"today\" array | 12% | 3% |",
-      "| + the buildable-now array | 33% | 7% |",
-      "| Every other design lean, IRENA 2025 solar | 13% | 6% |",
-      "| Every other design lean + the buildable-now array, tents everywhere | 43% | 16% |",
-      "| …trackers everywhere | 48% | 16% |",
-      "| …the mounting chosen per material | 48% | 16% |",
+      "| Today's scenario (IRENA 2025 solar) | 11% | 0% |",
+      "| + this design's \"today\" array | 12% | 0% |",
+      "| + the buildable-now array | 33% | 4% |",
+      "| Every other design lean, IRENA 2025 solar | 13% | 4% |",
+      "| Every other design lean + the buildable-now array, tents everywhere | 43% | 13% |",
+      "| …trackers everywhere | 48% | 13% |",
+      "| …the mounting chosen per material | 48% | 13% |",
       "| Frontier with solar assumed at a tenth of today | 95% | 87% |",
       "| Frontier with the lean array at 1.5× its materials | 95% | 87% |",
       "**The array that can be ordered today is worth more than every other lean design together.**",

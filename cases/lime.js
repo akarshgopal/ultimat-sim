@@ -2,10 +2,11 @@ const tea = require('../data/tea-screening.js');
 const { MEJILLONES_PVGIS_URL: PVGIS_URL, MEJILLONES_URL, projectEconomics, material, right, nodeFinder, clone, solarPowerNode, powerToBusEdge } = require('./_shared.js');
 const DAILY_PV_ED = 5.27;
 const LIME_KG_PER_DAY = 1000;
-// Energy as electricity per kg of quicklime: 3.9 GJ/t of kiln heat (1.083 kWh/kg, the middle of the
-// 3.6–4.2 GJ/t of parallel-flow regenerative shaft kilns) plus 0.07 kWh/kg estimated for the quarry,
-// crushing, screening, fans and dispatch.
-const SEC_LIME = 1.15;
+// Energy as electricity per kg of quicklime, from the electric kiln's heat balance
+// (engine/designs/electric-lime-kiln.js, 'today'): 3.88 GJ/t of kiln heat (calcination 3.02, lime heat
+// not returned 0.33, exhaust 0.23, shell 0.30; fuel-fired shaft kilns use 3.6–4.2) through heaters at
+// 95%, plus 0.06 kWh/kg for the quarry, crushing, screening, fans and dispatch.
+const SEC_LIME = 1.19;
 // 95% CaO product: 0.95 × 100.0868/56.0774 + 0.05 kg of stone per kg.
 const LIMESTONE_KG_PER_KG = 1.7455;
 // Stone lost as fines under the kiln's size range.
@@ -68,7 +69,7 @@ function createLimeCase() {
       electricity: {
         stream: clone(node('power').params.stream),
         quality: 'literature-estimate',
-        evidence: 'PVGIS-ERA5 annual average 5.27 kWh/kWp·day (E_y 1923.52 from frozen data/pvgis-mejillones.json) × array sized to 1000 kg quicklime/day × 1.15 kWh/kg with 2% margin. No electricity purchase.',
+        evidence: 'PVGIS-ERA5 annual average 5.27 kWh/kWp·day (E_y 1923.52 from frozen data/pvgis-mejillones.json) × array sized to 1000 kg quicklime/day × 1.19 kWh/kg with 2% margin. No electricity purchase.',
       },
       limestone: {
         stream: clone(node('limestone-feed').params.stream),
@@ -103,7 +104,7 @@ function createLimeCase() {
       { label: 'Global Cement (5 Aug 2025) — first commercial electric lime kiln: SMA Mineral, Norway, 40,000 t/yr, due 2027', url: ZEQL },
       { label: 'LC3 India 2016 — limestone delivered to the plant Rs 200/t; own-quarry stone screening $0.003/kg', url: LC3_INDIA_2016 },
     ],
-    notes: 'Own-quarry high-calcium limestone → quicklime (95% CaO) in an electrically heated kiln at the Mejillones map point. CaCO3 → CaO + CO2: 1.7455 kg stone and 0.7455 kg CO2 per kg of product, 10% more stone quarried for undersize. The kiln burns nothing, so the CO2 leaves undiluted; it is vented here, not sold. SEC 1.15 kWh/kg is energy-as-electricity: 3.9 GJ/t, the middle of the 3.6–4.2 GJ/t of parallel-flow regenerative shaft kilns (EU lime benchmark study), plus an estimated 0.07 kWh/kg for the quarry, crushing, fans and dispatch. The plant cost, $70 per kg/day, is an estimate (see the pack). No electric lime kiln runs commercially yet; the first is due in Norway in 2027. Sale binds the bottom rung of the lime ladder ($0.08/kg, an estimate), net of screening truck freight $0.01/kg; the US rung is the USGS $0.26/kg. Not hydrated lime, not dolime. Not bankable.',
+    notes: 'Own-quarry high-calcium limestone → quicklime (95% CaO) in an electrically heated kiln at the Mejillones map point. CaCO3 → CaO + CO2: 1.7455 kg stone and 0.7455 kg CO2 per kg of product, 10% more stone quarried for undersize. The kiln burns nothing, so the CO2 leaves undiluted; it is vented here, not sold. SEC 1.19 kWh/kg is the today plant of the electric kiln design (engine/designs/electric-lime-kiln.js): 3.88 GJ/t of kiln heat, inside the 3.6–4.2 GJ/t of parallel-flow regenerative shaft kilns (EU lime benchmark study), through heaters at 95%, plus 0.06 kWh/kg for the quarry, crushing, fans and dispatch. The plant cost is that of a fuel-fired plant × 1.05 for electric heat (see the pack). No electric lime kiln runs commercially yet; the first is due in Norway in 2027. Sale binds the bottom rung of the lime ladder ($0.08/kg, an estimate), net of screening truck freight $0.01/kg; the US rung is the USGS $0.26/kg. Not hydrated lime, not dolime. Not bankable.',
   };
   return definition;
 }

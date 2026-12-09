@@ -1908,7 +1908,7 @@
       "refSiteId": "chile-mejillones",
       "refRegion": "Atacama/Chile",
       "refOutputKgPerDay": 1000,
-      "electricityKWhPerKg": 1.15,
+      "electricityKWhPerKg": 1.19,
       "heatKWhPerKg": 0,
       "feeds": [
         {
@@ -1922,7 +1922,7 @@
       ],
       "coproducts": [],
       "capexByTechUsdPerKgDay": {
-        "process": 134.4,
+        "process": 141.12,
         "electrolyzer": 0,
         "dac": 0,
         "desal": 0,
@@ -1939,14 +1939,14 @@
           {"id":"limestone-feed","unit":"material-source","kind":"source","label":"Limestone feed","resource":"limestone"},
           {"id":"power","unit":"electricity-source","kind":"electricity","label":"Power"},
           {"id":"power-bus","unit":"electrical-bus","kind":"bus","label":"Power bus"},
-          {"id":"lime-kiln","unit":"lime-kiln","kind":"converter","label":"Lime kiln","kWhPerKg":1.15,"capexUsdPerKgDay":134,"capexRefKgPerDay":548000,"variableOmUsdPerKg":0.005},
+          {"id":"lime-kiln","unit":"lime-kiln","kind":"converter","label":"Lime kiln","kWhPerKg":1.19,"capexUsdPerKgDay":141,"capexRefKgPerDay":548000,"variableOmUsdPerKg":0.005},
           {"id":"lime-product","unit":"material-sink","kind":"sink","label":"Lime product","disposition":"product"},
           {"id":"process-co2","unit":"material-sink","kind":"sink","label":"Process CO₂","disposition":"waste"}
         ],
         "edges": [
           {"from":"limestone-feed","to":"lime-kiln","kind":"material","kgPerKg":1.75,"substances":[["CaCO3",1.75]],"phase":"solid","T_C":18.1,"P_bar":1.01},
-          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":1.15},
-          {"from":"power-bus","to":"lime-kiln","kind":"electricity","kWhPerKg":1.15},
+          {"from":"power","to":"power-bus","kind":"electricity","kWhPerKg":1.19},
+          {"from":"power-bus","to":"lime-kiln","kind":"electricity","kWhPerKg":1.19},
           {"from":"lime-kiln","to":"lime-product","kind":"material","kgPerKg":1,"substances":[["Quicklime",1]],"phase":"solid","T_C":100,"P_bar":1},
           {"from":"lime-kiln","to":"process-co2","kind":"material","kgPerKg":0.746,"substances":[["CO2",0.746]],"phase":"gas","T_C":300,"P_bar":1}
         ]
@@ -3800,7 +3800,7 @@
     }
   ],
   "GENERATED_FROM": {
-    "gitSha": "1180839",
+    "gitSha": "ee9471c",
     "caseCount": 47,
     "skipped": [
       {

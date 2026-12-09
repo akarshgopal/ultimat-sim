@@ -97,13 +97,13 @@ The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents
 
 | Share of world tonnage | Feasible | Abundant |
 |---|---|---|
-| Today's scenario (IRENA 2025 solar) | 11% | 3% |
-| + this design's "today" array | 12% | 3% |
-| + the buildable-now array | 33% | 7% |
-| Every other design lean, IRENA 2025 solar | 13% | 6% |
-| Every other design lean + the buildable-now array, tents everywhere | 43% | 16% |
-| …trackers everywhere | 48% | 16% |
-| …the mounting chosen per material | 48% | 16% |
+| Today's scenario (IRENA 2025 solar) | 11% | 0% |
+| + this design's "today" array | 12% | 0% |
+| + the buildable-now array | 33% | 4% |
+| Every other design lean, IRENA 2025 solar | 13% | 4% |
+| Every other design lean + the buildable-now array, tents everywhere | 43% | 13% |
+| …trackers everywhere | 48% | 13% |
+| …the mounting chosen per material | 48% | 13% |
 | Frontier with solar assumed at a tenth of today | 95% | 87% |
 | Frontier with the lean array at 1.5× its materials | 95% | 87% |
 

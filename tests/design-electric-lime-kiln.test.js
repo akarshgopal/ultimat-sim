@@ -50,3 +50,22 @@ test('the lean kiln makes lime cheaper in the scoreboard and leaves other pathwa
   assert.ok(cost(lean, 'lime:us') < cost(base, 'lime:us'));
   for (const key of ['hydrogen', 'cement:china']) close(cost(lean, key), cost(base, key), 1e-9);
 });
+
+test('day operation: a larger kiln burning in sun hours loses more through its shell and costs more than storage', () => {
+  const steady = D.design(D.PRESETS.today.params);
+  const day = D.design({ ...D.PRESETS.today.params, operation: 'day' });
+  assert.equal(steady.sunShare, null);
+  assert.equal(steady.balance.holdMJ, 0);
+  // Shell loss × 3^(2/3); two thirds of it falls in the hours the kiln is held hot.
+  close(day.balance.shellMJ, steady.balance.shellMJ * 3 ** (2 / 3), 1e-12);
+  close(day.balance.holdMJ, day.balance.shellMJ * 2 / 3, 1e-12);
+  assert.ok(day.sunShare.energy > 0.8 && day.sunShare.energy < 0.95);
+  assert.ok(day.sunShare.capex > 0.4 && day.sunShare.capex < 0.55);
+  const cost = operation => C.evaluateAtYear({ ...DATA, config: {
+    designs: { units: D.simulatorOverride({ ...D.PRESETS.today.params, plantKgPerDay: 319e3, operation }) },
+  } }, 'lime', 'texas-corpus-christi', 319e3, 0);
+  const d = cost('day');
+  assert.ok(d.lcopUsdPerKg > cost('steady').lcopUsdPerKg);
+  // Tripling the kiln costs more than the battery that carries it: the firmed plant is the cheaper of the two.
+  assert.equal(d.utilization.strategy, 'firmed');
+});

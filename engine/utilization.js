@@ -180,6 +180,8 @@
     // Σ kWh × min turndown over baseload units, per block (battery-firmed / heat-store-firmed).
     let baseTurndownKWh = 0;
     let thermalTurndownKWh = 0;
+    let anySun = false;
+    const flexCapexShare = {}; // converter id → share of its cost that is oversized for sun hours
     let heatFactor = null; // a designed unit that owns the pathway's purchased heat (DAC regeneration)
     const capex = { flex: {}, base: {} };
     for (const node of pathway.flowsheet.nodes) {
@@ -194,27 +196,38 @@
       energyDelta += recipeKWh * (energyScale - 1);
       const t = Number(d?.minTurndown);
       const turndown = t >= 0 && t <= 1 ? t : cfg.baseloadMinTurndown;
+      // A steady unit may have a section that runs by day only into a silo (a lime kiln held hot overnight,
+      // a cement calciner filling a hot-meal silo): designs.units.<unit>.sunShare = { energy, capex }, the
+      // shares of the unit's energy and cost that follow the sun. The rest stays steady.
+      const sun = mode === 'base' && d?.sunShare ? d.sunShare : null;
+      const sunE = sun ? Math.max(0, Math.min(1, Number(sun.energy) || 0)) : 0;
+      const sunC = sun ? Math.max(0, Math.min(1, Number(sun.capex) || 0)) : 0;
+      const steadyKWh = kWh * (1 - sunE);
+      if (sunE > 0) { flexKWh += kWh * sunE; anySun = true; }
+      flexCapexShare[node.id] = mode === 'flex' ? 1 : sunC;
       if (mode === 'flex') flexKWh += kWh;
       else if (thermal.has(node.unit) || d?.thermal === true) {
         // The store serves what it can reach; the rest of the unit's energy is firmed like any steady load.
         const fit = storeFit(node.unit, cfg, d);
-        baseThermalKWh += kWh * fit.share;
-        storeBrickKWh += kWh * fit.share * fit.factor;
-        thermalTurndownKWh += kWh * fit.share * turndown;
-        baseKWh += kWh * (1 - fit.share);
-        baseTurndownKWh += kWh * (1 - fit.share) * turndown;
+        baseThermalKWh += steadyKWh * fit.share;
+        storeBrickKWh += steadyKWh * fit.share * fit.factor;
+        thermalTurndownKWh += steadyKWh * fit.share * turndown;
+        baseKWh += steadyKWh * (1 - fit.share);
+        baseTurndownKWh += steadyKWh * (1 - fit.share) * turndown;
       } else {
-        baseKWh += kWh;
-        baseTurndownKWh += kWh * turndown;
+        baseKWh += steadyKWh;
+        baseTurndownKWh += steadyKWh * turndown;
       }
       if (Number(d?.heatFactor) >= 0 && heatFactor == null) heatFactor = Number(d.heatFactor);
       const cls = UNIT_TECH[node.unit] || 'process';
       const capexFactor = Number(d?.capexFactor) > 0 ? d.capexFactor : 1;
-      capex[mode][cls] = (capex[mode][cls] || 0) + (Number(node.capexUsdPerKgDay) || 0) * capexFactor;
+      const unitUsd = (Number(node.capexUsdPerKgDay) || 0) * capexFactor;
+      capex.flex[cls] = (capex.flex[cls] || 0) + unitUsd * flexCapexShare[node.id];
+      capex.base[cls] = (capex.base[cls] || 0) + unitUsd * (1 - flexCapexShare[node.id]);
     }
     // Purchased heat (DAC regeneration) follows the flexible DAC units when there are any; a designed
     // DAC scales it (designs.units.<unit>.heatFactor).
-    const hasFlex = [...modeById.values()].includes('flex');
+    const hasFlex = anySun || [...modeById.values()].includes('flex');
     const recipeHeat = Number(pathway.heatKWhPerKg) || 0;
     const heat = recipeHeat * (heatFactor ?? 1);
     energyDelta += heat - recipeHeat;
@@ -254,6 +267,8 @@
       flexKWh, baseKWh, baseThermalKWh, thermalStoreFactor, flexShareByClass, buffers, energyDeltaKWhPerKg: energyDelta,
       // Converter id → 'flex' | 'base', for callers that price units one by one.
       modes: Object.freeze(Object.fromEntries(modeById)),
+      // Converter id → the share of its cost oversized for sun hours (1 flex, 0 steady, between for a day section).
+      flexCapexShare: Object.freeze(flexCapexShare),
       // Energy-weighted minimum turndown of the baseload block (null: the config default applies).
       baseMinTurndown: baseKWh > 0 && designUnits ? baseTurndownKWh / baseKWh : null,
       thermalMinTurndown: baseThermalKWh > 0 && designUnits ? thermalTurndownKWh / baseThermalKWh : null,

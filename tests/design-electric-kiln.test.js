@@ -46,3 +46,31 @@ test('the lean kiln makes clinker cheaper in the scoreboard and leaves other pat
   assert.ok(cost(lean, 'cement:china') < cost(base, 'cement:china') * 0.9);
   for (const key of ['hydrogen', 'ammonia', 'salt:us']) close(cost(lean, key), cost(base, key), 1e-9);
 });
+
+test('day calciner: the calciner follows the sun into a hot-meal silo; it pays only where batteries are dear', () => {
+  const steady = D.design(D.PRESETS.today.params);
+  const day = D.design({ ...D.PRESETS.today.params, operation: 'day-calciner' });
+  assert.equal(steady.sunShare, null);
+  assert.equal(D.simulatorOverride(D.PRESETS.today.params).cement.sunShare, undefined);
+  // The night's lost recovery is made up by the calciner, so the kiln uses more electricity, none of it from a brick store.
+  close(day.balance.heatMJ - steady.balance.heatMJ, D.DEFAULTS.nightRecoveryLossMJPerKg, 1e-12);
+  assert.equal(day.storeShare, 0);
+  assert.ok(day.sunShare.energy > 0.5 && day.sunShare.energy < 0.6, `sun energy ${day.sunShare.energy}`);
+  assert.ok(day.sunShare.capex > 0.2 && day.sunShare.capex < 0.3, `sun capex ${day.sunShare.capex}`);
+  // On the array that can be ordered in 2026 (the first cement line's): with the dearer average array the
+  // extra electricity costs more than the battery saved.
+  const A = require('../engine/designs/solar-array.js');
+  const o = A.pvOverride(A.PRESETS['lean-2026'].params);
+  const pv = { capexUsdPerKWp: o.capexUsdPerKWp, floorUsdPerKWp: o.materialsUsdPerKWp, fixedOmFracPerYear: o.fixedOmFracPerYear, landHaPerKWp: o.landHaPerKWp, lifeYears: o.lifeYears, lcoeRefYieldKWhPerKWpYear: o.lcoeRefYieldKWhPerKWpYear, array: o.array };
+  const cost = (operation, battery) => C.evaluateAtYear({ ...DATA, config: {
+    pv,
+    designs: { units: D.simulatorOverride({ ...D.PRESETS.today.params, plantKgPerDay: 3e6, operation }) },
+    ...(battery ? { utilization: { battery: { usdPerKWh: battery } } } : {}),
+  } }, 'cement', 'eritrea-assab', 3e6, 0);
+  assert.ok(cost('day-calciner').lcopUsdPerKg > cost('steady').lcopUsdPerKg);
+  const dear = cost('day-calciner', 200);
+  assert.equal(dear.utilization.strategy, 'sun-following');
+  assert.ok(dear.lcopUsdPerKg < cost('steady', 200).lcopUsdPerKg);
+  const stored = ev => ev.utilization.batteryKWh + (ev.utilization.thermalKWh || 0);
+  assert.ok(stored(dear) < 0.7 * stored(cost('steady', 200)), `${stored(dear)} vs ${stored(cost('steady', 200))}`);
+});

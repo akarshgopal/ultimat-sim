@@ -64,6 +64,11 @@
     plasmaUsdPerKW: 120,
     heaterMaterialsFraction: 0.2,
     minTurndown: 0.6,
+    // ---- operation: 'steady' runs the whole line around the clock; 'day-calciner' runs the preheater and
+    // calciner in sun hours only, into an insulated silo of hot calcined meal that feeds the kiln all night
+    operation: 'steady',
+    calcinerSectionShare: 0.12, // preheater tower and calciner, share of the recipe plant (an estimate)
+    nightRecoveryLossMJPerKg: 0.3, // cooler heat the calciner would have taken at night, and the silo's loss (an estimate)
   });
 
   const PRESETS = Object.freeze({
@@ -122,9 +127,14 @@
     const sensibleMJ = p.clinkerCpKJPerKgK * (p.sinterC - 25) / 1000;
     const coolerLossMJ = sensibleMJ * (1 - p.coolerRecovery);
     const exhaustMJ = p.exhaustKgPerKg * p.exhaustCpKJPerKgK * (p.exhaustC - 25) / 1000;
-    const heatMJ = p.reactionMJPerKg + coolerLossMJ + exhaustMJ + p.shellLossMJPerKg;
-    const efficiency = p.calcinerHeatShare * p.resistiveEfficiency + (1 - p.calcinerHeatShare) * p.plasmaEfficiency;
-    return { reactionMJ: p.reactionMJPerKg, sensibleMJ, coolerLossMJ, exhaustMJ, shellMJ: p.shellLossMJPerKg, heatMJ, efficiency, electricHeatMJ: heatMJ / efficiency };
+    const steadyHeatMJ = p.reactionMJPerKg + coolerLossMJ + exhaustMJ + p.shellLossMJPerKg;
+    // By day only, the calciner makes up at 900 °C the heat lost at night; the kiln's own duty is unchanged.
+    const nightLossMJ = p.operation === 'day-calciner' ? p.nightRecoveryLossMJPerKg : 0;
+    const heatMJ = steadyHeatMJ + nightLossMJ;
+    const calcinerMJ = steadyHeatMJ * p.calcinerHeatShare + nightLossMJ;
+    const calcinerShare = calcinerMJ / heatMJ;
+    const efficiency = calcinerShare * p.resistiveEfficiency + (1 - calcinerShare) * p.plasmaEfficiency;
+    return { nightLossMJ, calcinerMJ, calcinerShare, reactionMJ: p.reactionMJPerKg, sensibleMJ, coolerLossMJ, exhaustMJ, shellMJ: p.shellLossMJPerKg, heatMJ, efficiency, electricHeatMJ: heatMJ / efficiency };
   }
 
   function design(params = {}) {
@@ -138,7 +148,9 @@
     const kWhPerKg = energy.heat + energy.mills + energy.fansDrives;
     // The share of the electricity a brick heat store can stand in for: the calciner's resistive heat.
     // The sintering zone needs gas hotter than a store holds, and mills and fans need power.
-    const storeShare = (hb.heatMJ * p.calcinerHeatShare / p.resistiveEfficiency / 3.6) / kWhPerKg;
+    const calcinerKWh = hb.calcinerMJ / p.resistiveEfficiency / 3.6;
+    const dayCalciner = p.operation === 'day-calciner';
+    const storeShare = dayCalciner ? 0 : calcinerKWh / kWhPerKg;
 
     // ---- plant cost per kg clinker/day: the recipe plant, adjusted
     const recipeUsdPerKgDay = recipeAtSize(p.plantKgPerDay);
@@ -147,18 +159,23 @@
     const plantUsd = recipeUsdPerKgDay * keptShare;
     const gasUsd = recipeUsdPerKgDay * p.gasHandlingShare * gasRatio;
     const heaterKWPerKgDay = (energy.heat / 24) * p.heaterOversize; // kW per kg/day
-    const resistiveUsd = heaterKWPerKgDay * p.calcinerHeatShare * p.resistiveUsdPerKW;
-    const plasmaUsd = heaterKWPerKgDay * (1 - p.calcinerHeatShare) * p.plasmaUsdPerKW;
+    const resistiveUsd = heaterKWPerKgDay * hb.calcinerShare * p.resistiveUsdPerKW;
+    const plasmaUsd = heaterKWPerKgDay * (1 - hb.calcinerShare) * p.plasmaUsdPerKW;
     const installedUsdPerKgDay = plantUsd + gasUsd + resistiveUsd + plasmaUsd;
     const materialsUsdPerKgDay = (plantUsd + gasUsd) * PROCESS_MATERIALS_FRACTION
       + (resistiveUsd + plasmaUsd) * p.heaterMaterialsFraction;
     const bom = [
       { part: 'Quarry, raw mill, preheater, rotary kiln, cooler, cement mill, dispatch (recipe plant)', material: null, kg: null, usdMaterials: plantUsd * PROCESS_MATERIALS_FRACTION, manufacturing: null, usd: plantUsd, note: `recipe at this size × ${keptShare.toFixed(2)} (no coal mill or burner train)` },
       { part: 'Gas handling: preheater ducts, fans, bag filter', material: null, kg: null, usdMaterials: gasUsd * PROCESS_MATERIALS_FRACTION, manufacturing: null, usd: gasUsd, note: `× ${gasRatio.toFixed(2)} of a fuel-fired kiln's (${p.exhaustKgPerKg} vs ${p.referenceExhaustKgPerKg} kg exhaust per kg)` },
-      { part: 'Resistive calciner heaters', material: null, kg: null, usdMaterials: resistiveUsd * p.heaterMaterialsFraction, manufacturing: null, usd: resistiveUsd, note: `${(heaterKWPerKgDay * p.calcinerHeatShare * 1000).toFixed(1)} W per kg/day at $${p.resistiveUsdPerKW}/kW` },
-      { part: 'Plasma torches, sintering zone', material: null, kg: null, usdMaterials: plasmaUsd * p.heaterMaterialsFraction, manufacturing: null, usd: plasmaUsd, note: `${(heaterKWPerKgDay * (1 - p.calcinerHeatShare) * 1000).toFixed(1)} W per kg/day at $${p.plasmaUsdPerKW}/kW` },
+      { part: 'Resistive calciner heaters', material: null, kg: null, usdMaterials: resistiveUsd * p.heaterMaterialsFraction, manufacturing: null, usd: resistiveUsd, note: `${(heaterKWPerKgDay * hb.calcinerShare * 1000).toFixed(1)} W per kg/day at $${p.resistiveUsdPerKW}/kW` },
+      { part: 'Plasma torches, sintering zone', material: null, kg: null, usdMaterials: plasmaUsd * p.heaterMaterialsFraction, manufacturing: null, usd: plasmaUsd, note: `${(heaterKWPerKgDay * (1 - hb.calcinerShare) * 1000).toFixed(1)} W per kg/day at $${p.plasmaUsdPerKW}/kW` },
     ].sort((a, b) => b.usd - a.usd);
     const tPerYear = p.plantKgPerDay * 365 / 1000;
+    // Day calciner: the preheater tower, calciner, its heaters and the gas handling follow the sun; the
+    // engine multiplies that cost by its own oversize. Kiln, cooler, mills stay steady.
+    const sunShare = dayCalciner
+      ? { energy: calcinerKWh / kWhPerKg, capex: (recipeUsdPerKgDay * p.calcinerSectionShare + gasUsd + resistiveUsd) / installedUsdPerKgDay }
+      : null;
     return {
       params: p,
       basis: 'per kg clinker/day',
@@ -166,6 +183,7 @@
       energy,
       kWhPerKg,
       storeShare,
+      sunShare,
       bom,
       installedUsdPerKgDay,
       installedUsdPerTonneYear: installedUsdPerKgDay * p.plantKgPerDay / tPerYear,
@@ -209,6 +227,7 @@
       thermal: true,
       storeShare: d.storeShare,
       minTurndown: d.params.minTurndown,
+      ...(d.sunShare ? { sunShare: d.sunShare } : {}),
     } };
   }
 

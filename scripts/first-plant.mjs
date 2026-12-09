@@ -9,6 +9,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const C = require(path.join(ROOT, 'engine/company.js'));
 const A = require(path.join(ROOT, 'engine/designs/solar-array.js'));
+const K = require(path.join(ROOT, 'engine/designs/electric-kiln.js'));
 const { PATHWAYS } = require(path.join(ROOT, 'data/pathways.js'));
 const { MARKETS } = require(path.join(ROOT, 'data/markets.js'));
 const { SITES } = require(path.join(ROOT, 'data/sites.js'));
@@ -53,6 +54,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // The night rides a battery at today's prices; the same line at other battery prices ($ per usable kWh, 90% of nameplate).
   console.log('\nbattery $/usable kWh | ' + three.join(' | '));
   for (const p of [90, 125, 142, 200]) console.log(`${p} | ` + three.map(s => at({ ...config, utilization: { battery: { usdPerKWh: p * 0.9 } } }, s)).join(' | '));
+  // The alternative to storing the calciner's night: run the preheater and calciner in sun hours only, into a
+  // silo of hot calcined meal (the designed kiln at today's figures, engine/designs/electric-kiln.js).
+  console.log('\nbattery $/usable kWh | steady line $/t, battery GWh | calciner by day $/t, battery GWh, calciner oversize');
+  for (const p of [125, 142, 160, 200]) {
+    const run = operation => C.evaluateAtYear({ ...input, config: { ...config, utilization: { battery: { usdPerKWh: p * 0.9 } },
+      designs: { units: K.simulatorOverride({ ...K.PRESETS.today.params, plantKgPerDay: SIZE, operation }) } } }, 'cement', three[0], SIZE, 0);
+    const st = run('steady'), day = run('day-calciner');
+    const gwh = ev => ((ev.utilization.batteryKWh + (ev.utilization.thermalKWh || 0)) / 1e6).toFixed(2);
+    console.log(`${p} | ${usd(st.lcopUsdPerKg * 1000, 1)}, ${gwh(st)} | ${usd(day.lcopUsdPerKg * 1000, 1)}, ${gwh(day)}, ${day.utilization.strategy === 'sun-following' ? '×' + day.utilization.flexNameplateFactor.toFixed(2) : 'not chosen'}`);
+  }
   const dearer = PATHWAYS.map(p => (p.id !== 'cement' ? p : { ...p, capexByTechUsdPerKgDay: { ...p.capexByTechUsdPerKgDay, process: 1.5 * p.capexByTechUsdPerKgDay.process },
     flowsheet: { ...p.flowsheet, nodes: p.flowsheet.nodes.map(n => (n.unit === 'cement' ? { ...n, capexUsdPerKgDay: 1.5 * n.capexUsdPerKgDay } : n)) } }));
   console.log('plant cost ×1.5 | ' + three.map(s => at(config, s, dearer)).join(' | '));

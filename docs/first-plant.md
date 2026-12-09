@@ -54,7 +54,16 @@ The kiln cannot stop at dusk, so something has to carry it for the night. The en
 
 Only below about $100 per usable kWh does the line make clinker under India's price. In Texas it pays across the range. A heat store at $85/kWh_th, the bottom of the makers' range, would take the calciner and bring Assab to $76/t; at $150 and above the plant does not use one.
 
-**A kiln that followed the sun would skip the store.** No rotary kiln takes a daily cold start: the refractory spalls and the burning zone needs steady conditions. The calciner, which takes about 60% of the heat at ~900 °C, is another matter: an electric flash calciner could follow the sun and fill a silo of hot calcined meal, leaving a smaller battery to carry only the sintering zone through the night. That design is not modelled.
+**Running the calciner by day halves the battery and, at $125, does not pay.** No rotary kiln takes a daily cold start: the refractory spalls and the burning zone needs steady conditions. The calciner, which takes about 60% of the heat at ~900 °C, is another matter: an electric flash calciner could follow the sun and fill a silo of hot calcined meal, leaving the battery to carry only the sintering zone, mills and fans. The kiln design prices it (`operation: 'day-calciner'`): the preheater tower, calciner, its heaters and gas handling are built 2.8× larger to do a day's work in sun hours, and the calciner makes up 0.3 GJ/t of cooler heat it is not there to take at night.
+
+| Battery, per usable kWh | Steady line | Calciner by day |
+|---|---|---|
+| $125 | $78.1/t, 1.93 GWh | $80.0/t, 0.94 GWh |
+| $142 | $81.7/t | $81.8/t |
+| $160 | $85.6/t | $83.7/t |
+| $200 | $90.2/t | $87.9/t |
+
+Both columns are the designed kiln at today's figures at Assab, which makes clinker $1.8/t cheaper than the recipe kiln above. The two meet at about $142 per usable kWh. Below it, a battery is cheaper than building a quarter of the plant 2.8× larger; above it, the day calciner saves 2–3%. It is a hedge against dear batteries, not a saving at Ember's price, and it rests on two estimates: the calciner section at 12% of the plant's cost and the 0.3 GJ/t of lost night recovery. With no night loss it ties the steady line at $125; with the calciner section at 6% it is $77.1/t. Nobody has stored calcined meal at 900 °C by the thousand tonnes: it is cohesive, and it takes CO₂ back if the silo's gas is not kept lean in CO₂.
 
 ## What the number leaves out
 

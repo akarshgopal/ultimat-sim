@@ -60,6 +60,8 @@ The store's 1,500 °C peak is an estimate. Trade reports give it for metal-heate
 
 The plant design tries both and keeps the cheaper plant. **Today the battery wins everywhere**, steam included: $125 per usable kWh against $150/kWh_th, and the store's longer life does not make up the difference. So today's numbers do not depend on any of this. **At the frontier the brick wins wherever it reaches**: about $10/kWh_th against $41/kWh for a battery, both at 1.5× their raw materials. There the rule costs clinker 8 points of its price in China (0.45× → 0.53×), which takes China's cement, 18% of world tonnage, from abundant to feasible: the frontier's abundant share is 69.4%, and was 87.3% when a store was assumed to carry any kiln whole. The feasible share does not move.
 
+Not burning at night was tried as well: a lime kiln three times the size burning in sun hours, and a cement calciner filling a silo of hot meal by day. Neither pays at today's prices. The lime kiln costs 18% more a year than the same kiln on a battery ([burning by day only](designs/electric-lime-kiln.md#burning-by-day-only)); the day calciner halves the clinker line's battery and ties the steady line only with batteries at about $142 per usable kWh ([the first cement line](first-plant.md#the-night)). Both stay in the designs as options.
+
 ## What this pass grounded
 
 | Item | Was | Now | Source |

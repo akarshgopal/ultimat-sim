@@ -40,6 +40,10 @@ config.designs.units = {
 - `storeShare` (optional, 0–1) — for a `thermal` unit: the share of its energy a heat store can deliver
   at all (default `heatGrades.<unit>.storeShare`, else 1). The rest is firmed by a battery: a clinker
   kiln's plasma-fired sintering zone, its mills and fans.
+- `sunShare` (optional, `{ energy, capex }`, each 0–1) — for a steady unit with a section that runs in
+  sun hours only into a silo (a cement calciner filling a hot-meal silo, a lime kiln held hot
+  overnight): the shares of the unit's energy and cost that follow the sun. The engine sizes that
+  share to the sun like a flexible unit and firms the rest.
 - `minTurndown` (optional, 0–1) — for a firmed unit: the lowest fraction of full load it can hold
   through the night (default `utilization.baseloadMinTurndown`, 0.7). Each firmed block (battery,
   heat store) takes the energy-weighted mean of its units', so a smelter that can ride 30–100% power

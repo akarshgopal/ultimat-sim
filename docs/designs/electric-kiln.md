@@ -53,6 +53,12 @@ At today's solar prices the lean kiln is blocked in the 1.8 Gt India-and-rest-of
 
 These are 5,000 t/day lines: the scoreboard prices a plant at the size its cost was published for (2 Mt/yr for cement, capped at 5,000 t/day), not at 100 t/day, which nobody builds. On the array that can be ordered in 2026 a 3,000 t/day recipe line makes clinker at $80/t at Assab, India's price ([the first cement line](../first-plant.md)).
 
+## Calciner by day
+
+The kiln can also be priced with the preheater and calciner running in sun hours only, filling an insulated silo of hot calcined meal that feeds the rotary kiln all night (`operation: 'day-calciner'`). The calciner's electricity, 56% of the line's, then needs no storage; the sintering zone, mills and fans stay on the battery. The cost is a preheater tower, calciner, heaters and gas handling built to the sun's hours (26% of today's kiln by cost, sized 2.8× at Assab), and 0.3 GJ/t of cooler heat the calciner is not there to take at night, an estimate.
+
+On the 2026 array at Assab the day calciner halves the battery (1.93 → 0.94 GWh for 3,000 t/day) and makes clinker at $80.0/t against the steady kiln's $78.1. The two meet with batteries at about $142 per usable kWh; at $200 the day calciner is $87.9 against $90.2/t ([the first cement line](../first-plant.md#the-night)). At the frontier the calciner already rides brick at a third of a battery's price, and the day calciner is no cheaper ($22.4 against $21.8/t at Dakhla; $21.9 with no night loss). The scoreboard keeps the steady kiln.
+
 ## Build plan
 
 1. Electric calciner: resistive elements in a flash or fluidized-bed calciner at ~900 °C, with CO₂ as the carrier gas (the CO₂ is the product of a DAC-free carbon source).

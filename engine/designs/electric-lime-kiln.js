@@ -65,6 +65,11 @@
     heaterUsdPerKW: 100,
     heaterMaterialsFraction: 0.2,
     minTurndown: 0.5,
+    // ---- operation: 'steady' burns around the clock on stored energy; 'day' burns in sun hours only in
+    // a kiln dayOversize times larger and holds it hot overnight (the stone pile and the lime silo buffer)
+    operation: 'steady',
+    dayOversize: 3, // kiln throughput while burning ÷ the daily mean (an estimate; the engine sizes its own)
+    shellAreaExponent: 2 / 3, // shell area, so shell loss, against kiln volume
   });
 
   const PRESETS = Object.freeze({
@@ -123,12 +128,18 @@
     const coolerLossMJ = sensibleMJ * (1 - p.coolerRecovery);
     const exhaustKg = p.co2KgPerKg + p.carrierKgPerKg;
     const exhaustMJ = exhaustKg * p.exhaustCpKJPerKgK * (p.exhaustC - 25) / 1000;
-    const heatMJ = reactionMJ + coolerLossMJ + exhaustMJ + p.shellLossMJPerKg;
+    // A day kiln is dayOversize times the volume: its shell loses heat around the clock from a larger area.
+    // The part lost while it is not burning (holdMJ) is made up by heaters at night.
+    const day = p.operation === 'day';
+    const n = day ? Math.max(1, p.dayOversize) : 1;
+    const shellMJ = p.shellLossMJPerKg * n ** p.shellAreaExponent;
+    const holdMJ = day ? shellMJ * (1 - 1 / n) : 0;
+    const heatMJ = reactionMJ + coolerLossMJ + exhaustMJ + shellMJ;
     // The stone's preheat to the burning zone, and what the two returning streams can give it: the
     // rest of the preheat comes from the heaters and is inside heatMJ.
     const preheatNeedMJ = p.stoneKgPerKg * p.stoneCpKJPerKgK * (p.calcineC - 50 - 25) / 1000;
     const preheatFromGasMJ = exhaustKg * p.exhaustCpKJPerKgK * (p.calcineC - p.exhaustC) / 1000 + sensibleMJ * p.coolerRecovery;
-    return { reactionMJ, sensibleMJ, coolerLossMJ, exhaustKg, exhaustMJ, shellMJ: p.shellLossMJPerKg, heatMJ, preheatNeedMJ, preheatFromGasMJ, efficiency: p.heaterEfficiency, electricHeatMJ: heatMJ / p.heaterEfficiency };
+    return { reactionMJ, sensibleMJ, coolerLossMJ, exhaustKg, exhaustMJ, shellMJ, holdMJ, heatMJ, preheatNeedMJ, preheatFromGasMJ, efficiency: p.heaterEfficiency, electricHeatMJ: heatMJ / p.heaterEfficiency };
   }
 
   function design(params = {}) {
@@ -161,12 +172,19 @@
       row('Electric heaters with transformer and power control', heaterUsd, p.heaterMaterialsFraction, `${(heaterKWPerKgDay * 1000).toFixed(1)} W per kg/day at $${p.heaterUsdPerKW}/kW`),
     ].sort((a, b) => b.usd - a.usd);
     const recipeUsdPerKgDay = recipeAtSize(p.plantKgPerDay);
+    // Day operation: the kiln, its gas handling, heaters and fans follow the sun; the night hold and the
+    // quarry stay steady. The engine multiplies the sun-following cost by its own oversize.
+    const steadyKWh = hb.holdMJ / p.heaterEfficiency / 3.6 + energy.quarryDispatch;
+    const sunShare = p.operation === 'day'
+      ? { energy: 1 - steadyKWh / kWhPerKg, capex: (kilnProperUsd + gasUsd + heaterUsd) / installedUsdPerKgDay }
+      : null;
     return {
       params: p,
       basis: 'per kg lime/day',
       balance: hb,
       energy,
       kWhPerKg,
+      sunShare,
       bom,
       installedUsdPerKgDay,
       materialsUsdPerKgDay,
@@ -188,7 +206,7 @@
         { label: 'Kiln heat', value: `${hb.heatMJ.toFixed(2)} GJ/t lime`, sub: `reaction ${hb.reactionMJ.toFixed(2)}, cooler ${hb.coolerLossMJ.toFixed(2)}, exhaust ${hb.exhaustMJ.toFixed(2)}, shell ${hb.shellMJ.toFixed(2)}` },
         { label: 'Electricity', value: `${kWhPerKg.toFixed(2)} kWh/kg`, sub: `${hb.electricHeatMJ.toFixed(2)} GJe/t heat at ${(hb.efficiency * 100).toFixed(0)}% + ${((energy.quarryDispatch + energy.fans) * 1000).toFixed(0)} kWh/t quarry, fans, dispatch` },
         { label: 'Idiot index', value: `${(installedUsdPerKgDay / materialsUsdPerKgDay).toFixed(1)}×`, sub: `materials $${materialsUsdPerKgDay.toFixed(2)} per kg/day` },
-        { label: 'Operation', value: 'Baseload, firmed', sub: `turndown to ${(p.minTurndown * 100).toFixed(0)}% · CO₂ leaves nearly pure` },
+        { label: 'Operation', value: p.operation === 'day' ? 'Burns by day, held hot overnight' : 'Baseload, firmed', sub: `turndown to ${(p.minTurndown * 100).toFixed(0)}% · CO₂ leaves nearly pure` },
       ],
     };
   }
@@ -211,6 +229,7 @@
       flexible: false,
       thermal: true,
       minTurndown: d.params.minTurndown,
+      ...(d.sunShare ? { sunShare: d.sunShare } : {}),
     } };
   }
 

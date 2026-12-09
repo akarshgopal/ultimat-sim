@@ -141,6 +141,24 @@ test('heat grade: a brick store serves a process only above its temperature', ()
   assert.equal(glass.baseThermalKWh, 0);
 });
 
+test('sunShare: a steady unit can run one section by day only', () => {
+  const p = pathway('cement');
+  const steady = U.operatingProfile(p, cfg);
+  assert.equal(steady.hasFlex, false);
+  assert.equal(steady.flexCapexShare.cement, 0);
+  const prof = U.operatingProfile(p, cfg, { cement: { thermal: true, storeShare: 0, sunShare: { energy: 0.4, capex: 0.25 } } });
+  const total = p.electricityKWhPerKg + (p.heatKWhPerKg || 0);
+  assert.equal(prof.hasFlex, true);
+  close(prof.flexKWh, 0.4 * p.electricityKWhPerKg, 1e-9);
+  close(prof.flexKWh + prof.baseKWh + prof.baseThermalKWh, total, 1e-9);
+  assert.equal(prof.flexCapexShare.cement, 0.25);
+  assert.equal(prof.modes.cement, 'base');
+  // Shares outside 0–1 are clamped.
+  const wild = U.operatingProfile(p, cfg, { cement: { sunShare: { energy: 2, capex: -1 } } });
+  close(wild.flexKWh, p.electricityKWhPerKg, 1e-9);
+  assert.equal(wild.flexCapexShare.cement, 0);
+});
+
 const bestYear0 = (id, config = {}) => rank(config).find(r => r.pathwayId === id);
 
 test('validation: solar-only green H₂ and NH₃ costs land in published bands at 2027 costs', () => {

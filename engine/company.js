@@ -1204,7 +1204,7 @@
   }
 
   // Sun-following share of each class from per-unit installed $ (unit id → $) and unit modes.
-  function flexShares(pathway, unitUsd, modes, extraClass = {}) {
+  function flexShares(pathway, unitUsd, modes, extraClass = {}, shares = null) {
     const unitClassOf = new Map((pathway.flowsheet?.nodes || []).map(n => [n.id, Utilization.UNIT_TECH[n.unit] || 'process']));
     for (const [id, cls] of Object.entries(extraClass)) unitClassOf.set(id, cls);
     const flex = {};
@@ -1214,7 +1214,8 @@
       const key = cls || unitClassOf.get(id);
       if (!key) continue;
       all[key] = (all[key] || 0) + usd;
-      if (!cls && modes?.[id] === 'flex') flex[key] = (flex[key] || 0) + usd;
+      const f = cls ? 0 : shares?.[id] ?? (modes?.[id] === 'flex' ? 1 : 0);
+      if (f > 0) flex[key] = (flex[key] || 0) + usd * f;
     }
     const out = {};
     for (const key of Object.keys(all)) out[key] = all[key] > 0 ? (flex[key] || 0) / all[key] : 0;
@@ -1406,7 +1407,7 @@
           capex24ByClass,
           // With designed units, split each class between sun-following and steady units by the
           // units' own prices, not by recipe capex × capexFactor.
-          flexShareByClass: perKgDay.designed || Object.keys(seasonalClass).length ? flexShares(pathway, unitCapex24, unitModes, seasonalClass) : null,
+          flexShareByClass: perKgDay.designed || Object.keys(seasonalClass).length ? flexShares(pathway, unitCapex24, unitModes, seasonalClass, profile.flexCapexShare) : null,
         }, util);
         ctx.designCache?.set(designKey, design);
       }
@@ -1424,7 +1425,8 @@
       pvKWp = design.pvKWp;
       // Each unit after the solar resize: sun-following units at the design's nameplate factor.
       for (const [id, usd] of Object.entries(unitCapex24)) {
-        unitCapexUsd[id] = usd * (design.strategy === 'sun-following' && unitModes[id] === 'flex' ? design.flexNameplateFactor : 1);
+        const f = profile.flexCapexShare?.[id] ?? (unitModes[id] === 'flex' ? 1 : 0);
+        unitCapexUsd[id] = usd * (design.strategy === 'sun-following' ? 1 + f * (design.flexNameplateFactor - 1) : 1);
       }
     } else {
       const yieldKWhPerKWpDay = Utilization.siteYieldKWhPerKWpDay(site, util);

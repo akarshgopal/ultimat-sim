@@ -56,6 +56,12 @@ A lime kiln takes nearly all its heat at 900 °C or above: calcination is 3.0 of
 
 The engine designs the plant both ways and keeps the cheaper ([heat at night](../assumptions.md#heat-at-night)). Today that is the battery, at $125 per usable kWh against $150/kWh_th for brick before the 1.31×, so today's lime numbers do not rest on a heat store. At the frontier, with both at 1.5× their raw materials, brick at 1.31× is still about a third of the battery's price, and the kiln runs on the store: lime is 0.10× the US price, 0.16× in Europe and Australia, 0.29× elsewhere.
 
+## Burning by day only
+
+The other way through the night is not to burn: a kiln three times the size burns the day's stone in sun hours and is held hot until morning, with the stone pile and the lime silo as buffers. The design prices it (`operation: 'day'`). The larger shell loses 3^(2/3) = 2.1× the heat around the clock, two thirds of it while nothing is burning, which takes today's kiln from 1.19 to 1.29 kWh/kg. The kiln, its gas handling, heaters and fans are 49% of the plant's cost, and the engine sizes that part to the sun, about three times the steady kiln.
+
+It does not pay. At the $100M plant (319 t/day at Corpus Christi, today's kiln, the 2026 array) the sun-following plant costs 18% more per tonne a year than the same kiln on a battery: the kiln section is about $75 per kg/day, so tripling it adds roughly $150 per kg/day, against the $86 per kg/day of battery it removes. Day burning would win only with the kiln section below about a fifth of the plant's cost, where the published figure is 46%. A dearer battery does not rescue it either, because by about $165 per usable kWh a brick store has taken over the night for less. At the frontier the store is so cheap that day burning adds 8% ($28.9 against $26.8/t). The lime plant stays a steady kiln on stored energy.
+
 ## Limits
 
 1. No electric lime plant has published its cost. The first commercial one (SMA Mineral with SaltX and thyssenkrupp Polysius, Norway, 40,000 t/yr) is due in 2027.

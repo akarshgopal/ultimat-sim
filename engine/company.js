@@ -1830,6 +1830,9 @@
         storageUsd: design.storageUsd,
         batteryUsd: design.batteryUsd,
         thermalUsd: design.thermalUsd,
+        // The plant's heat rides a battery (true) or a brick store taking thermalStoreFactor × the priced brick.
+        heatOnBattery: design.heatOnBattery,
+        thermalStoreFactor: design.thermalStoreFactor,
         storageReplacementUsdPerYear,
         alternatives: design.alternatives,
         blocks: design.blocks,

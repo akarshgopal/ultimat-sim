@@ -65,6 +65,11 @@ const SETTINGS = [
   { label: 'Battery back at $350/kWh (the default before this pass)', patch: c => { c.utilization = { ...c.utilization, battery: { ...c.utilization.battery, usdPerKWh: 350 } }; } },
   { label: 'Heat store $150 → $85/kWh_th (bottom of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 85 } }; } },
   { label: 'Heat store $150 → $210/kWh_th (top of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 210 } }; } },
+  // How well a brick store reaches kiln temperatures (engine/utilization.js heatGrades, thermal.maxC).
+  { label: 'Heat store peaks at 1,500 → 1,800 °C (conductive firebrick, demonstrated 2026)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, maxC: 1800 } }; } },
+  { label: 'Heat store peaks at 1,500 → 1,100 °C', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, maxC: 1100 } }; } },
+  { label: 'A heat store carries every kiln whole, at its full swing (the rule before this pass)', patch: c => { c.utilization = { ...c.utilization, heatGrades: { 'lime-kiln': { pinchC: 0 }, cement: { storeShare: 1, pinchC: 0 }, 'float-glass': { storeShare: 1 }, 'pellet-plant': { pinchC: 0, supplyC: 0 } } }; for (const d of Object.values(c.designs?.units || {})) if (d && 'storeShare' in d) delete d.storeShare; } },
+  { label: 'No heat store for any kiln: batteries carry cement, lime, glass and pellets', patch: c => { c.utilization = { ...c.utilization, heatGrades: { 'lime-kiln': { storeShare: 0 }, cement: { storeShare: 0 }, 'float-glass': { storeShare: 0 }, 'pellet-plant': { storeShare: 0 } } }; for (const d of Object.values(c.designs?.units || {})) if (d && 'storeShare' in d) d.storeShare = 0; } },
   { label: 'Electrolyzer $1,500 → $800/kW (Chinese alkaline, 2025)', pathways: scaleClass('electrolyzer', 800 / 1500) },
   { label: 'Electrolyzer $1,500 → $2,200/kW (outside China, 2025)', pathways: scaleClass('electrolyzer', 2200 / 1500) },
   { label: 'Steady units turn down to 70% → 90% (where a design sets its own, it stands)', patch: c => { c.utilization = { ...c.utilization, baseloadMinTurndown: 0.9 }; } },

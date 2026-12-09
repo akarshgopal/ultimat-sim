@@ -110,7 +110,7 @@ The pellet plant does not change the feasible share of world tonnage (11.1% toda
 | Today | 0.81× blocked | 0.77× blocked | **0.73× feasible** | 0.69× | 0.62× | 0.55× |
 | Frontier | 0.63× | 0.59× | 0.56× | 0.52× | 0.45× abundant | 0.37× abundant |
 
-DRI at today's PV needs concentrate at ≤ ~$192/t delivered, a ~$−52/t discount to today's DR-grade price. That means buying at the 62% index plus a small premium, upgrading 62–65% concentrate ourselves (fine grinding + magnetic separation / reverse flotation, ~10–20 kWh/t), or siting next to a magnetite mine and pelletizing its concentrate before it pays a DR premium.
+DRI at today's PV needs concentrate at ≤ ~$193/t delivered, a ~$−53/t discount to today's DR-grade price. That means buying at the 62% index plus a small premium, upgrading 62–65% concentrate ourselves (fine grinding + magnetic separation / reverse flotation, ~10–20 kWh/t), or siting next to a magnetite mine and pelletizing its concentrate before it pays a DR premium.
 
 ## Architecture
 
@@ -169,11 +169,11 @@ Where today's $114 goes instead: installation at 2.0× equipment ($37), engineer
 | 1. Pilot grate on PV | 0.5 m × 4 m mini straight grate with 2-stage cooler recuperation. Electric air heater in a 1 MWh_th firebrick store on ~0.4 MWp PV | ~5 t pellets/day | 9 months | ~$2M | Net firing heat ≤ 0.25 GJ/t. 30 days continuous on the store. Pellet quality as Phase 0. Measured recuperation ≥ 80% |
 | 2. Standard module, first unit | 4 m² grate beside the first 100 t/day DRI shaft, drying on its condenser heat | 148 t pellets/day | 15 months | ~$4M (2× lean target) | ≤ 0.12 kWh/kg Fe. ≥ 90% availability. Built cost ≤ $40 per kg Fe/day |
 | 3. Repeat module | Second identical plant from the same drawings, skid-erected | 148 t/day | 6 months | ~$2.1M | Installed ≤ $21 per kg Fe/day. Engineering ≤ $0.8M |
-| 4. Product | 41 m² standard grate for 4-shaft (1,000 t Fe/day) sites, at a magnetite mine or port | 1.5 kt pellets/day | — | — | ≤ $8 per kg Fe/day. Concentrate ≤ $192/t delivered |
+| 4. Product | 41 m² standard grate for 4-shaft (1,000 t Fe/day) sites, at a magnetite mine or port | 1.5 kt pellets/day | — | — | ≤ $8 per kg Fe/day. Concentrate ≤ $193/t delivered |
 
 ## Risks and open questions
 
-- **Concentrate price and access are the real risk, not the plant.** DR-grade concentrate is a thin market (a few Mt/yr of merchant supply: Canada, Sweden, Brazil, Chile). At the PFS basis ($140/t delivered) DRI is blocked at today's PV; it pays at ≤ ~$192/t, which means a mine-mouth site or our own upgrading of 65% concentrate. The model has no upgrading step; that is a separate design (regrind + magnetic separation / flotation, ~10–20 kWh/t).
+- **Concentrate price and access are the real risk, not the plant.** DR-grade concentrate is a thin market (a few Mt/yr of merchant supply: Canada, Sweden, Brazil, Chile). At the PFS basis ($140/t delivered) DRI is blocked at today's PV; it pays at ≤ ~$193/t, which means a mine-mouth site or our own upgrading of 65% concentrate. The model has no upgrading step; that is a separate design (regrind + magnetic separation / flotation, ~10–20 kWh/t).
 - **Mini straight grate.** No straight grate has been built below ~1 Mt/yr; pot grates and small grate-kilns have. Edge effects (side-wall leakage, hearth layer) are larger on a 1.5 m grate, and recuperation could be well under 85%; today's 78% costs +0.036 kWh/kg Fe.
 - **Electric firing.** Firing at 1,300 °C needs ~1,350–1,400 °C air, at the limit of FeCrAl elements (≈ 1,400 °C) and firebrick-store outlet temperatures. A last-stage SiC/MoSi₂ or plasma top-up may be needed; burning a little H₂ in the firing hood is the fallback, at ~1.6× the resistive heat in electrolyzer kWh.
 - **Low-temperature drying on shaft waste heat** at ~90 °C dries slowly: more of the grate goes to drying, or the share falls below 50% (without it, +0.051 kWh/kg Fe).

@@ -6,7 +6,7 @@ Status: concept design + build plan. Model: `engine/designs/smelter.js` (tested 
 
 ## Why this unit
 
-Primary aluminium is a 78 Mt/yr market at $2.87/kg. On the recipe it is **blocked at 0.98× price today** ($2.79/kg), and its largest item is energy: $1.56/kg for 20.6 kWh/kg (14 for the smelter, 6.6 for Bayer alumina). Most of that energy cost is storage: a 1,000 t/day recipe plant carries **9.5 GWh of batteries** (≈ $1.1 billion, ~1× the $0.95 billion smelter) plus 4.0 GWh of heat store for Bayer. A potline is the textbook baseload load: the pots keep a ~960 °C cryolite bath molten with their own ohmic heat, and a frozen ledge protects the side walls. Cut the current and the ledge grows until the bath freezes.
+Primary aluminium is a 78 Mt/yr market at $2.87/kg. On the recipe it is **blocked at 0.97× price today** ($2.79/kg), and its largest item is energy: $1.56/kg for 20.6 kWh/kg (14 for the smelter, 6.6 for Bayer alumina). Most of that energy cost is storage: a 1,000 t/day recipe plant carries **13.9 GWh of batteries** (≈ $1.6 billion, ~2× the $0.95 billion smelter) plus 0.0 GWh of heat store: the steam for Bayer rides the battery too, which is cheaper today. A potline is the textbook baseload load: the pots keep a ~960 °C cryolite bath molten with their own ohmic heat, and a frozen ledge protects the side walls. Cut the current and the ledge grows until the bath freezes.
 
 The questions: how far can a pot ride the sun, what does the hardware that lets it do that cost, and what is left of the unit's capex and kWh/kg once it is designed lean?
 
@@ -86,7 +86,7 @@ Shell heat exchangers buy roughly **−27% / +32% around nominal** on a daily cy
 | **0.70 (lean)** | **440** | **12.94** | **0.73–1.30** | **0.71** | **2.51** | **0.919** |
 | 0.80 | 433 | 13.64 | 0.74–1.25 | 0.73 | 2.56 | 0.928 |
 | 0.90 | 427 | 14.44 | 0.76–1.21 | 0.75 | 2.62 | 0.940 |
-| Boost rating 1.0 / 1.15 / 1.3 | 506 / 467 / 440 | 12.51 / 12.57 / 12.94 | — | 0.82 / 0.76 / 0.71 | 2.51 / 2.49 / 2.51 | 0.927 / 0.920 / 0.919 |
+| Boost rating 1.0 / 1.15 / 1.3 | 506 / 467 / 440 | 12.51 / 12.57 / 12.94 | — | 0.82 / 0.76 / 0.71 | 2.50 / 2.49 / 2.51 | 0.927 / 0.920 / 0.919 |
 | Pot amperage 300 / 400 / 500 kA | 464 / 448 / 440 | 12.95 / 12.94 / 12.94 | — | 0.72 / 0.71 / 0.71 | 2.52 / 2.51 / 2.51 | 0.919 / 0.919 / 0.919 |
 | Max ACD 5.5 / 7 / 9 cm | 440 | 12.68 / 12.94 / 13.23 | from 0.80 / 0.73 / 0.66 | 0.74 / 0.71 / 0.67 | 2.49 / 2.51 / 2.53 | 0.915 / 0.919 / 0.923 |
 | Busbar 0.25 / 0.4 / 0.6 A/mm² | 471 / 440 / 423 | 12.77 / 12.94 / 13.16 | — | 0.71 | 2.51 / 2.51 / 2.52 | 0.928 / 0.919 / 0.916 |
@@ -111,7 +111,7 @@ Forcing the lean override's `minTurndown` over the range the engine allows:
 |---|---|---|---|---|---|---|---|---|
 | $/kg today | 2.51 | 2.51 | **2.51** | 2.51 | 2.51 | 2.51 | 2.51 | 2.51 |
 | Output factor today | 0.97 | 0.97 | **0.97** | 0.97 | 0.97 | 0.97 | 0.97 | 0.97 |
-| Battery today (GWh per 1,000 t/day) | 8.7 | 8.7 | **8.7** | 8.7 | 8.7 | 8.7 | 8.7 | 8.7 |
+| Battery today (GWh per 1,000 t/day) | 13.2 | 13.2 | **13.2** | 13.2 | 13.2 | 13.2 | 13.2 | 13.2 |
 | $/kg frontier | 0.919 | 0.919 | **0.919** | 0.919 | 0.919 | 0.919 | 0.919 | 0.919 |
 | Output factor frontier | 0.98 | 0.92 | **0.92** | 0.92 | 0.92 | 0.92 | 0.92 | 0.92 |
 
@@ -123,7 +123,7 @@ Forcing the lean override's `minTurndown` over the range the engine allows:
 
 | Scenario | Smelter | Status | Cost ÷ price | $/kg | kWh/kg | Top cost items ($/kg) |
 |---|---|---|---|---|---|---|
-| Today | recipe | blocked | 0.98× | 2.79 | 20.6 | energy 1.56, smelter 0.38, bauxite 0.23, Bayer 0.20, carbon anode 0.18 |
+| Today | recipe | blocked | 0.97× | 2.79 | 20.6 | energy 1.56, smelter 0.38, bauxite 0.23, Bayer 0.20, carbon anode 0.18 |
 | Today | today design | blocked | 0.98× | 2.81 | 20.8 | energy 1.57, smelter 0.39, bauxite 0.23 |
 | Today | **lean** | blocked | **0.88×** | 2.51 | 19.6 | energy 1.48, bauxite 0.23, Bayer 0.20, smelter 0.18 |
 | Today | lean + drained | blocked | 0.85× | 2.44 | 18.6 | energy 1.41, bauxite 0.23, Bayer 0.20, smelter 0.18 |
@@ -136,11 +136,11 @@ Forcing the lean override's `minTurndown` over the range the engine allows:
 
 With recipes only the frontier row is the same as "Frontier, recipe" (abundant 0.30×). The design does not change the feasible share of world tonnage (11.1% today, 94.6% at the frontier).
 
-**Today.** The lean smelter removes the unit as a cost item ($0.38 → $0.18/kg) and cuts batteries from 9.5 to 8.7 GWh per plant, but aluminium **stays blocked (0.88×)**: 19.6 kWh/kg at an effective $0.076/kWh is $1.48/kg on its own. No smelter design unblocks it at today's PV.
+**Today.** The lean smelter removes the unit as a cost item ($0.38 → $0.18/kg) and cuts batteries from 13.9 to 13.2 GWh per plant, but aluminium **stays blocked (0.88×)**: 19.6 kWh/kg at an effective $0.076/kWh is $1.48/kg on its own. No smelter design unblocks it at today's PV.
 
 **Frontier.** Aluminium is already abundant on the recipe (0.31×), and the lean carbon-anode smelter is slightly *dearer* (0.32×). The engine squeezes a designed unit to its *own* materials × 1.5 (0.130 × 1.5 = 0.195 of recipe), while recipe units are squeezed to the generic process-class floor (0.045 × 1.5 = 0.067). A potline is materials-heavy (aluminium busbars, graphite cathodes: $123 per kg/day, 13% of the recipe), so the generic floor understates it ~3×; the design's own number is the honest one. Removing the carbon anode is what moves the frontier cost.
 
-**What blocks aluminium next** is energy, and most of it is not the smelter: Bayer is 6.6 of the 19.6 kWh/kg (firmed on the heat store). The smelter rejects ~5.2 kWh/kg of heat, about half through the shell heat exchangers as 150–300 °C air that could supply part of the Bayer digestion heat (145–250 °C). After energy come bauxite ($0.23/kg), the purchased carbon anode ($0.18/kg) and Bayer capex.
+**What blocks aluminium next** is energy, and most of it is not the smelter: Bayer is 6.6 of the 19.6 kWh/kg (steam, firmed with the rest). The smelter rejects ~5.2 kWh/kg of heat, about half through the shell heat exchangers as 150–300 °C air that could supply part of the Bayer digestion heat (145–250 °C). After energy come bauxite ($0.23/kg), the purchased carbon anode ($0.18/kg) and Bayer capex.
 
 ## Architecture
 

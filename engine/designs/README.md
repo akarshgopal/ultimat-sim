@@ -33,8 +33,13 @@ config.designs.units = {
 - `flexible` (optional) — `true`: the unit follows the sun (wide turndown, daily start/stop), so it is
   oversized for sun hours and needs no night-time firming; `false`: it must be firmed. Omitted: the
   default in `engine/utilization.js` (`flexibleUnits`).
-- `thermal` (optional) — `true`: a firmed unit whose energy is really heat, so a heat store (cheaper
-  than batteries) can carry it through the night.
+- `thermal` (optional) — `true`: a firmed unit whose energy is really heat, so a heat store can carry
+  it through the night where that is cheaper than a battery. How well a brick store fits the unit's
+  temperature is in `engine/utilization.js` (`heatGrades`): the store returns hot gas, so a process
+  that takes its heat at 900 °C uses less of the brick's swing and needs more brick per kWh.
+- `storeShare` (optional, 0–1) — for a `thermal` unit: the share of its energy a heat store can deliver
+  at all (default `heatGrades.<unit>.storeShare`, else 1). The rest is firmed by a battery: a clinker
+  kiln's plasma-fired sintering zone, its mills and fans.
 - `minTurndown` (optional, 0–1) — for a firmed unit: the lowest fraction of full load it can hold
   through the night (default `utilization.baseloadMinTurndown`, 0.7). Each firmed block (battery,
   heat store) takes the energy-weighted mean of its units', so a smelter that can ride 30–100% power

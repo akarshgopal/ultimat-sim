@@ -52,7 +52,9 @@ The heaters decide the answer. $240 per kW of heat is an electric air heater in 
 
 ## Heat at night
 
-A kiln needs heat above about 950 °C. A brick heat store hands its heat to a gas and takes the gas back at the kiln's temperature, so only the store's swing above 950 °C is usable, and a store that peaks at 1,100 °C has little. A battery feeding the kiln's own heaters has no such limit. In the engine a battery costs $112.5 per kWh and a heat store $150, and the lime plant comes out the same either way: at 25 t/day on the 2026 array, $157/t with the heat store and $157/t with a battery. So today's numbers do not rest on the heat store. The frontier does, where the heat store is taken far below the battery; that is not checked here.
+A lime kiln takes nearly all its heat at 900 °C or above: calcination is 3.0 of the lean kiln's 3.4 GJ/t. A brick heat store hands its heat to a gas, the kiln cools that gas only to about 890 °C, and the gas goes back to the store that hot. A store that peaks at 1,500 °C therefore swings through about 610 K, not the 800 K its price assumes, and needs 1.31× the brick per kWh delivered; one that peaks at 1,100 °C needs 4.8× and is not worth building. The loop also needs a fan that runs at 890 °C. A battery feeding the kiln's own heaters has no such limit.
+
+The engine designs the plant both ways and keeps the cheaper ([heat at night](../assumptions.md#heat-at-night)). Today that is the battery, at $125 per usable kWh against $150/kWh_th for brick before the 1.31×, so today's lime numbers do not rest on a heat store. At the frontier, with both at 1.5× their raw materials, brick at 1.31× is still about a third of the battery's price, and the kiln runs on the store: lime is 0.10× the US price, 0.16× in Europe and Australia, 0.29× elsewhere.
 
 ## Limits
 

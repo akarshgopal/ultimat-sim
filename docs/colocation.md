@@ -35,7 +35,7 @@ One of the twelve pays today, barely: the encapsulant film (0.98× its price), o
 
 **PVC and the cell room.** PVC is 57% chlorine. A plant may now take a feed from the coproduct of a unit it builds to sell something else: the PVC plant builds a chlor-alkali cell room sized so its chlorine covers the plant (0.65 kg of caustic soda per kg of PVC), uses the chlorine and sells the caustic and hydrogen. PVC costs $0.44/kg before those sales. At today's caustic and hydrogen prices the sales pay for all of it, which is the same credit the caustic row takes for its chlorine; both cannot be true at world scale. Read PVC as $0.44/kg, 0.61× its price. Today the cell room does not pay and PVC buys its chlorine.
 
-**The module's encapsulant.** The PV module buys 0.067 kg of EVA film per kg. Made on site it took the module from $0.773 to $0.698/kg at the frontier when both were priced at 100 t/day; at the plants' published sizes the module is $0.677/kg.
+**The module's encapsulant.** The PV module buys 0.067 kg of EVA film per kg. Made on site it took the module from $0.773 to $0.698/kg at the frontier when both were priced at 100 t/day; at the plants' published sizes, with the glass melter on a battery (a brick heat store cannot carry it), the module is $0.690/kg.
 
 **Limits.**
 
@@ -57,9 +57,9 @@ Scoreboard cost at the frontier, with the new units on site against buying their
 | Product | Buying the feed | Made on site | Units added |
 |---|---|---|---|
 | Titanium | $8.45/kg | $2.93/kg | TiCl₄ chlorinator, magnesium cells, CO₂ electrolysis cell for carbon |
-| Float glass | $0.161/kg | $0.101/kg | soda ash from caustic and captured CO₂ |
+| Float glass | $0.181/kg | $0.121/kg | soda ash from caustic and captured CO₂ |
 | Silicon metal | $0.732/kg | $0.550/kg | CO₂ electrolysis cell for carbon |
-| PV module | $0.723/kg | $0.677/kg | glass, silicon and EVA film upstream |
+| PV module | $0.736/kg | $0.690/kg | glass, silicon and EVA film upstream |
 | Polysilicon | $2.537/kg | $2.360/kg | carbon |
 
 Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.919 → $0.829/kg.

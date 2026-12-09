@@ -41,14 +41,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const b = rows[0].ev;
   console.log('\nbest site plant:', JSON.stringify({ site: rows[0].id, annualKt: b.annualKg / 1e6, pvMWp: b.pvKWp / 1000, landHa: b.landHa, capex: b.capex, life: b.lifeYears, npvAtTopTier: b.npv, price: b.priceUsdPerKg, energyKWhPerKg: b.energyKWhPerKg, cPerKWh: b.effectiveEnergyUsdPerKWh, breakdown: b.costBreakdownUsdPerKg, util: { strategy: b.utilization?.strategy, thermalKWh: b.utilization?.thermalKWh, batteryKWh: b.utilization?.batteryKWh, storageUsd: b.utilization?.storageUsd, outputFactor: b.utilization?.outputFactor }, feeds: b.feedsKgPerYear.map(f => [f.id, f.kg / b.annualKg, f.usdPerKg]), upkeep: b.upkeep }, null, 0));
-  // The same line at other heat-store prices, and with the plant costing half as much again.
+  // The same line at other heat-store prices (a brick store carries the calciner where it is the cheaper), and with the plant costing half as much again.
   const at = (cfg, siteId, pathways = PATHWAYS) => {
     const ev = C.evaluateAtYear({ pathways, markets: MARKETS, sites: SITES, config: cfg }, 'cement', siteId, SIZE, 0);
     return `${usd(ev.lcopUsdPerKg * 1000, 1)}/t, ${usd((ev.capex.process + ev.capex.pv + ev.capex.land) / 1e6)}M`;
   };
   const three = ['eritrea-assab', 'india-mundra', 'texas-corpus-christi'];
+  console.log('night storage: battery', (b.utilization.batteryKWh / 1e6).toFixed(2), 'GWh, heat store', (b.utilization.thermalKWh / 1e6).toFixed(2), 'GWh');
   console.log('\nheat store $/kWh | ' + three.join(' | '));
   for (const p of [85, 150, 210]) console.log(`${p} | ` + three.map(s => at({ ...config, utilization: { thermal: { usdPerKWh: p } } }, s)).join(' | '));
+  // The night rides a battery at today's prices; the same line at other battery prices ($ per usable kWh, 90% of nameplate).
+  console.log('\nbattery $/usable kWh | ' + three.join(' | '));
+  for (const p of [90, 125, 142, 200]) console.log(`${p} | ` + three.map(s => at({ ...config, utilization: { battery: { usdPerKWh: p * 0.9 } } }, s)).join(' | '));
   const dearer = PATHWAYS.map(p => (p.id !== 'cement' ? p : { ...p, capexByTechUsdPerKgDay: { ...p.capexByTechUsdPerKgDay, process: 1.5 * p.capexByTechUsdPerKgDay.process },
     flowsheet: { ...p.flowsheet, nodes: p.flowsheet.nodes.map(n => (n.unit === 'cement' ? { ...n, capexUsdPerKgDay: 1.5 * n.capexUsdPerKgDay } : n)) } }));
   console.log('plant cost ×1.5 | ' + three.map(s => at(config, s, dearer)).join(' | '));

@@ -181,10 +181,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
   }
   if (all || args.includes('--lime')) {
-    console.log('\nlime at Corpus Christi | budget | t/day | array MWp | heat store MWh | plant | store | array | cost $/t | cash/yr | payback yr | upkeep allowance/yr | crew/yr | payback with crew');
+    console.log('\nlime at Corpus Christi | budget | t/day | array MWp | battery + heat store MWh | plant | store | array | cost $/t | cash/yr | payback yr | upkeep allowance/yr | crew/yr | payback with crew');
     for (const r of limeStages()) {
       const ev = r.ev, u = ev.utilization;
-      console.log(`${r.label} | ${money(r.budget)} | ${(ev.sizeKgPerDay / 1000).toPrecision(3)} | ${(ev.pvKWp / 1000).toPrecision(3)} | ${(u.thermalKWh / 1000).toPrecision(3)} | ${money(ev.capex.byTech.process)} | ${money(ev.capex.byTech.storage)} | ${money(ev.capex.pv)} | ${(1000 * ev.lcopUsdPerKg).toFixed(0)} | ${money(ev.annualCash)} | ${(ev.capex.total / ev.annualCash).toFixed(1)} | ${money(ev.costParts.equipmentOm)} | ${money(r.crewUsd)} | ${r.cashAfterCrew > 0 ? (ev.capex.total / r.cashAfterCrew).toFixed(1) : 'never'}`);
+      console.log(`${r.label} | ${money(r.budget)} | ${(ev.sizeKgPerDay / 1000).toPrecision(3)} | ${(ev.pvKWp / 1000).toPrecision(3)} | ${(u.batteryKWh / 1000).toPrecision(3)} + ${(u.thermalKWh / 1000).toPrecision(3)} | ${money(ev.capex.byTech.process)} | ${money(ev.capex.byTech.storage)} | ${money(ev.capex.pv)} | ${(1000 * ev.lcopUsdPerKg).toFixed(0)} | ${money(ev.annualCash)} | ${(ev.capex.total / ev.annualCash).toFixed(1)} | ${money(ev.costParts.equipmentOm)} | ${money(r.crewUsd)} | ${r.cashAfterCrew > 0 ? (ev.capex.total / r.cashAfterCrew).toFixed(1) : 'never'}`);
     }
   }
 }

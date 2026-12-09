@@ -1,6 +1,6 @@
 # Electric cement kiln
 
-`engine/designs/electric-kiln.js` replaces the `cement` unit (pathway `cement`): a preheater, a resistive electric calciner and a plasma-fired rotary kiln, run as baseload on a PV-charged heat store.
+`engine/designs/electric-kiln.js` replaces the `cement` unit (pathway `cement`): a preheater, a resistive electric calciner and a plasma-fired rotary kiln, run as baseload. A PV-charged brick heat store can carry the calciner through the night (53% of the lean kiln's electricity); the plasma torches, mills and fans need a battery, because no brick store returns gas hot enough for the 1,450 °C sintering zone ([heat at night](../assumptions.md#heat-at-night)). Today a battery is cheaper than the store for the calciner too.
 
 ## Requirements
 
@@ -47,9 +47,9 @@ CemZero found the electrified plant's equipment cost about the same as a convent
 |---|---|---|
 | Recipe kiln | $120/t | 1.50× (blocked) |
 | Today electric kiln | $116/t | 1.46× (blocked) |
-| Lean electric kiln | $100/t | 1.24× (blocked) |
+| Lean electric kiln | $99/t | 1.24× (blocked) |
 
-At today's solar prices the lean kiln is blocked in the 1.8 Gt India-and-rest-of-world tier: energy is $66 of its $100/t, most of it the heat store that carries the kiln through the night, at $150/kWh_th (the middle of its makers' 2025 range). At $85/kWh_th, the bottom of that range, it is $89/t (1.11×, blocked), and the scoreboard goes from 11% to 12% of world tonnage.
+At today's solar prices the lean kiln is blocked in the 1.8 Gt India-and-rest-of-world tier: energy is $66 of its $99/t, most of it the battery that carries the kiln through the night, which today undercuts a brick heat store at $150/kWh_th (the middle of its makers' 2025 range). At $85/kWh_th, the bottom of that range, it is $96/t (1.20×, blocked), and the scoreboard goes from 11% to 12% of world tonnage.
 
 These are 5,000 t/day lines: the scoreboard prices a plant at the size its cost was published for (2 Mt/yr for cement, capped at 5,000 t/day), not at 100 t/day, which nobody builds. On the array that can be ordered in 2026 a 3,000 t/day recipe line makes clinker at $80/t at Assab, India's price ([the first cement line](../first-plant.md)).
 

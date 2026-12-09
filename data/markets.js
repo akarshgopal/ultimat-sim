@@ -100,11 +100,13 @@ const KG_CH4_PER_MMBTU = 1055.06 / 55.5; // HHV 55.5 MJ/kg → 19.0 kg/MMBtu
 // scoreboard plant that runs the same way (`like`). Both are set against the best gas plant, not the fleet:
 // a 60% combined cycle (50 MJ/kg LHV → 8.3 kWh of electricity per kg) and a 100% efficient burner replaced
 // by resistance heat with no heat pump (13.9 kWh/kg). Power pays what a smelter pays for round-the-clock
-// electricity; heat pays what an electric cement kiln with a heat store pays.
+// electricity; heat pays what an electric lime kiln pays, whose heat all comes through a brick heat store at
+// 950 °C. That is hotter than most of the heat gas is burned for, so it is the dear end; a cement kiln is
+// not the comparison because nearly half its electricity is plasma and motors, which need a battery.
 const GAS_LHV_KWH_PER_KG = 50 / 3.6;
 const BULK_GAS_USES = [
   { id: 'power', label: 'burned for power', tj: 41248735 + 14467160 + 2720088, electric: { kWhPerKg: 0.6 * GAS_LHV_KWH_PER_KG, like: 'aluminium', label: 'Round-the-clock solar electricity in place of a gas power station' } },
-  { id: 'heat', label: 'burned for heat', tj: 28355933 + 19522562 + 9062908 + 552676 + 4978 + 174353 + 12980408 + 1327393 + 857420 + 1066216 + 6474479, electric: { kWhPerKg: GAS_LHV_KWH_PER_KG, like: 'cement', label: 'Solar electric heat with a heat store in place of a gas burner' } },
+  { id: 'heat', label: 'burned for heat', tj: 28355933 + 19522562 + 9062908 + 552676 + 4978 + 174353 + 12980408 + 1327393 + 857420 + 1066216 + 6474479, electric: { kWhPerKg: GAS_LHV_KWH_PER_KG, like: 'lime', label: 'Solar electric heat with a heat store in place of a gas burner' } },
   { id: 'feedstock', label: 'chemical feedstock', tj: 7506665 },
 ];
 const BULK_GAS_TJ = BULK_GAS_USES.reduce((a, u) => a + u.tj, 0);

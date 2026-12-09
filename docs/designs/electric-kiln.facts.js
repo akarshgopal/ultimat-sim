@@ -48,7 +48,7 @@ function facts({ board, fmt }) {
     [`| Recipe kiln | $` + `{}/t | {}× (${status('today')}) |`, perT('today'), ratio('today')],
     [`| Today electric kiln | $` + `{}/t | {}× (${status('todayKilnToday')}) |`, perT('todayKilnToday'), ratio('todayKilnToday')],
     [`| Lean electric kiln | $` + `{}/t | {}× (${status('todayKilnLean')}) |`, perT('todayKilnLean'), ratio('todayKilnLean')],
-    [`At today's solar prices the lean kiln is ${status('todayKilnLean')} in the {} Gt India-and-rest-of-world tier: energy is $` + `{} of its $` + `{}/t, most of it the heat store that carries the kiln through the night, at $` + '{}/kWh_th (the middle of its makers\' 2025 range).', fmt(india('today').worldDemandT / 1e9, 1), fmt(india('todayKilnLean').costBreakdownUsdPerKg.energy * 1000, 0), perT('todayKilnLean'), fmt(STORE_USD_PER_KWH, 0)],
+    [`At today's solar prices the lean kiln is ${status('todayKilnLean')} in the {} Gt India-and-rest-of-world tier: energy is $` + `{} of its $` + `{}/t, most of it the battery that carries the kiln through the night, which today undercuts a brick heat store at $` + '{}/kWh_th (the middle of its makers\' 2025 range).', fmt(india('today').worldDemandT / 1e9, 1), fmt(india('todayKilnLean').costBreakdownUsdPerKg.energy * 1000, 0), perT('todayKilnLean'), fmt(STORE_USD_PER_KWH, 0)],
     [`At $` + `{}/kWh_th, the bottom of that range, it is $` + `{}/t ({}×, ${status('todayKilnLeanCheapStore')}), and the scoreboard goes from {}% to {}% of world tonnage.`, fmt(CHEAP_STORE, 0), perT('todayKilnLeanCheapStore'), ratio('todayKilnLeanCheapStore'), fmt.pct(board('today').totals.feasibleShare, 0), fmt.pct(board('todayKilnLeanCheapStore').totals.feasibleShare, 0)],
   ];
 }

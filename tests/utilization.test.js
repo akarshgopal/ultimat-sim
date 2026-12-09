@@ -74,7 +74,7 @@ test('a recipe whose energy total differs from its units\' keeps their turndown'
   close(b.baseMinTurndown, 0.7, 1e-9);
 });
 
-test('plant designs: cheap stacks follow the sun, dear ones run on batteries; kilns are firmed on heat storage', () => {
+test('plant designs: cheap stacks follow the sun, dear ones run on batteries; kilns are firmed on heat storage where the brick reaches', () => {
   const mej = site('chile-mejillones');
   // stackScale: the electrolyzer's price as a share of the recipe's ($1,500/kW).
   const design = (id, costs = {}, stackScale = 1) => {
@@ -98,10 +98,47 @@ test('plant designs: cheap stacks follow the sun, dear ones run on batteries; ki
   const nh3 = design('green-ammonia', { batteryUsdPerKWh: 350 });
   assert.equal(nh3.strategy, 'sun-following');
   assert.ok(nh3.buffers.some(b => b.substance === 'H2' && b.kg > 0), 'H₂ buffered into Haber-Bosch');
+  // A clinker kiln: a brick store can carry the calciner (calcination takes its heat at 900 °C), the
+  // plasma-fired sintering zone and the motors need a battery. At 2025 prices the brick a 900 °C process
+  // takes costs more than a battery, so the whole kiln runs on batteries; a cheap store takes the calciner.
   const cement = design('cement');
   assert.equal(cement.strategy, 'firmed');
-  assert.ok(cement.thermalKWh > 0);
-  assert.equal(cement.batteryKWh, 0, 'kiln heat is stored as heat, not in batteries');
+  assert.equal(cement.heatOnBattery, true);
+  assert.equal(cement.thermalKWh, 0);
+  assert.ok(cement.batteryKWh > 0);
+  const cheapStore = design('cement', { thermalUsdPerKWh: 10 });
+  assert.equal(cheapStore.heatOnBattery, false);
+  assert.ok(cheapStore.thermalKWh > 0 && cheapStore.batteryKWh > 0, 'calciner on the store, the rest on a battery');
+  close(cheapStore.thermalStoreFactor, 800 / (550 / 0.9), 1e-9);
+  close(cheapStore.thermalUsd, cheapStore.thermalKWh * 10 * cheapStore.thermalStoreFactor, 1e-9);
+  // Urea's heat is steam: the store's full swing, no extra brick.
+  assert.equal(U.operatingProfile(pathway('urea'), cfg).thermalStoreFactor, 1);
+});
+
+test('heat grade: a brick store serves a process only above its temperature', () => {
+  // Lime: calcination at 900 °C. A 1,500 °C store swings (1,500 − 950) / 0.9 = 611 K, not the 800 K priced.
+  const lime = U.storeFit('lime-kiln', cfg);
+  assert.equal(lime.share, 1);
+  close(lime.factor, 800 / (550 / 0.9), 1e-9);
+  // Clinker: the calciner only. Float glass: none (current through the melt). Steam users: all of it, no penalty.
+  assert.equal(U.storeFit('cement', cfg).share, 0.55);
+  assert.equal(U.storeFit('cement', cfg, { storeShare: 0.5 }).share, 0.5);
+  assert.deepEqual(U.storeFit('float-glass', cfg), { share: 0, factor: 1 });
+  assert.deepEqual(U.storeFit('urea', cfg), { share: 1, factor: 1 });
+  // Pellets need 1,350 °C gas and return cooling air at 1,000 °C: 500 K of swing, and no service from a
+  // store that peaks below 1,350 °C.
+  close(U.storeFit('pellet-plant', cfg).factor, 1.6, 1e-9);
+  assert.equal(U.storeFit('pellet-plant', U.mergeCfg({ thermal: { maxC: 1300 } })).share, 0);
+  // A hotter store closes the gap; a cooler one widens it.
+  assert.equal(U.storeFit('lime-kiln', U.mergeCfg({ thermal: { maxC: 1800 } })).factor, 1);
+  assert.ok(U.storeFit('lime-kiln', U.mergeCfg({ thermal: { maxC: 1100 } })).factor > 4);
+  // The profile splits the unit's energy between the two blocks and keeps the total.
+  const p = pathway('cement');
+  const prof = U.operatingProfile(p, cfg);
+  close(prof.baseThermalKWh / (prof.baseThermalKWh + prof.baseKWh), 0.55, 1e-9);
+  close(prof.baseThermalKWh + prof.baseKWh + prof.flexKWh, p.electricityKWhPerKg + (p.heatKWhPerKg || 0), 1e-9);
+  const glass = U.operatingProfile(pathway('float-glass'), cfg);
+  assert.equal(glass.baseThermalKWh, 0);
 });
 
 const bestYear0 = (id, config = {}) => rank(config).find(r => r.pathwayId === id);

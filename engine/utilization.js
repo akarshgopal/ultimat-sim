@@ -40,6 +40,28 @@
     // Baseload units whose "electricity" is a total-energy proxy for process heat: their night
     // energy can come from a thermal store instead of a battery.
     thermalUnits: Object.freeze(['cement', 'lime-kiln', 'float-glass', 'bayer-alumina', 'urea', 'pellet-plant']),
+    // How well a brick heat store serves each of those units. A store hands its heat over as hot gas, and
+    // the process only takes heat from that gas above its own temperature, so the gas goes back to the store
+    // still hot and the brick swings through less than the 800 K its price assumes (thermal.refSwingK).
+    //   storeShare — the share of the unit's energy a store can deliver at all (the rest is electricity at
+    //     the point of use: plasma in a clinker kiln's 1,450 °C zone, current through molten glass);
+    //   pinchC — the temperature the stored heat must be delivered above (the process plus ~50 K);
+    //   highShare — the share of the stored heat the process needs above pinchC. The gas gives up the rest
+    //     below it, so the brick swings through (maxC − pinchC) ÷ highShare;
+    //   supplyC — the lowest gas temperature the process accepts (default pinchC): a cooler store cannot serve.
+    // Units not listed take the store's full swing (steam for urea and Bayer digestion, 950 °C gas for an
+    // iron shaft returning at ~500 °C). Estimates from each process's heat balance:
+    //   lime — calcination at 900 °C is 3.0 of the lean kiln's 3.4 GJ/t;
+    //   cement — the calciner's resistive heat is ~55% of the kiln's electricity and is calcination at
+    //     900 °C like lime; the sintering zone needs gas hotter than any brick store holds;
+    //   float glass — an electric melter passes current through the melt at 1,500 °C;
+    //   pellets — the grate's cooling air comes back at ~1,000 °C and the firing zone needs 1,350 °C.
+    heatGrades: Object.freeze({
+      'lime-kiln': Object.freeze({ pinchC: 950, highShare: 0.9 }),
+      cement: Object.freeze({ storeShare: 0.55, pinchC: 950, highShare: 0.9 }),
+      'float-glass': Object.freeze({ storeShare: 0 }),
+      'pellet-plant': Object.freeze({ pinchC: 1000, highShare: 1, supplyC: 1350 }),
+    }),
     // Effective PV generating day as a fraction of the astronomical day length.
     solarDayFraction: 0.9,
     // Baseload units cannot stop nightly; they can only turn down. In every month, direct PV plus
@@ -67,6 +89,10 @@
       // "about $85 to $210 per kWh for installation by 2025", $40–110 by 2030, $20–55 by 2035 (vendors'
       // projections). Today is the middle of the 2025 range; the frontier squeezes it to the BOM's materials.
       usdPerKWh: 150, roundTrip: 0.9, depthOfDischarge: 1, lifeYears: 30, fixedOmFrac: 0.01,
+      // The brick's peak temperature and the swing the price and the bill of materials assume (data/bom.js
+      // thermalStore: 4.5 kg of firebrick per kWh_th). 1,500 °C is an estimate: trade reports give it for
+      // metal-heated brick stores; SwRI's 2026 conductive-firebrick demonstration is rated to 1,800 °C.
+      maxC: 1500, refSwingK: 800, coldC: 100,
       source: 'Brattle 2023 Thermal Batteries (C2ES/RTC): installed $85–210/kWh_th for 2025 installations (vendor projections); midpoint',
     }),
     // Intermediate storage capex per kg of capacity, by dominant substance.
@@ -94,6 +120,7 @@
       baseloadMinTurndown: cfg.baseloadMinTurndown ?? DEFAULTS.baseloadMinTurndown,
       battery: { ...DEFAULTS.battery, ...(cfg.battery || {}) },
       thermal: { ...DEFAULTS.thermal, ...(cfg.thermal || {}) },
+      heatGrades: cfg.heatGrades || DEFAULTS.heatGrades,
       bufferUsdPerKg: { ...DEFAULTS.bufferUsdPerKg, ...(cfg.bufferUsdPerKg || {}) },
       unitEnergyScale: { ...(cfg.unitEnergyScale || {}) },
       // A designed solar array (engine/designs/solar-array.js): mounting and losses; null = the frozen one.
@@ -101,7 +128,8 @@
     };
     // operatingProfile() depends only on these; key its cache on them.
     merged.profileKey = [merged.flexibleUnits.join(','), merged.thermalUnits.join(','),
-      JSON.stringify(merged.unitEnergyScale), merged.baseloadMinTurndown].join('|');
+      JSON.stringify(merged.unitEnergyScale), merged.baseloadMinTurndown,
+      JSON.stringify(merged.heatGrades), merged.thermal.maxC, merged.thermal.refSwingK, merged.thermal.coldC].join('|');
     mergedCache.set(cfg, merged);
     return merged;
   }
@@ -121,6 +149,20 @@
   // follows the sun (e.g. a wide-turndown synthesis loop designed to ramp with PV) or must be firmed;
   // thermal: true lets a firmed unit whose energy is really heat (a DRI shaft's gas preheat) be firmed
   // by a heat store; minTurndown overrides baseloadMinTurndown for that unit.
+  // How a brick store fits one unit: { share, factor } — the share of the unit's energy the store can
+  // deliver and the brick it takes per kWh delivered, relative to the store's priced swing (≥ 1).
+  // A designed unit may set its own storeShare (designs.units.<unit>.storeShare).
+  function storeFit(unit, cfg, d = null) {
+    const g = cfg.heatGrades?.[unit] || {};
+    const own = Number(d?.storeShare);
+    let share = own >= 0 && own <= 1 && d?.storeShare != null ? own : g.storeShare ?? 1;
+    if (!(g.pinchC > 0)) return { share, factor: 1 };
+    const { maxC, refSwingK, coldC } = cfg.thermal;
+    if (!(maxC > (g.supplyC ?? g.pinchC))) return { share: 0, factor: 1 };
+    const swing = Math.min((maxC - g.pinchC) / (g.highShare > 0 ? g.highShare : 1), maxC - coldC);
+    return { share, factor: Math.max(1, refSwingK / swing) };
+  }
+
   function operatingProfile(pathway, cfgIn, designUnits = null) {
     if (!pathway?.flowsheet?.nodes?.length) return null;
     const cfg = mergeCfg(cfgIn);
@@ -133,6 +175,7 @@
     let flexKWh = 0;
     let baseKWh = 0;
     let baseThermalKWh = 0;
+    let storeBrickKWh = 0; // Σ heat-store kWh × the brick each takes (storeFit().factor)
     let energyDelta = 0;
     // Σ kWh × min turndown over baseload units, per block (battery-firmed / heat-store-firmed).
     let baseTurndownKWh = 0;
@@ -153,8 +196,13 @@
       const turndown = t >= 0 && t <= 1 ? t : cfg.baseloadMinTurndown;
       if (mode === 'flex') flexKWh += kWh;
       else if (thermal.has(node.unit) || d?.thermal === true) {
-        baseThermalKWh += kWh;
-        thermalTurndownKWh += kWh * turndown;
+        // The store serves what it can reach; the rest of the unit's energy is firmed like any steady load.
+        const fit = storeFit(node.unit, cfg, d);
+        baseThermalKWh += kWh * fit.share;
+        storeBrickKWh += kWh * fit.share * fit.factor;
+        thermalTurndownKWh += kWh * fit.share * turndown;
+        baseKWh += kWh * (1 - fit.share);
+        baseTurndownKWh += kWh * (1 - fit.share) * turndown;
       } else {
         baseKWh += kWh;
         baseTurndownKWh += kWh * turndown;
@@ -172,9 +220,11 @@
     energyDelta += heat - recipeHeat;
     if (heat > 0) {
       if (hasFlex) flexKWh += heat;
-      else baseThermalKWh += heat;
+      else { baseThermalKWh += heat; storeBrickKWh += heat; }
     }
     // Reconcile node energy with the recipe total (rounding in the flowsheet).
+    // Brick per kWh the heat store delivers, relative to its priced swing (before the rescale below).
+    const thermalStoreFactor = baseThermalKWh > 0 ? storeBrickKWh / baseThermalKWh : 1;
     const nodeTotal = flexKWh + baseKWh + baseThermalKWh;
     const recipeTotal = (Number(pathway.electricityKWhPerKg) || 0) + recipeHeat + energyDelta;
     if (nodeTotal > 0 && recipeTotal > 0) {
@@ -201,7 +251,7 @@
       buffers.push({ from: edge.from, to: edge.to, substance, kgPerKg: Number(edge.kgPerKg) || 0 });
     }
     const profile = {
-      flexKWh, baseKWh, baseThermalKWh, flexShareByClass, buffers, energyDeltaKWhPerKg: energyDelta,
+      flexKWh, baseKWh, baseThermalKWh, thermalStoreFactor, flexShareByClass, buffers, energyDeltaKWhPerKg: energyDelta,
       // Converter id → 'flex' | 'base', for callers that price units one by one.
       modes: Object.freeze(Object.fromEntries(modeById)),
       // Energy-weighted minimum turndown of the baseload block (null: the config default applies).
@@ -657,14 +707,16 @@
     const cfg = mergeCfg(cfgIn);
     const solar = siteSolar(site, cfg);
     const battery = { ...cfg.battery, usdPerKWh: costs.batteryUsdPerKWh ?? cfg.battery.usdPerKWh };
-    const thermal = { ...cfg.thermal, usdPerKWh: costs.thermalUsdPerKWh ?? cfg.thermal.usdPerKWh };
+    // The heat block's store: a brick store at the brick this plant's heat takes, or a battery feeding the
+    // heaters. Both are designed (below) and the cheaper plant per unit of output is kept.
+    const brick = { ...cfg.thermal, usdPerKWh: (costs.thermalUsdPerKWh ?? cfg.thermal.usdPerKWh) * (profile.thermalStoreFactor || 1) };
     const k24 = costs.capex24ByClass;
     const fixedUsd = Math.max(0, Number(costs.fixedUsd) || 0);
     const w = { equipment: 1, battery: 1, thermal: 1, buffer: 1 };
     for (const k of Object.keys(w)) if (Number(costs.weights?.[k]) > 0) w[k] = Number(costs.weights[k]);
     // The stores as the sizing sees them: at their weighted price.
     const sizeBattery = { ...battery, usdPerKWh: battery.usdPerKWh * w.battery };
-    const sizeThermal = { ...thermal, usdPerKWh: thermal.usdPerKWh * w.thermal };
+
     const split = share => {
       const flex = {};
       const base = {};
@@ -678,6 +730,10 @@
     const sum = obj => Object.values(obj).reduce((a, b) => a + b, 0);
 
     const candidates = [];
+    for (const heatOnBattery of profile.baseThermalKWh > 0 ? [false, true] : [false]) {
+    const thermal = heatOnBattery ? battery : brick;
+    const sizeThermal = { ...thermal, usdPerKWh: thermal.usdPerKWh * (heatOnBattery ? w.battery : w.thermal) };
+    const tag = { heatOnBattery, thermal };
     // Strategy A: sun-following flexible units, firmed baseload, buffered intermediates.
     {
       // costs.flexShareByClass: the sun-following share of each class from units priced one by one
@@ -721,6 +777,7 @@
       const capexByClass = {};
       for (const cls of Object.keys(k24)) capexByClass[cls] = flex[cls] * flexD.nameplateFactor + base[cls];
       candidates.push({
+        ...tag,
         strategy: profile.hasFlex ? 'sun-following' : 'firmed',
         // What replayWeather() needs to run this design through real hours.
         blocks: {
@@ -734,8 +791,8 @@
         },
         outputFactor,
         pvKWp: flexD.pvKWp + baseElec.pvKWp + baseHeat.pvKWp,
-        batteryKWh: baseElec.storeKWh,
-        thermalKWh: baseHeat.storeKWh,
+        batteryKWh: baseElec.storeKWh + (heatOnBattery ? baseHeat.storeKWh : 0),
+        thermalKWh: heatOnBattery ? 0 : baseHeat.storeKWh,
         bufferUsd,
         buffers,
         capexByClass,
@@ -751,6 +808,7 @@
       const baseElec = baseDesign(solar, (elecKWh * sizeKgPerDay) / 24, all * elecShare, costs.pvUsdPerKWp, sizeBattery, profile.baseMinTurndown ?? cfg.baseloadMinTurndown);
       const baseHeat = baseDesign(solar, (profile.baseThermalKWh * sizeKgPerDay) / 24, all * (1 - elecShare), costs.pvUsdPerKWp, sizeThermal, profile.thermalMinTurndown ?? cfg.baseloadMinTurndown);
       candidates.push({
+        ...tag,
         strategy: 'firmed',
         blocks: {
           elec: { loadKW: (elecKWh * sizeKgPerDay) / 24, pvKWp: baseElec.pvKWp, storeKWh: baseElec.storeKWh, monthRate: baseElec.monthRate, store: battery, minTurndown: profile.baseMinTurndown ?? cfg.baseloadMinTurndown },
@@ -762,8 +820,8 @@
         },
         outputFactor: Math.min(baseElec.outputFactor, baseHeat.outputFactor),
         pvKWp: baseElec.pvKWp + baseHeat.pvKWp,
-        batteryKWh: baseElec.storeKWh,
-        thermalKWh: baseHeat.storeKWh,
+        batteryKWh: baseElec.storeKWh + (heatOnBattery ? baseHeat.storeKWh : 0),
+        thermalKWh: heatOnBattery ? 0 : baseHeat.storeKWh,
         bufferUsd: 0,
         buffers: [],
         capexByClass: { ...k24 },
@@ -771,7 +829,11 @@
         flexFullLoadHoursPerDay: 24,
       });
     }
+    }
     for (const c of candidates) {
+      const thermal = c.thermal;
+      delete c.thermal;
+      c.thermalStoreFactor = c.heatOnBattery ? 1 : profile.thermalStoreFactor || 1;
       c.batteryUsd = c.batteryKWh * battery.usdPerKWh;
       c.thermalUsd = c.thermalKWh * thermal.usdPerKWh;
       c.storageUsd = c.batteryUsd + c.thermalUsd + c.bufferUsd;
@@ -790,5 +852,5 @@
     return { ...candidates[0], alternatives: candidates.map(c => ({ strategy: c.strategy, capexPerOutput: c.capexPerOutput, costPerOutput: c.costPerOutput, outputFactor: c.outputFactor })) };
   }
 
-  return { DEFAULTS, ARRAY_DEFAULTS, UNIT_TECH, mergeCfg, mergeArray, operatingProfile, replayWeather, siteSolar, siteYieldKWhPerKWpDay, arrayMonths, meanDay, planeOfArray, frozenMount, dayLengthHours, flexDesign, baseDesign, designPlant };
+  return { DEFAULTS, ARRAY_DEFAULTS, UNIT_TECH, mergeCfg, mergeArray, operatingProfile, storeFit, replayWeather, siteSolar, siteYieldKWhPerKWpDay, arrayMonths, meanDay, planeOfArray, frozenMount, dayLengthHours, flexDesign, baseDesign, designPlant };
 });

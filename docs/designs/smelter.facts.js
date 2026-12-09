@@ -156,7 +156,7 @@ function facts({ board, fmt }) {
     // Why this unit
     ['Primary aluminium is a {} Mt/yr market at ${}/kg. On the recipe it is **blocked at {}× price today** (${}/kg), and its largest item is energy: ${}/kg for {} kWh/kg ({} for the smelter, {} for Bayer alumina)',
       fmt(al('aToday').worldDemandT / 1e6, 0), fmt(al('aToday').priceUsdPerKg, 2), ratio('aToday'), cost('aToday', 2), item('aToday', 'energy'), fmt(al('aToday').energyKWhPerKg, 1), fmt(D.RECIPE[UNIT].kWhPerKg, 0), fmt(bayerKWh('aToday'), 1)],
-    ['a 1,000 t/day recipe plant carries **{} GWh of batteries** (≈ ${} billion, ~{}× the ${} billion smelter) plus {} GWh of heat store for Bayer',
+    ['a 1,000 t/day recipe plant carries **{} GWh of batteries** (≈ ${} billion, ~{}× the ${} billion smelter) plus {} GWh of heat store: the steam for Bayer rides the battery too, which is cheaper today',
       gwh('aToday', 'batteryKWh'), fmt(plant('aToday').utilization.batteryUsd / 1e9, 1), fmt(plant('aToday').utilization.batteryUsd / (recipe * plantKg), 0), fmt(recipe * plantKg / 1e9, 2), gwh('aToday', 'thermalKWh')],
     // Requirements
     ['ΔH = {} kWh/kg (carbon anode) is the floor | Each kWh/kg is ~${}/kg at today\'s PV', fmt(D.THERMO_MIN_KWH_PER_KG.carbon, 2), fmt(al('t-lean').effectiveEnergyUsdPerKWh, 2)],
@@ -274,7 +274,7 @@ function facts({ board, fmt }) {
     ['({} × 1.5 = {} of recipe), while recipe units are squeezed to the generic process-class floor ({} × 1.5 = {})',
       fmt(L.vsRecipe.materialsFactor, 3), fmt(L.vsRecipe.materialsFactor * 1.5, 3), fmt(processFloor, 3), fmt(processFloor * 1.5, 3)],
     ['(aluminium busbars, graphite cathodes: ${} per kg/day, {}% of the recipe), so the generic floor understates it ~{}×', fmt(L.materialsUsdPerKgDay, 0), fmt.pct(L.vsRecipe.materialsFactor, 0), fmt(L.vsRecipe.materialsFactor / processFloor, 0)],
-    ['Bayer is {} of the {} kWh/kg (firmed on the heat store). The smelter rejects ~{} kWh/kg of heat', fmt(bayerKWh('t-lean'), 1), fmt(al('t-lean').energyKWhPerKg, 1), fmt(heatPerKg(L), 1)],
+    ['Bayer is {} of the {} kWh/kg (steam, firmed with the rest). The smelter rejects ~{} kWh/kg of heat', fmt(bayerKWh('t-lean'), 1), fmt(al('t-lean').energyKWhPerKg, 1), fmt(heatPerKg(L), 1)],
     ['After energy come bauxite (${}/kg), the purchased carbon anode (${}/kg)', item('t-lean', 'bauxite'), item('t-lean', 'carbon-anode')],
     // Architecture
     ['{} pots × {} kA nominal ({} kA rated peak) in one ~{} V series line', L.nPots, fmt(L.params.amperageKA, 0), fmt(L.params.amperageKA * env(L).xPeak, 0), fmt(L.lineVoltage, 0)],

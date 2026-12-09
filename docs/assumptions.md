@@ -26,6 +26,7 @@ Sections:
 | Solar land | 1.6 ha/MWp, fixed tilt | Screening figure | Estimated; the designed arrays compute their own (`docs/designs/solar-array.md`) |
 | Battery | $112.5 per nameplate kWh ($125 per usable kWh), 90% round trip, 20-year life, upkeep 3.2% of capex a year | Ember, *How cheap is battery storage?* (11 Dec 2025): ~$125 per usable kWh all-in for 4-hour-plus projects outside China and the US in October 2025 ($75 equipment, $50 to install and connect); 2% a year upkeep. The extra 1.2% buys back the 2%/yr capacity fade at the $75 equipment price | Grounded; the fade buy-back is derived |
 | Heat store | $150/kWh_th, 90% round trip, 30-year life | Brattle (2023), *Thermal Batteries*: $85–210/kWh_th for 2025 installations, from the makers' own projections; the middle | Grounded as a range; no installed price has been published for a store of a few GWh |
+| Heat at night | Each plant's heat rides a brick store or a battery feeding its heaters, whichever makes the plant cheaper. A brick store peaks at 1,500 °C and serves a process only above the process's own temperature: all of a lime kiln's heat with 1.31× the brick, 55% of a clinker kiln's electricity (the calciner) with 1.31×, a pellet grate with 1.6×, none of a glass melter's; steam users and the iron shaft take it at no penalty | Each process's heat balance (see [Heat at night](#heat-at-night)); the 1,500 °C peak from trade reports of metal-heated brick stores | Estimated |
 | Electrolyzer | $1,500/kW installed (3,250 $/(kg H₂/day) at 52 kWh/kg) | NREL FY24 US PEM installed cost, ~$1,300–1,700/kW | Grounded for a US PEM plant. The IEA puts 2025 installed alkaline systems at $500–1,100/kW in China and $1,900–2,500/kW elsewhere, with the stack only 15–20% of it and engineering and construction over half ([IEA commentary](https://www.iea.org/commentaries/what-explains-the-cost-advantage-of-chinese-electrolysers), reprinted [here](https://reglobal.org/chinas-cost-advantage-in-electrolysers/)). The 52 kWh/kg is estimated (sensitivity below) |
 | H₂ buffer | $600 per kg stored | DOE hydrogen storage family, $500–1,000/kg | Estimated (screening) |
 | Steady-unit turndown | 70% of rate | Judgment for kilns, smelters and synthesis loops | Estimated |
@@ -42,6 +43,22 @@ Sections:
 | Seasonal fixes, piping | Chillers $300/kW, tracing $150/m, pipe $10/kg, rack 200 kg/m | Ranges in the engine comments | Estimated; the seasonal fixes move any product's scoreboard cost by at most 0.012% |
 | Learning | Process 1%/yr + 10% per doubling (floor 50%); electrolyzer 8%/yr + 18% (floor 20%); DAC 5%/yr + 15% (floor 25%); desalination 1%/yr + 5% (floor 60%); storage 6%/yr + 10% (floor 30%); solar 6%/yr to $250/kWp | Judgment | Estimated; company runs only (the scoreboard is year 0) |
 | Company build | 1-year lead time, $250M/yr of construction growing 50%/yr, at most 10% of any market, at most 2% of a site's suitable land | Scenario choices | Scenario (not estimates of fact); real plants take 2–4 years to build |
+
+## Heat at night
+
+A brick heat store hands its heat to a gas, and a process takes heat from that gas only above its own temperature. The gas goes back to the store still hot, so the brick swings through less than the 800 K its price and bill of materials assume (4.5 kg of firebrick per kWh), and takes more brick per kWh delivered. The swing is (store peak − process temperature) ÷ (the share of the heat the process needs above that temperature); `engine/utilization.js` (`heatGrades`, `thermal.maxC`) holds each unit's figures:
+
+| Unit | What a store can carry | Brick per kWh, against the priced store |
+|---|---|---|
+| Lime kiln | All of it. Calcination at 900 °C is 3.0 of the lean kiln's 3.4 GJ/t; the gas returns at about 890 °C | 1.31× |
+| Clinker kiln | The calciner, 55% of the kiln's electricity (53% in the lean design). The sintering zone needs gas hotter than brick holds and runs on plasma; mills and fans are motors | 1.31× on that share; a battery for the rest |
+| Float glass | None: an electric melter passes current through the melt | battery |
+| Pellet grate | All of it: cooling air returns at ~1,000 °C and the firing zone needs 1,350 °C | 1.6× |
+| Iron shaft, urea, Bayer digestion | All of it: 950 °C gas returning at ~500 °C, or steam | 1× |
+
+The store's 1,500 °C peak is an estimate. Trade reports give it for metal-heated brick stores, and the makers' own pages state no figure; Electrified Thermal Solutions' conductive-firebrick store, under demonstration at Southwest Research Institute, is rated to 1,800 °C ([SwRI, March 2026](https://www.swri.org/newsroom/press-releases/swri-supports-novel-industrial-heat-production-system)). The heat-balance shares are estimates from the designs' own balances, not measurements, and a gas loop that returns at 890 °C needs a fan that runs at that temperature.
+
+The plant design tries both and keeps the cheaper plant. **Today the battery wins everywhere**, steam included: $125 per usable kWh against $150/kWh_th, and the store's longer life does not make up the difference. So today's numbers do not depend on any of this. **At the frontier the brick wins wherever it reaches**: about $10/kWh_th against $41/kWh for a battery, both at 1.5× their raw materials. There the rule costs clinker 8 points of its price in China (0.45× → 0.53×), which takes China's cement, 18% of world tonnage, from abundant to feasible: the frontier's abundant share is 69.4%, and was 87.3% when a store was assumed to carry any kiln whole. The feasible share does not move.
 
 ## What this pass grounded
 
@@ -90,26 +107,30 @@ Both tables start from the scoreboard as set: year 0, each material at its best 
 
 | Setting | Feasible (abundant) today | Frontier | Rows that change status (today; frontier) |
 |---|---|---|---|
-| *As set* | 11.1% (0.0%) | 94.6% (87.3%) | |
-| Discount rate 8% → 6% | 12.0% (0.0%) | 94.6% (88.3%) | aluminium blocked → feasible, magnesium-metal blocked → feasible; polypropylene feasible → abundant |
-| Discount rate 8% → 10% | 10.2% (0.0%) | 94.6% (86.2%) | caustic feasible → blocked, eva feasible → blocked; methanol abundant → feasible |
+| *As set* | 11.1% (0.0%) | 94.6% (69.4%) | |
+| Discount rate 8% → 6% | 12.0% (0.0%) | 94.6% (70.4%) | aluminium blocked → feasible, magnesium-metal blocked → feasible; polypropylene feasible → abundant |
+| Discount rate 8% → 10% | 10.2% (0.0%) | 94.6% (68.3%) | caustic feasible → blocked, eva feasible → blocked; methanol abundant → feasible |
 | Solar at the world average ($667/kWp) at every site, not at each market's own 2025 price | 12.0% (0.0%) | — | aluminium blocked → feasible; — |
 | Solar back at IRENA 2023's $758/kWp world average at every site (the default before this pass) | 11.1% (0.0%) | — | eva feasible → blocked; — |
 | Solar upkeep at the bottom-up $20/kWp·yr at every site, not IRENA's $21.26 (OECD) and $11.23 (elsewhere) | 11.1% (0.0%) | — | eva feasible → blocked; — |
-| Battery $125 → $142 per usable kWh (2026 rack rise passed through) | 11.1% (0.0%) | 94.6% (87.3%) | eva feasible → blocked; none |
-| Battery back at $350/kWh (the default before this pass) | 6.7% (0.0%) | 94.6% (87.3%) | oxygen feasible → blocked, caustic feasible → blocked, eva feasible → blocked; none |
-| Heat store $150 → $85/kWh_th (bottom of the 2025 range) | 12.0% (0.0%) | 94.6% (87.3%) | aluminium blocked → feasible; none |
-| Heat store $150 → $210/kWh_th (top of the 2025 range) | 11.1% (0.0%) | 94.6% (87.3%) | none; none |
-| Electrolyzer $1,500 → $800/kW (Chinese alkaline, 2025) | 11.1% (0.9%) | 94.6% (87.3%) | caustic feasible → abundant, titanium-tetrachloride feasible → abundant; none |
-| Electrolyzer $1,500 → $2,200/kW (outside China, 2025) | 10.2% (0.0%) | 94.6% (87.3%) | caustic feasible → blocked; none |
-| Steady units turn down to 70% → 90% (where a design sets its own, it stands) | 11.1% (0.0%) | 94.6% (87.3%) | none; none |
-| Operator wage $60,000 → $30,000 a year | 11.1% (0.0%) | 94.6% (87.3%) | none; none |
-| Operator wage $60,000 → $90,000 a year | 11.1% (0.0%) | 94.6% (87.3%) | eva feasible → blocked; none |
-| Plant cost ∝ size^0.85 → size^0.7 (typical of process plants) | 12.0% (0.0%) | 94.6% (87.3%) | aluminium blocked → feasible, titanium-tetrachloride feasible → abundant; none |
-| Plant costs back at 1 t/day (no source-plant anchors; before this pass) | 13.1% (0.4%) | 94.6% (87.3%) | float-glass blocked → feasible, salt:us feasible → abundant, lime:high-income blocked → feasible, vinyl-acetate blocked → feasible, magnesium-metal blocked → feasible; none |
-| Process plant costs with no stated plant size taken as the cost at the scoreboard size, not at the recipe size (×2 at the scoreboard size) | 11.1% (0.0%) | 94.6% (87.3%) | none; none |
+| Battery $125 → $142 per usable kWh (2026 rack rise passed through) | 11.1% (0.0%) | 94.6% (69.4%) | eva feasible → blocked; none |
+| Battery back at $350/kWh (the default before this pass) | 3.5% (0.0%) | 94.6% (69.4%) | oxygen feasible → blocked, cement:high-income feasible → blocked, caustic feasible → blocked, eva feasible → blocked; none |
+| Heat store $150 → $85/kWh_th (bottom of the 2025 range) | 12.0% (0.0%) | 94.6% (69.4%) | aluminium blocked → feasible; none |
+| Heat store $150 → $210/kWh_th (top of the 2025 range) | 11.1% (0.0%) | 94.6% (69.4%) | none; none |
+| Heat store peaks at 1,500 → 1,800 °C (conductive firebrick, demonstrated 2026) | 11.1% (0.0%) | 94.6% (69.4%) | none; none |
+| Heat store peaks at 1,500 → 1,100 °C | 11.1% (0.0%) | 94.6% (69.4%) | none; methane:bulk-heat feasible → blocked |
+| A heat store carries every kiln whole, at its full swing (the rule before this pass) | 11.1% (0.0%) | 94.6% (87.3%) | none; cement:china feasible → abundant |
+| No heat store for any kiln: batteries carry cement, lime, glass and pellets | 11.1% (0.0%) | 94.6% (69.4%) | none; methane:bulk-heat feasible → blocked |
+| Electrolyzer $1,500 → $800/kW (Chinese alkaline, 2025) | 11.1% (0.9%) | 94.6% (69.4%) | caustic feasible → abundant, titanium-tetrachloride feasible → abundant; none |
+| Electrolyzer $1,500 → $2,200/kW (outside China, 2025) | 10.2% (0.0%) | 94.6% (69.4%) | caustic feasible → blocked; none |
+| Steady units turn down to 70% → 90% (where a design sets its own, it stands) | 11.1% (0.0%) | 94.6% (69.4%) | none; none |
+| Operator wage $60,000 → $30,000 a year | 11.1% (0.0%) | 94.6% (69.4%) | none; none |
+| Operator wage $60,000 → $90,000 a year | 11.1% (0.0%) | 94.6% (69.4%) | eva feasible → blocked; none |
+| Plant cost ∝ size^0.85 → size^0.7 (typical of process plants) | 12.0% (0.0%) | 94.6% (69.4%) | aluminium blocked → feasible, titanium-tetrachloride feasible → abundant; none |
+| Plant costs back at 1 t/day (no source-plant anchors; before this pass) | 13.1% (0.4%) | 94.6% (69.4%) | float-glass blocked → feasible, salt:us feasible → abundant, lime:high-income blocked → feasible, vinyl-acetate blocked → feasible, magnesium-metal blocked → feasible; none |
+| Process plant costs with no stated plant size taken as the cost at the scoreboard size, not at the recipe size (×2 at the scoreboard size) | 11.1% (0.0%) | 94.6% (69.4%) | none; none |
 
-The frontier barely moves: it prices solar, storage and equipment at 1.5× their raw materials, so the market-price settings above do not reach it, and only the discount rate moves a status (methanol stops being abundant at 10%, polypropylene becomes abundant at 6%). The three solar rows move today only (—): the frontier builds its own array, priced from its parts. Today the batteries matter most: back at $350/kWh they take oxygen and caustic soda off the feasible list, 11.1% → 6.7%. EVA film, at 0.98× its price, leaves at almost any unfavourable change and is 0.02% of tonnage. Aluminium, at 0.97× its price and just short of paying back, crosses at almost any favourable change (solar at the world average everywhere is one), and caustic soda (0.80×) leaves at an unfavourable one. The basis of today's solar price moves the share by under a point: 12.0% at IRENA 2025's world average everywhere, 11.1% at IRENA 2023's $758 everywhere and 11.1% at each market's own price and upkeep.
+The frontier barely moves: it prices solar, storage and equipment at 1.5× their raw materials, so the market-price settings above do not reach it, and only the discount rate moves a status (methanol stops being abundant at 10%, polypropylene becomes abundant at 6%). The three solar rows move today only (—): the frontier builds its own array, priced from its parts. Today the batteries matter most, because every plant's night now rides one: back at $350/kWh they take oxygen, caustic soda and high-income cement off the feasible list, 11.1% → 3.5%. The heat-store rows move little for the same reason: at $85/kWh_th a store undercuts the battery for some plants, at $210 none use it. At the frontier the store's peak temperature moves no material's status between 1,100 and 1,800 °C (clinker for China is 0.60× its price at 1,100 °C and 0.53× at 1,500 and 1,800 °C); what moves the abundant share is whether brick can carry the clinker kiln's sintering zone, which it cannot at any of them. EVA film, at 0.98× its price, leaves at almost any unfavourable change and is 0.02% of tonnage. Aluminium, at 0.97× its price and just short of paying back, crosses at almost any favourable change (solar at the world average everywhere is one), and caustic soda (0.80×) leaves at an unfavourable one. The basis of today's solar price moves the share by under a point: 12.0% at IRENA 2025's world average everywhere, 11.1% at IRENA 2023's $758 everywhere and 11.1% at each market's own price and upkeep.
 
 ### Recipe-level estimates
 
@@ -241,14 +262,15 @@ Ranked by how much of a large market's cost they carry. Figures are from `data/p
 
 1. **The air blower of direct air capture, 1.5 $/(Nm³/day)**, from a band of $0.5–5. It is the largest piece of plant in every chain that captures CO₂ from air: 2,010 of the 2,809 $/(kg/day) of the CO₂ recipe, and 5,440 of 9,579 in the e-methane recipe. Methane is the largest market by tonnage.
 2. **The methane price ladder's premium tiers**: Terraform's estimates. They are sold first, so they, not Henry Hub, decide whether e-methane earns anything.
-3. **What electric heat adds to a lime plant**, and lime's prices outside the US. The plant cost starts from a fuel-fired plant being built in Peru ($128 per kg/day at 548 t/day, $70M for 200,000 t/yr). The [kiln design](designs/electric-lime-kiln.md) makes the electric plant 1.05× that with heaters at $240 per kW of heat, and 1.15–1.35× at the $500–1,000/kW quoted for industrial heaters in general; the first commercial electric lime kiln is due in 2027 and its cost is not published. Outside the US no kiln-gate price is published, and the two tiers are set just under 2024 customs values. The [capital plan](plan.md) starts with lime; at half as much again its $100M plant on bought stone pays back in 7.3 years instead of 5.5.
-4. **Bought CO₂ at $0.05/kg.** No plant stands behind it, and the file's own capture recipe carries 2,809 $/(kg/day) of plant. Recipes that buy CO₂ (Fischer–Tropsch diesel, 3.1 kg/kg; e-MTO, 4.1 kg/kg; carbon, 3.7 kg/kg) look far cheaper than recipes that capture it.
-5. **Hydrogen at $2.00/kg**, bought and sold. The recipe that buys hydrogen for diesel pays $0.88 of it per kg against a $0.73 diesel price.
-6. **Leach solution at $9.36/kg of copper**, which leaves $0.34/kg of the $9.70 cathode price for the whole electrowinning plant; each point of payable is $0.10/kg.
-7. **Process plant at one price everywhere.** The location factors (0.75–1.2) scale each recipe's plant cost once, for the region its case was written for, and every site then pays that cost; solar is the only capital priced per site. Construction in Australia or the US costs more than in the Gulf or China, so the scoreboard's site choices favour the dear markets' sites more than they should wherever process plant is a large share of cost.
-8. **The ammonia pack, 2,000 $/(kg/day)**: 1,900 of the 2,763 in green ammonia, 1,080 of the 2,707 in green urea (where the urea pack, also an order of magnitude, adds 1,140). At full output its capital charge alone is ≈$0.56/kg, more than the $0.496 ammonia price.
-9. **Ethylene at $0.80/kg**, a $0.50–1.10 band: the ethylene market and the bought feed of polyethylene, PVC, MEG, ethanol and vinyl acetate.
-10. **Oxygen at $0.05/kg**, with no source: a co-product credit worth 20% of the hydrogen price, 28% of ethylene's from e-MTO and 19% of diesel's from e-FT. Shipping it as liquid ($0.08/kg) already costs more than this.
+3. **What electric heat adds to a lime plant**, and lime's prices outside the US. The plant cost starts from a fuel-fired plant being built in Peru ($128 per kg/day at 548 t/day, $70M for 200,000 t/yr). The [kiln design](designs/electric-lime-kiln.md) makes the electric plant 1.05× that with heaters at $240 per kW of heat, and 1.15–1.35× at the $500–1,000/kW quoted for industrial heaters in general; the first commercial electric lime kiln is due in 2027 and its cost is not published. Outside the US no kiln-gate price is published, and the two tiers are set just under 2024 customs values. The [capital plan](plan.md) starts with lime; at half as much again its $100M plant on bought stone pays back in 7.1 years instead of 5.3.
+4. **How much of a kiln a brick heat store can carry at the frontier** ([Heat at night](#heat-at-night)). A store that could carry a clinker kiln whole would put China's cement, 18% of world tonnage, back under half its price: 69% abundant against 87%. Today it moves nothing.
+5. **Bought CO₂ at $0.05/kg.** No plant stands behind it, and the file's own capture recipe carries 2,809 $/(kg/day) of plant. Recipes that buy CO₂ (Fischer–Tropsch diesel, 3.1 kg/kg; e-MTO, 4.1 kg/kg; carbon, 3.7 kg/kg) look far cheaper than recipes that capture it.
+6. **Hydrogen at $2.00/kg**, bought and sold. The recipe that buys hydrogen for diesel pays $0.88 of it per kg against a $0.73 diesel price.
+7. **Leach solution at $9.36/kg of copper**, which leaves $0.34/kg of the $9.70 cathode price for the whole electrowinning plant; each point of payable is $0.10/kg.
+8. **Process plant at one price everywhere.** The location factors (0.75–1.2) scale each recipe's plant cost once, for the region its case was written for, and every site then pays that cost; solar is the only capital priced per site. Construction in Australia or the US costs more than in the Gulf or China, so the scoreboard's site choices favour the dear markets' sites more than they should wherever process plant is a large share of cost.
+9. **The ammonia pack, 2,000 $/(kg/day)**: 1,900 of the 2,763 in green ammonia, 1,080 of the 2,707 in green urea (where the urea pack, also an order of magnitude, adds 1,140). At full output its capital charge alone is ≈$0.56/kg, more than the $0.496 ammonia price.
+10. **Ethylene at $0.80/kg**, a $0.50–1.10 band: the ethylene market and the bought feed of polyethylene, PVC, MEG, ethanol and vinyl acetate.
+11. **Oxygen at $0.05/kg**, with no source: a co-product credit worth 20% of the hydrogen price, 28% of ethylene's from e-MTO and 19% of diesel's from e-FT. Shipping it as liquid ($0.08/kg) already costs more than this.
 
 Close behind: the aluminium smelter (1,890 of 2,882 in aluminium), the PV-module price and plant, the DRI shaft (840 of 907 in both DRI recipes), chlor-alkali (no document named), the brine-hub pack (150,000 of 235,216 in the lithium hub) and methanol at $0.40/kg (the feed of MTO, MTP and paraxylene).
 

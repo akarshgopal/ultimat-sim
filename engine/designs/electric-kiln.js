@@ -10,8 +10,10 @@
 //     the ~1,450 °C sintering zone, each with its efficiency;
 //   • the plant — the recipe's quarry-to-pack cement plant, less the coal mill and burner train it no
 //     longer needs and less the gas handling a smaller exhaust allows, plus the heaters.
-// It runs on sunlight as a baseload kiln on a PV-charged heat store (the engine's thermal block):
-// refractory and clinker chemistry do not tolerate daily cold starts.
+// It runs on sunlight as a baseload kiln: refractory and clinker chemistry do not tolerate daily cold
+// starts. A PV-charged brick heat store (the engine's thermal block) can carry the calciner through the
+// night, because calcination takes its heat at 900 °C; the plasma torches, mills and fans run on a
+// battery, because no brick store returns gas hot enough for the 1,450 °C sintering zone.
 //
 // Basis: per kg clinker (pathway 'cement' sells clinker as a cement proxy). Screening-grade, every
 // assumption in DEFAULTS. The 'today' preset is the CemZero electrified kiln (Cementa/Vattenfall 2018:
@@ -134,6 +136,9 @@
       fansDrives: p.fansDrivesKWhPerT / 1000,
     };
     const kWhPerKg = energy.heat + energy.mills + energy.fansDrives;
+    // The share of the electricity a brick heat store can stand in for: the calciner's resistive heat.
+    // The sintering zone needs gas hotter than a store holds, and mills and fans need power.
+    const storeShare = (hb.heatMJ * p.calcinerHeatShare / p.resistiveEfficiency / 3.6) / kWhPerKg;
 
     // ---- plant cost per kg clinker/day: the recipe plant, adjusted
     const recipeUsdPerKgDay = recipeAtSize(p.plantKgPerDay);
@@ -160,6 +165,7 @@
       balance: hb,
       energy,
       kWhPerKg,
+      storeShare,
       bom,
       installedUsdPerKgDay,
       installedUsdPerTonneYear: installedUsdPerKgDay * p.plantKgPerDay / tPerYear,
@@ -201,6 +207,7 @@
       materialsFactor: d.materialsUsdPerKgDay / engineBaseAtSize(d.params.plantKgPerDay),
       flexible: false,
       thermal: true,
+      storeShare: d.storeShare,
       minTurndown: d.params.minTurndown,
     } };
   }

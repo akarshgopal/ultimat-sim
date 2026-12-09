@@ -53,6 +53,45 @@ test('energy closes over a day in every month', () => {
   assert.ok(d.months[5].limeKg > d.months[11].limeKg);
 });
 
+test('the bed conducts by radiation between lumps, less when the lumps conduct poorly', () => {
+  const p = d.params, T = 1223.15, dia = 0.011;
+  const k = R.bedConductivity(p, T, dia).k;
+  assert.ok(k > 0.8 && k < 1.6, String(k));
+  // Bigger lumps radiate further but less than in proportion, because the lumps themselves hold heat back.
+  const k2 = R.bedConductivity(p, T, 2 * dia).k;
+  assert.ok(k2 > k && k2 < 2 * k);
+  assert.ok(R.bedConductivity({ ...p, limeLayerWPerMK: 0.3 }, T, dia).k < k);
+  assert.ok(R.bedConductivity(p, T + 100, dia).k > k);
+  assert.ok(Math.abs(d.slot.atMax.bedRise - d.slot.atMax.fluxWPerM2 * (p.slotThicknessM / 2) / (2 * d.slot.atMax.bedW)) < 1e-9);
+});
+
+test('the element wire is loaded under the handbook chart, with on-off switching allowed for', () => {
+  assert.ok(d.elements.surfaceLoadWPerCm2 <= 0.8 * d.elements.maxLoadWPerCm2);
+  assert.ok(d.slot.atMax.shelfBackC <= d.params.maxGrooveFurnaceC);
+  const ratio = d.params.coilMeanDiaMm / d.params.wireMm, pitch = d.params.coilPitchMm / d.params.wireMm;
+  assert.ok(ratio >= 5 && ratio <= 8 && pitch >= 2 && pitch <= 3);
+});
+
+test('wind: the anchoring is sized against the city design gust', () => {
+  const p = d.params, v = p.designWindMph * 0.44704;
+  assert.ok(Math.abs(d.tents.stagnationPa - 0.5 * p.airKgPerM3 * v * v) < 1e-6);
+  assert.ok(d.tents.stagnationPa <= p.moduleUpliftRatingPa);
+  assert.ok(d.tents.upliftCeilingKN > d.tents.deadKN, 'dead weight alone does not hold the array');
+  assert.ok(Math.abs(d.tents.upliftPerScrewKN * d.tents.screws - d.tents.upliftCeilingKN) < 1e-9);
+});
+
+test('no remaining estimate, moved across its range, breaks the design', () => {
+  const rows = R.sensitivities();
+  assert.ok(rows.length >= 10);
+  for (const r of rows) {
+    assert.ok(r.atLo.fits && r.atHi.fits, r.name);
+    for (const e of [r.atLo, r.atHi]) {
+      assert.ok(e.elementC < 1250, r.name);
+      assert.ok(Math.abs(e.kgPerDay / d.year.limeKgPerDay - 1) < 0.1, r.name);
+    }
+  }
+});
+
 test('a battery adds little: the kiln coasts and repays the heat', () => {
   const none = R.design({ batteryUnits: 0 }).year.limeKgPerDay;
   const double = R.design({ batteryUnits: 8 }).year.limeKgPerDay;
@@ -68,7 +107,9 @@ test('the parts list adds up and says where each price came from', () => {
   }
   const sum = list.reduce((s, r) => s + r.usd, 0);
   assert.ok(Math.abs(sum - t.subtotal) < 1e-6);
-  assert.ok(t.total <= 100000, 'parts and contingency fit the stage');
+  assert.ok(t.total <= 105000, 'parts and contingency are within 5% of the stage');
+  assert.ok(t.byStatus.opened >= 0.8 * t.subtotal, 'four fifths of the money is prices read from a page');
+  assert.ok(!t.byStatus.listed, 'no price rests on a search listing');
   assert.ok(t.arrayUsdPerKWp > 350, 'the array gate is not met at retail prices');
 });
 

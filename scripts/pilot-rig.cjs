@@ -29,7 +29,8 @@ const DEFAULTS = Object.freeze({
   moduleLengthM: 2.278, moduleWidthM: 1.134, moduleKg: 31.2, modulesPerPallet: 36,
   pallets: 3, modulesPerString: 8, stringsPerMppt: 2, inverters: 3,
   directModules: 8, // a string wired straight to a heater bank with no inverter: the array design's DC bus, tested small
-  coldestCellC: -5, // record-cold morning for the Voc check (estimate)
+  moduleIsc: 14.36, mpptMaxShortA: 44,
+  coldestCellC: -15, // the Voc check; the station's record low is about -11 °C (search listing, page not opened)
   // Inverter: EG4 12000XP spec sheet (opened).
   mpptPerInverter: 2, mpptMaxUsableA: 35, mpptMaxV: 480, mpptOperatingV: [120, 385], mpptMaxW: 12000,
   inverterAcW: 12000, pvToLoadEff: 0.935, pvToBatteryEff: 0.928, batteryToLoadEff: 0.902,
@@ -38,25 +39,37 @@ const DEFAULTS = Object.freeze({
   // ---- tent structure: purlin from the Steel and Pipes listing (opened): 16 ga 4 × 2.5 in, 25 ft, 25.17 kg
   purlinLengthM: 7.62, purlinKg: 25.17, purlinLinesPerSlope: 2, legSpacingM: 2.3, meanLegM: 0.45, moduleGapM: 0.02,
   tiltDeg: 10,
+  // Wind: 140 mph for Risk Category I at Corpus Christi (City bulletin 021 on the 2024 codes, opened).
+  // The module's rear (uplift) load rating is 2,400 Pa (datasheet).
+  designWindMph: 140, airKgPerM3: 1.225, moduleUpliftRatingPa: 2400,
   // ---- stone and lime
   caoFraction: 0.95, stoneKgPerKg: 1.7455, co2KgPerKg: 0.7455, // as the full-size design
-  lumpMm: [10, 20], // the slot is five top-size lumps thick, so the bed does not bridge (rule of thumb, an estimate)
-  stoneSolidKgPerM3: 2700, // estimate (dense limestone)
-  bedVoidage: 0.42, // estimate (crushed, screened stone)
-  // ---- burn time. Front temperature in 1 atm CO₂ ~900 °C (textbook equilibrium, the figure the full-size
-  // design uses; not re-opened). Lime-layer conductivity 0.3–0.85 W/mK (Sandaka & Specht, record opened).
-  frontC: 900, bedC: 1050, limeLayerWPerMK: 0.6,
-  lumpEmissivity: 0.8, // estimate
+  // A round exit blocks below about six particle diameters (Purdue ME308 notes, opened) and a slot needs about
+  // half a round exit's width (AIChE CEP 2013, opened): three. The slot is five top-size lumps thick.
+  lumpMm: [8, 14],
+  stoneSolidKgPerM3: 2711, // calcite, NBS NSRDS-30 (opened)
+  bedVoidage: 0.42, // estimate; sphere packings in the pebble-bed literature are 0.395–0.43
+  // ---- burn time. CaCO₃ reaches 1 atm of CO₂ between 1100 K (log K -0.397) and 1200 K (+0.264) in NBS
+  // NSRDS-30 (opened): 886 °C by interpolation in 1/T. Lime-layer conductivity 0.3–0.85 W/mK (Sandaka &
+  // Specht, record opened). bedC is the bed's centre, the coldest stone.
+  frontC: 886, bedC: 950, limeLayerWPerMK: 0.6,
+  lumpEmissivity: 0.8, // estimate; no measurement for lime was found. The sensitivity table moves it.
   // Measured: 30 mm lumps ~98% burnt after 2 h at 1000 °C in a lab furnace in air (Mirzaei et al. 2022, opened);
   // the rig's stone is smaller.
-  measuredBurnH: 2, residenceH: 3,
+  measuredBurnH: 2, measuredLumpMm: 30, residenceH: 3,
   // ---- the slot: a bed between two heated walls
-  slotThicknessM: 0.10, slotWidthM: 0.61, hotHeightM: 0.914, // each wall: three 12 × 24 in SiC shelves laid flat, stacked
+  slotThicknessM: 0.07, slotWidthM: 0.61, hotHeightM: 1.219, // each wall: four 12 × 24 in SiC shelves laid flat, stacked
+  shelvesInWalls: 8, spareShelves: 2,
   preheatHeightM: 0.6, coolHeightM: 0.6,
-  bedWPerMK: 3, // estimate. Radiation between lumps: 4σT³·d·ε ≈ 6 W/mK for 15 mm lumps at 1050 °C; halved.
+  // Bed conductivity: radiation between lumps by Breitbach and Barthels' exchange factor (as given in van der
+  // Meer's thesis, opened), which allows for the lump's own poor conduction. Conduction through the gas and
+  // the contact points is left out, so the figure is on the low side. Set a number here to override.
+  bedWPerMK: null,
   shelfThicknessM: 0.019, shelfWPerMK: 15, // conductivity an estimate
   elementGapM: 0.05,
-  radiationExchange: 0.7, // element row to shelf, effective emissivity (estimate)
+  // Element row to shelf: Kanthal's emissivity, fully oxidized, is 0.70 (handbook, opened); the shelf's 0.9 is
+  // an estimate. Two parallel grey planes: 1/(1/0.70 + 1/0.9 - 1).
+  radiationExchange: 0.65,
   // ---- lining. Conductivity tables from the makers' datasheets (opened): Morgan K-23 brick (ASTM C182),
   // Morgan Cerablanket 128 kg/m³ (ASTM C201). °C → W/mK.
   brick: Object.freeze({ thicknessM: 0.114, k: [[260, 0.13], [540, 0.17], [815, 0.2], [1100, 0.24]], kgPerM3: 513 }),
@@ -64,19 +77,30 @@ const DEFAULTS = Object.freeze({
   skinWPerM2K: 10, ambientC: 25, // still-air film (estimate)
   endZoneMeanC: 500, // mean inside face of the preheat and cooling zones (estimate)
   openingsAllowance: 0.15, // feed and discharge openings, thermocouple ports, element leads: added to wall loss (estimate)
-  // ---- heat balance per kg lime, as the full-size design's, with a small rig's recovery
+  // ---- heat balance per kg lime. The lime is cooled by air, not by CO₂: lime cooling in CO₂ takes it back up
+  // (Novel lime calcination system, ACS Omega 2020, opened: 'cooled by the air to avoid carbonation'). So
+  // none of the lime's heat returns. The stone is preheated by the CO₂ it gives off, which has half the
+  // stone's heat capacity and so leaves cool.
   limeCpKJPerKgK: 0.9, exhaustCpKJPerKgK: 1.1,
-  coolerRecovery: 0.5, // share of the lime's heat the cold-side CO₂ recycle returns (estimate; the rig measures it)
-  exhaustC: 300, // estimate
+  coolerRecovery: 0,
+  limeOutC: 1050, // the lime leaves the slot at about the bed's mean temperature
+  exhaustC: 150, // estimate; 100 K either way moves the heat per kg by 2%
   // ---- elements. Kanthal A-1 handbook (opened): 1.45 Ω·mm²/m at 20 °C, 1400 °C limit in air.
-  wireMm: 2.05, // 12 gauge
+  wireMm: 1.83, // 13 gauge
   resistivityOhmMm2PerM: 1.45,
-  hotResistanceFactor: 1.04, // estimate (the handbook's curve was not read)
-  circuitV: 240, circuits: 6, circuitW: 3400,
-  maxSurfaceLoadWPerCm2: 2, // estimate: Kanthal's furnace chart is an image that could not be read
-  coilMeanDiaMm: 10, coilPitchMm: 4.1, grooveSpacingM: 0.025,
+  hotResistanceFactor: 1.04, // handbook table, A-1 at 1,000–1,200 °C
+  circuitV: 240, circuits: 8, circuitW: 2700,
+  // Kanthal's furnace handbook (2001, opened), Fig. 4, curve a, wire in grooves: maximum recommended surface
+  // load against furnace temperature, read off the chart to about ±0.2 W/cm². It is for wire of 3 mm or more
+  // on thyristor control; thinner wire 'must' carry less, by an amount the handbook does not give.
+  grooveLoadWPerCm2: [[800, 4.9], [900, 4.2], [1000, 3.5], [1100, 2.9], [1200, 2.4], [1300, 2.0]],
+  thinWireDerate: 0.7, // estimate
+  maxGrooveFurnaceC: 1250, // same handbook: spirals in grooves
+  maxWallLoadKWPerM2: 35, // same handbook, at 1,000 °C; falls with temperature
+  coilMeanDiaMm: 10, coilPitchMm: 3.7, grooveSpacingM: 0.025, // coil 5–8 wire diameters across, pitch 2–3 (Kanthal furnace handbook)
+ 
   // ---- auxiliaries
-  auxW: 250, // controls, recycle blower, instruments (estimate)
+  auxW: 250, // controls, cooling-air blower, instruments (estimate)
   // ---- campaign
   campaignDays: 240, // eight months of running
   contingency: 0.15,
@@ -92,6 +116,18 @@ const interp = (table, x) => {
   }
   return table[table.length - 1][1];
 };
+
+// Radiant conductivity of a packed bed, k = 4·F_E·σ·d·T³, with Breitbach and Barthels' exchange factor
+//   F_E = [1 − √(1−ε)]·ε + √(1−ε)/(2/ε_r − 1) · (B+1)/B · 1/(1 + 1/((2/ε_r − 1)·Λ)),
+//   B = 1.25·((1−ε)/ε)^(10/9),  Λ = k_solid/(4σT³d)
+// (ε the bed's voidage, ε_r the lumps' emissivity). A lump that conducts poorly cannot pass on what it absorbs.
+function bedConductivity(p, T, d) {
+  const e = p.bedVoidage, er = p.lumpEmissivity, root = Math.sqrt(1 - e);
+  const B = 1.25 * ((1 - e) / e) ** (10 / 9);
+  const unit = 4 * SIGMA * T ** 3 * d, lambda = p.limeLayerWPerMK / unit;
+  const FE = (1 - root) * e + root / (2 / er - 1) * (B + 1) / B / (1 + 1 / ((2 / er - 1) * lambda));
+  return { FE, k: FE * unit };
+}
 
 // Steady loss per m² through brick + blanket + outside film, conductivities at each layer's mean temperature.
 function wallFlux(p, hotC, blanketLayers) {
@@ -127,7 +163,7 @@ function design(overrides = {}) {
     boughtKWp: modulesBought * p.moduleW / 1000,
     stringVocCold, stringVmp, stringVmpHot, mpptA, mpptW, acCapKW,
     fits: stringVocCold <= p.mpptMaxV && stringVmp <= p.mpptOperatingV[1] && stringVmpHot >= p.mpptOperatingV[0]
-      && mpptA <= p.mpptMaxUsableA && mpptW <= p.mpptMaxW && modulesBought >= modulesOnInverters + p.directModules,
+      && mpptA <= p.mpptMaxUsableA && p.stringsPerMppt * p.moduleIsc <= p.mpptMaxShortA && mpptW <= p.mpptMaxW && modulesBought >= modulesOnInverters + p.directModules,
   };
   // Tents: modules stand long side up the slope; two purlin lines under each slope run the length of the row.
   const tentModules = modulesOnInverters + p.directModules;
@@ -145,6 +181,15 @@ function design(overrides = {}) {
     steelKgPerM2: steelKg / moduleAreaM2,
     groundM2: rows * rowLengthM * (2 * p.moduleLengthM * Math.cos(tiltRad) + 1.0), // 1 m walkway per row
   };
+  // One ground screw under each eave leg and one under each pair of ridge legs.
+  tents.screws = rows * 3 * (Math.ceil(rowLengthM / p.legSpacingM) + 1);
+  // Wind at its worst: the full stagnation pressure of the design gust lifting every module at once. A real
+  // tent sees a fraction of this (the code's pressure coefficients, a structural engineer's job); this is the ceiling.
+  const windMs = p.designWindMph * 0.44704;
+  tents.stagnationPa = 0.5 * p.airKgPerM3 * windMs ** 2;
+  tents.upliftCeilingKN = tents.stagnationPa * moduleAreaM2 / 1000;
+  tents.upliftPerScrewKN = tents.upliftCeilingKN / tents.screws;
+  tents.deadKN = (tentModules * p.moduleKg + steelKg) * 9.81 / 1000;
 
   // ---------------------------------------------------------------- one lump
   // Shrinking core with heat as the only resistance (Cheng & Specht: above 950 °C and 20 mm, heat transfer
@@ -162,7 +207,7 @@ function design(overrides = {}) {
 
   // ---------------------------------------------------------------- heat per kg lime
   const reaction = CALCINATION_MJ_PER_KG_CAO * p.caoFraction;
-  const limeSensible = p.limeCpKJPerKgK * (p.bedC - p.ambientC) / 1000;
+  const limeSensible = p.limeCpKJPerKgK * (p.limeOutC - p.ambientC) / 1000;
   const limeLost = (1 - p.coolerRecovery) * limeSensible;
   const exhaust = p.co2KgPerKg * p.exhaustCpKJPerKgK * (p.exhaustC - p.ambientC) / 1000;
   const processMJ = reaction + limeLost + exhaust;
@@ -175,15 +220,20 @@ function design(overrides = {}) {
   const maxLimeKgPerH = holdupStoneKg / p.residenceH / p.stoneKgPerKg;
   const heatedWallM2 = 2 * p.slotWidthM * p.hotHeightM;
   // Heat enters both faces and is taken up through the bed's thickness: face-to-centre rise q″·(b/2)/(2k).
+  const meanLumpM = (p.lumpMm[0] + p.lumpMm[1]) / 2000;
   const atRate = limeKgPerH => {
     const processW = limeKgPerH * heat.processKWhPerKg * 1000;
     const flux = processW / heatedWallM2;
-    const bedRise = flux * (p.slotThicknessM / 2) / (2 * p.bedWPerMK);
+    let bedW = p.bedWPerMK, bedRise = 0;
+    for (let i = 0; i < 40; i++) { // conductivity at the bed's mean temperature
+      if (p.bedWPerMK == null) bedW = bedConductivity(p, p.bedC + bedRise / 2 + 273.15, meanLumpM).k;
+      bedRise = flux * (p.slotThicknessM / 2) / (2 * bedW);
+    }
     const shelfRise = flux * p.shelfThicknessM / p.shelfWPerMK;
     const faceC = p.bedC + bedRise; // shelf face on the bed side, with the bed centre held at bedC
     const shelfBackK = faceC + shelfRise + 273.15;
     const elementC = (shelfBackK ** 4 + flux / (SIGMA * p.radiationExchange)) ** 0.25 - 273.15;
-    return { limeKgPerH, processW, fluxWPerM2: flux, bedRise, faceC, elementC };
+    return { limeKgPerH, processW, fluxWPerM2: flux, bedW, bedRise, faceC, shelfBackC: shelfBackK - 273.15, elementC };
   };
   const slot = {
     hotVolumeM3, stoneBulk, holdupStoneKg, maxLimeKgPerH, heatedWallM2, atMax: atRate(maxLimeKgPerH),
@@ -229,7 +279,10 @@ function design(overrides = {}) {
     surfaceLoadWPerCm2: p.circuitW / (wirePerCircuitM * cm2PerM),
     coilM: wireM * coilMPerWireM, grooveM: 2 * Math.floor(p.hotHeightM / p.grooveSpacingM) * p.slotWidthM,
   };
-  elements.fits = elements.coilM <= elements.grooveM && elements.surfaceLoadWPerCm2 <= p.maxSurfaceLoadWPerCm2;
+  elements.maxLoadWPerCm2 = interp(p.grooveLoadWPerCm2, slot.atMax.shelfBackC) * p.thinWireDerate;
+  elements.wallLoadKWPerM2 = elements.heaterKW / slot.heatedWallM2;
+  elements.fits = elements.coilM <= elements.grooveM && elements.surfaceLoadWPerCm2 <= elements.maxLoadWPerCm2
+    && slot.atMax.shelfBackC <= p.maxGrooveFurnaceC && elements.wallLoadKWPerM2 <= p.maxWallLoadKWPerM2;
 
   // ---------------------------------------------------------------- a day in each month
   // Half-hour steps on the engine's profile for the site. Each step the array's AC first carries the
@@ -309,6 +362,49 @@ const SRC = Object.freeze({
   castable: 'https://www.sheffield-pottery.com/products/loucast-3000-castable-mortar-lvclc',
   thermocouple: 'https://www.sheffield-pottery.com/products/cone-art-kilns-replacement-thermocouple-8-type-k-tucthermo8',
   co2: 'https://www.co2meter.com/products/explorir-100-pct-co2-sensor',
+  wire13: 'https://kruegerpottery.com/products/wire13_1',
+  blanket: 'https://www.simondstore.com/product/ceramic-fiber-insulation-blanket-roll-1-x-24-x-25-2400f-8-density-fireproof-insulation-blanket-for-stove-forge-oven-foundry-furnace-chimney-fireplace-insulation-dishwasher-insulation-blanke/',
+  mortar: 'https://pmcsupplies.com/products/sairset-general-purpose-fireclay-mortar-55-lb-pail',
+  sheet: 'https://store.steelandpipes.com/products/galvanized-steel-sheet-gauge-16',
+  angle: 'https://www.steelsupplylp.com/sku/100222',
+  gate: 'https://surplusrecord.com/listing/6-dezurik-manual-knife-gate-valve-carbon-steel-unused-775929/',
+  blower: 'https://penntoolco.com/80059264',
+  typeS: 'https://kruegerpottery.com/products/1000120',
+  typeK: 'https://kruegerpottery.com/products/1250003',
+  tube: 'https://kruegerpottery.com/products/1250006',
+  ssr: 'https://www.automationdirect.com/pn/GQ-75-60-D-1-3',
+  heatsink: 'https://www.auberins.com/index.php?main_page=product_info&products_id=617',
+  plc: 'https://www.automationdirect.com/pn/C2-01CPU',
+  thm: 'https://www.automationdirect.com/pn/C0-04THM',
+  limit: 'https://blackhawksupply.com/products/omega-cn706',
+  kilnContactor: 'https://blackhawksupply.com/products/schneider-electric-8910dpa62v09-definite-purpose-contactor-type-dpa-60a-2-poles-220-vac-50hz-208-240-vac-60hz',
+  meter: 'https://ekmmetering.com/products/universal-single-phase-kwh-meter',
+  enclosure: 'https://www.automationdirect.com/pn/N12242408',
+  scale: 'https://ussolid.com/products/u-s-solid-bench-scale-350-lb-x-0-02-lb-stainless-steel-postal-package-shipping-scale-digital-platform-balance-with-16-x-20-platform-html',
+  furnace: 'https://pmcsupplies.com/products/standard-tabletop-hi-temp-2200-f-electric-burnout-oven-kiln-for-3d-pla-resin-and-carvable-wax',
+  balance: 'https://ussolid.com/products/u-s-solid-500g-x-0-01-g-precision-balance-digital-lab-scale-rectangular-ss-pan-html',
+  freight: 'https://www.portlandiaelectric.supply/pages/freight-shipping',
+  purlinTx: 'https://www.ironrodsteel.com/product/cee-purlin-4x2x25-galv/',
+  midClamp: 'https://signaturesolar.com/top-rack-mid-clamp-px2n/',
+  screw: 'https://signaturesolar.com/chiko-usa-lawn-lizard-46-in-ground-screw/',
+  pvWire: 'https://signaturesolar.com/500-ft-10-awg-copper-pv-wire-black-and-red-30-amp/',
+  mc4: 'https://signaturesolar.com/staubli-mc4-connectors-male-and-female-12awg-10-awg/',
+  isolator: 'https://signaturesolar.com/dc-disconnect-rooftop-isolator-switch-by-imo/',
+  copper: 'https://elliottelectric.com/P/Item/COP/BARE6S0L315',
+  rod: 'https://www.elliottelectric.com/P/Item/GAV/6258/',
+  pyranometer: 'https://www.apogeeinstruments.com/sp-110-ss-self-powered-pyranometer/',
+  logger: 'https://www.dataq.com/products/di-2008/',
+  rack: 'https://signaturesolar.com/pre-assembled-eg4-enclosed-battery-rack-6-slot-wheels-included-bus-bar-covers-welded-grey/',
+  panel: 'https://sonicelectric.com/products/sn-series-125-amp-20-space-40-circuit-outdoor-main-lug-plug-on-neutral-load-center-with-main-breaker',
+  breaker: 'https://www.myhardwaresupply.com/square-d-homeline-circuit-breaker-20a-2pole-breaker-269162.html',
+  container: 'https://onsitestorage.com/product/used-20-ft-shipping-container-standard-8-ft-6-in-high-used-wind-and-water-tight-wwt-conex-storage-container-houston-tx',
+  contactor: 'https://www.masterelectronics.com/en/gigavac-clean-energy/gv200cab1-57064359.html',
+  stone: 'https://irvmat.com/wp-content/uploads/2025/01/CalPro-2025-Price-List.pdf',
+  haul: 'https://agendalink.fortbendcountytx.gov/docs/2024/CCTR/20240326_3881/60321%5FB24%2D041%2ETabulation%2Epdf',
+  yard: 'https://www.commercialcafe.com/commercial-property/us/tx/corpus-christi/2500-agnes-st/',
+  fees: 'https://www.corpuschristitx.gov/media/c5dka34k/fy-2026-development-fee-schedule.pdf',
+  xrf: 'https://geochemistry.isgs.illinois.edu/?p=203',
+  gc: 'https://betalab.tamu.edu/files/2026/01/BETA-Lab-Fee-Schedule-2026.pdf',
 });
 
 function parts(d = design()) {
@@ -316,52 +412,84 @@ function parts(d = design()) {
   const row = (group, item, qty, unit, unitUsd, status, source, note) =>
     ({ group, item, qty, unit, unitUsd, usd: qty * unitUsd, status, source: source || null, note: note || '' });
   const O = 'opened', L = 'listed', E = 'estimate';
-  const pvWireFt = up(d.array.strings * 2 * 25 / 0.3048 + 300, 500);
+  const stoneT = up(d.campaign.stoneT * 1.15);
+  const permitUsd = Math.round(60000 * (0.007 * 1.4 + 0.0025) * 1.045);
+  const pvWireSets = up((d.array.strings + 1) * 2 * 25 / 0.3048 / 1000); // 25 m mean home run, out and back
+  // Clamp positions: along each slope of each row, one more than the modules, on two purlin lines.
+  const clampPositions = d.tents.rows * 2 * (d.tents.tentModules / (2 * d.tents.rows) + 1) * 2;
   return [
     // ---- array
     row('array', 'SolarSpace 580 W TOPCon bifacial module, pallet of 36', p.pallets, 'pallet', 5612.40, O, SRC.module, '$155.90 a module, $0.27/W'),
-    row('array', 'Pallet freight to site', p.pallets, 'pallet', 500, E),
-    row('array', 'Galvanized C purlin, 16 ga 4 × 2.5 in × 25 ft (tent rails and legs)', d.tents.purlins, 'piece', 73.75, O, SRC.purlin, '$2.93/kg; the seller is in Puerto Rico, a Texas yard has to be quoted'),
-    row('array', 'Steel freight', 1, 'lot', 600, E),
-    row('array', 'Module clamps and bolts, four per module', d.tents.tentModules * 4, 'piece', 2.5, E),
-    row('array', 'Footings: concrete blocks or earth anchors', d.tents.legs, 'piece', 12, E, null, 'anchoring must be checked for a coastal wind zone'),
-    row('array', 'PV wire, 10 AWG 2 kV, 500 ft spool', pvWireFt / 500, 'spool', 381, L, null, 'listings $315–381'),
-    row('array', 'Connectors, string fuses, disconnects, combiner, grounding', 1, 'lot', 1500, E),
-    row('array', 'Irradiance sensor, module temperature probes, logger', 1, 'lot', 1200, E, null, 'the soiling and panel-temperature gate'),
+    row('array', 'Pallet freight', p.pallets, 'pallet', 395, O, SRC.freight, 'one distributor\'s flat pallet rate, re-quoted after order'),
+    row('array', 'Galvanized C purlin 4 × 2 in × 25 ft, Houston (tent rails and legs)', d.tents.purlins, 'piece', 59.75, O, SRC.purlinTx, 'gauge not stated on the page; $73.75 for 16 ga 4 × 2.5 in elsewhere'),
+    row('array', 'Steel delivery, Houston to site', 1, 'lot', 600, E),
+    row('array', 'Module mid clamp, 30–40 mm frame', clampPositions, 'piece', 1.79, O, SRC.midClamp, 'made for a rail system; fit to purlin to be checked'),
+    row('array', 'Bolts and nuts for clamps and purlin joints', clampPositions + d.tents.legs * 2, 'piece', 1, E),
+    row('array', 'Ground screw, 46 in, with bracket', d.tents.screws, 'piece', 70, O, SRC.screw, 'sold for a ground mount rated to 185 mph; pull-out per screw not stated'),
+    row('array', 'PV wire 10 AWG copper, 500 ft red + 500 ft black', pvWireSets, 'set', 568.57, O, SRC.pvWire, 'voltage rating not stated on the page'),
+    row('array', 'MC4 connector pair', 40, 'pair', 4.60, O, SRC.mc4),
+    row('array', 'DC isolator, 4 pole, 2 strings, 700 V 32 A', p.inverters * p.mpptPerInverter + 1, 'unit', 89.68, O, SRC.isolator, 'one per tracker and one for the direct string; the inverter takes two strings per tracker, so no combiner'),
+    row('array', 'Bare copper #6, 315 ft', 1, 'reel', 318.39, O, SRC.copper),
+    row('array', 'Ground rod 5/8 in × 8 ft', 4, 'piece', 40.33, O, SRC.rod),
+    row('array', 'Apogee SP-110 pyranometer', 2, 'unit', 255, O, SRC.pyranometer, 'one per slope'),
+    row('array', 'DATAQ DI-2008 logger, 8 thermocouple or voltage inputs', 1, 'unit', 599, O, SRC.logger, 'module temperatures and irradiance'),
+    row('array', 'Thermocouples for module backs', 6, 'piece', 15, E),
     // ---- power
     row('power', 'EG4 12000XP inverter, 12 kW, two trackers', p.inverters, 'unit', 1899.99, O, SRC.inverter, 'backordered when read; $2,589 at another seller'),
     row('power', 'Eco-Worthy 48 V 100 Ah rack battery, 5.12 kWh', p.batteryUnits, 'unit', 890, O, SRC.battery),
-    row('power', 'Battery rack, busbars, cables, breaker', 1, 'lot', 700, E),
-    row('power', 'Load centre, breakers, contactors, cable to the kiln', 1, 'lot', 1800, E),
-    row('power', 'Equipment shed or container for inverters and batteries', 1, 'lot', 2500, E, null, 'the inverter is rated for indoor use, 0–45 °C'),
-    row('power', 'DC contactor and heater bank for the no-inverter string', 1, 'lot', 600, E),
+    row('power', 'EG4 enclosed battery rack, 6 slot, with busbars', 1, 'unit', 729.99, O, SRC.rack),
+    row('power', 'Siemens 125 A outdoor load centre with main breaker', 1, 'unit', 418, O, SRC.panel),
+    row('power', 'Two-pole 20 A breaker', p.circuits + 2, 'piece', 21.11, O, SRC.breaker, 'Square D part priced; the panel needs Siemens ones'),
+    row('power', 'Cable, conduit and lugs, inverters to panel to kiln', 1, 'lot', 800, E),
+    row('power', 'Used 20 ft shipping container, Houston depot', 1, 'unit', 1174, O, SRC.container, 'houses inverters, batteries, controls and tools; the inverter is rated for indoor use'),
+    row('power', 'Container delivery to site', 1, 'lot', 700, E),
+    row('power', 'DC contactor for the no-inverter string (Gigavac GV200)', 1, 'unit', 165.27, O, SRC.contactor, 'out of stock when read; rating to be confirmed against 450 V'),
+    row('power', 'Heater bank for the no-inverter string', 1, 'lot', 200, E, null, 'offcuts of the element wire on a brick former'),
     // ---- kiln
-    row('kiln', 'Kanthal A-1 wire, 12 gauge', up(d.elements.wireFt * 1.1, 10), 'ft', 4.15, O, SRC.wire, 'by-the-foot price; a spool from a wire house should be less'),
-    row('kiln', 'Silicon carbide kiln shelf 12 × 24 × ¾ in (the heated walls)', 6 + 2, 'piece', 250, O, SRC.shelf, 'six in the walls, two spares'),
+    row('kiln', 'Kanthal A-1 wire, 13 gauge', up(d.elements.wireFt * 1.1, 10), 'ft', 0.84, O, SRC.wire13, '12 gauge is $4.15 a foot at another seller'),
+    row('kiln', 'Silicon carbide kiln shelf 12 × 24 × ¾ in (the heated walls)', p.shelvesInWalls + p.spareShelves, 'piece', 250, O, SRC.shelf, 'eight in the walls, two spares; $126.50 at another seller, thickness not stated'),
     row('kiln', 'G-26 insulating firebrick, 3 in (hot zone)', up(d.lining.hotBricks * 1.1, 5), 'brick', 8.38, O, SRC.g26),
     row('kiln', 'G-23 insulating firebrick, 2.5 in (preheat and cooling zones)', up(d.lining.endBricks * 1.1, 5), 'brick', 5.60, O, SRC.g23),
     row('kiln', 'Super-duty hard firebrick, 2.5 in (faces the stone rubs)', up(d.lining.hardBricks * 1.1, 5), 'brick', 5.45, O, SRC.hard),
-    row('kiln', 'Ceramic fibre blanket 1 in × 24 in × 25 ft, 128 kg/m³', up(d.lining.blanketM2 * 1.1 / 4.65), 'roll', 114.60, L, null, 'five-pack listing'),
+    row('kiln', 'Ceramic fibre blanket 1 in × 24 in × 25 ft, 128 kg/m³, 2400 °F', up(d.lining.blanketM2 * 1.1 / 4.65), 'roll', 139.95, O, SRC.blanket),
     row('kiln', 'Loucast 3000 castable, 50 lb (feed throat, discharge hearth)', 6, 'bag', 68, O, SRC.castable),
-    row('kiln', 'Refractory mortar, element staples, lead-out tubes', 1, 'lot', 500, E),
-    row('kiln', 'Steel casing and frame: sheet, angle, strut', 1, 'lot', 1800, E, SRC.strut, 'strut read at $82.40 per 10 ft'),
-    row('kiln', 'Feed hopper with double flap, discharge gate, chutes (fabricated)', 1, 'lot', 3000, E),
-    row('kiln', 'CO₂ recycle: blower, finned cooling pipe, valves, flow meter', 1, 'lot', 1500, E),
+    row('kiln', 'Sairset refractory mortar, 55 lb pail', 2, 'pail', 118.95, O, SRC.mortar),
+    row('kiln', 'Element staples and ceramic lead-out tubes', 1, 'lot', 300, E),
+    row('kiln', 'Galvanized sheet, 16 gauge, 4 × 8 ft (casing)', 6, 'sheet', 129.60, O, SRC.sheet, 'a Puerto Rico seller; no mainland page opened'),
+    row('kiln', 'Steel angle 2 × 2 × ⅛ in, 20 ft, Houston (frame)', 12, 'piece', 47.72, O, SRC.angle),
+    row('kiln', 'Knife gate, 6 in, manual (discharge)', 1, 'unit', 800, O, SRC.gate, 'one unused valve at a surplus dealer; no new bulk-solids gate has a published price'),
+    row('kiln', 'Feed hopper with double flap, chutes (fabricated)', 1, 'lot', 1500, E),
+    row('kiln', 'Regenerative blower, 27 CFM (cooling air)', 1, 'unit', 1197.65, O, SRC.blower, 'for ambient air; the hot offtake needs a fan of its own'),
+    row('kiln', 'Offtake fan, ducts, dampers', 1, 'lot', 500, E),
     // ---- controls and measurement
-    row('controls', 'Type K thermocouple', 10, 'piece', 32.99, O, SRC.thermocouple, 'Type K is at its limit in the hot zone; two Type S there would be about $325 each'),
-    row('controls', 'SCR power controller, 60 A zero-cross', 2, 'unit', 535, L, null, 'three circuits each'),
-    row('controls', 'PLC with two thermocouple input modules', 1, 'lot', 540, L),
-    row('controls', 'Energy meters, one per heater zone and one for auxiliaries', 4, 'unit', 120, E),
+    row('controls', 'Type S thermocouple with protection tube (elements, wall face)', 2, 'piece', 300, O, SRC.typeS),
+    row('controls', 'Type K thermocouple, 8 gauge, 12 in', 8, 'piece', 22, O, SRC.typeK),
+    row('controls', 'Mullite protection tube, 12 in', 8, 'piece', 22, O, SRC.tube),
+    row('controls', 'Solid-state relay, 75 A, 600 V', 2, 'unit', 52, O, SRC.ssr, 'one per heater zone, switched in short bursts by the PLC; an SCR controller is $621'),
+    row('controls', 'Heat sink for the relay', 2, 'unit', 60.99, O, SRC.heatsink),
+    row('controls', 'CLICK PLUS PLC: CPU, power supply, relay output module', 1, 'set', 113 + 75 + 65, O, SRC.plc),
+    row('controls', 'Thermocouple input module, 4 channel', 3, 'unit', 217, O, SRC.thm),
+    row('controls', 'Over-temperature limit controller', 1, 'unit', 240.99, O, SRC.limit),
+    row('controls', 'Contactor, 2 pole 60 A (safety cut-out, one per zone)', 2, 'unit', 166.99, O, SRC.kilnContactor),
+    row('controls', 'kWh meter, 100 A pass-through', 3, 'unit', 112, O, SRC.meter, 'two heater zones and the auxiliaries'),
+    row('controls', 'Steel enclosure 24 × 24 × 8 in', 1, 'unit', 516, O, SRC.enclosure),
+    row('controls', 'Terminal blocks, fuses, wire, glands', 1, 'lot', 400, E),
     row('controls', 'CO₂ sensor, 0–100%', 1, 'unit', 197, O, SRC.co2),
-    row('controls', 'Enclosure, fusing, over-temperature cut-out, wiring', 1, 'lot', 1200, E),
-    row('controls', 'Platform scale, drums, sieves', 1, 'lot', 900, E),
-    row('controls', 'Lab: small muffle furnace and balance (loss on ignition), titration kit', 1, 'lot', 1800, E),
+    row('controls', 'Bench scale, 350 lb', 1, 'unit', 199, O, SRC.scale),
+    row('controls', 'Benchtop kiln to 1,200 °C (loss on ignition)', 1, 'unit', 599.95, O, SRC.furnace, 'a jewellery burnout kiln, not a laboratory furnace'),
+    row('controls', 'Balance, 500 g × 0.01 g', 1, 'unit', 79.59, O, SRC.balance),
+    row('controls', 'Crucibles, sieves, drums, titration glassware', 1, 'lot', 600, E),
     // ---- site and running
-    row('site', 'Crushed, screened high-calcium limestone, delivered', up(d.campaign.stoneT * 1.15), 't', 75, E, null, 'Texas county bids for base stone were $57–61/t delivered; chemical-grade screened stone will be more'),
-    row('site', 'Land lease, fence, gravel pad, eight months', 1, 'lot', 6000, E),
-    row('site', 'Permits, electrical inspection, insurance', 1, 'lot', 4000, E),
+    row('site', 'High-calcium limestone, 8–14 mm, at the quarry', stoneT, 't', 66, O, SRC.stone, 'an Indiana producer\'s list price ($59.85 a short ton); no Texas price for kiln stone is published'),
+    row('site', 'Haulage, 230 km from the New Braunfels quarries', stoneT, 't', 47, O, SRC.haul, 'a Texas county bid: $0.25–0.60 per ton-mile; $0.30 used'),
+    row('site', 'Yard lease, a quarter acre for ten months', 10, 'month', 500, O, SRC.yard, 'a 1.7 acre Corpus Christi yard is listed at $2,000 a month'),
+    row('site', 'Fence, gravel, signage', 1, 'lot', 2500, E),
+    row('site', 'City permits: building 0.70% of value, plan review 40% of that, electrical 0.25%, 4.5% surcharge', 1, 'lot', permitUsd, O, SRC.fees, 'on $60,000 of installed value'),
+    row('site', 'Structural engineer: wind check and stamped drawings', 1, 'lot', 3000, E, null, 'required by the windstorm rules on this coast'),
+    row('site', 'Liability insurance, ten months', 1, 'lot', 2000, E),
     row('site', 'Tools, safety gear, consumables', 1, 'lot', 2500, E),
-    row('site', 'Outside lab analyses of lime and of the CO₂', 1, 'lot', 2500, E),
+    row('site', 'XRF analysis with loss on ignition, commercial rate', 12, 'sample', 130, O, SRC.xrf),
+    row('site', 'CO₂ by gas chromatography', 10, 'sample', 40, O, SRC.gc, 'concentration, not a certified purity assay'),
   ];
 }
 
@@ -385,7 +513,27 @@ function totals(d = design(), list = parts(d)) {
   };
 }
 
-module.exports = { DEFAULTS, SRC, design, parts, totals, wallFlux, interp };
+// What the numbers that are still estimates move: each one pushed to either end of a plausible range.
+const RANGES = Object.freeze([
+  ['lump emissivity', 'lumpEmissivity', 0.6, 0.9],
+  ['lime shell conductivity, W/mK', 'limeLayerWPerMK', 0.3, 0.85],
+  ['bed voidage', 'bedVoidage', 0.38, 0.46],
+  ['shelf conductivity, W/mK', 'shelfWPerMK', 5, 40],
+  ['element-to-shelf exchange', 'radiationExchange', 0.5, 0.8],
+  ['outside film, W/m²K', 'skinWPerM2K', 6, 15],
+  ['end zones mean inside, °C', 'endZoneMeanC', 400, 650],
+  ['openings allowance', 'openingsAllowance', 0.05, 0.3],
+  ['exhaust, °C', 'exhaustC', 100, 300],
+  ['lime leaving the slot, °C', 'limeOutC', 950, 1120],
+  ['auxiliaries, W', 'auxW', 150, 500],
+  ['battery usable share', 'batteryUsableFrac', 0.8, 1],
+]);
+function sensitivities() {
+  const pick = d => ({ kgPerDay: d.year.limeKgPerDay, kWhPerKg: d.year.kWhPerKg, elementC: d.slot.atMax.elementC, fits: d.elements.fits });
+  return RANGES.map(([label, key, lo, hi]) => ({ label, key, base: DEFAULTS[key], lo, hi, atLo: pick(design({ [key]: lo })), atHi: pick(design({ [key]: hi })) }));
+}
+
+module.exports = { DEFAULTS, SRC, RANGES, design, parts, totals, sensitivities, wallFlux, interp, bedConductivity };
 
 if (require.main === module) {
   const md = process.argv.includes('--md');
@@ -403,27 +551,33 @@ if (require.main === module) {
     ['on inverters', `${d.array.modulesOnInverters} in ${d.array.strings} strings of ${d.params.modulesPerString} = ${f(d.array.kWp, 1)} kWp`],
     ['string Voc, coldest morning', `${f(d.array.stringVocCold)} V (limit ${d.params.mpptMaxV})`],
     ['string Vmp, 25 °C / hot', `${f(d.array.stringVmp)} / ${f(d.array.stringVmpHot)} V (tracker ${d.params.mpptOperatingV.join('–')})`],
+    ['tracker short-circuit current', `${f(d.params.stringsPerMppt * d.params.moduleIsc, 1)} A (limit ${d.params.mpptMaxShortA})`],
     ['tracker current, power', `${f(d.array.mpptA, 1)} A (limit ${d.params.mpptMaxUsableA}), ${f(d.array.mpptW / 1000, 2)} kW (limit 12)`],
     ['fits', String(d.array.fits)],
     ['tent rows', `${d.tents.rows} × ${f(d.tents.rowLengthM, 1)} m long × ${f(d.tents.rowWidthM, 2)} m wide, ridge ${f(d.tents.ridgeRiseM, 2)} m above the eaves`],
     ['purlins, legs', `${d.tents.purlins} pieces, ${d.tents.legs} legs, ${f(d.tents.steelKg)} kg = ${f(d.tents.steelKgPerM2, 2)} kg per m² of module`],
     ['ground', `${f(d.tents.groundM2)} m²`],
+    ['wind', `${d.params.designWindMph} mph gust: ${f(d.tents.stagnationPa)} Pa at full stagnation (module rated ${f(d.params.moduleUpliftRatingPa)} Pa uplift); ceiling ${f(d.tents.upliftCeilingKN)} kN on the array, ${f(d.tents.upliftPerScrewKN, 1)} kN on each of ${d.tents.screws} ground screws; dead weight ${f(d.tents.deadKN)} kN`],
   ]));
   out.push('\nKILN', table(['', ''], [
-    ['lump burn time, theory', `${f(d.lump.burnH[0], 2)}–${f(d.lump.burnH[1], 2)} h for ${d.params.lumpMm.join('–')} mm; measured ${d.lump.measuredBurnH} h; designed ${d.lump.residenceH} h`],
+    ['lump burn time, theory', `${f(d.lump.burnH[0], 2)}–${f(d.lump.burnH[1], 2)} h for ${d.params.lumpMm.join('–')} mm with the bed's centre at ${d.params.bedC} °C against a front at ${d.params.frontC} °C; measured ${d.lump.measuredBurnH} h for ${d.params.measuredLumpMm} mm; designed ${d.lump.residenceH} h`],
+    ['bed conductivity', `${f(d.slot.atMax.bedW, 2)} W/mK by radiation between lumps`],
     ['heat per kg lime', `${f(d.heat.processMJ, 2)} MJ = ${f(d.heat.processKWhPerKg, 3)} kWh (reaction ${f(d.heat.reaction, 2)}, lime ${f(d.heat.limeLost, 2)}, exhaust ${f(d.heat.exhaust, 2)})`],
     ['hot zone', `${f(d.slot.hotVolumeM3 * 1000, 1)} L, ${f(d.slot.holdupStoneKg)} kg stone, max ${f(d.slot.maxLimeKgPerH, 1)} kg lime/h`],
-    ['at max rate', `${f(d.slot.atMax.processW / 1000, 1)} kW into the bed, ${f(d.slot.atMax.fluxWPerM2 / 1000, 1)} kW/m², wall face ${f(d.slot.atMax.faceC)} °C, elements ${f(d.slot.atMax.elementC)} °C`],
+    ['at max rate', `${f(d.slot.atMax.processW / 1000, 1)} kW into the bed, ${f(d.slot.atMax.fluxWPerM2 / 1000, 1)} kW/m², bed centre ${d.params.bedC} °C, wall face ${f(d.slot.atMax.faceC)} °C, elements ${f(d.slot.atMax.elementC)} °C`],
     ['lining, hot zone', `${f(d.lining.hot.q)} W/m², brick/blanket joint ${f(d.lining.hot.interfaceC)} °C, skin ${f(d.lining.hot.skinC)} °C`],
     ['standing loss', `${f(d.lining.wallW)} W = ${f(d.lining.wallW * 24 / 1000, 1)} kWh/day`],
     ['outer size', d.lining.outerM.map(x => f(x, 2)).join(' × ') + ' m'],
     ['warm-up', `${f(d.lining.warmUpKWh)} kWh`],
-    ['elements', `${d.params.circuits} × ${d.params.circuitW / 1000} kW at ${d.params.circuitV} V = ${f(d.elements.heaterKW)} kW; ${f(d.elements.wirePerCircuitM, 1)} m each, ${f(d.elements.wireM)} m (${f(d.elements.wireFt)} ft); ${f(d.elements.surfaceLoadWPerCm2, 2)} W/cm²; coil ${f(d.elements.coilM, 1)} m in ${f(d.elements.grooveM, 1)} m of groove; fits ${d.elements.fits}`],
+    ['elements', `${d.params.circuits} × ${d.params.circuitW / 1000} kW at ${d.params.circuitV} V = ${f(d.elements.heaterKW)} kW; ${f(d.elements.wirePerCircuitM, 1)} m each, ${f(d.elements.wireM)} m (${f(d.elements.wireFt)} ft); ${f(d.elements.surfaceLoadWPerCm2, 2)} W/cm² against ${f(d.elements.maxLoadWPerCm2, 2)} allowed; coil ${f(d.elements.coilM, 1)} m in ${f(d.elements.grooveM, 1)} m of groove; fits ${d.elements.fits}`],
   ]));
   out.push('\nA DAY IN EACH MONTH', table(['month', 'array kWh', 'lime kg', 'burning h', 'coasting h', 'curtailed kWh', 'kWh/kg'],
     d.months.map(m => [MONTHS[m.month], f(m.pvKWh), f(m.limeKg), f(m.burnH, 1), f(m.coastH, 1), f(m.curtailedKWh), f(m.kWhPerKg, 2)])));
   out.push(`\nyear: ${f(d.year.limeKgPerDay)} kg/day, ${f(d.year.limeKg / 1000, 1)} t/yr, ${f(d.year.kWhPerKg, 2)} kWh/kg, standing loss ${f(100 * d.year.standingShare)}% of the energy used, ${f(100 * d.year.curtailedKWh / d.year.pvKWh)}% curtailed`);
   out.push(`campaign of ${d.campaign.days} days: ${f(d.campaign.limeT, 1)} t lime from ${f(d.campaign.stoneT, 1)} t stone`);
+  out.push('\nWHAT THE REMAINING ESTIMATES MOVE', table(['estimate', 'used', 'range', 'kg/day', 'kWh/kg', 'elements °C', 'still fits'],
+    sensitivities().map(r => [r.label, r.base, `${r.lo}–${r.hi}`, `${f(r.atLo.kgPerDay)}–${f(r.atHi.kgPerDay)}`,
+      `${f(r.atLo.kWhPerKg, 2)}–${f(r.atHi.kWhPerKg, 2)}`, `${f(r.atLo.elementC)}–${f(r.atHi.elementC)}`, r.atLo.fits && r.atHi.fits ? 'yes' : 'no'])));
   out.push('\nPARTS', table(['group', 'item', 'qty', 'unit', '$ each', '$', 'price', 'note'],
     list.map(r => [r.group, md && r.source && r.status === 'opened' ? `[${r.item}](${r.source})` : r.item, f(r.qty), r.unit, f(r.unitUsd, 2), f(r.usd), r.status, r.note])));
   out.push('\nTOTALS', table(['', '$'], [

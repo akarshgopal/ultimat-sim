@@ -6,7 +6,8 @@ const path = require('node:path');
 const R = require('./pilot-rig.cjs');
 
 function render(tablesMd) {
-  const d = R.design(), t = R.totals(d);
+  const d = R.design(), list = R.parts(d), t = R.totals(d, list);
+  const screwUsd = list.filter(r => r.item.startsWith('Ground screw')).reduce((s, r) => s + r.usd, 0);
   const f = (v, n = 0) => v.toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n });
   const section = name => {
     const m = tablesMd.match(new RegExp('(?:^|\\n)' + name + '\\n([\\s\\S]*?)(?=\\n\\n|$)'));
@@ -19,7 +20,15 @@ function render(tablesMd) {
     TOTALS: section('TOTALS'), YEAR: year.replace('year:', 'Over the year:').replace('campaign of', 'A campaign of'),
     KGDAY: f(d.year.limeKgPerDay), JUN: f(d.months[5].limeKg), DEC: f(d.months[11].limeKg), KWHKG: f(d.year.kWhPerKg, 2),
     SUBTOTAL: f(t.subtotal), TOTAL: f(t.total), WALLW: f(d.lining.wallW), STANDING: f(100 * d.year.standingShare),
-    ARRAYKWP: f(t.arrayUsdPerKWp), RESTKWP: f(t.arrayUsdPerKWp - t.moduleUsdPerKWp), CAMPAIGN: f(d.campaign.limeT),
+    ARRAYKWP: f(t.arrayUsdPerKWp), CAMPAIGN: f(d.campaign.limeT),
+    SENS: section('WHAT THE REMAINING ESTIMATES MOVE'),
+    OPENEDPCT: f(100 * (t.byStatus.opened || 0) / t.subtotal), ESTPCT: f(100 * (t.byStatus.estimate || 0) / t.subtotal),
+    PROCESS: f(d.heat.processKWhPerKg, 2), BEDK: f(d.slot.atMax.bedW, 1),
+    SCREWKWP: f(screwUsd / t.arrayKWp), OTHERKWP: f(t.arrayUsdPerKWp - t.moduleUsdPerKWp - screwUsd / t.arrayKWp),
+    KGDAY0: f(R.design({ batteryUnits: 0 }).year.limeKgPerDay), KGDAY8: f(R.design({ batteryUnits: 8 }).year.limeKgPerDay),
+    RISE: f(d.slot.atMax.bedRise), LOAD: f(d.elements.surfaceLoadWPerCm2, 2), LOADMAX: f(d.elements.maxLoadWPerCm2, 2),
+    LOADONOFF: f(0.8 * d.elements.maxLoadWPerCm2, 2), WIREM: f(d.elements.wirePerCircuitM),
+    OVER: f(t.total - 100000),
   };
   const template = fs.readFileSync(path.join(__dirname, '..', 'docs', 'pilot-rig.template.md'), 'utf8');
   return template.replace(/\{\{(\w+)\}\}/g, (_, k) => {

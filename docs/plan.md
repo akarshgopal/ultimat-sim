@@ -7,7 +7,7 @@ A staged plan to a company that makes bulk materials from sunlight and rock at a
 | Capital | What it builds | What it settles | Does it pay? |
 |---|---|---|---|
 | $10k | A bench kiln on 3 kWp of panels | Which limestone makes saleable lime | No. It buys data |
-| $100k | A 120 kg/day continuous kiln on a 56 kWp array built the cheap way ([designed here](pilot-rig.md)) | What the array costs to build, what the kiln uses per kg | No |
+| $100k | A 106 kg/day continuous kiln on a 56 kWp array built the cheap way ([designed here](pilot-rig.md)) | What the array costs to build, what the kiln uses per kg | No |
 | $1M | A 1.9 t/day lime plant, 0.9 MWp | A year of running; buyers who reorder | Covers its power and stone, not its crew |
 | $10M | A 39 t/day electric kiln and 16 MWp beside a working lime plant | The first plant that pays | Yes: 4.2 years, 5.5 with an 8-person crew. Built alone it is 25 t/day and 6.8 years |
 | $100M | A 319 t/day lime plant with its own quarry, 131 MWp | A full-size plant, 0.7% of the US lime market | Yes: 4.2 years |
@@ -109,10 +109,10 @@ Energy per kg is not a gate here. A bench kiln loses most of its heat through it
 
 ### $100k: what the array costs, what the kiln uses
 
-Six to nine months, two people. A 56 kWp array (panels in east-west tents on the ground), a small battery, and a continuous kiln in which electric elements heat a thin bed of stone through its walls. It is designed and priced part by part in [the rig design](pilot-rig.md): about 120 kg of lime a day over the year, 1.6 kWh per kg, $86k of parts before contingency and wages. The model's $100k plant is smaller (88 kg/day on 44 kWp) and makes lime at $450/t, well above its price.
+Six to nine months, two people. A 56 kWp array (panels in east-west tents on the ground), a small battery, and a continuous kiln in which electric elements heat a thin bed of stone through its walls. It is designed and priced part by part in [the rig design](pilot-rig.md): about 106 kg of lime a day over the year, 1.8 kWh per kg, $90k of parts before contingency and wages, four fifths of it at prices read off sellers' pages. The model's $100k plant is smaller (88 kg/day on 44 kWp) and makes lime at $450/t, well above its price.
 
 Gates:
-1. **Array:** installed cost per kWp and labour hours per kWp, measured, with every line of the design's bill of materials replaced by an invoice. Pass at $350/kWp or less at this size with a priced route to $175 at 10 MWp. The rig's parts list comes to $463/kWp at retail, $269 of it modules, so passing needs modules bought near $0.16/W.
+1. **Array:** installed cost per kWp and labour hours per kWp, measured, with every line of the design's bill of materials replaced by an invoice. Pass at $350/kWp or less at this size with a priced route to $175 at 10 MWp. The rig's parts list comes to $516/kWp at retail, $269 of it modules and $113 ground screws for a 140 mph coast, so the gate cannot be passed there as written; it has to be judged line by line against the design, with the wind zone named.
 2. **Array:** panel temperature in the tent and soiling loss over a summer, against the design's derived figures.
 3. **Kiln:** kWh per kg at steady state, split into reaction, wall loss, and heat leaving in the lime and the gas. Pass if the split scales to 1.3 kWh/kg or less at 35 t/day (wall loss falls with size; the rest does not).
 4. **Product:** 20–40 t sold to three buyers, and one reorder.

@@ -25,10 +25,10 @@ function render(tablesMd) {
     OPENEDPCT: f(100 * (t.byStatus.opened || 0) / t.subtotal), ESTPCT: f(100 * (t.byStatus.estimate || 0) / t.subtotal),
     PROCESS: f(d.heat.processKWhPerKg, 2), BEDK: f(d.slot.atMax.bedW, 1),
     SCREWKWP: f(screwUsd / t.arrayKWp), OTHERKWP: f(t.arrayUsdPerKWp - t.moduleUsdPerKWp - screwUsd / t.arrayKWp),
-    KGDAY0: f(R.design({ batteryUnits: 0 }).year.limeKgPerDay), KGDAY8: f(R.design({ batteryUnits: 8 }).year.limeKgPerDay),
+    KGDAY4: f(R.design({ batteryUnits: 4 }).year.limeKgPerDay), BATT4: f(R.totals(R.design({ batteryUnits: 4 })).total - t.total), KGDAY8: f(R.design({ batteryUnits: 8 }).year.limeKgPerDay),
     RISE: f(d.slot.atMax.bedRise), LOAD: f(d.elements.surfaceLoadWPerCm2, 2), LOADMAX: f(d.elements.maxLoadWPerCm2, 2),
     LOADONOFF: f(0.8 * d.elements.maxLoadWPerCm2, 2), WIREM: f(d.elements.wirePerCircuitM),
-    OVER: f(t.total - 100000),
+    NIGHTWH: f(d.controls.nightWh), CONTROLSW: f(d.params.controlsW),
   };
   const template = fs.readFileSync(path.join(__dirname, '..', 'docs', 'pilot-rig.template.md'), 'utf8');
   return template.replace(/\{\{(\w+)\}\}/g, (_, k) => {

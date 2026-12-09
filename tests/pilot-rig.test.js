@@ -92,11 +92,20 @@ test('no remaining estimate, moved across its range, breaks the design', () => {
   }
 });
 
-test('a battery adds little: the kiln coasts and repays the heat', () => {
-  const none = R.design({ batteryUnits: 0 }).year.limeKgPerDay;
-  const double = R.design({ batteryUnits: 8 }).year.limeKgPerDay;
-  assert.ok(none > 0.85 * d.year.limeKgPerDay);
-  assert.ok(double < 1.1 * d.year.limeKgPerDay);
+test('no battery on the heaters: one would add little, and the controls have their own supply', () => {
+  assert.equal(d.params.batteryUnits, 0);
+  assert.equal(d.batteryKWh, 0);
+  assert.ok(!list.some(r => r.group === 'power' && /battery/i.test(r.item)));
+  const four = R.design({ batteryUnits: 4 }), eight = R.design({ batteryUnits: 8 });
+  assert.ok(four.year.limeKgPerDay > d.year.limeKgPerDay && four.year.limeKgPerDay < 1.15 * d.year.limeKgPerDay);
+  assert.ok(eight.year.limeKgPerDay < 1.2 * d.year.limeKgPerDay);
+  assert.ok(R.totals(four).total > 100000);
+  // Each inverter feeds its own share of the circuits, within its rating.
+  assert.equal(d.params.circuits % d.params.inverters, 0);
+  assert.ok(d.params.circuits / d.params.inverters * d.params.circuitW <= d.params.inverterAcW);
+  assert.ok(d.controls.fits);
+  assert.ok(list.some(r => r.group === 'controls' && /24 V supply/.test(r.item)));
+  assert.ok(list.some(r => r.group === 'controls' && /battery, 24 V/.test(r.item)));
 });
 
 test('the parts list adds up and says where each price came from', () => {
@@ -107,7 +116,7 @@ test('the parts list adds up and says where each price came from', () => {
   }
   const sum = list.reduce((s, r) => s + r.usd, 0);
   assert.ok(Math.abs(sum - t.subtotal) < 1e-6);
-  assert.ok(t.total <= 105000, 'parts and contingency are within 5% of the stage');
+  assert.ok(t.total <= 100000, 'parts and contingency fit the stage');
   assert.ok(t.byStatus.opened >= 0.8 * t.subtotal, 'four fifths of the money is prices read from a page');
   assert.ok(!t.byStatus.listed, 'no price rests on a search listing');
   assert.ok(t.arrayUsdPerKWp > 350, 'the array gate is not met at retail prices');

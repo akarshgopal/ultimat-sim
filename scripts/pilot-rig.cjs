@@ -35,7 +35,7 @@ const DEFAULTS = Object.freeze({
   mpptPerInverter: 2, mpptMaxUsableA: 35, mpptMaxV: 480, mpptOperatingV: [120, 385], mpptMaxW: 12000,
   inverterAcW: 12000, pvToLoadEff: 0.935, pvToBatteryEff: 0.928, batteryToLoadEff: 0.902,
   // Battery: Eco-Worthy 48 V 100 Ah rack unit (opened).
-  batteryUnits: 4, batteryUnitKWh: 5.12, batteryUsableFrac: 0.9, // usable share is an estimate
+  batteryUnits: 0, batteryUnitKWh: 5.12, batteryUsableFrac: 0.9, // usable share is an estimate
   // ---- tent structure: purlin from the Steel and Pipes listing (opened): 16 ga 4 × 2.5 in, 25 ft, 25.17 kg
   purlinLengthM: 7.62, purlinKg: 25.17, purlinLinesPerSlope: 2, legSpacingM: 2.3, meanLegM: 0.45, moduleGapM: 0.02,
   tiltDeg: 10,
@@ -89,7 +89,9 @@ const DEFAULTS = Object.freeze({
   wireMm: 1.83, // 13 gauge
   resistivityOhmMm2PerM: 1.45,
   hotResistanceFactor: 1.04, // handbook table, A-1 at 1,000–1,200 °C
-  circuitV: 240, circuits: 8, circuitW: 2700,
+  circuitV: 240, circuits: 9, circuitW: 2400, // three per inverter: the inverters are not paralleled
+  controlsW: 30, controlsBatteryWh: 2560, controlsChargeW: 55, longestNightH: 14, // controls draw and night length are estimates
+ 
   // Kanthal's furnace handbook (2001, opened), Fig. 4, curve a, wire in grooves: maximum recommended surface
   // load against furnace temperature, read off the chart to about ±0.2 W/cm². It is for wire of 3 mm or more
   // on thyristor control; thinner wire 'must' carry less, by an amount the handbook does not give.
@@ -343,7 +345,11 @@ function design(overrides = {}) {
   const campaign = { days: p.campaignDays, limeT: year.limeKgPerDay * p.campaignDays / 1000 };
   campaign.stoneT = campaign.limeT * p.stoneKgPerKg;
 
-  return { params: p, array, tents, lump, heat, slot, lining, elements, batteryKWh, months, year, campaign, atRate };
+  // The controls run from their own 24 V battery; the day's charge has to cover the night.
+  const controls = { nightWh: p.controlsW * p.longestNightH, batteryWh: p.controlsBatteryWh,
+    rechargeH: p.controlsW * p.longestNightH / (p.controlsChargeW * 0.9) };
+  controls.fits = controls.nightWh <= 0.5 * controls.batteryWh && controls.rechargeH <= 24 - p.longestNightH;
+  return { params: p, array, tents, lump, heat, slot, lining, elements, controls, batteryKWh, months, year, campaign, atRate };
 }
 
 // ---------------------------------------------------------------- bill of materials
@@ -378,6 +384,8 @@ const SRC = Object.freeze({
   thm: 'https://www.automationdirect.com/pn/C0-04THM',
   limit: 'https://blackhawksupply.com/products/omega-cn706',
   kilnContactor: 'https://blackhawksupply.com/products/schneider-electric-8910dpa62v09-definite-purpose-contactor-type-dpa-60a-2-poles-220-vac-50hz-208-240-vac-60hz',
+  dcUps: 'https://www.trcelectronics.com/products/mean-well-drc-180b',
+  controlsBattery: 'https://www.eco-worthy.com/products/eco-worthy-24v-100ah-bluetooth-lithium-battery-with-soc-led-display-built-in-bms-with-low-temperature-protection',
   meter: 'https://ekmmetering.com/products/universal-single-phase-kwh-meter',
   enclosure: 'https://www.automationdirect.com/pn/N12242408',
   scale: 'https://ussolid.com/products/u-s-solid-bench-scale-350-lb-x-0-02-lb-stainless-steel-postal-package-shipping-scale-digital-platform-balance-with-16-x-20-platform-html',
@@ -436,12 +444,14 @@ function parts(d = design()) {
     row('array', 'Thermocouples for module backs', 6, 'piece', 15, E),
     // ---- power
     row('power', 'EG4 12000XP inverter, 12 kW, two trackers', p.inverters, 'unit', 1899.99, O, SRC.inverter, 'backordered when read; $2,589 at another seller'),
-    row('power', 'Eco-Worthy 48 V 100 Ah rack battery, 5.12 kWh', p.batteryUnits, 'unit', 890, O, SRC.battery),
-    row('power', 'EG4 enclosed battery rack, 6 slot, with busbars', 1, 'unit', 729.99, O, SRC.rack),
+    ...(p.batteryUnits > 0 ? [
+      row('power', 'Eco-Worthy 48 V 100 Ah rack battery, 5.12 kWh', p.batteryUnits, 'unit', 890, O, SRC.battery),
+      row('power', 'EG4 enclosed battery rack, 6 slot, with busbars', 1, 'unit', 729.99, O, SRC.rack),
+    ] : []),
     row('power', 'Siemens 125 A outdoor load centre with main breaker', 1, 'unit', 418, O, SRC.panel),
     row('power', 'Two-pole 20 A breaker', p.circuits + 2, 'piece', 21.11, O, SRC.breaker, 'Square D part priced; the panel needs Siemens ones'),
     row('power', 'Cable, conduit and lugs, inverters to panel to kiln', 1, 'lot', 800, E),
-    row('power', 'Used 20 ft shipping container, Houston depot', 1, 'unit', 1174, O, SRC.container, 'houses inverters, batteries, controls and tools; the inverter is rated for indoor use'),
+    row('power', 'Used 20 ft shipping container, Houston depot', 1, 'unit', 1174, O, SRC.container, 'houses inverters, controls and tools; the inverter is rated for indoor use'),
     row('power', 'Container delivery to site', 1, 'lot', 700, E),
     row('power', 'DC contactor for the no-inverter string (Gigavac GV200)', 1, 'unit', 165.27, O, SRC.contactor, 'out of stock when read; rating to be confirmed against 450 V'),
     row('power', 'Heater bank for the no-inverter string', 1, 'lot', 200, E, null, 'offcuts of the element wire on a brick former'),
@@ -465,13 +475,15 @@ function parts(d = design()) {
     row('controls', 'Type S thermocouple with protection tube (elements, wall face)', 2, 'piece', 300, O, SRC.typeS),
     row('controls', 'Type K thermocouple, 8 gauge, 12 in', 8, 'piece', 22, O, SRC.typeK),
     row('controls', 'Mullite protection tube, 12 in', 8, 'piece', 22, O, SRC.tube),
-    row('controls', 'Solid-state relay, 75 A, 600 V', 2, 'unit', 52, O, SRC.ssr, 'one per heater zone, switched in short bursts by the PLC; an SCR controller is $621'),
-    row('controls', 'Heat sink for the relay', 2, 'unit', 60.99, O, SRC.heatsink),
-    row('controls', 'CLICK PLUS PLC: CPU, power supply, relay output module', 1, 'set', 113 + 75 + 65, O, SRC.plc),
+    row('controls', 'Solid-state relay, 75 A, 600 V', p.inverters, 'unit', 52, O, SRC.ssr, 'one per inverter and its three circuits, switched in short bursts by the PLC; an SCR controller is $621'),
+    row('controls', 'Heat sink for the relay', p.inverters, 'unit', 60.99, O, SRC.heatsink),
+    row('controls', 'CLICK PLUS PLC: CPU and relay output module', 1, 'set', 113 + 65, O, SRC.plc, 'runs on 24 V DC'),
+    row('controls', 'DIN-rail 24 V supply with battery charger and changeover, 90–264 V in', 1, 'unit', 119.28, O, SRC.dcUps, '4.5 A to the controls, 2 A to the battery'),
+    row('controls', 'LiFePO₄ battery, 24 V 100 Ah (controls through the night)', 1, 'unit', 399, O, SRC.controlsBattery, 'the supply is sold for lead-acid; 27.6 V is 3.45 V a cell on this one'),
     row('controls', 'Thermocouple input module, 4 channel', 3, 'unit', 217, O, SRC.thm),
     row('controls', 'Over-temperature limit controller', 1, 'unit', 240.99, O, SRC.limit),
-    row('controls', 'Contactor, 2 pole 60 A (safety cut-out, one per zone)', 2, 'unit', 166.99, O, SRC.kilnContactor),
-    row('controls', 'kWh meter, 100 A pass-through', 3, 'unit', 112, O, SRC.meter, 'two heater zones and the auxiliaries'),
+    row('controls', 'Contactor, 2 pole 60 A (safety cut-out, one per inverter)', p.inverters, 'unit', 166.99, O, SRC.kilnContactor),
+    row('controls', 'kWh meter, 100 A pass-through', p.inverters + 1, 'unit', 112, O, SRC.meter, 'one per inverter and one for the auxiliaries'),
     row('controls', 'Steel enclosure 24 × 24 × 8 in', 1, 'unit', 516, O, SRC.enclosure),
     row('controls', 'Terminal blocks, fuses, wire, glands', 1, 'lot', 400, E),
     row('controls', 'CO₂ sensor, 0–100%', 1, 'unit', 197, O, SRC.co2),
@@ -526,7 +538,6 @@ const RANGES = Object.freeze([
   ['exhaust, °C', 'exhaustC', 100, 300],
   ['lime leaving the slot, °C', 'limeOutC', 950, 1120],
   ['auxiliaries, W', 'auxW', 150, 500],
-  ['battery usable share', 'batteryUsableFrac', 0.8, 1],
 ]);
 function sensitivities() {
   const pick = d => ({ kgPerDay: d.year.limeKgPerDay, kWhPerKg: d.year.kWhPerKg, elementC: d.slot.atMax.elementC, fits: d.elements.fits });
@@ -569,6 +580,7 @@ if (require.main === module) {
     ['standing loss', `${f(d.lining.wallW)} W = ${f(d.lining.wallW * 24 / 1000, 1)} kWh/day`],
     ['outer size', d.lining.outerM.map(x => f(x, 2)).join(' × ') + ' m'],
     ['warm-up', `${f(d.lining.warmUpKWh)} kWh`],
+    ['controls supply', `${d.params.controlsW} W through a ${d.params.longestNightH} h night = ${f(d.controls.nightWh)} Wh from a ${f(d.controls.batteryWh)} Wh battery; recharged in ${f(d.controls.rechargeH, 1)} h; fits ${d.controls.fits}`],
     ['elements', `${d.params.circuits} × ${d.params.circuitW / 1000} kW at ${d.params.circuitV} V = ${f(d.elements.heaterKW)} kW; ${f(d.elements.wirePerCircuitM, 1)} m each, ${f(d.elements.wireM)} m (${f(d.elements.wireFt)} ft); ${f(d.elements.surfaceLoadWPerCm2, 2)} W/cm² against ${f(d.elements.maxLoadWPerCm2, 2)} allowed; coil ${f(d.elements.coilM, 1)} m in ${f(d.elements.grooveM, 1)} m of groove; fits ${d.elements.fits}`],
   ]));
   out.push('\nA DAY IN EACH MONTH', table(['month', 'array kWh', 'lime kg', 'burning h', 'coasting h', 'curtailed kWh', 'kWh/kg'],
@@ -585,6 +597,6 @@ if (require.main === module) {
     ['subtotal', f(t.subtotal)], [`contingency ${f(100 * d.params.contingency)}%`, f(t.contingency)], ['total', f(t.total)],
     ...Object.entries(t.byStatus).map(([k, v]) => [`of the subtotal, ${k}`, `${f(v)} (${f(100 * v / t.subtotal)}%)`]),
   ]));
-  out.push(`\narray: $${f(t.arrayUsdPerKWp)} per kWp bought (modules $${f(t.moduleUsdPerKWp)}); inverters, batteries and shed add $${f(t.powerUsdPerKWp)} per kWp`);
+  out.push(`\narray: $${f(t.arrayUsdPerKWp)} per kWp bought (modules $${f(t.moduleUsdPerKWp)}); inverters and shed add $${f(t.powerUsdPerKWp)} per kWp`);
   console.log(out.join('\n'));
 }

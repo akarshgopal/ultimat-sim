@@ -11,7 +11,7 @@ What the design found:
 3. **The lime has to be cooled in air, so none of its heat comes back.** Lime cooling in CO₂ takes the CO₂ back up. That costs 0.9 MJ per kg and is why the process needs 1.12 kWh per kg and not 1.03.
 4. **The array costs $516 per kWp in parts, not $350.** Modules are $269 of it at the pallet price. Anchoring for a 140 mph coast is $104 per kWp on its own. The plan's gate of $350 at this size cannot be met on this coast at retail prices; the gate needs restating as each line against the design's line, with the wind zone named.
 5. **Holding the kiln hot overnight on a battery buys little.** With no battery the kiln makes 95 kg/day; four units make it 106; eight make it 112. The kiln coasts and the morning sun repays the heat.
-6. **The parts and contingency come to $3,236 more than $100k** before any wages. The largest lines after the modules are the ground screws, the stone with its haulage, and the inverters. Dropping the batteries would bring it under, at 95 kg/day, if the inverters will run without one; their manual was not checked for that.
+6. **The parts and contingency come to $3,236 more than $100k** before any wages. The largest lines after the modules are the ground screws, the stone with its haulage, and the inverters. Dropping the batteries would bring it under, at 95 kg/day. The inverters do run without one ("able to run with or without battery in off-grid mode", [inverter manual](https://eg4electronics.com/wp-content/uploads/2024/09/EG4-12000XP-Manual.pdf)), but the maker warns the output voltage is then unstable and recommends a battery. Heater elements tolerate that; the PLC, relays and fans would need a small supply of their own.
 
 ## The kiln
 
@@ -223,6 +223,7 @@ The plan's gates for this stage, and what this design says about each before any
 - **The thin wire's allowance** (above).
 - **Ground screw pull-out** (above).
 - **Lime taking CO₂ back up** between the walls and the cooling air.
+- **The battery bank is smaller than the inverter maker asks for.** The [inverter manual](https://eg4electronics.com/wp-content/uploads/2024/09/EG4-12000XP-Manual.pdf) says each inverter needs at least 400 Ah of battery to support its full output. The rig has 400 Ah shared by three. The rig never asks the battery for full output: the array feeds the heaters by day and the battery carries only the standing load at night. Whether three inverters share one small bank without tripping has to be tried or asked of the maker; meeting the figure in full would take eight more batteries, about $7,100.
 - **Prices read by a helper.** The automationdirect, Auber and US Solid prices and the contactor were read by a research helper and not opened a second time; the rest of the kiln and controls prices were opened twice.
 - **Parts bought for another duty.** The discharge gate is one surplus valve, the blower is rated for ambient air, the loss-on-ignition kiln is a jeweller's, and the casing sheet price is from a Puerto Rico seller.
 - **The inverters were on backorder** when the price was read.

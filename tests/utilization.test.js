@@ -124,7 +124,7 @@ test('heat grade: a brick store serves a process only above its temperature', ()
   assert.equal(U.storeFit('cement', cfg).share, 0.55);
   assert.equal(U.storeFit('cement', cfg, { storeShare: 0.5 }).share, 0.5);
   assert.deepEqual(U.storeFit('float-glass', cfg), { share: 0, factor: 1 });
-  assert.deepEqual(U.storeFit('urea', cfg), { share: 1, factor: 1, steam: 1 });
+  assert.deepEqual(U.storeFit('urea', cfg), { share: 0.77, factor: 1, steam: 0.77 });
   // Pellets need 1,350 °C gas and return cooling air at 1,000 °C: 500 K of swing, and no service from a
   // store that peaks below 1,350 °C.
   close(U.storeFit('pellet-plant', cfg).factor, 1.6, 1e-9);
@@ -149,7 +149,7 @@ test('steam store: molten salt carries steam-grade heat only, and the hotter hea
   close(fit.factor, (0.63 + 0.31 * (800 / 450)) / 0.94, 1e-9);
   // A store too cool for the calciner still carries the steam.
   assert.deepEqual(U.storeFit('bayer-alumina', U.mergeCfg({ thermal: { maxC: 1000 } })), { share: 0.63, factor: 1, steam: 0.63 });
-  assert.deepEqual(U.storeFit('urea', cfg), { share: 1, factor: 1, steam: 1 });
+  assert.deepEqual(U.storeFit('urea', cfg), { share: 0.77, factor: 1, steam: 0.77 });
   assert.equal(U.storeFit('lime-kiln', cfg).steam, undefined);
   const p = pathway('aluminium');
   const prof = U.operatingProfile(p, cfg);

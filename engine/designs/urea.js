@@ -755,7 +755,10 @@
         materialsFactor: d.vsRecipe.materialsFactor,
         variableOmFactor: d.vsRecipe.variableOmFactor,
         flexible: d.flexible,
-        thermal: d.thermal,
+        // A steady unit's electric steam can come off a store; the recompressor, CO₂ compressor, pumps
+        // and finishing ride the battery. The engine keeps whichever arrangement makes the plant cheaper.
+        thermal: !d.flexible && d.heatShare > 0,
+        ...(!d.flexible && d.heatShare > 0 ? { storeShare: d.heatShare, steamShare: d.heatShare } : {}),
         minTurndown: d.minTurndown,
       },
     };

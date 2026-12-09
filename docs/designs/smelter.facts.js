@@ -346,7 +346,6 @@ function facts({ board, fmt }) {
     ['**MHD stability at {}× nominal current.**', fmt(env(L).xNight, 2)],
     ['metal-pad stability over {}–{}× must be checked', fmt(env(L).xNight, 2), fmt(env(L).xPeak, 1)],
     // Engine changes
-    ['The smelter rejects ~{} kWh/kg Al, half as 150–300 °C air from the shell heat exchangers, while Bayer in the same flowsheet buys {} kWh/kg of heat.', fmt(heatPerKg(L), 0), fmt(bayerKWh('t-lean'), 1)],
     ['`bom.js`\'s `process` class ({} of recipe) understates a potline ~{}×', fmt(processFloor, 3), fmt(L.vsRecipe.materialsFactor / processFloor, 0)],
   ];
 }

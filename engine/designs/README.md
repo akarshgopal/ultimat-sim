@@ -37,6 +37,10 @@ config.designs.units = {
   it through the night where that is cheaper than a battery. How well a brick store fits the unit's
   temperature is in `engine/utilization.js` (`heatGrades`): the store returns hot gas, so a process
   that takes its heat at 900 °C uses less of the brick's swing and needs more brick per kWh.
+  `false`: the unit's energy is not heat (a urea unit that recompresses its steam), so it rides the
+  battery even if `utilization.thermalUnits` lists it.
+- `steamShare` (optional, 0–1) — for a `thermal` unit: the share of its energy that is steam-grade heat,
+  which a salt store can carry (default `heatGrades.<unit>.steamShare`, else 0).
 - `storeShare` (optional, 0–1) — for a `thermal` unit: the share of its energy a heat store can deliver
   at all (default `heatGrades.<unit>.storeShare`, else 1). The rest is firmed by a battery: a clinker
   kiln's plasma-fired sintering zone, its mills and fans.

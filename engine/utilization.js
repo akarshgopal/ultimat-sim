@@ -62,10 +62,11 @@
     //     refinery's energy, calcination above 1,000 °C 31%, motors 5%. Brick can carry both heats (94%),
     //     the calciner's at the pinch; all its heat is taken as needed above the pinch (an estimate, on the
     //     dear side);
-    //   urea — stripping and concentration run on steam.
+    //   urea — stripping and concentration run on steam: 77% of the plant's electricity in the urea design's
+    //     heat balance (engine/designs/urea.js, 'today'); CO₂ compression, pumps and finishing are the rest.
     heatGrades: Object.freeze({
       'bayer-alumina': Object.freeze({ storeShare: 0.94, steamShare: 0.63, pinchC: 1050, highShare: 1 }),
-      urea: Object.freeze({ steamShare: 1 }),
+      urea: Object.freeze({ storeShare: 0.77, steamShare: 0.77 }),
       'lime-kiln': Object.freeze({ pinchC: 950, highShare: 0.9 }),
       cement: Object.freeze({ storeShare: 0.55, pinchC: 950, highShare: 0.9 }),
       'float-glass': Object.freeze({ storeShare: 0 }),
@@ -111,7 +112,8 @@
     // electric boiler a battery would feed (Energiforsk 2025:1149): +€275/kW, and heaters sized to charge
     // in sun hours add about as much again at the boiler's price per kW (an estimate): ~$600 per kW of
     // steam over a 16 h store ≈ $35/kWh_t. Life: 20–30 years (Argonne). Round trip and upkeep are
-    // estimates. Hot tanks at 565 °C have had costly failures (Osorio et al. 2026, NLR): a risk, not priced.
+    // estimates (Argonne's table gives $1.6M and $4.87M a year for 300 and 750 MWh stores, crew, pumping
+    // power and reheater fuel included: 8% of this store's cost, a sensitivity in docs/assumptions.md). Hot tanks at 565 °C have had costly failures (Osorio et al. 2026, NLR): a risk, not priced.
     steamStore: Object.freeze({
       usdPerKWh: 70, maxC: 565, lifeYears: 25, fixedOmFrac: 0.02,
       source: 'NREL SAM default $22/kWh_t; Argonne ANL/NSE-21/13 $30–35.5/kWh_t built; Energiforsk 2025:1149 steam generator €200–500/kW',
@@ -173,14 +175,14 @@
   // by a heat store; minTurndown overrides baseloadMinTurndown for that unit.
   // How a brick store fits one unit: { share, factor } — the share of the unit's energy the store can
   // deliver and the brick it takes per kWh delivered, relative to the store's priced swing (≥ 1).
-  // A designed unit may set its own storeShare (designs.units.<unit>.storeShare).
+  // A designed unit may set its own storeShare and steamShare (designs.units.<unit>.storeShare).
   function storeFit(unit, cfg, d = null) {
     const g = cfg.heatGrades?.[unit] || {};
     const own = Number(d?.storeShare);
     const share = own >= 0 && own <= 1 && d?.storeShare != null ? own : g.storeShare ?? 1;
     // Steam-grade heat (steam ≤ share of the unit's energy) takes the brick's full swing and can ride a
     // salt store instead; only the rest meets the pinch.
-    const steam = Math.min(share, Math.max(0, Number(g.steamShare) || 0));
+    const steam = Math.min(share, Math.max(0, Number(d?.steamShare ?? g.steamShare) || 0));
     const out = (sh, f) => (steam > 0 ? { share: sh, factor: f, steam: Math.min(steam, sh) } : { share: sh, factor: f });
     if (!(g.pinchC > 0)) return out(share, 1);
     const { maxC, refSwingK, coldC } = cfg.thermal;
@@ -234,7 +236,7 @@
       if (sunE > 0) { flexKWh += kWh * sunE; anySun = true; }
       flexCapexShare[node.id] = mode === 'flex' ? 1 : sunC;
       if (mode === 'flex') flexKWh += kWh;
-      else if (thermal.has(node.unit) || d?.thermal === true) {
+      else if (d?.thermal === false ? false : thermal.has(node.unit) || d?.thermal === true) {
         // The store serves what it can reach; the rest of the unit's energy is firmed like any steady load.
         const fit = storeFit(node.unit, cfg, d);
         baseThermalKWh += steadyKWh * fit.share;

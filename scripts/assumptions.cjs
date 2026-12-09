@@ -16,6 +16,7 @@ const PATHWAYS = app.FoundryPathways.PATHWAYS;
 const MARKETS = app.FoundryMarkets.MARKETS;
 const SITES = app.FoundrySites.SITES;
 const UNIT_TECH = app.FoundryUtilization.UNIT_TECH;
+const REFINERY = app.FoundryDesigns['alumina-refinery'];
 const part = (process.argv.find(a => a.startsWith('--part=')) || '').slice(7);
 
 const baseConfig = which => {
@@ -69,6 +70,12 @@ const SETTINGS = [
   { label: 'Salt store $70 → $35/kWh_th (tanks and salt alone, as built)', patch: c => { c.utilization = { ...c.utilization, steamStore: { usdPerKWh: 35 } }; } },
   { label: 'Salt store $70 → $100/kWh_th', patch: c => { c.utilization = { ...c.utilization, steamStore: { usdPerKWh: 100 } }; } },
   { label: 'No salt store: steam rides a battery or brick', patch: c => { c.utilization = { ...c.utilization, steamStore: { usdPerKWh: 1e9 } }; } },
+  { label: 'Salt store upkeep 2% → 8% of its cost a year (a whole trough plant\'s storage upkeep, crew and pumping included)', patch: c => { c.utilization = { ...c.utilization, steamStore: { fixedOmFrac: 0.08 } }; } },
+  // The alumina refinery's steam (engine/designs/alumina-refinery.js).
+  { label: 'Alumina refinery recompresses its waste vapour into digestion steam (3.4 kWh of steam per kWh; not built at scale)', only: 'today', patch: c => { c.designs = { ...c.designs, units: { ...c.designs?.units, ...REFINERY.simulatorOverride({ steamSupply: 'recovery' }) } }; } },
+  { label: 'The same, recompressing digestion vapour only (2.26 kWh of steam per kWh)', only: 'today', patch: c => { c.designs = { ...c.designs, units: { ...c.designs?.units, ...REFINERY.simulatorOverride({ steamSupply: 'recovery', steamCop: 2.26 }) } }; } },
+  { label: 'Smelter pot shells heat the refinery (0.77 kWh per kg aluminium, measured on one pot), boilers for the rest', only: 'today', patch: c => { c.designs = { ...c.designs, units: { ...c.designs?.units, ...REFINERY.simulatorOverride({ potHeat: true }) } }; } },
+  { label: 'Alumina refinery keeps electric boilers (no steam recovery)', only: 'frontier', patch: c => { c.designs = { ...c.designs, units: { ...c.designs?.units, ...REFINERY.simulatorOverride({}) } }; } },
   // How well a brick store reaches kiln temperatures (engine/utilization.js heatGrades, thermal.maxC).
   { label: 'Heat store peaks at 1,500 → 1,800 °C (conductive firebrick, demonstrated 2026)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, maxC: 1800 } }; } },
   { label: 'Heat store peaks at 1,500 → 1,100 °C', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, maxC: 1100 } }; } },

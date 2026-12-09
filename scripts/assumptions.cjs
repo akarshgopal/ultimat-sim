@@ -65,6 +65,10 @@ const SETTINGS = [
   { label: 'Battery back at $350/kWh (the default before this pass)', patch: c => { c.utilization = { ...c.utilization, battery: { ...c.utilization.battery, usdPerKWh: 350 } }; } },
   { label: 'Heat store $150 → $85/kWh_th (bottom of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 85 } }; } },
   { label: 'Heat store $150 → $210/kWh_th (top of the 2025 range)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, usdPerKWh: 210 } }; } },
+  // The molten-salt store for steam-grade heat (engine/utilization.js steamStore).
+  { label: 'Salt store $70 → $35/kWh_th (tanks and salt alone, as built)', patch: c => { c.utilization = { ...c.utilization, steamStore: { usdPerKWh: 35 } }; } },
+  { label: 'Salt store $70 → $100/kWh_th', patch: c => { c.utilization = { ...c.utilization, steamStore: { usdPerKWh: 100 } }; } },
+  { label: 'No salt store: steam rides a battery or brick', patch: c => { c.utilization = { ...c.utilization, steamStore: { usdPerKWh: 1e9 } }; } },
   // How well a brick store reaches kiln temperatures (engine/utilization.js heatGrades, thermal.maxC).
   { label: 'Heat store peaks at 1,500 → 1,800 °C (conductive firebrick, demonstrated 2026)', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, maxC: 1800 } }; } },
   { label: 'Heat store peaks at 1,500 → 1,100 °C', patch: c => { c.utilization = { ...c.utilization, thermal: { ...c.utilization.thermal, maxC: 1100 } }; } },

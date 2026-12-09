@@ -59,10 +59,10 @@ Scoreboard cost at the frontier, with the new units on site against buying their
 | Titanium | $8.45/kg | $2.93/kg | TiCl₄ chlorinator, magnesium cells, CO₂ electrolysis cell for carbon |
 | Float glass | $0.181/kg | $0.121/kg | soda ash from caustic and captured CO₂ |
 | Silicon metal | $0.732/kg | $0.550/kg | CO₂ electrolysis cell for carbon |
-| PV module | $0.736/kg | $0.690/kg | glass, silicon and EVA film upstream |
+| PV module | $0.737/kg | $0.691/kg | glass, silicon and EVA film upstream |
 | Polysilicon | $2.537/kg | $2.360/kg | carbon |
 
-Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.919 → $0.829/kg.
+Aluminium's Bayer caustic comes from a chlor-alkali cell room on the same site: $0.925 → $0.835/kg.
 
 **The titanium loop closes.** The Kroll reactor turns TiCl₄ and magnesium into titanium and magnesium chloride. On one site the magnesium chloride (3.98 kg per kg of titanium) goes back to the magnesium cells, and the cells' chlorine (2.96 kg) goes back to the chlorinator. The chlorinator's CO₂ (0.92 kg) goes back to the carbon cell, which returns it as the carbon the chlorinator burns. Magnesium, chlorine and carbon all circulate. The site buys rutile (1.67 kg per kg of titanium) and sells titanium and 0.67 kg of oxygen. At 10 t/d at Mejillones that is $3.00/kg against $8.47 when TiCl₄ and magnesium are bought.
 

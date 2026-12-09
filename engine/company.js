@@ -1401,6 +1401,7 @@
           pvUsdPerKWp: pvUsdAtSite,
           batteryUsdPerKWh: (ctx.storagePrices?.battery ?? util.battery.usdPerKWh * storageFactor) * siteMult,
           thermalUsdPerKWh: (ctx.storagePrices?.thermal ?? util.thermal.usdPerKWh * storageFactor) * siteMult,
+          steamUsdPerKWh: (ctx.storagePrices?.steam ?? util.steamStore.usdPerKWh * storageFactor) * siteMult,
           bufferUsdPerKg: ctx.storagePrices
             ? Object.fromEntries(Object.entries(ctx.storagePrices.bufferUsdPerKg).map(([k, v]) => [k, v * siteMult]))
             : null,
@@ -1835,6 +1836,7 @@
         // The plant's heat rides a battery (true) or a brick store taking thermalStoreFactor × the priced brick.
         heatOnBattery: design.heatOnBattery,
         thermalStoreFactor: design.thermalStoreFactor,
+        saltStoreShare: design.saltStoreShare,
         storageReplacementUsdPerYear,
         alternatives: design.alternatives,
         blocks: design.blocks,
@@ -1943,6 +1945,9 @@
     const storagePrices = {
       battery: squashUsd(cfg, 'battery', util.battery.usdPerKWh * sf, floors),
       thermal: squashUsd(cfg, 'thermalStore', util.thermal.usdPerKWh * sf, floors),
+      // No materials floor is priced for the salt store: its salt alone, at 1.5× its price, costs about what
+      // the whole brick store does at the frontier, so the design keeps brick there.
+      steam: util.steamStore.usdPerKWh * sf,
       bufferUsdPerKg,
     };
     const shareOf = (product, extraKg = 0) => {

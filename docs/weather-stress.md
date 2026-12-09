@@ -20,7 +20,7 @@ npm run weather:fetch    # re-fetch the hourly data (PVGIS, ~2 MB)
 | | Feasible share of world tonnage | | | |
 |---|---|---|---|---|
 | | Typical days | Real weather, accepting trips | Real weather, firmed to ≤ 1 trip day a year | …with failing plants moved to their best site |
-| Today | 11.1% | 11.1% | **3.3%** | **3.4%** |
+| Today | 12.0% | 12.0% | **3.3%** | **3.4%** |
 | Frontier | 94.6% | 94.6% | **74.3%** | **94.6%** |
 
 Shares are of the 9.6 Gt of materials; gas burned for power and heat is outside them. Each plant is replayed at the scoreboard's size: 100× the recipe's reference size, or the size of the plant its cost was published for where that is larger (a 5,000 t/day cement line, a 548 t/day lime plant). Storage is priced as in the simulator: batteries at $125 per usable kWh and heat stores at $150/kWh_th today ([assumptions](assumptions.md#engine-wide-settings)), each at 1.5× its raw materials at the frontier (about $41 and $10 per kWh). Each plant's heat rides whichever is cheaper for it: today that is the battery everywhere; at the frontier it is the brick store wherever brick can reach the process's temperature ([heat grade](assumptions.md#heat-at-night)). Lime and cement are judged region by region: each price tier on a site in its own region, and a failing plant can only move within it.

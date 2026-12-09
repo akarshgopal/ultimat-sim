@@ -156,10 +156,18 @@ function facts({ board, fmt }) {
     // Why this unit
     ['Primary aluminium is a {} Mt/yr market at ${}/kg. On the recipe it is **blocked at {}× price today** (${}/kg), and its largest item is energy: ${}/kg for {} kWh/kg ({} for the smelter, {} for Bayer alumina)',
       fmt(al('aToday').worldDemandT / 1e6, 0), fmt(al('aToday').priceUsdPerKg, 2), ratio('aToday'), cost('aToday', 2), item('aToday', 'energy'), fmt(al('aToday').energyKWhPerKg, 1), fmt(D.RECIPE[UNIT].kWhPerKg, 0), fmt(bayerKWh('aToday'), 1)],
-    ['a 1,000 t/day recipe plant carries **{} GWh of batteries** (≈ ${} billion, ~{}× the ${} billion smelter) plus {} GWh of heat store: the steam for Bayer rides the battery too, which is cheaper today',
+    ['a 1,000 t/day recipe plant carries **{} GWh of batteries** (≈ ${} billion, ~{}× the ${} billion smelter) plus {} GWh of molten-salt heat store, which carries the steam for Bayer digestion for less than a battery would',
       gwh('aToday', 'batteryKWh'), fmt(plant('aToday').utilization.batteryUsd / 1e9, 1), fmt(plant('aToday').utilization.batteryUsd / (recipe * plantKg), 0), fmt(recipe * plantKg / 1e9, 2), gwh('aToday', 'thermalKWh')],
     // Requirements
     ['ΔH = {} kWh/kg (carbon anode) is the floor | Each kWh/kg is ~${}/kg at today\'s PV', fmt(D.THERMO_MIN_KWH_PER_KG.carbon, 2), fmt(al('t-lean').effectiveEnergyUsdPerKWh, 2)],
+    // The status words in the templates below are literal: fail here if the scoreboard disagrees.
+    ...(() => {
+      const want = { aToday: 'blocked', 't-today': 'blocked', 't-lean': 'feasible', 't-drained': 'feasible', 't-inert': 'feasible',
+        aFrontier: 'abundant', 'f-today': 'abundant', 'f-lean': 'abundant', 'f-drained': 'abundant', 'f-inert': 'abundant' };
+      const wrong = Object.entries(want).filter(([name, status]) => al(name).status !== status).map(([name, status]) => `${name} is ${al(name).status} at ${ratio(name)}×, the text says ${status}`);
+      if (wrong.length) throw new Error(`smelter doc: ${wrong.join('; ')}`);
+      return [];
+    })(),
     // Model results
     ['| Installed | ${} per kg/day (${} per t/yr) | **${} per kg/day** (${} per t/yr) | ${} | ${} |', fmt(T.installedUsdPerKgDay, 0), fmt.int(T.installedUsdPerTonneYear), fmt(L.installedUsdPerKgDay, 0), fmt.int(L.installedUsdPerTonneYear), fmt(DR.installedUsdPerKgDay, 0), fmt.int(IN.installedUsdPerKgDay)],
     ['| capexFactor (vs ${}) | {} | **{}** | {} | {} |', fmt(recipe, 0), ...[T, L, DR, IN].map(x => fmt(x.vsRecipe.capexFactor, 3))],
@@ -257,9 +265,9 @@ function facts({ board, fmt }) {
     // Scoreboard
     ['| Today | recipe | blocked | {}× | {} | {} | energy {}, smelter {}, bauxite {}, Bayer {}, carbon anode {} |', ratio('aToday'), cost('aToday', 2), fmt(al('aToday').energyKWhPerKg, 1), item('aToday', 'energy'), item('aToday', UNIT), item('aToday', 'bauxite'), item('aToday', 'bayer-alumina'), item('aToday', 'carbon-anode')],
     ['| Today | today design | blocked | {}× | {} | {} | energy {}, smelter {}, bauxite {} |', ratio('t-today'), cost('t-today', 2), fmt(al('t-today').energyKWhPerKg, 1), item('t-today', 'energy'), item('t-today', UNIT), item('t-today', 'bauxite')],
-    ['| Today | **lean** | blocked | **{}×** | {} | {} | energy {}, bauxite {}, Bayer {}, smelter {} |', ratio('t-lean'), cost('t-lean', 2), fmt(al('t-lean').energyKWhPerKg, 1), item('t-lean', 'energy'), item('t-lean', 'bauxite'), item('t-lean', 'bayer-alumina'), item('t-lean', UNIT)],
-    ['| Today | lean + drained | blocked | {}× | {} | {} | energy {}, bauxite {}, Bayer {}, smelter {} |', ratio('t-drained'), cost('t-drained', 2), fmt(al('t-drained').energyKWhPerKg, 1), item('t-drained', 'energy'), item('t-drained', 'bauxite'), item('t-drained', 'bayer-alumina'), item('t-drained', UNIT)],
-    ['| Today | inert + drained | blocked | {}× | {} | {} | energy {}, smelter {}, bauxite {} |', ratio('t-inert'), cost('t-inert', 2), fmt(al('t-inert').energyKWhPerKg, 1), item('t-inert', 'energy'), item('t-inert', UNIT), item('t-inert', 'bauxite')],
+    ['| Today | **lean** | feasible | **{}×** | {} | {} | energy {}, bauxite {}, Bayer {}, smelter {} |', ratio('t-lean'), cost('t-lean', 2), fmt(al('t-lean').energyKWhPerKg, 1), item('t-lean', 'energy'), item('t-lean', 'bauxite'), item('t-lean', 'bayer-alumina'), item('t-lean', UNIT)],
+    ['| Today | lean + drained | feasible | {}× | {} | {} | energy {}, bauxite {}, Bayer {}, smelter {} |', ratio('t-drained'), cost('t-drained', 2), fmt(al('t-drained').energyKWhPerKg, 1), item('t-drained', 'energy'), item('t-drained', 'bauxite'), item('t-drained', 'bayer-alumina'), item('t-drained', UNIT)],
+    ['| Today | inert + drained | feasible | {}× | {} | {} | energy {}, smelter {}, bauxite {} |', ratio('t-inert'), cost('t-inert', 2), fmt(al('t-inert').energyKWhPerKg, 1), item('t-inert', 'energy'), item('t-inert', UNIT), item('t-inert', 'bauxite')],
     ['| Frontier | recipe | abundant | {}× | {} | {} | energy {}, bauxite {}, carbon anode {}, other {}, caustic {}, smelter {} |', ratio('aFrontier'), cost('aFrontier', 3), fmt(al('aFrontier').energyKWhPerKg, 1),
       item('aFrontier', 'energy'), item('aFrontier', 'bauxite'), item('aFrontier', 'carbon-anode'), item('aFrontier', 'other'), item('aFrontier', 'caustic-makeup'), item('aFrontier', UNIT)],
     ['| Frontier | today design | abundant | {}× | {} | {} | energy {}, smelter {} |', ratio('f-today'), cost('f-today', 3), fmt(al('f-today').energyKWhPerKg, 1), item('f-today', 'energy'), item('f-today', UNIT)],
@@ -268,7 +276,7 @@ function facts({ board, fmt }) {
     ['| Frontier | **inert + drained** | abundant | **{}×** | {} | {} | energy {}, bauxite {}, smelter {}, other {} |', ratio('f-inert'), cost('f-inert', 3), fmt(al('f-inert').energyKWhPerKg, 1), item('f-inert', 'energy'), item('f-inert', 'bauxite'), item('f-inert', UNIT), item('f-inert', 'other')],
     ['With recipes only the frontier row is the same as "Frontier, recipe" (abundant {}×)', ratio('aFrontierRecipesOnly')],
     ['feasible share of world tonnage ({}% today, {}% at the frontier)', fmt.pct(board('today').totals.feasibleShare, 1), fmt.pct(board('frontier').totals.feasibleShare, 1)],
-    ['The lean smelter removes the unit as a cost item (${} → ${}/kg) and cuts batteries from {} to {} GWh per plant, but aluminium **stays blocked ({}×)**: {} kWh/kg at an effective ${}/kWh is ${}/kg on its own.',
+    ['The lean smelter removes the unit as a cost item (${} → ${}/kg) and cuts batteries from {} to {} GWh per plant, and widens its margin (**{}×**), though {} kWh/kg at an effective ${}/kWh is still ${}/kg on its own.',
       item('aToday', UNIT), item('t-lean', UNIT), gwh('aToday', 'batteryKWh'), gwh('t-lean', 'batteryKWh'), ratio('t-lean'), fmt(al('t-lean').energyKWhPerKg, 1), fmt(al('t-lean').effectiveEnergyUsdPerKWh, 3), item('t-lean', 'energy')],
     ['Aluminium is already abundant on the recipe ({}×), and the lean carbon-anode smelter is slightly *dearer* ({}×)', ratio('aFrontier'), ratio('f-lean')],
     ['({} × 1.5 = {} of recipe), while recipe units are squeezed to the generic process-class floor ({} × 1.5 = {})',

@@ -56,7 +56,16 @@
     //     900 °C like lime; the sintering zone needs gas hotter than any brick store holds;
     //   float glass — an electric melter passes current through the melt at 1,500 °C;
     //   pellets — the grate's cooling air comes back at ~1,000 °C and the firing zone needs 1,350 °C.
+    //   steamShare — the share of the unit's energy that is steam-grade heat (below steamStore.maxC), which
+    //     a molten-salt store can carry as well as brick; it takes the brick's full swing.
+    //   alumina — Australian Aluminium Council fact sheet 3 (2026): digestion at 150–270 °C is 63% of a
+    //     refinery's energy, calcination above 1,000 °C 31%, motors 5%. Brick can carry both heats (94%),
+    //     the calciner's at the pinch; all its heat is taken as needed above the pinch (an estimate, on the
+    //     dear side);
+    //   urea — stripping and concentration run on steam.
     heatGrades: Object.freeze({
+      'bayer-alumina': Object.freeze({ storeShare: 0.94, steamShare: 0.63, pinchC: 1050, highShare: 1 }),
+      urea: Object.freeze({ steamShare: 1 }),
       'lime-kiln': Object.freeze({ pinchC: 950, highShare: 0.9 }),
       cement: Object.freeze({ storeShare: 0.55, pinchC: 950, highShare: 0.9 }),
       'float-glass': Object.freeze({ storeShare: 0 }),
@@ -95,6 +104,18 @@
       maxC: 1500, refSwingK: 800, coldC: 100,
       source: 'Brattle 2023 Thermal Batteries (C2ES/RTC): installed $85–210/kWh_th for 2025 installations (vendor projections); midpoint',
     }),
+    // A two-tank molten nitrate salt store, charged by electric heaters, for steam-grade heat only
+    // (heatGrades.<unit>.steamShare). Tanks and salt: NREL's System Advisor Model default is $22/kWh_t
+    // (Gifford et al. 2026, NLR/TP-5700-96614); built plants $30–35.5/kWh_t (Argonne ANL/NSE-21/13,
+    // 750–1,580 MWh). Taken at $35. A store's steam generator is €200–500/kW against €50–100/kW for the
+    // electric boiler a battery would feed (Energiforsk 2025:1149): +€275/kW, and heaters sized to charge
+    // in sun hours add about as much again at the boiler's price per kW (an estimate): ~$600 per kW of
+    // steam over a 16 h store ≈ $35/kWh_t. Life: 20–30 years (Argonne). Round trip and upkeep are
+    // estimates. Hot tanks at 565 °C have had costly failures (Osorio et al. 2026, NLR): a risk, not priced.
+    steamStore: Object.freeze({
+      usdPerKWh: 70, maxC: 565, lifeYears: 25, fixedOmFrac: 0.02,
+      source: 'NREL SAM default $22/kWh_t; Argonne ANL/NSE-21/13 $30–35.5/kWh_t built; Energiforsk 2025:1149 steam generator €200–500/kW',
+    }),
     // Intermediate storage capex per kg of capacity, by dominant substance.
     bufferUsdPerKg: Object.freeze({
       H2: 600, // compressed-gas H₂ storage ~$500–1000/kg (DOE HFTO bulk storage family); screening
@@ -120,6 +141,7 @@
       baseloadMinTurndown: cfg.baseloadMinTurndown ?? DEFAULTS.baseloadMinTurndown,
       battery: { ...DEFAULTS.battery, ...(cfg.battery || {}) },
       thermal: { ...DEFAULTS.thermal, ...(cfg.thermal || {}) },
+      steamStore: { ...DEFAULTS.steamStore, ...(cfg.steamStore || {}) },
       heatGrades: cfg.heatGrades || DEFAULTS.heatGrades,
       bufferUsdPerKg: { ...DEFAULTS.bufferUsdPerKg, ...(cfg.bufferUsdPerKg || {}) },
       unitEnergyScale: { ...(cfg.unitEnergyScale || {}) },
@@ -155,12 +177,17 @@
   function storeFit(unit, cfg, d = null) {
     const g = cfg.heatGrades?.[unit] || {};
     const own = Number(d?.storeShare);
-    let share = own >= 0 && own <= 1 && d?.storeShare != null ? own : g.storeShare ?? 1;
-    if (!(g.pinchC > 0)) return { share, factor: 1 };
+    const share = own >= 0 && own <= 1 && d?.storeShare != null ? own : g.storeShare ?? 1;
+    // Steam-grade heat (steam ≤ share of the unit's energy) takes the brick's full swing and can ride a
+    // salt store instead; only the rest meets the pinch.
+    const steam = Math.min(share, Math.max(0, Number(g.steamShare) || 0));
+    const out = (sh, f) => (steam > 0 ? { share: sh, factor: f, steam: Math.min(steam, sh) } : { share: sh, factor: f });
+    if (!(g.pinchC > 0)) return out(share, 1);
     const { maxC, refSwingK, coldC } = cfg.thermal;
-    if (!(maxC > (g.supplyC ?? g.pinchC))) return { share: 0, factor: 1 };
+    if (!(maxC > (g.supplyC ?? g.pinchC))) return out(steam, 1);
     const swing = Math.min((maxC - g.pinchC) / (g.highShare > 0 ? g.highShare : 1), maxC - coldC);
-    return { share, factor: Math.max(1, refSwingK / swing) };
+    const high = Math.max(1, refSwingK / swing);
+    return out(share, share > 0 ? (steam + (share - steam) * high) / share : 1);
   }
 
   function operatingProfile(pathway, cfgIn, designUnits = null) {
@@ -180,6 +207,7 @@
     // Σ kWh × min turndown over baseload units, per block (battery-firmed / heat-store-firmed).
     let baseTurndownKWh = 0;
     let thermalTurndownKWh = 0;
+    let steamKWh = 0; // the part of baseThermalKWh that is steam-grade (a salt store can carry it)
     let anySun = false;
     const flexCapexShare = {}; // converter id → share of its cost that is oversized for sun hours
     let heatFactor = null; // a designed unit that owns the pathway's purchased heat (DAC regeneration)
@@ -211,6 +239,7 @@
         const fit = storeFit(node.unit, cfg, d);
         baseThermalKWh += steadyKWh * fit.share;
         storeBrickKWh += steadyKWh * fit.share * fit.factor;
+        steamKWh += steadyKWh * (fit.steam || 0);
         thermalTurndownKWh += steadyKWh * fit.share * turndown;
         baseKWh += steadyKWh * (1 - fit.share);
         baseTurndownKWh += steadyKWh * (1 - fit.share) * turndown;
@@ -245,6 +274,7 @@
       flexKWh *= scale;
       baseKWh *= scale;
       baseThermalKWh *= scale;
+      steamKWh *= scale;
       // The turndown weights scale with the energy they weigh, or the weighted turndown would drift
       // by 1/scale (a recipe at 0.6× its units' energy would ask its steady units for 117%).
       baseTurndownKWh *= scale;
@@ -264,7 +294,7 @@
       buffers.push({ from: edge.from, to: edge.to, substance, kgPerKg: Number(edge.kgPerKg) || 0 });
     }
     const profile = {
-      flexKWh, baseKWh, baseThermalKWh, thermalStoreFactor, flexShareByClass, buffers, energyDeltaKWhPerKg: energyDelta,
+      flexKWh, baseKWh, baseThermalKWh, baseSteamKWh: steamKWh, thermalStoreFactor, flexShareByClass, buffers, energyDeltaKWhPerKg: energyDelta,
       // Converter id → 'flex' | 'base', for callers that price units one by one.
       modes: Object.freeze(Object.fromEntries(modeById)),
       // Converter id → the share of its cost oversized for sun hours (1 flex, 0 steady, between for a day section).
@@ -724,7 +754,31 @@
     const battery = { ...cfg.battery, usdPerKWh: costs.batteryUsdPerKWh ?? cfg.battery.usdPerKWh };
     // The heat block's store: a brick store at the brick this plant's heat takes, or a battery feeding the
     // heaters. Both are designed (below) and the cheaper plant per unit of output is kept.
-    const brick = { ...cfg.thermal, usdPerKWh: (costs.thermalUsdPerKWh ?? cfg.thermal.usdPerKWh) * (profile.thermalStoreFactor || 1) };
+    // Steam-grade heat rides a molten-salt store where that is cheaper per kWh than brick. Two plants are
+    // then designed: salt for the steam with brick for the hotter heat, and salt for the steam with the
+    // hotter heat moved to the battery block. The store is priced, aged and kept up as its mix.
+    const brickUsd = costs.thermalUsdPerKWh ?? cfg.thermal.usdPerKWh;
+    const saltUsd = costs.steamUsdPerKWh ?? cfg.steamStore.usdPerKWh;
+    const steamFrac = profile.baseThermalKWh > 0 ? Math.min(1, (profile.baseSteamKWh || 0) / profile.baseThermalKWh) : 0;
+    const onSalt = steamFrac > 0 && saltUsd < brickUsd;
+    const storeFor = (p, saltFrac) => {
+      const brickPart = brickUsd * ((p.thermalStoreFactor || 1) - saltFrac);
+      const saltPart = saltUsd * saltFrac;
+      const mix = (a, b) => (brickPart + saltPart > 0 ? (a * brickPart + b * saltPart) / (brickPart + saltPart) : a);
+      return { ...cfg.thermal, usdPerKWh: brickPart + saltPart,
+        lifeYears: mix(cfg.thermal.lifeYears, cfg.steamStore.lifeYears), fixedOmFrac: mix(cfg.thermal.fixedOmFrac, cfg.steamStore.fixedOmFrac) };
+    };
+    const variants = [{ profile, heatOnBattery: false, saltShare: onSalt ? steamFrac : 0 }];
+    if (profile.baseThermalKWh > 0) variants.push({ profile, heatOnBattery: true, saltShare: 0 });
+    if (onSalt && steamFrac < 1) {
+      // Only the steam stays in the heat block; the rest joins the electric block with its turndown.
+      const steam = profile.baseSteamKWh;
+      const moved = profile.baseThermalKWh - steam;
+      const tBase = profile.baseMinTurndown ?? cfg.baseloadMinTurndown;
+      const tHeat = profile.thermalMinTurndown ?? cfg.baseloadMinTurndown;
+      variants.push({ heatOnBattery: false, saltShare: 1, profile: { ...profile, baseKWh: profile.baseKWh + moved, baseThermalKWh: steam, thermalStoreFactor: 1, hasBase: true,
+        baseMinTurndown: (tBase * profile.baseKWh + tHeat * moved) / (profile.baseKWh + moved), thermalMinTurndown: tHeat } });
+    }
     const k24 = costs.capex24ByClass;
     const fixedUsd = Math.max(0, Number(costs.fixedUsd) || 0);
     const w = { equipment: 1, battery: 1, thermal: 1, buffer: 1 };
@@ -745,10 +799,13 @@
     const sum = obj => Object.values(obj).reduce((a, b) => a + b, 0);
 
     const candidates = [];
-    for (const heatOnBattery of profile.baseThermalKWh > 0 ? [false, true] : [false]) {
-    const thermal = heatOnBattery ? battery : brick;
+    for (const variant of variants) {
+    const { heatOnBattery } = variant;
+    // eslint-disable-next-line no-shadow
+    const profile = variant.profile;
+    const thermal = heatOnBattery ? battery : storeFor(profile, variant.saltShare);
     const sizeThermal = { ...thermal, usdPerKWh: thermal.usdPerKWh * (heatOnBattery ? w.battery : w.thermal) };
-    const tag = { heatOnBattery, thermal };
+    const tag = { heatOnBattery, thermal, thermalStoreFactor: heatOnBattery ? 1 : profile.thermalStoreFactor || 1, saltStoreShare: heatOnBattery ? 0 : variant.saltShare };
     // Strategy A: sun-following flexible units, firmed baseload, buffered intermediates.
     {
       // costs.flexShareByClass: the sun-following share of each class from units priced one by one
@@ -848,7 +905,8 @@
     for (const c of candidates) {
       const thermal = c.thermal;
       delete c.thermal;
-      c.thermalStoreFactor = c.heatOnBattery ? 1 : profile.thermalStoreFactor || 1;
+      // thermalStoreFactor: brick per kWh against the priced store. saltStoreShare: the share of the heat
+      // store's kWh held in molten salt (steam-grade heat); both set per candidate above.
       c.batteryUsd = c.batteryKWh * battery.usdPerKWh;
       c.thermalUsd = c.thermalKWh * thermal.usdPerKWh;
       c.storageUsd = c.batteryUsd + c.thermalUsd + c.bufferUsd;

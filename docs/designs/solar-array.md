@@ -97,7 +97,7 @@ The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents
 
 | Share of world tonnage | Feasible | Abundant |
 |---|---|---|
-| Today's scenario (IRENA 2025 solar) | 11% | 0% |
+| Today's scenario (IRENA 2025 solar) | 12% | 0% |
 | + this design's "today" array | 12% | 0% |
 | + the buildable-now array | 33% | 4% |
 | Every other design lean, IRENA 2025 solar | 13% | 4% |
@@ -107,7 +107,7 @@ The mounting is the scoreboard's choice per material (`SCOREBOARD_CHOICE`: tents
 | Frontier with solar assumed at a tenth of today | 95% | 69% |
 | Frontier with the lean array at 1.5× its materials | 95% | 69% |
 
-- **The array that can be ordered today is worth more than every other lean design together.** Alone it takes the feasible share from 11% to 33%; every other lean design together, on today's market solar, reaches 13%; together they reach 48%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.06 → $0.86/kg, ammonia $0.51 → $0.17/kg and diesel $1.64 → $0.74/kg.
+- **The array that can be ordered today is worth more than every other lean design together.** Alone it takes the feasible share from 12% to 33%; every other lean design together, on today's market solar, reaches 13%; together they reach 48%, at today's commodity prices and with no idiot-index squeeze. With the lean designs, the array takes hydrogen from $3.06 → $0.86/kg, ammonia $0.51 → $0.17/kg and diesel $1.64 → $0.74/kg.
 - **Chinese bulk cement is not in that 48%.** With every lean design and the buildable array on tents, clinker costs $66.5/t against China's $40/t, a cost-to-price ratio of 1.663; on trackers it is 1.660. Energy is $33/t of it, most of that the heat store that carries the kiln through the night. The tier is 18% of world tonnage.
 - **Mounting is a per-material choice.** Trackers make the fuels and chemicals cheaper, because their electrolyzers and DAC run longer: diesel is $0.82/kg on tents and $0.74 on trackers, and industrial CO₂ and caustic soda are feasible only on trackers. A kiln or glass furnace on a heat store gains nothing from a longer day and takes the tents. Tents everywhere gives 43%, trackers everywhere 48%, the better of the two per material 48%.
 - **The frontier's solar price is now derived, and it holds.** The idiot-index target squeezes the lean array to its own raw materials: 1.5 × $53.5 = $80/kWp on tents, where the frontier had assumed $76. Squeezed to their materials, trackers win for every material, since the scoreboard does not ration land: frontier hydrogen $0.294 → $0.309/kg and frontier diesel $0.204 → $0.202/kg, against $0.232 on tents. No material changes status, and bulk methane stays blocked at 1.90× its price (2.05× on tents): 30 kWh/kg is not an array problem.

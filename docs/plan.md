@@ -11,7 +11,7 @@ A staged plan to a company that makes bulk materials from sunlight and rock at a
 | $1M | A 1.9 t/day lime plant, 0.9 MWp | A year of running; buyers who reorder | Covers its power and stone, not its crew |
 | $10M | A 39 t/day electric kiln and 16 MWp beside a working lime plant | The first plant that pays | Yes: 4.2 years, 5.5 with an 8-person crew. Built alone it is 25 t/day and 6.8 years |
 | $100M | A 319 t/day lime plant with its own quarry, 131 MWp | A full-size plant, 0.7% of the US lime market | Yes: 4.2 years |
-| $1B | PV modules from quartz, oxygen, cement, lime, silicon metal | A company: 352 plants and 11.7 GWp in 12 years | 9.8× in 12 years (5.6× if prices fall 20%) |
+| $1B | PV modules from quartz, oxygen, cement, lime, silicon metal | A company: 354 plants and 11.7 GWp in 12 years | 9.8× in 12 years (5.6× if prices fall 20%) |
 | $10B | The same, plus aluminium, glass, caustic soda and salt | 262 Mt/yr of material, 217 GWp | 11.7× (6.8×) |
 
 The first five rows are one product, quicklime, at one place, the Texas coast. The last two are the company simulator restricted to the US, Spain and Australia, to recipes whose process runs commercially today, with three-year builds.
@@ -149,8 +149,8 @@ Three years. 319 t/day, 131 MWp, 244 MWh of batteries, 30 people, its own quarry
 | Starting equity | Plants | Array | Material | Revenue in year 12 | Net assets | Prices −20% | No debt |
 |---|---|---|---|---|---|---|---|
 | $100M | 205 | 1.4 GWp | 7.4 Mt/yr | $502M | $1.11B (11.1×) | 5.7× | 9.1× |
-| $1B | 352 | 11.7 GWp | 25 Mt/yr | $5.2B | $9.8B (9.8×) | 5.6× | 6.2× |
-| $10B | 758 | 217 GWp | 262 Mt/yr | $50B | $117B (11.7×) | 6.8× | 7.4× |
+| $1B | 354 | 11.7 GWp | 25 Mt/yr | $5.2B | $9.8B (9.8×) | 5.6× | 6.2× |
+| $10B | 822 | 217 GWp | 262 Mt/yr | $50B | $117B (11.7×) | 6.8× | 7.4× |
 
 Lime and cement sell at the price of the region each plant stands in, and that price gives way as the company fills the region.
 

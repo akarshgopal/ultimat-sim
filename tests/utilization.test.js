@@ -124,7 +124,7 @@ test('heat grade: a brick store serves a process only above its temperature', ()
   assert.equal(U.storeFit('cement', cfg).share, 0.55);
   assert.equal(U.storeFit('cement', cfg, { storeShare: 0.5 }).share, 0.5);
   assert.deepEqual(U.storeFit('float-glass', cfg), { share: 0, factor: 1 });
-  assert.deepEqual(U.storeFit('urea', cfg), { share: 1, factor: 1 });
+  assert.deepEqual(U.storeFit('urea', cfg), { share: 1, factor: 1, steam: 1 });
   // Pellets need 1,350 °C gas and return cooling air at 1,000 °C: 500 K of swing, and no service from a
   // store that peaks below 1,350 °C.
   close(U.storeFit('pellet-plant', cfg).factor, 1.6, 1e-9);
@@ -139,6 +139,37 @@ test('heat grade: a brick store serves a process only above its temperature', ()
   close(prof.baseThermalKWh + prof.baseKWh + prof.flexKWh, p.electricityKWhPerKg + (p.heatKWhPerKg || 0), 1e-9);
   const glass = U.operatingProfile(pathway('float-glass'), cfg);
   assert.equal(glass.baseThermalKWh, 0);
+});
+
+test('steam store: molten salt carries steam-grade heat only, and the hotter heat rides brick or a battery', () => {
+  // Alumina refining: 63% digestion steam, 31% calcination above 1,000 °C, the rest motors.
+  const fit = U.storeFit('bayer-alumina', cfg);
+  assert.equal(fit.share, 0.94);
+  assert.equal(fit.steam, 0.63);
+  close(fit.factor, (0.63 + 0.31 * (800 / 450)) / 0.94, 1e-9);
+  // A store too cool for the calciner still carries the steam.
+  assert.deepEqual(U.storeFit('bayer-alumina', U.mergeCfg({ thermal: { maxC: 1000 } })), { share: 0.63, factor: 1, steam: 0.63 });
+  assert.deepEqual(U.storeFit('urea', cfg), { share: 1, factor: 1, steam: 1 });
+  assert.equal(U.storeFit('lime-kiln', cfg).steam, undefined);
+  const p = pathway('aluminium');
+  const prof = U.operatingProfile(p, cfg);
+  assert.ok(prof.baseSteamKWh > 0 && prof.baseSteamKWh < prof.baseThermalKWh);
+  close(prof.baseSteamKWh / prof.baseThermalKWh, 0.63 / 0.94, 1e-9);
+  // Today the salt store takes the steam and the battery the calciner; without salt the battery takes both.
+  const site = SITES.find(x => x.id === 'bolivia-uyuni');
+  const k24 = { process: 1e9 };
+  const at = salt => U.designPlant(prof, site, 1e6, { pvUsdPerKWp: 667, capex24ByClass: k24, steamUsdPerKWh: salt }, cfg);
+  const none = at(1e9);
+  const salt = at(70);
+  assert.equal(none.heatOnBattery, true);
+  assert.equal(none.saltStoreShare, 0);
+  assert.equal(salt.heatOnBattery, false);
+  assert.equal(salt.saltStoreShare, 1);
+  assert.equal(salt.thermalStoreFactor, 1);
+  assert.ok(salt.thermalKWh > 0 && salt.batteryKWh < none.batteryKWh);
+  assert.ok(salt.costPerOutput < none.costPerOutput);
+  close(salt.thermalUsd, salt.thermalKWh * 70, 1e-6);
+  assert.equal(salt.thermalLifeYears, cfg.steamStore.lifeYears);
 });
 
 test('sunShare: a steady unit can run one section by day only', () => {

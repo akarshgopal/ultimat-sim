@@ -44,5 +44,5 @@ test('the lean kiln makes clinker cheaper in the scoreboard and leaves other pat
   const lean = board(D.simulatorOverride(D.PRESETS.lean.params));
   const cost = (b, key) => b.rows.find(r => r.key === key).lcopUsdPerKg;
   assert.ok(cost(lean, 'cement:china') < cost(base, 'cement:china') * 0.9);
-  for (const key of ['hydrogen', 'ammonia', 'salt']) close(cost(lean, key), cost(base, key), 1e-9);
+  for (const key of ['hydrogen', 'ammonia', 'salt:us']) close(cost(lean, key), cost(base, key), 1e-9);
 });

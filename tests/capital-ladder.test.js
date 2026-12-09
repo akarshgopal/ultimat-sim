@@ -17,6 +17,8 @@ test('at $10M lime has the only sourced plant cost and the largest array share o
   // Every stress lengthens every payback, and the array price is what lime is most exposed to.
   for (const r of rows) for (const k of ['paybackPlantDear', 'paybackPricesLow', 'paybackMarketArray']) assert.ok(r[k] > r.payback, `${r.id} ${k}`);
   assert.ok(lime.paybackMarketArray > lime.paybackPlantDear && lime.paybackMarketArray > lime.paybackPricesLow);
-  // Salt and titanium tetrachloride still beat lime's base payback at twice their plant cost.
-  for (const id of ['sea-salt', 'ticl4']) assert.ok(rows.find(r => r.id === id).paybackPlantDear < lime.payback, id);
+  // Titanium tetrachloride still beats lime's base payback at twice its plant cost.
+  assert.ok(rows.find(r => r.id === 'ticl4').paybackPlantDear < lime.payback);
+  // A salt works, priced from the one being built, is not among the faster paybacks at this size.
+  assert.ok(!faster.some(r => r.id === 'sea-salt'));
 });

@@ -18,7 +18,7 @@ const ROW_KEYS = [
   'assetLifeYears', 'infiniteSourceShare', 'quality', 'notes', 'flowsheet',
 ];
 // Optional row keys: land a process covers beyond its PV array (evaporation ponds).
-const OPTIONAL_ROW_KEYS = ['landHaPerKgDay'];
+const OPTIONAL_ROW_KEYS = ['landHaPerKgDay', 'landInPlantCost'];
 const NODE_KINDS = ['source', 'converter', 'sink', 'electricity', 'bus', 'heat'];
 const EDGE_KINDS = ['material', 'electricity', 'heat'];
 const FEED_KEYS = ['id', 'kgPerKg', 'usdPerKg', 'freightUsdPerKg', 'origin', 'purchased'];

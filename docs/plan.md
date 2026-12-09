@@ -11,8 +11,8 @@ A staged plan to a company that makes bulk materials from sunlight and rock at a
 | $1M | A 1.9 t/day lime plant, 0.9 MWp | A year of running; buyers who reorder | Covers its power and stone, not its crew |
 | $10M | A 38 t/day electric kiln and 15 MWp beside a working lime plant | The first plant that pays | Yes: 4.2 years, 5.5 with an 8-person crew. Built alone it is 25 t/day and 6.6 years |
 | $100M | A 315 t/day lime plant with its own quarry, 125 MWp | A full-size plant, 0.7% of the US lime market | Yes: 4.1 years |
-| $1B | Lime, PV modules from quartz, oxygen, salt, silicon metal | A company: 365 plants and 13.5 GWp in 12 years | 10.5× in 12 years (6.0× if prices fall 20%) |
-| $10B | The same, plus cement, aluminium, caustic soda and glass | 236 Mt/yr of material, 228 GWp | 10.8× (6.5×) |
+| $1B | PV modules from quartz, oxygen, cement, lime, silicon metal | A company: 335 plants and 11.7 GWp in 12 years | 9.8× in 12 years (5.6× if prices fall 20%) |
+| $10B | The same, plus aluminium, glass, caustic soda and salt | 254 Mt/yr of material, 208 GWp | 11.2× (6.6×) |
 
 The first five rows are one product, quicklime, at one place, the Texas coast. The last two are the company simulator restricted to the US, Spain and Australia, to recipes whose process runs commercially today, with three-year builds.
 
@@ -32,18 +32,17 @@ What each budget buys, best recipe first, over 38 sites in 17 countries (the `--
 
 | Budget | Shortest paybacks |
 |---|---|
-| $1M | titanium tetrachloride 1.8 years, sea salt 2.4, silicon metal 4.5, oxygen 5.6, titanium sponge 6.2, lime 7.2 |
-| $10M | titanium tetrachloride 1.5, sea salt 1.8, titanium sponge 4.0, oxygen 4.1, silicon metal 4.3, lime 5.2 |
-| $100M | titanium tetrachloride 1.6, sea salt 1.6, titanium sponge 2.9, oxygen 3.7, silicon metal 3.9, lime 4.1 |
-| $1B | sea salt 1.8, silicon metal 3.0, titanium tetrachloride 3.2, lime 3.5, PV modules 3.6, oxygen 3.7 |
+| $1M | titanium tetrachloride 1.8 years, silicon metal 4.5, oxygen 5.6, titanium sponge 6.2, lime 7.2, cement 8.4 |
+| $10M | titanium tetrachloride 1.5, titanium sponge 4.0, oxygen 4.1, silicon metal 4.3, lime 5.2, cement 6.1 |
+| $100M | titanium tetrachloride 1.6, titanium sponge 2.9, oxygen 3.7, silicon metal 3.9, lime 4.1, PV modules 4.5 |
+| $1B | silicon metal 3.0, titanium tetrachloride 3.2, lime 3.5, PV modules 3.6, oxygen 3.7, titanium sponge 3.7 |
 | $10B | silicon metal 3.0, PV modules 3.2, cement 3.7, oxygen 4.0, lime 4.3, caustic soda 5.0 |
 
-Five recipes pay back sooner than lime at small budgets. The screen below (`--first`) puts numbers on the comparison at $10M: how much of the spend is array, whether the plant cost comes from a named plant, and the payback with one thing worse at a time.
+Four recipes pay back sooner than lime at small budgets. The screen below (`--first`) puts numbers on the comparison at $10M: how much of the spend is array, whether the plant cost comes from a named plant, and the payback with one thing worse at a time.
 
 | Recipe | Size | Payback | Array share of spend | Share of its market | Plant cost from a named plant | Plant cost ×2 | Prices −20% | Array at the US market price |
 |---|---|---|---|---|---|---|---|---|
 | Titanium tetrachloride | 30 t/day | 1.5 years | 11% | 0.74% | no | 2.9 | 2.8 | 2.0 |
-| Sea salt | 353 t/day | 1.8 | 4% | 0.05% | no | 3.5 | 2.4 | 2.0 |
 | Titanium sponge | 1.2 t/day | 4.0 | 6% | 0.12% | no | 8.4 | 6.9 | 4.9 |
 | Oxygen | 156 t/day | 4.1 | 17% | 0.02% | no | 6.9 | 5.3 | 6.7 |
 | Silicon metal | 2.1 t/day | 4.3 | 12% | 0.02% | no | 8.1 | 5.8 | 6.0 |
@@ -52,12 +51,13 @@ Five recipes pay back sooner than lime at small budgets. The screen below (`--fi
 
 What the screen says, and what it does not:
 
-- **Lime is the only one of the six whose plant cost is sourced,** and it spends the most on array. It is also the most exposed: at the US market price for an array it takes 10.3 years. That exposure is the point of the early stages, which exist to prove the cheap array.
-- **Titanium tetrachloride and sea salt beat lime under every stress in the table,** even at twice their plant cost. The model does not rule them out. What rules them out as a first product is outside it: titanium tetrachloride is a toxic liquid with a handful of buyers (and $100M of it is 9% of the world market), and salt at $54/t pays only next to a buyer, while the model's best salt site is a remote South African port. A salt works is also 4% array, so it teaches little about the thing the company has to learn. Salt is cheap to add beside any coastal plant and is in the company runs.
+- **Lime is the only one of the five whose plant cost is sourced,** and it spends the most on array. It is also the most exposed: at the US market price for an array it takes 10.3 years. That exposure is the point of the early stages, which exist to prove the cheap array.
+- **Titanium tetrachloride beats lime under every stress in the table,** even at twice its plant cost. The model does not rule it out. What rules it out as a first product is outside the model: it is a toxic liquid with a handful of buyers, and $100M of it is 9% of the world market.
+- **Sea salt was on this list and is gone.** It showed a 1.8-year payback while its plant cost was a 2020 study figure applied to a 1 t/day works. Priced from the works now being built in Western Australia (A$1,443M for 5.35 Mt/yr, port included; [Canaccord Genuity](https://www.bciminerals.com.au/wp-content/uploads/2026/01/UTF-8Canaccord_Genuity__BCI_Minerals_MarQ25_report.pdf), [BCI Minerals](https://www.bciminerals.com.au/wp-content/uploads/2026/01/BCI_Minerals_Annual_Report_2025_DIGITAL_SPREADS_FINAL.pdf)) and sold at $54/t in the US or $42/t at an export port elsewhere, a 350 t/day works takes 9 to 14 years. At the full 14,700 t/day the model gives 6.1 years, against 5.0 from the project's own budget and expected earnings. Salt is a business for a large coastal site, and enters the $10B run.
 - **Titanium sponge and silicon metal do not survive a doubled plant cost** (over 8 years), and neither process runs at 1–2 t/day anywhere, so a doubled cost is a mild assumption.
 - **Oxygen** holds up on numbers but has to be piped to a user next door; the model's best site for it is a Chilean port, not a customer.
 
-So the choice of lime rests on two model outputs (sourced cost, array share) and two judgments the model does not make (who buys titanium tetrachloride, where salt can be sold). Sourcing a plant cost for the salt works and a delivered salt price by region would turn the second judgment into a number.
+So the choice of lime rests on two model outputs (sourced cost, array share) and one judgment the model does not make: who buys titanium tetrachloride. Its plant cost has no source either, and salt's fate under a sourced cost is a warning about the other three unsourced rows.
 
 ## The lime plant at each size
 
@@ -148,13 +148,13 @@ Three years. 315 t/day, 125 MWp, 209 MWh, 30 people, its own quarry: $129/t, $24
 
 | Starting equity | Plants | Array | Material | Revenue in year 12 | Net assets | Prices −20% | No debt |
 |---|---|---|---|---|---|---|---|
-| $100M | 231 | 0.9 GWp | 7.4 Mt/yr | $514M | $1.13B (11.3×) | 6.1× | 9.4× |
-| $1B | 365 | 13.5 GWp | 40 Mt/yr | $5.8B | $10.5B (10.5×) | 6.0× | 6.7× |
-| $10B | 878 | 228 GWp | 236 Mt/yr | $45B | $108B (10.8×) | 6.5× | 7.2× |
+| $100M | 228 | 1.4 GWp | 7.3 Mt/yr | $499M | $1.11B (11.1×) | 5.7× | 9.1× |
+| $1B | 335 | 11.7 GWp | 25 Mt/yr | $5.1B | $9.8B (9.8×) | 5.6× | 6.1× |
+| $10B | 764 | 208 GWp | 254 Mt/yr | $48B | $112B (11.2×) | 6.6× | 7.2× |
 
 Lime and cement sell at the price of the region each plant stands in, and that price gives way as the company fills the region.
 
-With $100M the simulator builds no lime: it puts the money into sea salt, titanium tetrachloride and oxygen in Western Australia, which pay back sooner on paper and which the section above argues are not a first business. With $1B it builds PV modules from quartz ($7.8B over the 12 years, the array's own supply), 22 lime plants in Texas ($4.3B), oxygen, sea salt and silicon metal. With $10B, cement takes the most capital ($63B, 198 plants), then aluminium ($26B), lime ($9.4B, 38 plants in Texas, California and Spain), PV modules, float glass and caustic soda.
+With $100M the simulator builds almost no lime: it puts the money into oxygen ($1.9B over the 12 years, 129 plants) and titanium tetrachloride in Western Australia, which pay back sooner on paper and which the section above argues are not a first business. With $1B it builds PV modules from quartz ($6.7B over the 12 years, the array's own supply), oxygen ($2.7B), 20 cement plants in Western Australia ($2.2B), 24 lime plants in Texas ($2.1B) and silicon metal. With $10B, cement takes the most capital ($57B, 181 plants), then aluminium ($26B), PV modules, lime ($8.8B, 51 plants in Texas, California and Australia), float glass, caustic soda and sea salt ($2.7B, 23 works).
 
 Read these as an upper bound on a careful run, not a forecast:
 

@@ -95,7 +95,9 @@ test('standalone oxygen and solar sea salt cover markets that were coproduct-onl
   const today = board({});
   const salt = today.rows.find(r => r.product === 'salt');
   assert.equal(salt.pathwayId, 'sea-salt');
-  assert.equal(salt.status, 'abundant');
+  // Priced from the salt works being built in Western Australia, salt pays but is not abundant.
+  assert.equal(salt.status, 'feasible');
+  assert.ok(salt.costRatio > 0.5 && salt.costRatio < 1, String(salt.costRatio));
   const oxygen = today.rows.find(r => r.product === 'oxygen');
   assert.equal(oxygen.pathwayId, 'oxygen-asu');
   assert.ok(oxygen.costRatio > 0.5 && oxygen.costRatio < 1.5, String(oxygen.costRatio));

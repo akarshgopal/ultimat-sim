@@ -1638,7 +1638,11 @@
 
   // Re-price a cached plant evaluation after market shares moved: costs, design and integration
   // are market-independent for the year; only prices, revenue and NPV change.
-  function repriceEval(ev, ctx) {
+  // Split in two so pickBuild can re-price as plain numbers and build the full object only for options
+  // that pass its filters (the object copies were most of a run's garbage). Costs (opex, capex, gross
+  // cost, sales volumes, life) never change on a re-price, so pricing the original evaluation gives the
+  // same numbers as pricing an earlier re-priced copy.
+  function repriceScalars(ev, ctx) {
     const price = ctx.priceFor(ev.product, null, ev.annualKg);
     let coproductRevenue = 0;
     for (let i = 1; i < ev.sales.length; i += 1) {
@@ -1648,28 +1652,45 @@
     const revenue = ev.annualKg * price + coproductRevenue;
     const annualCash = revenue - ev.opex.total;
     const npv = plantNpv(ctx.cfg, ev.capex.total, annualCash, annuityFactor(ctx.cfg.finance.discountRate, ev.lifeYears));
-    const coproductCredit = ev.annualKg > 0 ? coproductRevenue / ev.annualKg : 0;
+    return { price, coproductRevenue, revenue, annualCash, npv, profitabilityIndex: ev.capex.total > 0 ? npv / ev.capex.total : 0 };
+  }
+  function withPrices(ev, r) {
+    const coproductCredit = ev.annualKg > 0 ? r.coproductRevenue / ev.annualKg : 0;
     const lcop = ev.grossCostUsdPerKg - coproductCredit;
     return {
       ...ev,
-      priceUsdPerKg: price,
-      revenue,
-      coproductRevenue,
-      annualCash,
-      npv,
-      profitabilityIndex: ev.capex.total > 0 ? npv / ev.capex.total : 0,
+      priceUsdPerKg: r.price,
+      revenue: r.revenue,
+      coproductRevenue: r.coproductRevenue,
+      annualCash: r.annualCash,
+      npv: r.npv,
+      profitabilityIndex: r.profitabilityIndex,
       lcopUsdPerKg: lcop,
       coproductCreditUsdPerKg: coproductCredit,
-      marginUsdPerKg: price - lcop,
+      marginUsdPerKg: r.price - lcop,
     };
+  }
+  function repriceEval(ev, ctx) {
+    return withPrices(ev, repriceScalars(ev, ctx));
   }
 
   const lifetimeKgPerUsd = ev => (ev.capex.total > 0 ? (ev.materialKgPerYear * ev.lifeYears) / ev.capex.total : 0);
 
   // cache: pathway id → Map(site|size → { ev, stamp }); an evaluation's costs hold for the year, and a
   // stale stamp (a build moved one of its markets) only re-prices it.
+  // A site's solar ceiling depends only on the site and the run's config: memoized per config (pickBuild
+  // asks for it for every pathway × site on every pick, ~2,000 picks a run).
+  const pvCapMemo = new WeakMap();
+  function sitePvCapCached(site, cfg) {
+    let bySite = pvCapMemo.get(cfg);
+    if (!bySite) { bySite = new Map(); pvCapMemo.set(cfg, bySite); }
+    let cap = bySite.get(site);
+    if (cap === undefined) { cap = sitePvCapKWp(site, cfg); bySite.set(site, cap); }
+    return cap;
+  }
+
   function pickBuild(cfg, ctx, candidates, committedKg, budgetUsd, sitePvKWp, cache, capexRoomUsd) {
-    const capOf = site => sitePvCapKWp(site, cfg);
+    const capOf = site => sitePvCapCached(site, cfg);
     // Pass 1: feasible (NPV ≥ 0, hurdle met) and affordable options; per pathway × site, sizes
     // are ascending and stop at the first that breaks a site or market ceiling.
     const feasible = [];
@@ -1685,24 +1706,38 @@
       for (const site of pathwaySites) {
         const pvRoomKWp = capOf(site) - (sitePvKWp[site.id] || 0);
         if (!(pvRoomKWp > 0)) continue;
-        for (const size of sizes) {
+        // Entries per site, indexed like sizes (no per-pick string keys: this loop runs ~10⁷ times a run).
+        let siteEntries = pathwayCache.get(site);
+        if (!siteEntries) {
+          siteEntries = new Array(sizes.length);
+          pathwayCache.set(site, siteEntries);
+        }
+        for (let si = 0; si < sizes.length; si += 1) {
+          const size = sizes[si];
           if (size * 365 > headroomKg) break;
-          const key = site.id + '|' + size;
-          let entry = pathwayCache.get(key);
+          // An entry keeps the evaluation (costs fixed for the year), the scalars the filters read, and
+          // its current prices; the full re-priced object is built only when the option is feasible.
+          let entry = siteEntries[si];
           if (!entry) {
-            entry = { ev: evaluatePlant(pathway, site, size, ctx), stamp };
-            pathwayCache.set(key, entry);
+            const ev = evaluatePlant(pathway, site, size, ctx);
+            entry = { base: ev, ev, stamp, land: ev.landKWp, capex: ev.capex.total, npv: ev.npv, pi: ev.profitabilityIndex,
+              buysIntermediates: ev.purchasedIntermediates.length > 0, prices: null };
+            siteEntries[si] = entry;
           } else if (entry.stamp !== stamp) {
-            entry = { ev: repriceEval(entry.ev, ctx), stamp };
-            pathwayCache.set(key, entry);
+            const r = repriceScalars(entry.base, ctx);
+            entry.stamp = stamp;
+            entry.npv = r.npv;
+            entry.pi = r.profitabilityIndex;
+            entry.prices = r;
+            entry.ev = null;
           }
-          const ev = entry.ev;
-          if (ev.landKWp > pvRoomKWp) break;
-          if (cfg.build.infiniteSourcesOnly && ev.purchasedIntermediates.length) break;
-          if (!(ev.npv >= 0) || ev.profitabilityIndex < cfg.build.minProfitabilityIndex) continue;
-          if (ev.capex.total * (1 - cfg.finance.debtFraction) > budgetUsd) continue;
-          if (ev.capex.total > capexRoomUsd) continue;
-          feasible.push(ev);
+          if (entry.land > pvRoomKWp) break;
+          if (cfg.build.infiniteSourcesOnly && entry.buysIntermediates) break;
+          if (!(entry.npv >= 0) || entry.pi < cfg.build.minProfitabilityIndex) continue;
+          if (entry.capex * (1 - cfg.finance.debtFraction) > budgetUsd) continue;
+          if (entry.capex > capexRoomUsd) continue;
+          if (!entry.ev) entry.ev = withPrices(entry.base, entry.prices);
+          feasible.push(entry.ev);
         }
       }
     }

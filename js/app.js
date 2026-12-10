@@ -217,6 +217,16 @@
     }).catch(() => { /* offline support is best effort */ });
   }
 
+  // Printing: a source line with the full URL (page + scenario) and the date, filled just before
+  // the browser prints so it is always current.
+  function initPrint() {
+    window.addEventListener('beforeprint', () => {
+      const title = document.title.replace(/ — Molecular Foundry$/, '');
+      document.getElementById('printInfo').textContent =
+        `Molecular Foundry · ${title} · printed ${new Date().toISOString().slice(0, 10)} · ${location.href}`;
+    });
+  }
+
   function initPin() {
     document.getElementById('pinBtn').addEventListener('click', () => (Store.pinned ? Store.unpin() : Store.pin()));
   }
@@ -231,6 +241,7 @@
     initCopyLink();
     initPin();
     initSkipLink();
+    initPrint();
     initOffline();
     renderCompareBar(Store);
     fitHeader();

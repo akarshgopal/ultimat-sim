@@ -616,7 +616,7 @@ const PROCESS_INTENSITIES = Object.freeze({
     evidence: Object.freeze([
       Object.freeze({
         label: 'Screening Bioforge pad 5.4 m²/(kg gluconic/h) from 500,000 sq ft building / EA 75 kta ≈ 5.4; range 3–12. The 34-acre parcel is not this intensity. Not a plot survey.',
-        url: 'https://www.adm.com/en-us/news/news-releases/2024/4/solugen-breaks-ground-on-bioforge-marshall-facility-bolstering-u-s.--biomanufacturing-capabilities/',
+        url: 'https://solugen.com/solugen-breaks-ground-on-bioforge-marshall-facility',
       }),
       Object.freeze({
         label: 'DOE EA-2246 Solugen Inc. Bioforge Marshall Project — 75 kta gluconic nameplate (building area family, not a surveyed layout)',

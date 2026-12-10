@@ -369,3 +369,30 @@ html.header-wrap .compare-bar { position: static; }
 .chart-ref-label { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 /* Visually hidden, still read by screen readers. */
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------------------------------------------------------------- print
+   Printing (or saving as PDF) gives a clean report of the page: light colours whatever the theme,
+   no navigation or controls, nothing sticky, cards kept whole, and a source line with the URL. */
+.print-only { display: none; }
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    color-scheme: light;
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #f4f5f7; --border: #d9dde3; --border-strong: #c3c9d1;
+    --text: #111418; --text-2: #3f4651; --text-3: #5b6371; --accent: #1f4fc4; --accent-soft: #e8eefc;
+    --shadow: none;
+  }
+  @page { margin: 12mm; }
+  body { background: #fff; }
+  .print-only { display: block; font-size: 10px; color: var(--text-3); margin: 0 0 8px; word-break: break-all; }
+  .app-nav, .icon-button, .sim-status, .skip-link, .header-spacer, .table-search, .table-foot, .download-row,
+  .link-button, .jump-results, .scenario-expand, .ab-actions button, .compare-bar button, #simAnnounce { display: none !important; }
+  .app-header { position: static; height: auto; padding: 0 0 6px; border: 0; }
+  .compare-bar, .sticky, .data-table thead th { position: static !important; }
+  .app-main { max-width: none; padding: 0; }
+  .card { box-shadow: none; break-inside: avoid; }
+  .kpis, .chart-card, .ab-bar-row, .data-table tr { break-inside: avoid; }
+  .table-scroll, .pl-pid-scroll { overflow: visible !important; max-height: none !important; }
+  .pl-pid-scroll svg.pid { width: 100% !important; height: auto !important; }
+  .is-simulating .sim-result { opacity: 1; }
+  a { color: inherit; text-decoration: none; }
+}

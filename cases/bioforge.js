@@ -13,7 +13,7 @@ const VOGELBUSCH = 'https://www.vogelbusch-biocommodities.com/en/technology/elec
 const TRIDGE = 'https://dir.tridge.com/prices/dextrose/US';
 const INDEXBOX = 'https://www.indexbox.io/blog/hydrogen-peroxide-united-states-market-overview-2024-3/';
 const OPENPR = 'https://www.openpr.com/news/4394627/track-gluconic-acid-price-index-historical-and-forecast';
-const ADM = 'https://www.adm.com/en-us/news/news-releases/2024/4/solugen-breaks-ground-on-bioforge-marshall-facility-bolstering-u-s.--biomanufacturing-capabilities/';
+const GROUNDBREAKING = 'https://solugen.com/solugen-breaks-ground-on-bioforge-marshall-facility';
 const DOE_LPO = 'https://solugen.com/blog/2024/06/13/solugen-secures-conditional-commitment-for-213-6m-doe-loan-guarantee-bolstering-u-s-leadership-in-green-manufacturing-and-domestic-chemical-production/';
 
 function createBioforgeCase() {
@@ -123,7 +123,7 @@ function createBioforgeCase() {
       { label: 'Tridge US dextrose export prices (2024 low $0.84/kg)', url: TRIDGE },
       { label: 'IndexBox US 2024 hydrogen peroxide average export price $674/t', url: INDEXBOX },
       { label: 'OpenPR / ChemAnalyst China Q1 2025 gluconic acid average USD 515/MT', url: OPENPR },
-      { label: 'ADM Apr 2024 Bioforge Marshall groundbreaking (up to 120 kta; no new dollar figure)', url: ADM },
+      { label: 'Solugen Apr 2024 Bioforge Marshall groundbreaking, with ADM (up to 120 kta; no new dollar figure)', url: GROUNDBREAKING },
       { label: 'DOE LPO $213.6M conditional commitment — loan guarantee, not installed CAPEX', url: DOE_LPO },
     ],
     notes: 'Screening GOx: C6H12O6 + O2 + H2O → C6H12O7 + H2O2 at 1 t gluconic/day. SEC 0.05 kWh/kg is Vogelbusch MVR-family evaporation-order electricity (not a Solugen meter; unpublished enzyme-reactor load omitted). CAPEX $438/(kg/day) from C&EN $90M / 75 kta floor — not the $213.6M DOE loan as TIC. Dextrose $0.84/kg export low; gluconic $0.515/kg Asia spot; H2O2 $0.674/kg US export average. US Midwest aliases to texas: industrial power $0.06/kWh and CAPEX× 1.0 — not an Xcel tariff and not a Minnesota location factor. Marshall map point is not the plant. Glucaric not modeled (no public mol split). Enzyme consumable omitted (no public g/kg or $/kg). Cash may be negative. Not an ADM contract, not bankable.',

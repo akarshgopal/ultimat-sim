@@ -286,21 +286,28 @@
   }
   // The default scenario's run, precomputed by scripts/build-default-run.mjs into the deployed site
   // (absent in development). Used only if it was made from exactly this config.
-  let precomputed = null; // null = not looked for yet; then a promise
-  let precomputedSettled = false;
-  let defaultKeyMemo = null;
-  const defaultKey = () => (defaultKeyMemo ??= JSON.stringify(toConfig(defaults())));
-  // The build marks the page with <meta name="foundry-default-run" content="<url>">; without it
+  // Two scenarios are precomputed: the default (today) and the frontier (the Abundance page's
+  // one-click frontier). Each file is fetched only when its scenario is first needed.
+  const precomputed = {}; // name → promise
+  const precomputedSettled = {}; // name → true once fetched (or absent)
+  const precomputedKeys = {};
+  const precomputedKey = name => (precomputedKeys[name] ??= JSON.stringify(toConfig(name === 'frontier' ? { ...defaults(), ...FRONTIER } : defaults())));
+  const precomputedFor = key => ['default', 'frontier'].find(name => precomputedKey(name) === key) || null;
+  const roundedConfig = json => JSON.stringify(JSON.parse(json), (k, v) => (typeof v === 'number' && Number.isFinite(v) ? Number(v.toPrecision(12)) : v));
+  const sameConfig = (a, b) => a === b || roundedConfig(a) === roundedConfig(b);
+  // The build marks the page with <meta name="foundry-<name>-run" content="<url>">; without it
   // (development, tests) there is nothing to fetch.
-  function loadPrecomputed() {
-    const url = typeof document !== 'undefined' && document.querySelector('meta[name="foundry-default-run"]')?.content;
-    if (!url) { precomputedSettled = true; precomputed ??= Promise.resolve(); return precomputed; }
-    precomputed ??= fetch(url)
+  function loadPrecomputed(name) {
+    const url = typeof document !== 'undefined' && document.querySelector(`meta[name="foundry-${name}-run"]`)?.content;
+    if (!url) { precomputedSettled[name] = true; precomputed[name] ??= Promise.resolve(); return precomputed[name]; }
+    precomputed[name] ??= fetch(url)
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (d && d.configKey === defaultKey()) remember(d.configKey, { ...d.result, source: 'precomputed' }); })
+      // Matched at 12 significant figures: Node (which made the file) and the browser can differ in a
+      // number's last bit (a design's factors use Math.pow/exp), which changes no result.
+      .then(d => { if (d && sameConfig(d.configKey, precomputedKey(name))) remember(precomputedKey(name), { ...d.result, source: 'precomputed' }); })
       .catch(() => { /* not deployed with one: simulate */ })
-      .finally(() => { precomputedSettled = true; });
-    return precomputed;
+      .finally(() => { precomputedSettled[name] = true; });
+    return precomputed[name];
   }
 
   let pinned = null;
@@ -388,12 +395,13 @@
       notify();
       return;
     }
-    // The default scenario may be precomputed at build time; look once before simulating it.
-    if (!precomputedSettled && key === defaultKey()) {
+    // The default and frontier scenarios may be precomputed at build time; look once before simulating.
+    const preName = precomputedFor(key);
+    if (preName && !precomputedSettled[preName]) {
       busy = true;
       progress = null;
       notify();
-      loadPrecomputed().then(() => { if (id === seq) { busy = false; runNow(); } });
+      loadPrecomputed(preName).then(() => { if (id === seq) { busy = false; runNow(); } });
       return;
     }
     busy = true;

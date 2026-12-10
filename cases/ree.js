@@ -15,7 +15,7 @@ const DENG_DOI = 'https://doi.org/10.1007/s11367-019-01582-1';
 const USGS_REE = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths.pdf';
 const USGS_HEAVY = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths-heavy.pdf';
 const USGS_Y = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-yttrium.pdf';
-const METEORIC = 'https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf';
+const METEORIC = 'https://web.archive.org/web/20240709043813/https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf';
 const MINACU_URL = 'https://en.wikipedia.org/wiki/Mina%C3%A7u';
 
 function clayStream(kg) {

@@ -55,7 +55,7 @@ const ICIS_ETHYLENE = 'https://icis.com/explore/resources/news/2024/09/17/110320
 const DTN_UREA_IFA = 'https://www.dtnpf.com/agriculture/web/ag/crops/article/2025/12/12/2026-nitrogen-prices-will-determined';
 const CHEMANALYST_CAUSTIC = 'https://www.chemanalyst.com/industry-report/caustic-soda-market-681';
 const INDEXBOX_CAUSTIC = 'https://www.indexbox.io/blog/caustic-soda-world-market-overview-2024-5/';
-const RSC_OXYGEN = 'https://edu.rsc.org/download?ac=11070';
+const RSC_OXYGEN = 'https://web.archive.org/web/20220816215021/https://edu.rsc.org/download?ac=11070';
 const TSE_ASU = 'https://thundersaidenergy.com/2023/05/31/industrial-gases-air-separation-units/';
 const IEA_OMR_MAY2026 = 'https://iea.blob.core.windows.net/assets/2b89a47b-34a2-40e0-90ff-68f7ccd80715/-13MAY2026__OilMarketReport_publicversion.pdf';
 const CME_NAPHTHA = 'https://www.cmegroup.com/markets/energy/refined-products/japan-cf-naphtha-platts-swap.html';
@@ -68,7 +68,7 @@ const SPGLOBAL_NDPR_2026 = 'https://www.spglobal.com/content/dam/spglobal/global
 const ARGUS_REE_2025 = 'https://www.argusmedia.com/metals-platform/newsandanalysis/article/2641705-Viewpoint--China-s-rare-earth-sector-faces-tough-2025';
 const CHEMANALYST_GLUCONATE = 'https://chemanalyst.com/industry-report/sodium-gluconate-market-2894';
 const MP_H2O2 = 'https://pdf.marketpublishers.com/globalinfo/global-hydrogen-peroxide-gir.pdf';
-const CTA_H2O2 = 'https://www.chemtradeasia.com/market-insights/solvay-hydrogen-peroxide-supply-chain';
+const CTA_H2O2 = 'https://web.archive.org/web/20260812083423/https://www.chemtradeasia.com/market-insights/solvay-hydrogen-peroxide-supply-chain';
 const PVMAG_PVPS_TRENDS_2025 = 'https://www.pv-magazine.com/2025/10/17/thirty-five-countries-now-operate-gw-scale-annual-pv-markets/';
 const PVPS_TRENDS_2025 = 'https://iea-pvps.org/wp-content/uploads/2025/12/Trends-2025-FS.pdf';
 const MIDREX_DRI_2024 = 'https://www.midrex.com/company-news/140-8-mt-of-dri-produced-globally-in-2024';

@@ -57,7 +57,7 @@ const ABARES_2023_AUD_PER_HA = Object.freeze({
 });
 
 // USDA NASS Land Values 2025 Summary (Aug 2025): Farm real estate average $/acre, 2025.
-// Report excludes Alaska and Hawaii. https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf
+// Report excludes Alaska and Hawaii. https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf
 const NASS_2025_USD_PER_ACRE = Object.freeze({
   AL: 4150, AZ: 4180, AR: 4250, CA: 13700, CO: 2290, CT: 14400, DE: 9550,
   FL: 8700, GA: 4720, ID: 4580, IL: 8930, IN: 8850, IA: 9790, KS: 3100,
@@ -91,7 +91,7 @@ function buildUsRecords() {
     usdPerAcre,
     year: 2025,
     source: 'USDA NASS Land Values 2025 — farm real estate average',
-    citeUrl: 'https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf',
+    citeUrl: 'https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf',
     unit: 'USD/ha',
     kind: 'us-state',
     quality: 'cited',
@@ -520,7 +520,7 @@ const bundle = {
       {
         id: 'nass-2025',
         label: 'USDA NASS Land Values 2025 (farm real estate $/acre by state)',
-        url: 'https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf',
+        url: 'https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf',
       },
       {
         id: 'eurostat-apri_lprc',

@@ -21,16 +21,19 @@ for (const entry of INCLUDE) {
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.cp(path.join(ROOT, entry), target, { recursive: true });
 }
-// The default scenario's company run, so the views that show it open without simulating.
+// The default and frontier scenarios' company runs, so the views that show them open without simulating.
 const { buildDefaultRun } = await import('./build-default-run.mjs');
-const run = await buildDefaultRun(path.join(DIST, 'data', 'default-run.json'));
-console.log(`Precomputed the default run (${(run.bytes / 1e6).toFixed(2)} MB)`);
+for (const scenario of ['default', 'frontier']) {
+  const run = await buildDefaultRun(path.join(DIST, 'data', `${scenario}-run.json`), { scenario });
+  console.log(`Precomputed the ${scenario} run (${(run.bytes / 1e6).toFixed(2)} MB)`);
+}
 const indexPath = path.join(DIST, 'index.html');
 // Point the app at the precomputed run (js/store.js), versioned like the other assets.
 const withRun = (await fs.readFile(indexPath, 'utf8')).replace('</head>',
-  '  <meta name="foundry-default-run" content="data/default-run.json">\n  <meta name="foundry-offline" content="sw.js">\n</head>');
-await fs.writeFile(indexPath, rewriteLocalAssetUrls(withRun, BUILD_ID).replace(
-  'content="data/default-run.json"', `content="data/default-run.json?v=${BUILD_ID}"`));
+  '  <meta name="foundry-default-run" content="data/default-run.json">\n  <meta name="foundry-frontier-run" content="data/frontier-run.json">\n  <meta name="foundry-offline" content="sw.js">\n</head>');
+await fs.writeFile(indexPath, rewriteLocalAssetUrls(withRun, BUILD_ID)
+  .replace('content="data/default-run.json"', `content="data/default-run.json?v=${BUILD_ID}"`)
+  .replace('content="data/frontier-run.json"', `content="data/frontier-run.json?v=${BUILD_ID}"`));
 
 console.log(`Built dist/ with asset version ${BUILD_ID}`);
 

@@ -134,3 +134,7 @@
 .v-plant .pid-exchanger.cool-chilled .pid-valve-body { stroke: var(--warn); stroke-width: 1.8; }
 .v-plant .pid-machine.is-priced .pid-valve-body { stroke: var(--warn); stroke-width: 1.8; }
 .v-plant .pid-junction { fill: var(--text-3); }
+/* Fit to width (default): the whole diagram scaled to the card; Full size scrolls. */
+.v-plant .pl-pid-scroll.is-fit { overflow: hidden; max-height: none; }
+.v-plant .pl-pid-scroll.is-fit svg.pid { width: 100%; height: auto; }
+.v-plant .pl-pid-actions { gap: 16px; }

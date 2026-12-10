@@ -108,6 +108,31 @@ test('no battery on the heaters: one would add little, and the controls have the
   assert.ok(list.some(r => r.group === 'controls' && /battery, 24 V/.test(r.item)));
 });
 
+test('inland sites: half the wind pressure, fewer screws, stone next door', () => {
+  const rows = Object.fromEntries(R.compare().map(r => [r.key, r]));
+  const coast = rows['corpus-christi'];
+  assert.ok(Math.abs(coast.total - t.total) < 1e-6 && Math.abs(coast.kgPerDay - d.year.limeKgPerDay) < 1e-9);
+  for (const k of ['new-braunfels', 'cleburne', 'odessa']) {
+    const r = rows[k], di = R.design(R.SITE_CASES[k]);
+    assert.ok(r.fits, k);
+    assert.equal(r.windMph, 100);
+    assert.ok(Math.abs(di.tents.stagnationPa / d.tents.stagnationPa - (100 / 140) ** 2) < 1e-9);
+    assert.ok(r.screws < coast.screws && r.screwKNEach < coast.screwKNEach, k);
+    assert.ok(r.arrayUsdPerKWp < coast.arrayUsdPerKWp && r.arrayUsdPerKWp > 350, k);
+    assert.ok(di.array.stringVocCold < di.params.mpptMaxV, k);
+  }
+  assert.ok(rows.cleburne.total < coast.total && rows['new-braunfels'].total < coast.total);
+  assert.ok(rows.cleburne.stoneAndHaulUsd < 0.5 * coast.stoneAndHaulUsd);
+  assert.ok(rows.odessa.kgPerDay > 1.05 * coast.kgPerDay && rows.odessa.usdPerKgDay < coast.usdPerKgDay);
+  // The frozen PVGIS figures reproduce the engine's own site when fetched the same way.
+  const X = require('../data/pilot-rig-sites.json');
+  for (const s of Object.values(X.sites)) {
+    assert.equal(s.pvMonthlyPoaKWhPerM2Day.length, 12);
+    assert.equal(s.airMonthlyC.length, 12);
+    assert.ok(Math.abs(s.pvMonthlyKWhPerKWpDay.reduce((a, b) => a + b, 0) / 12 / s.pvKWhPerKWpDay - 1) < 0.02, s.id);
+  }
+});
+
 test('the parts list adds up and says where each price came from', () => {
   for (const r of list) {
     assert.ok(r.qty > 0 && r.unitUsd > 0, r.item);

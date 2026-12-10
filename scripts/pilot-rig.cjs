@@ -16,6 +16,7 @@
 const A = require('../engine/designs/solar-array.js');
 const U = require('../engine/utilization.js');
 const { SITES } = require('../data/sites.js');
+const RIG_SITES = require('../data/pilot-rig-sites.json').sites; // inland Texas candidates, PVGIS, same settings as the engine's sites
 
 const SIGMA = 5.670374e-8;
 // CaCO₃ → CaO + CO₂: 178.3 kJ/mol at 25 °C (engine/designs/electric-lime-kiln.js); CaO 56.077, CaCO₃ 100.087 g/mol.
@@ -42,6 +43,10 @@ const DEFAULTS = Object.freeze({
   // Wind: 140 mph for Risk Category I at Corpus Christi (City bulletin 021 on the 2024 codes, opened).
   // The module's rear (uplift) load rating is 2,400 Pa (datasheet).
   designWindMph: 140, airKgPerM3: 1.225, moduleUpliftRatingPa: 2400,
+  // ---- what changes with the site (SITE_CASES below)
+  siteLabel: 'Corpus Christi', windstormArea: true, cityPermit: true, shallowRock: false,
+  stoneUsdPerT: 66, stoneFrom: 'an Indiana producer\'s list price ($59.85 a short ton); no Texas price for kiln stone is published', stoneStatus: 'opened',
+  haulKm: 230, haulFrom: 'the New Braunfels quarries', haulUsdPerTonMile: 0.30,
   // ---- stone and lime
   caoFraction: 0.95, stoneKgPerKg: 1.7455, co2KgPerKg: 0.7455, // as the full-size design
   // A round exit blocks below about six particle diameters (Purdue ME308 notes, opened) and a slot needs about
@@ -293,7 +298,8 @@ function design(overrides = {}) {
   // curtailed. At night the battery carries the standing loss until it is empty, after which the kiln
   // coasts and the loss becomes heat owed in the morning. (A cooling kiln loses less than a hot one, so
   // charging the full loss is the pessimistic side.)
-  const site = SITES.find(s => s.id === p.siteId);
+  const site = SITES.find(s => s.id === p.siteId) || RIG_SITES[p.siteId];
+  if (!site) throw new Error('no site ' + p.siteId);
   const solar = U.siteSolar(site, U.mergeCfg({ array: A.pvOverride(A.PRESETS['lean-2026'].params).array }));
   const batteryKWh = p.batteryUnits * p.batteryUnitKWh * p.batteryUsableFrac;
   const wallKW = wallW / 1000, auxKW = p.auxW / 1000, dt = 0.5;
@@ -407,6 +413,7 @@ const SRC = Object.freeze({
   breaker: 'https://www.myhardwaresupply.com/square-d-homeline-circuit-breaker-20a-2pole-breaker-269162.html',
   container: 'https://onsitestorage.com/product/used-20-ft-shipping-container-standard-8-ft-6-in-high-used-wind-and-water-tight-wwt-conex-storage-container-houston-tx',
   contactor: 'https://www.masterelectronics.com/en/gigavac-clean-energy/gv200cab1-57064359.html',
+  stoneNB: 'https://newtools.cira.state.tx.us/upload/page/6184/Bids/Road%20and%20Bridge%202026/Road%20Materials%20Bid%20Tabulation%202026%20-%20Colorado%20Co.pdf',
   stone: 'https://irvmat.com/wp-content/uploads/2025/01/CalPro-2025-Price-List.pdf',
   haul: 'https://agendalink.fortbendcountytx.gov/docs/2024/CCTR/20240326_3881/60321%5FB24%2D041%2ETabulation%2Epdf',
   yard: 'https://www.commercialcafe.com/commercial-property/us/tx/corpus-christi/2500-agnes-st/',
@@ -422,6 +429,7 @@ function parts(d = design()) {
   const O = 'opened', L = 'listed', E = 'estimate';
   const stoneT = up(d.campaign.stoneT * 1.15);
   const permitUsd = Math.round(60000 * (0.007 * 1.4 + 0.0025) * 1.045);
+  const haulUsdPerT = Math.round(p.haulKm / 1.609344 * p.haulUsdPerTonMile / 0.90718);
   const pvWireSets = up((d.array.strings + 1) * 2 * 25 / 0.3048 / 1000); // 25 m mean home run, out and back
   // Clamp positions: along each slope of each row, one more than the modules, on two purlin lines.
   const clampPositions = d.tents.rows * 2 * (d.tents.tentModules / (2 * d.tents.rows) + 1) * 2;
@@ -492,17 +500,44 @@ function parts(d = design()) {
     row('controls', 'Balance, 500 g × 0.01 g', 1, 'unit', 79.59, O, SRC.balance),
     row('controls', 'Crucibles, sieves, drums, titration glassware', 1, 'lot', 600, E),
     // ---- site and running
-    row('site', 'High-calcium limestone, 8–14 mm, at the quarry', stoneT, 't', 66, O, SRC.stone, 'an Indiana producer\'s list price ($59.85 a short ton); no Texas price for kiln stone is published'),
-    row('site', 'Haulage, 230 km from the New Braunfels quarries', stoneT, 't', 47, O, SRC.haul, 'a Texas county bid: $0.25–0.60 per ton-mile; $0.30 used'),
-    row('site', 'Yard lease, a quarter acre for ten months', 10, 'month', 500, O, SRC.yard, 'a 1.7 acre Corpus Christi yard is listed at $2,000 a month'),
+    row('site', 'High-calcium limestone, 8–14 mm, at the quarry', stoneT, 't', p.stoneUsdPerT, p.stoneStatus, p.stoneStatus === O ? (p.stoneSource || SRC.stone) : null, p.stoneFrom),
+    row('site', `Haulage, ${p.haulKm} km from ${p.haulFrom}`, stoneT, 't', haulUsdPerT, O, SRC.haul, 'a Texas county bid: $0.25–0.60 per ton-mile; $0.30 used'),
+    row('site', 'Yard lease, a quarter acre for ten months', 10, 'month', 500, p.windstormArea ? O : E, p.windstormArea ? SRC.yard : null, p.windstormArea ? 'a 1.7 acre Corpus Christi yard is listed at $2,000 a month' : 'the Corpus Christi figure, carried over'),
     row('site', 'Fence, gravel, signage', 1, 'lot', 2500, E),
-    row('site', 'City permits: building 0.70% of value, plan review 40% of that, electrical 0.25%, 4.5% surcharge', 1, 'lot', permitUsd, O, SRC.fees, 'on $60,000 of installed value'),
-    row('site', 'Structural engineer: wind check and stamped drawings', 1, 'lot', 3000, E, null, 'required by the windstorm rules on this coast'),
+    p.cityPermit
+      ? row('site', 'City permits: building 0.70% of value, plan review 40% of that, electrical 0.25%, 4.5% surcharge', 1, 'lot', permitUsd, O, SRC.fees, 'on $60,000 of installed value')
+      : row('site', 'Permits (county fire code or city, not looked up for this place)', 1, 'lot', permitUsd, E, null, 'the Corpus Christi figure, carried over'),
+    row('site', 'Structural engineer: wind check and stamped drawings', 1, 'lot', 3000, E, null, p.windstormArea ? 'required by the windstorm rules on this coast' : 'not required by the state windstorm rules here; kept because the anchoring still needs checking'),
+    ...(p.shallowRock ? [row('site', 'Rock drill hire and pre-drilling for the ground screws', 1, 'lot', 1500, E, null, 'limestone 10–50 cm down in the Hill Country soil series; screw makers call for pre-drilling')] : []),
     row('site', 'Liability insurance, ten months', 1, 'lot', 2000, E),
     row('site', 'Tools, safety gear, consumables', 1, 'lot', 2500, E),
     row('site', 'XRF analysis with loss on ignition, commercial rate', 12, 'sample', 130, O, SRC.xrf),
     row('site', 'CO₂ by gas chromatography', 10, 'sample', 40, O, SRC.gc, 'concentration, not a certified purity assay'),
   ];
+}
+
+// The rig at other places. Inland, the design gust is 100 mph (ASCE 7-22 Risk Category I, ASCE's own map
+// server, queried at each point) against 140 at Corpus Christi. Purlin bending goes as wind pressure times
+// span squared, so the legs can stand 140/100 times further apart for the same stress in the same purlin.
+const INLAND = { designWindMph: 100, legSpacingM: 2.3 * 140 / 100, windstormArea: false, cityPermit: false };
+const NB_STONE = { stoneUsdPerT: 28, stoneStatus: 'opened', stoneSource: SRC.stoneNB,
+  stoneFrom: '3/8 in cover rock picked up at a New Braunfels plant, $25 (a 2026 county bid; per short ton assumed, rock not named)' };
+const SITE_CASES = {
+  'corpus-christi': {},
+  'new-braunfels': { ...INLAND, ...NB_STONE, siteId: 'texas-new-braunfels', siteLabel: 'New Braunfels', shallowRock: true, haulKm: 15, haulFrom: 'a quarry in the same town (distance an estimate)' },
+  'cleburne': { ...INLAND, siteId: 'texas-cleburne', siteLabel: 'Cleburne', haulKm: 20, haulFrom: 'the quarry 12 miles out',
+    stoneUsdPerT: 28, stoneStatus: 'estimate', stoneFrom: 'no price published at Cleburne; the New Braunfels figure' },
+  'odessa': { ...INLAND, ...NB_STONE, siteId: 'texas-odessa', siteLabel: 'Odessa', haulKm: 590, haulFrom: 'New Braunfels (straight line 471 km, times 1.25)' },
+};
+function compare() {
+  return Object.entries(SITE_CASES).map(([key, o]) => {
+    const d = design(o), list = parts(d), t = totals(d, list);
+    const sum = re => list.filter(r => re.test(r.item)).reduce((s, r) => s + r.usd, 0);
+    return { key, label: d.params.siteLabel, windMph: d.params.designWindMph, kgPerDay: d.year.limeKgPerDay, kWhPerKg: d.year.kWhPerKg,
+      screws: d.tents.screws, screwKNEach: d.tents.upliftPerScrewKN, arrayUsdPerKWp: t.arrayUsdPerKWp,
+      stoneAndHaulUsd: sum(/^High-calcium|^Haulage/), subtotal: t.subtotal, total: t.total,
+      usdPerKgDay: t.total / d.year.limeKgPerDay, fits: d.elements.fits && d.array.fits };
+  });
 }
 
 function totals(d = design(), list = parts(d)) {
@@ -544,7 +579,7 @@ function sensitivities() {
   return RANGES.map(([label, key, lo, hi]) => ({ label, key, base: DEFAULTS[key], lo, hi, atLo: pick(design({ [key]: lo })), atHi: pick(design({ [key]: hi })) }));
 }
 
-module.exports = { DEFAULTS, SRC, RANGES, design, parts, totals, sensitivities, wallFlux, interp, bedConductivity };
+module.exports = { SITE_CASES, compare, DEFAULTS, SRC, RANGES, design, parts, totals, sensitivities, wallFlux, interp, bedConductivity };
 
 if (require.main === module) {
   const md = process.argv.includes('--md');
@@ -590,6 +625,8 @@ if (require.main === module) {
   out.push('\nWHAT THE REMAINING ESTIMATES MOVE', table(['estimate', 'used', 'range', 'kg/day', 'kWh/kg', 'elements °C', 'still fits'],
     sensitivities().map(r => [r.label, r.base, `${r.lo}–${r.hi}`, `${f(r.atLo.kgPerDay)}–${f(r.atHi.kgPerDay)}`,
       `${f(r.atLo.kWhPerKg, 2)}–${f(r.atHi.kWhPerKg, 2)}`, `${f(r.atLo.elementC)}–${f(r.atHi.elementC)}`, r.atLo.fits && r.atHi.fits ? 'yes' : 'no'])));
+  out.push('\nTHE RIG AT OTHER SITES', table(['site', 'design gust mph', 'kg/day', 'kWh/kg', 'ground screws', 'array $/kWp', 'stone and haul $', 'parts $', 'with contingency $', '$ per kg/day'],
+    compare().map(r => [r.label, f(r.windMph), f(r.kgPerDay), f(r.kWhPerKg, 2), f(r.screws), f(r.arrayUsdPerKWp), f(r.stoneAndHaulUsd), f(r.subtotal), f(r.total), f(r.usdPerKgDay)])));
   out.push('\nPARTS', table(['group', 'item', 'qty', 'unit', '$ each', '$', 'price', 'note'],
     list.map(r => [r.group, md && r.source && r.status === 'opened' ? `[${r.item}](${r.source})` : r.item, f(r.qty), r.unit, f(r.unitUsd, 2), f(r.usd), r.status, r.note])));
   out.push('\nTOTALS', table(['', '$'], [

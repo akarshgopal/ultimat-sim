@@ -9,7 +9,7 @@ What the design found:
 1. **The kiln makes about 95 kg/day, not 150.** A kiln this small loses 2,287 W through its walls whether it is burning or not. That is 31% of the energy it uses over a year and the reason it needs 1.88 kWh per kg when the reaction and the heat leaving with the product need 1.12.
 2. **A bed of stone conducts heat poorly, and that sizes the kiln.** Heat crosses a packed bed mostly by radiation from lump to lump, and a lump with a shell of lime passes on little of what it absorbs. The bed's conductivity works out at 1.2 W/mK. To keep the elements under their limit the bed is 70 mm thick and the stone is 8–14 mm.
 3. **The lime has to be cooled in air, so none of its heat comes back.** Lime cooling in CO₂ takes the CO₂ back up. That costs 0.9 MJ per kg and is why the process needs 1.12 kWh per kg and not 1.03.
-4. **The array costs $516 per kWp in parts, not $350.** Modules are $269 of it at the pallet price. Anchoring for a 140 mph coast is $104 per kWp on its own. The plan's gate of $350 at this size cannot be met on this coast at retail prices; the gate needs restating as each line against the design's line, with the wind zone named.
+4. **The array costs $516 per kWp in parts, not $350, and moving inland does not fix that.** Modules are $269 of it at the pallet price and ground screws for a 140 mph coast are $101. At an inland site with a 100 mph design gust the array is $487 and the whole rig $6,428 cheaper ([the rig at other sites](#the-rig-at-other-sites)). The gate of $350 at this size cannot be met at retail prices anywhere in Texas: the modules alone leave $81 for everything else.
 5. **The kiln runs with no battery.** Four 5 kWh units would raise output from 95 to 106 kg/day for $5,583 with contingency, and eight to 112. The kiln coasts through the night and the morning sun repays the heat. The inverters run without a battery ("able to run with or without battery in off-grid mode", [inverter manual](https://eg4electronics.com/wp-content/uploads/2024/09/EG4-12000XP-Manual.pdf)), with two consequences set out under Power below.
 6. **The parts and contingency come to $98,909** before any wages. The largest lines after the modules are the ground screws, the stone with its haulage, and the inverters.
 
@@ -122,6 +122,27 @@ Over the year: 95 kg/day, 34.8 t/yr, 1.88 kWh/kg, standing loss 31% of the energ
 
 A campaign of 240 days: 22.9 t lime from 40.0 t stone
 
+## The rig at other sites
+
+The same rig, rerun where the stone is. Sun and air temperature are from PVGIS with the settings the simulator's own sites use ([frozen here](../data/pilot-rig-sites.json)).
+
+| site | design gust mph | kg/day | kWh/kg | ground screws | array $/kWp | stone and haul $ | parts $ | with contingency $ | $ per kg/day |
+|---|---|---|---|---|---|---|---|---|---|
+| Corpus Christi | 140 | 95 | 1.88 | 90 | 516 | 5,198 | 86,007 | 98,909 | 1,036 |
+| New Braunfels | 100 | 93 | 1.90 | 66 | 487 | 1,395 | 81,841 | 94,117 | 1,011 |
+| Cleburne | 100 | 94 | 1.89 | 66 | 487 | 1,472 | 80,418 | 92,481 | 983 |
+| Odessa | 100 | 104 | 1.83 | 66 | 487 | 7,599 | 86,545 | 99,527 | 958 |
+
+What changes inland, and where each figure comes from:
+
+- **Wind.** The design gust for an unoccupied structure is 100 mph at all three inland places against 140 at Corpus Christi (ASCE 7-22, Risk Category I, read from [ASCE's map server](https://gis.asce.org/arcgis/rest/services/ASCE722/w2022_mri300/ImageServer) at each point; the same query gives 138.6 at Corpus Christi). Wind pressure halves. The legs are set 1.4 times further apart, which keeps the purlins at the stress they carry on the coast, and each screw then carries 5.0 kN at the ceiling against 7.2.
+- **Windstorm rules.** The state's windstorm inspection applies only in the coastal catastrophe area ([Texas Department of Insurance](https://www.tdi.texas.gov/wind/generalquestio.html)). The engineer stays in the list because the anchoring still needs checking.
+- **Stone.** Two New Braunfels plants bid 3/8 in cover rock at $25 and $35 picked up in March 2026 ([Colorado County bid tabulation](https://newtools.cira.state.tx.us/upload/page/6184/Bids/Road%20and%20Bridge%202026/Road%20Materials%20Bid%20Tabulation%202026%20-%20Colorado%20Co.pdf)). The sheet does not print the unit or name the rock; a short ton of limestone is assumed. The quarry at Cleburne works Edwards limestone "above 96.0%" calcium carbonate ([its owner's SEC filing](https://www.sec.gov/Archives/edgar/data/82020/000155837024002201/uslm-20231231xex96d1.htm)) and publishes no stone price.
+- **Rock under the array.** The Hill Country soil series have limestone 10–50 cm down ([USDA Eckrant series](https://soilseries.sc.egov.usda.gov/OSD_Docs/E/ECKRANT.html)), so at New Braunfels the 46 in screws need pre-drilled holes. The soils at Cleburne and Odessa were not looked up.
+- **Not looked up inland:** permits, yard rent, and whether either quarry will sell forty tonnes of sized stone to a stranger. The Corpus Christi figures are carried over and marked as estimates.
+
+Cleburne is the cheapest place to build it. Odessa makes the most lime (104 kg/day, on 14% more sun) and the most per dollar, but its stone comes 590 km and nothing was found about lime buyers there. Both lime makers bid pebble lime at $300–350 a ton delivered by the truckload in the same tabulation, and one sells hydrated lime by the pallet at $420 a ton from New Braunfels; that is the price a small seller is measured against.
+
 ## Parts
 
 "opened" means the seller's page, price list or fee schedule was opened and the figure read from it in December 2026. "listed" means the price was seen in a search listing only. "estimate" means nobody was asked.
@@ -217,7 +238,7 @@ The plan's gates for this stage, and what this design says about each before any
 
 | Gate | What the design says |
 |---|---|
-| Array at $350/kWp or less, with a priced route to $175 | $516 in parts at retail on a 140 mph coast. Modules $269, ground screws $104, everything else $143. Not passable as written. |
+| Array at $350/kWp or less, with a priced route to $175 | $516 in parts at retail on a 140 mph coast, $487 inland. Modules $269, ground screws $101, everything else $147. Not passable as written at any site. |
 | Panel temperature and soiling | Two pyranometers, a logger and module thermocouples are in the list. |
 | Kiln kWh/kg, split, scaling to 1.3 at 35 t/day | Predicted split: 1.12 process, the rest standing loss. Standing loss per kg falls with size. The process figure does not, unless the full-size kiln recovers the lime's heat through an exchanger; at 1.12 the margin under 1.3 is thin. |
 | 20–40 t sold to three buyers | A 240-day campaign makes 23 t. |

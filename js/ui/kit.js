@@ -132,22 +132,49 @@
     let sortDir = opts.sortDir || 'desc';
     const table = el('table', { class: 'data-table' + (opts.compact ? ' compact' : '') });
     let sorted = rows;
+    // opts.groupBy(row) → key keeps rows with the same key together (e.g. a material's price tiers):
+    // groups sort as units, by the column's groupValue(members) if it has one (a total), else by their
+    // best member; members keep opts.groupOrder order. render(row, meta) gets { first, size } of its group.
+    const meta = new Map();
+    const compare = (va, vb, dir) => {
+      if (typeof va === 'number' || typeof vb === 'number') {
+        const na = Number.isFinite(va) ? va : -Infinity;
+        const nb = Number.isFinite(vb) ? vb : -Infinity;
+        return (na - nb) * dir;
+      }
+      return String(va ?? '').localeCompare(String(vb ?? '')) * dir;
+    };
     function sortRows() {
       const col = columns.find(c => c.key === sortKey);
-      const out = rows.slice();
-      if (col?.get) {
-        const dir = sortDir === 'asc' ? 1 : -1;
-        out.sort((a, b) => {
-          const va = col.get(a);
-          const vb = col.get(b);
-          if (typeof va === 'number' || typeof vb === 'number') {
-            const na = Number.isFinite(va) ? va : -Infinity;
-            const nb = Number.isFinite(vb) ? vb : -Infinity;
-            return (na - nb) * dir;
-          }
-          return String(va ?? '').localeCompare(String(vb ?? '')) * dir;
-        });
+      const dir = sortDir === 'asc' ? 1 : -1;
+      meta.clear();
+      if (!opts.groupBy) {
+        const out = rows.slice();
+        if (col?.get) out.sort((a, b) => compare(col.get(a), col.get(b), dir));
+        for (const r of out) meta.set(r, { first: true, size: 1 });
+        return out;
       }
+      const groups = new Map();
+      for (const r of rows) {
+        const k = opts.groupBy(r);
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(r);
+      }
+      const list = [...groups.values()].map(members => {
+        if (opts.groupOrder) members.sort(opts.groupOrder);
+        let value = null;
+        if (col?.get) {
+          if (col.groupValue) value = col.groupValue(members);
+          else {
+            const best = members.slice().sort((a, b) => compare(col.get(a), col.get(b), -dir))[0];
+            value = col.get(best);
+          }
+        }
+        return { members, value };
+      });
+      if (col?.get) list.sort((a, b) => compare(a.value, b.value, dir));
+      const out = [];
+      for (const { members } of list) members.forEach((r, i) => { meta.set(r, { first: i === 0, size: members.length }); out.push(r); });
       return out;
     }
     const thead = el('thead');
@@ -180,10 +207,12 @@
       sorted = sortRows();
       tbody.replaceChildren(...(expanded ? sorted : sorted.slice(0, opts.limit)).map(row => {
         const href = opts.rowHref?.(row);
-        const tr = el('tr', { class: opts.rowClass?.(row) || null, 'data-href': href || null });
+        const m = meta.get(row) || { first: true, size: 1 };
+        const cls = [opts.rowClass?.(row), m.size > 1 ? (m.first ? 'group-first' : 'group-cont') : null].filter(Boolean).join(' ');
+        const tr = el('tr', { class: cls || null, 'data-href': href || null });
         if (href) tr.addEventListener('click', ev => { if (!ev.target.closest('a,button,input')) location.hash = href; });
         for (const c of columns) {
-          const content = c.render ? c.render(row) : (c.get ? c.get(row) : '');
+          const content = c.render ? c.render(row, m) : (c.get ? c.get(row) : '');
           tr.append(el('td', { class: c.num ? 'num' : '' }, content));
         }
         return tr;

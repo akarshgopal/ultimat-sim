@@ -154,13 +154,23 @@
         if (d) marks.append(svg('path', { d, stroke: l.color, class: 'chart-line' + (l.dash ? ' is-dashed' : '') }));
       }
     }
-    for (const r of spec.refLines || []) {
-      const y = ys(r.y);
-      marks.append(svg('line', { class: 'chart-ref', x1: pad.left, x2: width - pad.right, y1: y, y2: y }));
-      const t = svg('text', { class: 'chart-ref-label', x: width - pad.right, y: y - 5, 'text-anchor': 'end' });
+    // Reference lines; their labels sit just above each line, pushed apart where lines are close (a
+    // price ladder's near tiers) so they never overlap. Labels go top-down, each ≥ LABEL_GAP below
+    // the previous one.
+    // Drawn beneath the data, so the series stays visible where it runs along a labelled line.
+    const LABEL_GAP = 14; // an 11px label's box is 13–14px tall, depending on the font
+    const refs = (spec.refLines || []).map(r => ({ r, y: ys(r.y) })).sort((a, b) => a.y - b.y);
+    const refLayer = svg('g', { class: 'chart-refs' });
+    let lastLabelY = -Infinity;
+    for (const { r, y } of refs) {
+      refLayer.append(svg('line', { class: 'chart-ref', x1: pad.left, x2: width - pad.right, y1: y, y2: y }));
+      const ly = Math.max(y - 5, lastLabelY + LABEL_GAP);
+      lastLabelY = ly;
+      const t = svg('text', { class: 'chart-ref-label', x: width - pad.right, y: ly, 'text-anchor': 'end' });
       t.textContent = r.label;
-      marks.append(t);
+      refLayer.append(t);
     }
+    marks.insertBefore(refLayer, marks.firstChild);
     // Vertical event markers at x indices: xMarks: [{ index, label }].
     (spec.xMarks || []).forEach((m, k) => {
       if (!(m.index >= 0 && m.index < n)) return;

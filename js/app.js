@@ -45,14 +45,22 @@
   // changes less than HISTORY_GAP_MS apart (typing a number, dragging a slider) share one entry.
   // URL updates caused by loading a URL (a link, Back/Forward) replace instead of adding.
   const HISTORY_GAP_MS = 1000;
+  let lastAnnouncedBusy = false;
   let loadingFromUrl = false;
   let lastChangeAt = 0;
+
+  // Whether a view shows company-simulation results: needsSimulation is a boolean, or a function of
+  // the route's path segments for views that need the run only in some states (Plant's later years).
+  function wantsSimulation(view, path) {
+    const need = Views[view]?.needsSimulation;
+    return Boolean(typeof need === 'function' ? need(path) : need);
+  }
 
   function render() {
     const { view, id, path, query } = parseHash();
     // Ask for the company simulation only on views that show it, before loading a changed
     // scenario, so a scenario change elsewhere does not start a run nobody looks at.
-    Store.want(Boolean(Views[view]?.needsSimulation));
+    Store.want(wantsSimulation(view, path));
     if (query !== lastQuery && query !== Store.urlQuery()) {
       loadingFromUrl = true;
       try { Store.load(query); } finally { loadingFromUrl = false; }
@@ -96,6 +104,12 @@
       for (const a of document.querySelectorAll('.app-nav a[data-view], .brand')) a.setAttribute('href', href(a.dataset.view));
     }
     const status = document.getElementById('simStatus');
+    // Screen readers hear a run start and finish, not each simulated year.
+    if (busy !== lastAnnouncedBusy) {
+      const done = !busy && result && !Store.stale;
+      if (busy || done) document.getElementById('simAnnounce').textContent = busy ? 'Simulating the company run…' : `${result.summary.years}-year company run finished.`;
+      lastAnnouncedBusy = busy;
+    }
     status.classList.toggle('is-busy', busy);
     status.textContent = busy ? progressText(Store.progress)
       : result && !Store.stale ? `${result.summary.years}-year run · ${result.source === 'precomputed' ? 'precomputed' : result.ms + ' ms'}` : '';
@@ -133,8 +147,11 @@
   function fitHeader() {
     const root = document.documentElement;
     const header = document.querySelector('.app-header');
-    root.classList.remove('header-wrap');
-    if (header.scrollWidth > header.clientWidth + 1) root.classList.add('header-wrap');
+    // Full labels on one row if they fit; else short button labels; else two rows.
+    const over = () => header.scrollWidth > header.clientWidth + 1;
+    root.classList.remove('header-wrap', 'header-compact');
+    if (over()) root.classList.add('header-compact');
+    if (over()) root.classList.add('header-wrap');
   }
   let fitFrame = 0;
   const refit = () => { cancelAnimationFrame(fitFrame); fitFrame = requestAnimationFrame(fitHeader); };
@@ -165,12 +182,13 @@
   // Copy link: the URL already carries the view and the scenario, so a copy reproduces both.
   function initCopyLink() {
     const btn = document.getElementById('copyLink');
+    const labels = [...btn.childNodes]; // "Copy link" / "Copy", restored after the feedback
     let timer = 0;
     btn.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(location.href); btn.textContent = 'Copied'; }
       catch { btn.textContent = 'Copy from the address bar'; }
       clearTimeout(timer);
-      timer = setTimeout(() => { btn.textContent = 'Copy link'; }, 1500);
+      timer = setTimeout(() => { btn.replaceChildren(...labels); refit(); }, 1500);
     });
   }
 
@@ -218,8 +236,8 @@
     fitHeader();
     window.addEventListener('resize', refit);
     document.fonts?.ready.then(refit);
-    const { view, query } = parseHash();
-    Store.want(Boolean(Views[view]?.needsSimulation));
+    const { view, path, query } = parseHash();
+    Store.want(wantsSimulation(view, path));
     loadingFromUrl = true;
     try { Store.load(query); } finally { loadingFromUrl = false; }
     lastQuery = query;

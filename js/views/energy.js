@@ -104,7 +104,7 @@
         iiHost));
 
       // ---------------------------------------------------------------- unlock curve
-      const curveHost = el('div');
+      const curveHost = el('div', { class: 'en-curve' });
       root.append(UI.card('World material demand unlocked by cheaper electricity',
         'Mt/yr of world demand in markets where at least one pathway pays back at that electricity price (best site, year-0 equipment and feedstock). Electricity gets cheaper to the right. One line per equipment-cost multiplier.',
         curveHost));
@@ -170,7 +170,9 @@
         if (key === lastKey) return;
         lastKey = key;
         clearTimeout(timer);
-        curveHost.replaceChildren(el('p', { class: 'chart-empty', text: 'Solving break-evens…' }));
+        // The previous chart stays (faded) until the new one arrives, so the page keeps its height and
+        // the reader's scroll position; the placeholder is only for the first solve.
+        if (!curveHost.querySelector('svg')) curveHost.replaceChildren(el('p', { class: 'chart-empty', text: 'Solving break-evens…' }));
         root.classList.add('is-solving'); // fades the previous numbers until the new ones arrive
         // Break-evens solve in the background worker (they took ~1 s on the main thread).
         {
@@ -228,7 +230,7 @@
             })),
             { key: 'free', label: 'Cost at 0¢/kWh', csvLabel: 'Net cost at 0¢/kWh ($/kg)', num: true, title: 'Net cost per kg with free electricity, at the current equipment multiplier', get: x => x.r.atFreeEnergy.lcopUsdPerKg,
               render: x => `${UI.usdKg(x.r.atFreeEnergy.lcopUsdPerKg)} vs ${UI.usdKg(x.r.today?.priceUsdPerKg)}` },
-          ], rows, { sortKey: 'e' + s.equip, sortDir: 'desc', csv: 'breakeven-electricity', rowClass: x => (best(x) < 0 ? 'is-dim' : '') }));
+          ], rows, { sortKey: 'e' + s.equip, sortDir: 'desc', remember: 'energy-breakeven', csv: 'breakeven-electricity', rowClass: x => (best(x) < 0 ? 'is-dim' : '') }));
 
           // Cost structure at the current scenario.
           const parts = [
@@ -259,7 +261,7 @@
               ]);
             })),
           );
-          }).catch(() => curveHost.replaceChildren(el('p', { class: 'chart-empty', text: 'Could not solve the break-evens.' })));
+          }).catch(() => { root.classList.remove('is-solving'); curveHost.replaceChildren(el('p', { class: 'chart-empty', text: 'Could not solve the break-evens.' })); });
         }
       };
       draw();

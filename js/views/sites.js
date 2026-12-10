@@ -236,7 +236,7 @@
           render: s => el('span', { title: hostBySite.get(s.id).map(p => p.name).join('\n') }, String(hostBySite.get(s.id).length)) },
       ];
       tableBox.replaceChildren(UI.sortableTable(columns, sites, {
-        sortKey: 'pv', sortDir: 'desc', csv: 'sites',
+        sortKey: 'pv', sortDir: 'desc', remember: 'sites', csv: 'sites',
         rowHref: s => href('sites', s.id),
         rowClass: s => (pv[s.id] > 0 ? null : 'is-unbuilt'),
       }));

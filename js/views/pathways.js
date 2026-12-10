@@ -209,17 +209,7 @@
       titleNote.textContent = `Each pathway is one recipe for one product, reduced from a plant model to per-kg inputs. Cost and price are at its cheapest site in ${Company.DEFAULTS.startYear}, at ${RANK_SIZE_MULTIPLE}× reference size. Click a row for the recipe, best sites and flowsheet.`;
     }
 
-    // Remember the table's current sort across filter changes and visits.
-    function readSort() {
-      const th = tableHost.querySelector('th[aria-sort]');
-      if (!th) return false;
-      state.sortKey = th.dataset.sort;
-      state.sortDir = th.getAttribute('aria-sort') === 'ascending' ? 'asc' : 'desc';
-      return true;
-    }
-
     function drawTable() {
-      readSort();
       const q = state.q.trim().toLowerCase();
       const shown = rows.filter(r => {
         if (state.builtOnly && !r.plants) return false;
@@ -236,8 +226,9 @@
         sortKey: state.sortKey, sortDir: state.sortDir, csv: 'pathways',
         rowHref: r => href('pathways', r.id),
         rowClass: r => (r.status === 'excluded' ? 'is-dim' : null),
+        // Remember the table's sort across filter changes and visits (with the filters).
+        onSort: (key, dir) => { state.sortKey = key; state.sortDir = dir; save(); },
       }));
-      tableHost.querySelector('thead').addEventListener('click', () => requestAnimationFrame(() => { if (readSort()) save(); }));
     }
 
     search.addEventListener('input', () => { state.q = search.value; save(); drawTable(); });

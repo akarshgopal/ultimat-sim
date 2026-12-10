@@ -142,11 +142,16 @@
     return box;
   };
 
+  // 'smooth', or 'auto' for visitors whose system asks for reduced motion (for scrollIntoView).
+  const scrollBehavior = () => (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
   // ---------------------------------------------------------------- tables
   // columns: [{ key, label, num?: bool, get: row → sortable value, render?: row → Node|string, title? }]
   // opts: { sortKey, sortDir: 'asc'|'desc', rowHref?: row → '#/…', rowClass?: row → string, compact?,
   //         limit?: show the first n rows (after sorting) with a "Show all" button,
-  //         csv?: file name → a "Download CSV" button exporting every row in the current order }
+  //         csv?: file name → a "Download CSV" button exporting every row in the current order,
+  //         remember?: a name → the reader's sort survives redraws (e.g. a scenario change) for the
+  //         tab's session; sortKey/sortDir are then only the default }
   // Column entries may be null (conditional columns). A column may add csv: row → value for export;
   // otherwise numeric columns export their raw sort value and the rest their displayed text.
   // csvLabel overrides the header in the export (to name the unit of a raw number).
@@ -154,6 +159,13 @@
     columns = columns.filter(Boolean);
     let sortKey = opts.sortKey || null;
     let sortDir = opts.sortDir || 'desc';
+    const memKey = opts.remember ? `foundry.sort.${opts.remember}` : null;
+    if (memKey) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(memKey) || 'null');
+        if (saved && columns.some(c => c.key === saved.key && c.get)) { sortKey = saved.key; sortDir = saved.dir === 'asc' ? 'asc' : 'desc'; }
+      } catch { /* storage unavailable */ }
+    }
     const table = el('table', { class: 'data-table' + (opts.compact ? ' compact' : '') });
     let sorted = rows;
     // opts.groupBy(row) → key keeps rows with the same key together (e.g. a material's price tiers):
@@ -221,6 +233,8 @@
           th.addEventListener('click', () => {
             if (sortKey === c.key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
             else { sortKey = c.key; sortDir = c.num ? 'desc' : 'asc'; }
+            if (memKey) { try { sessionStorage.setItem(memKey, JSON.stringify({ key: sortKey, dir: sortDir })); } catch { /* ignore */ } }
+            opts.onSort?.(sortKey, sortDir);
             const hadFocus = th.contains(document.activeElement);
             draw();
             // The header is rebuilt; keep keyboard focus on this column's (new) sort button.
@@ -344,7 +358,7 @@
     el, svg, clamp,
     num, usd, usdKg, pct, tonnes,
     ORIGINS, productName, shortName, pathwayLabel, originLabel, originDot, qualityTag, inHouseText,
-    sortableTable, kpi, legend, meter, card,
+    sortableTable, scrollBehavior, kpi, legend, meter, card,
     toCsv, downloadFile,
     KEYWORDS, searchText, matches, searchBox,
     industryPrice, industryPriceSub,

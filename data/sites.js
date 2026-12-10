@@ -449,7 +449,7 @@
       "landSource": {
         "name": "Texas",
         "quality": "cited",
-        "url": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
+        "url": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
       },
       "country": "USA",
       "suitableLandKm2": 41676,
@@ -487,7 +487,7 @@
       "landSource": {
         "name": "Utah",
         "quality": "cited",
-        "url": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
+        "url": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
       },
       "country": "USA",
       "suitableLandKm2": 83353,
@@ -525,7 +525,7 @@
       "landSource": {
         "name": "California",
         "quality": "cited",
-        "url": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
+        "url": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
       },
       "country": "USA",
       "suitableLandKm2": 58994,
@@ -563,7 +563,7 @@
       "landSource": {
         "name": "California",
         "quality": "cited",
-        "url": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
+        "url": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
       },
       "country": "USA",
       "suitableLandKm2": 54076,
@@ -991,7 +991,7 @@
       "landSource": {
         "name": "Nevada",
         "quality": "cited",
-        "url": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
+        "url": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
       },
       "country": "USA",
       "suitableLandKm2": 69901,
@@ -1199,7 +1199,7 @@
       "landSource": {
         "name": "California",
         "quality": "cited",
-        "url": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
+        "url": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
       },
       "country": "USA",
       "suitableLandKm2": 29059,

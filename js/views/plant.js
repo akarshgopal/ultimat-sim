@@ -1364,7 +1364,22 @@
     const intro = el('p', { class: 'pl-intro' });
     const controls = el('div', { class: 'pl-controls' });
     const kpis = el('div', { class: 'kpis pl-kpis' });
-    const pidHost = el('div', { class: 'pl-pid-scroll' });
+    // Fit to width (the default: the whole plant at once) or full size (scroll for detail); remembered.
+    let fit = true;
+    try { fit = localStorage.getItem('foundry.pidFit') !== 'full'; } catch { /* storage unavailable */ }
+    const pidHost = el('div', { class: 'pl-pid-scroll' + (fit ? ' is-fit' : '') });
+    const fitBtn = el('button', { type: 'button', class: 'link-button' }); // its label names the action
+    const syncFit = () => {
+      pidHost.classList.toggle('is-fit', fit);
+      fitBtn.textContent = fit ? 'Full size' : 'Fit to width';
+      fitBtn.title = fit ? 'Show the diagram at full size (scroll to move around it)' : 'Scale the diagram to fit the page';
+    };
+    fitBtn.addEventListener('click', () => {
+      fit = !fit;
+      try { localStorage.setItem('foundry.pidFit', fit ? 'fit' : 'full'); } catch { /* ignore */ }
+      syncFit();
+    });
+    syncFit();
     const dlBtn = el('button', { type: 'button', class: 'link-button', text: 'Download SVG' });
     const pidLegend = el('div', { class: 'pl-legend' }, [
       el('span', {}, [el('i', { class: 'pl-key is-line' }), 'process line']),
@@ -1388,7 +1403,7 @@
     const scaleHost = el('div');
     root.append(
       crumbs, head, intro, controls, kpis,
-      UI.card('P&ID', 'piping and instrumentation diagram at nameplate; tags, stream numbers and control loops match the tables below', [pidLegend, pidHost], dlBtn),
+      UI.card('P&ID', 'piping and instrumentation diagram at nameplate; tags, stream numbers and control loops match the tables below', [pidLegend, pidHost], el('span', { class: 'row pl-pid-actions' }, [fitBtn, dlBtn])),
       el('div', { class: 'grid grid-2 pl-grid' }, [
         UI.card('Equipment list', 'every unit in the solved flowsheet, upstream to downstream', equipHost),
         UI.card('Utilities and storage', 'what the site-specific solar design adds', utilHost),

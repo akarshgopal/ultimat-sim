@@ -89,7 +89,7 @@
           render: r => el('span', {}, [UI.tonnes(r.worldDemandTPerYear) + '/yr', el('span', { class: 'cell-sub', text: String(r.demandYear || '') })]) },
         { key: 'growth', label: 'Growth', csvLabel: 'Growth (fraction/yr)', num: true, title: 'Assumed demand growth per year', get: r => r.growthPerYear, render: r => UI.pct(r.growthPerYear || 0) + '/yr' },
         { key: 'price', label: 'Ref. price', csvLabel: 'Ref. price ($/kg)', num: true, title: 'Today’s reference price; the typical range is below', get: r => r.priceUsdPerKg,
-          render: r => el('span', {}, [UI.usdKg(r.priceUsdPerKg) + '/kg', r.priceBandUsdPerKg ? el('span', { class: 'cell-sub', text: r.priceBandUsdPerKg.map(UI.usdKg).join('–') }) : null]) },
+          render: r => el('span', {}, [UI.usdKg(r.priceUsdPerKg) + '/kg', UI.industryPriceSub(r.key, r.priceUsdPerKg), r.priceBandUsdPerKg ? el('span', { class: 'cell-sub', text: r.priceBandUsdPerKg.map(UI.usdKg).join('–') }) : null]) },
         { key: 'elast', label: 'Elasticity', num: true, title: 'How strongly the price falls as the company’s share grows: price = reference × (1 − elasticity × share)', get: r => (r.priceLadder?.length ? -1 : r.priceElasticity), render: r => (r.priceLadder?.length ? el('span', { title: 'Sold down a price ladder of buyer tiers (see the market)', text: 'ladder' }) : (r.priceElasticity ?? 0).toFixed(2)) },
         { key: 'quality', label: 'Data', title: 'cited = from a published source; screening = reasoned estimate', get: r => r.quality, render: r => UI.qualityTag(r.quality) },
         { key: 'paths', label: 'Made by', get: r => prodBy.get(r.key).length, render: r => pathwayLinks(UI, href, prodBy.get(r.key)) },
@@ -146,11 +146,11 @@
     const facts = el('dl', { class: 'facts' }, [
       el('dt', { text: 'Basis' }), el('dd', { text: m.basis || '—' }),
       el('dt', { text: 'World demand' }), el('dd', { text: `${UI.tonnes(m.worldDemandTPerYear)}/yr (${m.demandYear || '—'}), growing ${UI.pct(m.growthPerYear || 0)}/yr` }),
-      el('dt', { text: m.priceLadder?.length ? 'Bulk price' : 'Reference price' }), el('dd', { text: `${UI.usdKg(m.priceUsdPerKg)}/kg` + (band ? ` (band ${band.map(UI.usdKg).join('–')})` : '') }),
+      el('dt', { text: m.priceLadder?.length ? 'Bulk price' : 'Reference price' }), el('dd', { text: `${UI.usdKg(m.priceUsdPerKg)}/kg` + (UI.industryPrice(key, m.priceUsdPerKg) ? ` (${UI.industryPrice(key, m.priceUsdPerKg)})` : '') + (band ? ` (band ${band.map(UI.usdKg).join('–')})` : '') }),
       ...(m.priceLadder?.length
         ? [el('dt', { text: 'Price ladder' }), el('dd', {}, [
           'Sold to the highest-paying buyers first; the realized price is the tier of the marginal buyer.',
-          el('ul', { class: 'list-plain' }, m.priceLadder.map(t => el('li', { text: `${t.label}: ${UI.usdKg(t.usdPerKg)}/kg, ${t.share < 1e-4 ? '< 0.01%' : UI.pct(t.share, t.share < 0.01 ? 2 : 0)} of demand` }))),
+          el('ul', { class: 'list-plain' }, m.priceLadder.map(t => el('li', { text: `${t.label}: ${UI.usdKg(t.usdPerKg)}/kg${UI.industryPrice(key, t.usdPerKg) ? ` (${UI.industryPrice(key, t.usdPerKg)})` : ''}, ${t.share < 1e-4 ? '< 0.01%' : UI.pct(t.share, t.share < 0.01 ? 2 : 0)} of demand` }))),
         ])]
         : [el('dt', { text: 'Elasticity' }), el('dd', { text: `${UI.num(m.priceElasticity, 2)} — realized price = reference × (1 − ${UI.num(m.priceElasticity, 2)} × share)` })]),
       el('dt', { text: 'Data quality' }), el('dd', {}, UI.qualityTag(m.quality)),
@@ -198,7 +198,7 @@
         UI.kpi(`Output ${last.year}`, UI.tonnes(output.at(-1)), 'per year sold'),
         UI.kpi('Share', UI.pct(share.at(-1)), `of world supply · max ${UI.pct(cap)}`),
         m.priceLadder?.length
-          ? UI.kpi('Price', `${UI.usdKg(price.at(-1))}/kg`, 'the marginal buyer’s tier on the price ladder (no price relief: buyers keep their prices)')
+          ? UI.kpi('Price', `${UI.usdKg(price.at(-1))}/kg`, (UI.industryPrice(key, price.at(-1)) ? `≈ ${UI.industryPrice(key, price.at(-1))} · ` : '') + 'the marginal buyer’s tier on the price ladder (no price relief: buyers keep their prices)')
           : UI.kpi('Price relief', UI.pct(last.priceReliefByMarket[group] || 0), `price ${UI.usdKg(price.at(-1))} vs ${UI.usdKg(m.priceUsdPerKg)}/kg today`),
         UI.kpi(`World demand ${last.year}`, UI.tonnes(Company.marketDemandT(Store.MARKETS[group] || m, last.year)), `${m.demandYear}: ${UI.tonnes(m.worldDemandTPerYear)}`),
         captive.at(-1) > 0 ? UI.kpi('Made in-house', UI.tonnes(captive.at(-1)), 'captive supply, not sold') : null,
@@ -226,7 +226,8 @@
           x, kind: 'line', series: [{ key: 'price', label: ladder ? 'Marginal buyer’s price' : 'Realized price', color: 'var(--series-1)',
             values: ladder ? price.map((v, i) => (sold[i] ? v : NaN)) : price, fmt: UI.usdKg }],
           refLines: ladder
-            ? ladder.map(t => ({ y: t.usdPerKg, label: `${t.label} ${UI.usdKg(t.usdPerKg)}` }))
+            // $/kg like the axis, with the industry's unit beside it.
+            ? ladder.map(t => ({ y: t.usdPerKg, label: `${t.label} ${UI.usdKg(t.usdPerKg)}/kg${UI.industryPrice(key, t.usdPerKg) ? ' · ' + UI.industryPrice(key, t.usdPerKg) : ''}` }))
             : [{ y: m.priceUsdPerKg, label: `reference ${UI.usdKg(m.priceUsdPerKg)}` }],
           yFormat: UI.usdKg,
           // A ladder spanning more than 20× (methane: $0.16 bulk gas to $26 packaged) reads on a log axis.

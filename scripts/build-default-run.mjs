@@ -14,7 +14,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export async function buildDefaultRun(outFile = path.join(ROOT, 'dist', 'data', 'default-run.json')) {
+// scenario: 'default' (today) or 'frontier' (Store.FRONTIER on top of the defaults: the Abundance
+// page's one-click frontier, the next most common scenario).
+export async function buildDefaultRun(outFile = path.join(ROOT, 'dist', 'data', 'default-run.json'), { scenario = 'default' } = {}) {
   const html = await fs.readFile(path.join(ROOT, 'index.html'), 'utf8');
   const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
   const upTo = scripts.indexOf('js/store.js');
@@ -24,11 +26,14 @@ export async function buildDefaultRun(outFile = path.join(ROOT, 'dist', 'data', 
   globalThis.window ??= globalThis; // UI scripts register listeners at load; nothing fires here
   globalThis.addEventListener ??= () => {};
   globalThis.document ??= { addEventListener: () => {}, querySelector: () => null };
-  for (const src of scripts.slice(0, upTo + 1)) {
-    vm.runInThisContext(await fs.readFile(path.join(ROOT, src), 'utf8'), { filename: src });
+  if (!globalThis.Store) {
+    for (const src of scripts.slice(0, upTo + 1)) {
+      vm.runInThisContext(await fs.readFile(path.join(ROOT, src), 'utf8'), { filename: src });
+    }
   }
   const { Store, FoundryCompany } = globalThis;
-  const config = Store.toConfig(Store.defaults());
+  const s = scenario === 'frontier' ? { ...Store.defaults(), ...Store.FRONTIER } : Store.defaults();
+  const config = Store.toConfig(s);
   const started = Date.now();
   const result = FoundryCompany.simulateCompany({ pathways: Store.PATHWAYS, markets: Store.MARKETS, sites: Store.SITES, config });
   const ms = Date.now() - started;

@@ -183,12 +183,12 @@
                 r.pathwayId ? el('a', { class: 'cell-sub', href: href('pathways', r.pathwayId), text: pathwayName(r.pathwayId) + (r.siteId ? ' · ' + (Store.siteById.get(r.siteId)?.name || r.siteId) : '') }) : null] },
             { key: 'demand', label: 'World demand', csvLabel: 'World demand (t/yr)', num: true, get: r => r.worldDemandT, render: r => UI.tonnes(r.worldDemandT) + '/yr',
               groupValue: members => members.reduce((t, r) => t + (r.worldDemandT || 0), 0) }, // a tiered material sorts by its whole demand
-            { key: 'price', label: 'Price', csvLabel: 'Price ($/kg)', num: true, get: r => r.priceUsdPerKg, render: r => UI.usdKg(r.priceUsdPerKg) + '/kg' },
+            { key: 'price', label: 'Price', csvLabel: 'Price ($/kg)', num: true, get: r => r.priceUsdPerKg, render: r => [UI.usdKg(r.priceUsdPerKg) + '/kg', UI.industryPriceSub(r.product, r.priceUsdPerKg)] },
             { key: 'today', label: 'Today', get: r => ORDER.indexOf(t0.get(r.key || r.product)?.status), render: r => [statusTag(t0.get(r.key || r.product).status), el('span', { class: 'cell-sub' }, ratio(t0.get(r.key || r.product)))] },
             pinnedBoard ? { key: 'pinned', label: 'Pinned', get: r => ORDER.indexOf(p0.get(r.key || r.product)?.status), render: r => [statusTag(p0.get(r.key || r.product).status), el('span', { class: 'cell-sub' }, ratio(p0.get(r.key || r.product)))] } : null,
             { key: 'now', label: 'Scenario', get: r => ORDER.indexOf(r.status), render: r => [statusTag(r.status), el('span', { class: 'cell-sub' }, ratio(r))] },
             { key: 'frontier', label: 'Frontier', get: r => ORDER.indexOf(f0.get(r.key || r.product)?.status), render: r => [statusTag(f0.get(r.key || r.product).status), el('span', { class: 'cell-sub' }, ratio(f0.get(r.key || r.product)))] },
-            { key: 'cost', label: 'Cost/kg (scenario)', num: true, get: r => r.lcopUsdPerKg ?? Infinity, render: r => (Number.isFinite(r.lcopUsdPerKg) ? [UI.usdKg(r.lcopUsdPerKg), r.unsellableCoproductUsdPerKg > 0.0005
+            { key: 'cost', label: 'Cost/kg (scenario)', num: true, get: r => r.lcopUsdPerKg ?? Infinity, render: r => (Number.isFinite(r.lcopUsdPerKg) ? [UI.usdKg(r.lcopUsdPerKg), UI.industryPriceSub(r.product, r.lcopUsdPerKg), r.unsellableCoproductUsdPerKg > 0.0005
               ? el('span', { class: 'cell-sub', title: 'A single plant could sell its coproducts, but making the whole world’s demand this way would flood their markets; that credit is not counted here (so this is higher than the per-plant cost on Pathways).', text: `incl. +${UI.usdKg(r.unsellableCoproductUsdPerKg)} unsold coproducts` })
               : null] : '—') },
             { key: 'kwh', label: 'kWh/kg', num: true, get: r => r.energyKWhPerKg ?? -1, render: r => (Number.isFinite(r.energyKWhPerKg) ? UI.num(r.energyKWhPerKg) : '—') },

@@ -15,7 +15,7 @@
       {
         "id": "nass-2025",
         "label": "USDA NASS Land Values 2025 (farm real estate $/acre by state)",
-        "url": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
+        "url": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf"
       },
       {
         "id": "eurostat-apri_lprc",
@@ -821,7 +821,7 @@
       "usdPerAcre": 4150,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -833,7 +833,7 @@
       "usdPerAcre": 4250,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -845,7 +845,7 @@
       "usdPerAcre": 4180,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -857,7 +857,7 @@
       "usdPerAcre": 13700,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -869,7 +869,7 @@
       "usdPerAcre": 2290,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -881,7 +881,7 @@
       "usdPerAcre": 14400,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -893,7 +893,7 @@
       "usdPerAcre": 9550,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -905,7 +905,7 @@
       "usdPerAcre": 8700,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -917,7 +917,7 @@
       "usdPerAcre": 4720,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -929,7 +929,7 @@
       "usdPerAcre": 9790,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -941,7 +941,7 @@
       "usdPerAcre": 4580,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -953,7 +953,7 @@
       "usdPerAcre": 8930,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -965,7 +965,7 @@
       "usdPerAcre": 8850,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -977,7 +977,7 @@
       "usdPerAcre": 3100,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -989,7 +989,7 @@
       "usdPerAcre": 5480,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1001,7 +1001,7 @@
       "usdPerAcre": 3850,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1013,7 +1013,7 @@
       "usdPerAcre": 14900,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1025,7 +1025,7 @@
       "usdPerAcre": 9750,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1037,7 +1037,7 @@
       "usdPerAcre": 3350,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1049,7 +1049,7 @@
       "usdPerAcre": 6800,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1061,7 +1061,7 @@
       "usdPerAcre": 6790,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1073,7 +1073,7 @@
       "usdPerAcre": 5000,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1085,7 +1085,7 @@
       "usdPerAcre": 3580,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1097,7 +1097,7 @@
       "usdPerAcre": 1230,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1109,7 +1109,7 @@
       "usdPerAcre": 5470,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1121,7 +1121,7 @@
       "usdPerAcre": 2360,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1133,7 +1133,7 @@
       "usdPerAcre": 4250,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1145,7 +1145,7 @@
       "usdPerAcre": 6500,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1157,7 +1157,7 @@
       "usdPerAcre": 16600,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1169,7 +1169,7 @@
       "usdPerAcre": 725,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1181,7 +1181,7 @@
       "usdPerAcre": 1200,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1193,7 +1193,7 @@
       "usdPerAcre": 4300,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1205,7 +1205,7 @@
       "usdPerAcre": 9350,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1217,7 +1217,7 @@
       "usdPerAcre": 2540,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1229,7 +1229,7 @@
       "usdPerAcre": 3780,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1241,7 +1241,7 @@
       "usdPerAcre": 8490,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1253,7 +1253,7 @@
       "usdPerAcre": 22500,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1265,7 +1265,7 @@
       "usdPerAcre": 4740,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1277,7 +1277,7 @@
       "usdPerAcre": 2970,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1289,7 +1289,7 @@
       "usdPerAcre": 6150,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1301,7 +1301,7 @@
       "usdPerAcre": 2970,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1313,7 +1313,7 @@
       "usdPerAcre": 3500,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1325,7 +1325,7 @@
       "usdPerAcre": 6100,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1337,7 +1337,7 @@
       "usdPerAcre": 4400,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1349,7 +1349,7 @@
       "usdPerAcre": 3710,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1361,7 +1361,7 @@
       "usdPerAcre": 6420,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1373,7 +1373,7 @@
       "usdPerAcre": 3520,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"
@@ -1385,7 +1385,7 @@
       "usdPerAcre": 1000,
       "year": 2025,
       "source": "USDA NASS Land Values 2025 — farm real estate average",
-      "citeUrl": "https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
+      "citeUrl": "https://web.archive.org/web/20260918081114/https://www.nass.usda.gov/Publications/Todays_Reports/reports/land0825.pdf",
       "unit": "USD/ha",
       "kind": "us-state",
       "quality": "cited"

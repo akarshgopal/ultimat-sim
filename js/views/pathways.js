@@ -155,9 +155,9 @@
       { key: 'kwh', label: 'kWh/kg', num: true, title: 'Electricity plus heat per kg of product', get: r => r.kWh, render: r => UI.num(r.kWh) },
       {
         key: 'cost', label: 'Net cost $/kg', num: true, title: 'Full cost per kg including capital, after selling co-products (gross, before co-products, below) at the best site, year 0', get: r => r.cost,
-        render: r => r.rank ? [UI.usdKg(r.cost), el('span', { class: 'cell-sub', text: r.rank.coproductCreditUsdPerKg > 0 ? 'gross ' + UI.usdKg(r.rank.grossCostUsdPerKg) : '' })] : '—',
+        render: r => r.rank ? [UI.usdKg(r.cost), UI.industryPriceSub(r.product, r.cost), el('span', { class: 'cell-sub', text: r.rank.coproductCreditUsdPerKg > 0 ? 'gross ' + UI.usdKg(r.rank.grossCostUsdPerKg) : '' })] : '—',
       },
-      { key: 'price', label: 'Price', csvLabel: 'Price ($/kg)', num: true, get: r => r.price, render: r => UI.usdKg(r.price) },
+      { key: 'price', label: 'Price', csvLabel: 'Price ($/kg)', num: true, get: r => r.price, render: r => [UI.usdKg(r.price), UI.industryPriceSub(r.product, r.price)] },
       {
         key: 'margin', label: 'Margin', csvLabel: 'Margin (share of price)', num: true, title: 'Price minus net cost, as share of price', get: r => r.marginShare,
         render: r => r.rank ? [

@@ -16,3 +16,13 @@ test('build precomputes the default company run in the shape the app reads', { t
   assert.ok(result.plants.length > 0 && result.summary.finalMaterialTPerYear > 0);
   assert.equal(result.config.years, config.years);
 });
+
+test('the build also precomputes the frontier run', { timeout: 180000 }, async () => {
+  const { buildDefaultRun } = await import('../scripts/build-default-run.mjs');
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-run-')), 'frontier-run.json');
+  await buildDefaultRun(out, { scenario: 'frontier' });
+  const { configKey, result } = JSON.parse(fs.readFileSync(out, 'utf8'));
+  const config = JSON.parse(configKey);
+  assert.ok(Object.keys(config.designs?.units || {}).length > 0, 'the frontier puts every design at its lean preset');
+  assert.equal(result.timeline.length, config.years);
+});

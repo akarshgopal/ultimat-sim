@@ -299,7 +299,7 @@ const prices = {
     'USGS MCS 2026 NdPr oxide 99% min 2025e $69/kg × payability 0.70 because SX is not modeled. Screening, not a contract. Meteoric Caldeira 2024 scoping used ~70% of contained oxide value for MREC — company scoping, not a market print.',
     [
       { label: 'USGS Mineral Commodity Summaries 2026 — Rare earths (NdPr oxide 99% min 2025e $69/kg)', url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths.pdf' },
-      { label: 'Meteoric Resources Caldeira scoping — ~70% contained-oxide payability for MREC (company scoping, not a market print)', url: 'https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf' },
+      { label: 'Meteoric Resources Caldeira scoping — ~70% contained-oxide payability for MREC (company scoping, not a market print)', url: 'https://web.archive.org/web/20240709043813/https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf' },
     ]
   ),
   'other-reo': row(
@@ -309,7 +309,7 @@ const prices = {
       { label: 'USGS Mineral Commodity Summaries 2026 — Rare earths', url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths.pdf' },
       { label: 'USGS Mineral Commodity Summaries 2026 — Rare earths (heavy)', url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths-heavy.pdf' },
       { label: 'USGS Mineral Commodity Summaries 2026 — Yttrium', url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-yttrium.pdf' },
-      { label: 'Meteoric Resources Caldeira scoping — ~70% contained-oxide payability for MREC (company scoping, not a market print)', url: 'https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf' },
+      { label: 'Meteoric Resources Caldeira scoping — ~70% contained-oxide payability for MREC (company scoping, not a market print)', url: 'https://web.archive.org/web/20240709043813/https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf' },
     ]
   ),
   'ndpr-oxide-separated': row(
@@ -516,7 +516,7 @@ const costs = {
       { label: 'USGS Mineral Commodity Summaries 2026 — Rare earths', url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths.pdf' },
       { label: 'USGS Mineral Commodity Summaries 2026 — Rare earths (heavy)', url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths-heavy.pdf' },
       { label: 'USGS Mineral Commodity Summaries 2026 — Yttrium', url: 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-yttrium.pdf' },
-      { label: 'Meteoric Resources Caldeira scoping — ~70% contained-oxide payability for MREC (company scoping, not a market print)', url: 'https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf' },
+      { label: 'Meteoric Resources Caldeira scoping — ~70% contained-oxide payability for MREC (company scoping, not a market print)', url: 'https://web.archive.org/web/20240709043813/https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf' },
     ]
   ),
   dextrose: row(
@@ -955,7 +955,7 @@ const packs = {
       { label: 'Solugen — $213.6M DOE LPO conditional commitment (Jun 2024); loan guarantee, not installed CAPEX', url: 'https://solugen.com/blog/2024/06/13/solugen-secures-conditional-commitment-for-213-6m-doe-loan-guarantee-bolstering-u-s-leadership-in-green-manufacturing-and-domestic-chemical-production/' },
       { label: 'DOE EA-2246 Solugen Inc. Bioforge Marshall Project, Marshall, Minnesota', url: 'https://www.energy.gov/nepa/doeea-2246-solugen-inc-bioforge-marshall-project-marshall-minnesota' },
       { label: 'DOE LPO EA/FONSI PDF — Bioforge Marshall', url: 'https://www.energy.gov/sites/default/files/2024-03/Solugen%20LPO%20EA_FONSI_Signed.pdf' },
-      { label: 'ADM 8 Apr 2024 — Solugen breaks ground on Bioforge Marshall; "up to 120 kta", no new dollar figure', url: 'https://www.adm.com/en-us/news/news-releases/2024/4/solugen-breaks-ground-on-bioforge-marshall-facility-bolstering-u-s.--biomanufacturing-capabilities/' },
+      { label: 'Solugen, Apr 2024 — Solugen breaks ground on Bioforge Marshall (with ADM); "up to 120 kta", no new dollar figure', url: 'https://solugen.com/solugen-breaks-ground-on-bioforge-marshall-facility' },
     ],
   }),
 

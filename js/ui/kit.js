@@ -88,6 +88,30 @@
     return 'makes ' + integration.map(i => `${shortName(i.product)} in-house (${usdKg(i.makeUsdPerKg)} vs ${usdKg(i.buyUsdPerKg)} bought)`).join(', ');
   }
 
+  // ---------------------------------------------------------------- industry units
+  // The unit each market is usually quoted in, beside the model's $/kg: $/t for bulk commodities,
+  // $/MMBtu for gas (methane HHV 55.5 MJ/kg = 0.0526 MMBtu/kg: $0.158/kg ≈ $3.00/MMBtu Henry Hub),
+  // $/bbl for diesel (0.835 kg/L × 159 L = 132.8 kg/bbl). Hydrogen and rare earths stay in $/kg.
+  const PER_TONNE = new Set(['cement', 'steel', 'salt', 'urea', 'ammonia', 'potash', 'methanol', 'ethylene', 'float-glass',
+    'aluminium', 'copper-cathode', 'gypsum', 'caustic', 'magnesium', 'oxygen', 'co2', 'silicon', 'lithium', 'titanium', 'bromine']);
+  const MMBTU_PER_KG_METHANE = 55.5 / 1055.06;
+  const KG_PER_BBL_DIESEL = 0.835 * 158.987;
+  function industryPrice(product, usdPerKg) {
+    if (!Number.isFinite(usdPerKg)) return null;
+    const sign = usdPerKg < 0 ? '−' : '';
+    const v = Math.abs(usdPerKg);
+    const money = x => sign + '$' + (x >= 100 ? Math.round(x).toLocaleString('en-US') : x >= 10 ? x.toFixed(1) : x.toFixed(2));
+    if (product === 'methane') return money(v / MMBTU_PER_KG_METHANE) + '/MMBtu';
+    if (product === 'diesel') return money(v * KG_PER_BBL_DIESEL) + '/bbl';
+    if (PER_TONNE.has(product)) return money(v * 1000) + '/t';
+    return null;
+  }
+  // A sub-line "≈ $83/t" for a table cell, or null where $/kg is already the usual unit.
+  const industryPriceSub = (product, usdPerKg) => {
+    const t = industryPrice(product, usdPerKg);
+    return t ? el('span', { class: 'cell-sub', text: '≈ ' + t }) : null;
+  };
+
   // ---------------------------------------------------------------- search
   // Everyday words for each market, so search finds what people call things ("steel" for DRI/HBI,
   // "fertilizer" for urea, ammonia and potash). Matched alongside the market's name and id.
@@ -182,7 +206,9 @@
     table.append(thead, tbody);
     let expanded = !(opts.limit > 0 && rows.length > opts.limit);
     const more = expanded ? null : el('button', { type: 'button', class: 'link-button table-more',
-      text: `Show all ${rows.length} rows`, onclick: () => { expanded = true; more.remove(); draw(); } });
+      text: `Show all ${rows.length} rows`, onclick: () => { expanded = true; more.remove(); truncated?.remove(); draw(); } });
+    // Printed instead of the button: a printout shows the rows on screen and says how many there are.
+    const truncated = expanded ? null : el('span', { class: 'print-only table-truncated', text: `Showing the first ${opts.limit} of ${rows.length} rows` + (opts.csv ? ' (all of them are in Download CSV).' : '.') });
     const draw = () => {
       const head = el('tr');
       for (const c of columns) {
@@ -227,7 +253,7 @@
         ...sorted.map(row => columns.map(c => csvValue(c, row))),
       ]), 'text/csv') }) : null;
     if (!more && !csvBtn) return wrap;
-    return el('div', {}, [wrap, (more || csvBtn) ? el('div', { class: 'table-foot' }, [more, csvBtn]) : null]);
+    return el('div', {}, [wrap, (more || csvBtn) ? el('div', { class: 'table-foot' }, [more, truncated, csvBtn]) : null]);
   }
 
   // ---------------------------------------------------------------- export
@@ -321,5 +347,6 @@
     sortableTable, kpi, legend, meter, card,
     toCsv, downloadFile,
     KEYWORDS, searchText, matches, searchBox,
+    industryPrice, industryPriceSub,
   });
 })();

@@ -16,7 +16,7 @@ const HONAKER = 'https://www.netl.doe.gov/sites/default/files/2020-10/20VPRREE_H
 const ORNL_MSX = 'https://www.ornl.gov/publication/process-scale-energy-efficient-membrane-solvent-extraction-process-rare-earth-recycling';
 const USGS_REE = 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths.pdf';
 const LONG_BEACH_URL = 'https://en.wikipedia.org/wiki/Long_Beach,_California';
-const METEORIC = 'https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf';
+const METEORIC = 'https://web.archive.org/web/20240709043813/https://wcsecure.weblink.com.au/pdf/MEI/02825639.pdf';
 
 function createMaglutCase() {
   const feedKg = REO_KG_PER_DAY / RECOVERY;

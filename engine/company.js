@@ -1676,19 +1676,22 @@
 
   const lifetimeKgPerUsd = ev => (ev.capex.total > 0 ? (ev.materialKgPerYear * ev.lifeYears) / ev.capex.total : 0);
 
-  // cache: pathway id → Map(site|size → { ev, stamp }); an evaluation's costs hold for the year, and a
-  // stale stamp (a build moved one of its markets) only re-prices it.
-  // A site's solar ceiling depends only on the site and the run's config: memoized per config (pickBuild
-  // asks for it for every pathway × site on every pick, ~2,000 picks a run).
+  // A site's solar ceiling depends on the site and three config fields: memoized per config object and
+  // those fields (pickBuild asks for it for every pathway × site on every pick, ~2,000 picks a run).
   const pvCapMemo = new WeakMap();
   function sitePvCapCached(site, cfg) {
-    let bySite = pvCapMemo.get(cfg);
-    if (!bySite) { bySite = new Map(); pvCapMemo.set(cfg, bySite); }
-    let cap = bySite.get(site);
-    if (cap === undefined) { cap = sitePvCapKWp(site, cfg); bySite.set(site, cap); }
+    const fields = `${cfg.build.landUseShare}|${cfg.pv.landHaPerKWp}|${cfg.build.maxPvGWpPerSite}`;
+    let memo = pvCapMemo.get(cfg);
+    if (!memo || memo.fields !== fields) { memo = { fields, bySite: new Map() }; pvCapMemo.set(cfg, memo); }
+    let cap = memo.bySite.get(site);
+    if (cap === undefined) { cap = sitePvCapKWp(site, cfg); memo.bySite.set(site, cap); }
     return cap;
   }
 
+  // cache: pathway id → Map(site → entries indexed like that pathway's sizes), each entry
+  // { base, ev, stamp, land, capex, npv, pi, buysIntermediates, prices }. An evaluation's costs hold for
+  // the year; a stale stamp (a build moved one of its markets) only re-prices it (repriceScalars), and
+  // the full re-priced object (ev) is built when the option is feasible.
   function pickBuild(cfg, ctx, candidates, committedKg, budgetUsd, sitePvKWp, cache, capexRoomUsd) {
     const capOf = site => sitePvCapCached(site, cfg);
     // Pass 1: feasible (NPV ≥ 0, hurdle met) and affordable options; per pathway × site, sizes

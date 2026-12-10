@@ -1368,12 +1368,11 @@
     let fit = true;
     try { fit = localStorage.getItem('foundry.pidFit') !== 'full'; } catch { /* storage unavailable */ }
     const pidHost = el('div', { class: 'pl-pid-scroll' + (fit ? ' is-fit' : '') });
-    const fitBtn = el('button', { type: 'button', class: 'link-button', 'aria-pressed': String(fit) });
+    const fitBtn = el('button', { type: 'button', class: 'link-button' }); // its label names the action
     const syncFit = () => {
       pidHost.classList.toggle('is-fit', fit);
       fitBtn.textContent = fit ? 'Full size' : 'Fit to width';
       fitBtn.title = fit ? 'Show the diagram at full size (scroll to move around it)' : 'Scale the diagram to fit the page';
-      fitBtn.setAttribute('aria-pressed', String(fit));
     };
     fitBtn.addEventListener('click', () => {
       fit = !fit;

@@ -206,7 +206,9 @@
     table.append(thead, tbody);
     let expanded = !(opts.limit > 0 && rows.length > opts.limit);
     const more = expanded ? null : el('button', { type: 'button', class: 'link-button table-more',
-      text: `Show all ${rows.length} rows`, onclick: () => { expanded = true; more.remove(); draw(); } });
+      text: `Show all ${rows.length} rows`, onclick: () => { expanded = true; more.remove(); truncated?.remove(); draw(); } });
+    // Printed instead of the button: a printout shows the rows on screen and says how many there are.
+    const truncated = expanded ? null : el('span', { class: 'print-only table-truncated', text: `Showing the first ${opts.limit} of ${rows.length} rows` + (opts.csv ? ' (all of them are in Download CSV).' : '.') });
     const draw = () => {
       const head = el('tr');
       for (const c of columns) {
@@ -251,7 +253,7 @@
         ...sorted.map(row => columns.map(c => csvValue(c, row))),
       ]), 'text/csv') }) : null;
     if (!more && !csvBtn) return wrap;
-    return el('div', {}, [wrap, (more || csvBtn) ? el('div', { class: 'table-foot' }, [more, csvBtn]) : null]);
+    return el('div', {}, [wrap, (more || csvBtn) ? el('div', { class: 'table-foot' }, [more, truncated, csvBtn]) : null]);
   }
 
   // ---------------------------------------------------------------- export

@@ -384,7 +384,9 @@ html.header-wrap .compare-bar { position: static; }
   @page { margin: 12mm; }
   body { background: #fff; }
   .print-only { display: block; font-size: 10px; color: var(--text-3); margin: 0 0 8px; word-break: break-all; }
-  .app-nav, .icon-button, .sim-status, .skip-link, .header-spacer, .table-search, .table-foot, .download-row,
+  .table-foot button { display: none !important; }
+  .table-foot .table-truncated { display: block; font-size: 10px; color: var(--text-3); }
+  .app-nav, .icon-button, .sim-status, .skip-link, .header-spacer, .table-search, .download-row,
   .link-button, .jump-results, .scenario-expand, .ab-actions button, .compare-bar button, #simAnnounce { display: none !important; }
   .app-header { position: static; height: auto; padding: 0 0 6px; border: 0; }
   .compare-bar, .sticky, .data-table thead th { position: static !important; }

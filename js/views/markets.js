@@ -226,7 +226,8 @@
           x, kind: 'line', series: [{ key: 'price', label: ladder ? 'Marginal buyer’s price' : 'Realized price', color: 'var(--series-1)',
             values: ladder ? price.map((v, i) => (sold[i] ? v : NaN)) : price, fmt: UI.usdKg }],
           refLines: ladder
-            ? ladder.map(t => ({ y: t.usdPerKg, label: `${t.label} ${UI.industryPrice(key, t.usdPerKg) || UI.usdKg(t.usdPerKg)}` }))
+            // $/kg like the axis, with the industry's unit beside it.
+            ? ladder.map(t => ({ y: t.usdPerKg, label: `${t.label} ${UI.usdKg(t.usdPerKg)}/kg${UI.industryPrice(key, t.usdPerKg) ? ' · ' + UI.industryPrice(key, t.usdPerKg) : ''}` }))
             : [{ y: m.priceUsdPerKg, label: `reference ${UI.usdKg(m.priceUsdPerKg)}` }],
           yFormat: UI.usdKg,
           // A ladder spanning more than 20× (methane: $0.16 bulk gas to $26 packaged) reads on a log axis.

@@ -284,8 +284,8 @@
     runCache.set(key, r);
     while (runCache.size > RUN_CACHE_SIZE) runCache.delete(runCache.keys().next().value);
   }
-  // The default scenario's run, precomputed by scripts/build-default-run.mjs into the deployed site
-  // (absent in development). Used only if it was made from exactly this config.
+  // Runs precomputed by scripts/build-default-run.mjs into the deployed site (absent in development).
+  // Used only if made from this config, compared to 12 significant figures (see sameConfig).
   // Two scenarios are precomputed: the default (today) and the frontier (the Abundance page's
   // one-click frontier). Each file is fetched only when its scenario is first needed.
   const precomputed = {}; // name → promise

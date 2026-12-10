@@ -48,3 +48,19 @@ test('printing gives a clean report: no navigation or controls, light colours, a
   assert.match(got.source, /Markets · cement · printed \d{4}-\d\d-\d\d · .*#\/markets\/cement\?kwh=0\.01/);
   assert.deepEqual(errors, []);
 }));
+
+test('a printed long table says it is truncated; ladder tier labels use the axis unit', VIEW_TEST, () => withApp(async ({ page, base, errors }) => {
+  await page.goto(base + '#/company');
+  await simulationIdle(page);
+  await page.emulateMedia({ media: 'print' });
+  const note = await page.$eval('.build-log + .table-foot .table-truncated', n => ({ text: n.textContent, shown: getComputedStyle(n).display }));
+  assert.equal(note.shown, 'block');
+  assert.match(note.text, /^Showing the first 25 of \d+ rows/);
+  await page.emulateMedia({ media: 'screen' });
+  assert.equal(await page.$eval('.build-log + .table-foot .table-truncated', n => getComputedStyle(n).display), 'none', 'screen only shows the button');
+  await page.goto(base + '#/markets/cement');
+  await simulationIdle(page);
+  const labels = await page.$$eval('xpath=//h2[text()="Realized price"]/ancestor::section[1]//*[contains(@class,"chart-ref-label")]', t => t.map(x => x.textContent));
+  assert.ok(labels.every(l => /\$\d+\.\d+\/kg · \$[\d.,]+\/t$/.test(l)), labels.join(' | '));
+  assert.deepEqual(errors, []);
+}));

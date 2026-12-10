@@ -167,7 +167,9 @@
           UI.card('Share of world supply', 'Company output ÷ world demand (related grades are counted together); dashed line is the max share set on Company.', shareBox),
         ]),
         el('div', { class: 'grid grid-2 sim-result' }, [
-          UI.card('Realized price', 'Price the company sells at, which falls as its share grows, vs today’s reference price (dashed).', priceBox),
+          UI.card('Realized price', m.priceLadder?.length
+            ? 'Price of the company’s marginal buyer. It sells to the highest-paying tier first and moves down the ladder as its share grows; dashed lines are the tiers. No line before it sells.'
+            : 'Price the company sells at, which falls as its share grows, vs today’s reference price (dashed).', priceBox),
           UI.card('Who makes it', 'Pathways producing this material as primary product or coproduct; plants built in the current run.', [pathBox, captiveBox]),
         ]),
         UI.card('Market data', null, [facts, m.note ? el('div', { class: 'market-note' }, [el('h3', { class: 'sources-head', text: 'Data notes' }), el('p', { text: m.note })]) : null, el('h3', { class: 'sources-head', text: 'Sources' }), sources]),
@@ -212,12 +214,28 @@
         x, kind: 'area', series: [{ key: 'share', label: 'Company share', color: 'var(--series-1)', values: share }],
         refLines: [{ y: cap, label: `ceiling ${UI.pct(cap)}` }], yFormat: v => UI.pct(v), ariaLabel: `${m.name}: company share of world supply`,
       }));
-      priceBox.replaceChildren(Charts.chartBlock({
-        x, kind: 'line', series: [{ key: 'price', label: 'Realized price', color: 'var(--series-1)', values: price, fmt: UI.usdKg }],
-        refLines: [{ y: m.priceUsdPerKg, label: `reference ${UI.usdKg(m.priceUsdPerKg)}` }], yFormat: UI.usdKg,
-        // Zoom to the price band (or below it, if the company pushed the price lower).
-        yMin: priceFloor(band, price, m.priceUsdPerKg), ariaLabel: `${m.name}: realized vs reference price`,
-      }));
+      // A laddered market (cement by region, methane by buyer) has no single reference price: draw its
+      // tiers, and the company's price only in years it sells (before that no buyer pays it anything).
+      const ladder = m.priceLadder?.length ? m.priceLadder : null;
+      const sold = tl.map(t => (t.outputTByProduct[key] || 0) > 0);
+      const ladderLog = ladder && Math.max(...ladder.map(t => t.usdPerKg)) / Math.min(...ladder.map(t => t.usdPerKg)) > 20;
+      if (ladder && !sold.some(Boolean)) {
+        priceBox.replaceChildren(el('p', { class: 'chart-empty', text: 'The company does not sell this material in this scenario, so it reaches no tier of the ladder.' }));
+      } else {
+        priceBox.replaceChildren(Charts.chartBlock({
+          x, kind: 'line', series: [{ key: 'price', label: ladder ? 'Marginal buyer’s price' : 'Realized price', color: 'var(--series-1)',
+            values: ladder ? price.map((v, i) => (sold[i] ? v : NaN)) : price, fmt: UI.usdKg }],
+          refLines: ladder
+            ? ladder.map(t => ({ y: t.usdPerKg, label: `${t.label} ${UI.usdKg(t.usdPerKg)}` }))
+            : [{ y: m.priceUsdPerKg, label: `reference ${UI.usdKg(m.priceUsdPerKg)}` }],
+          yFormat: UI.usdKg,
+          // A ladder spanning more than 20× (methane: $0.16 bulk gas to $26 packaged) reads on a log axis.
+          log: ladderLog || undefined,
+          // Zoom to the price band (or below it, if the company pushed the price lower); a ladder from 0.
+          yMin: ladder ? (ladderLog ? Math.min(...ladder.map(t => t.usdPerKg)) * 0.7 : 0) : priceFloor(band, price, m.priceUsdPerKg),
+          ariaLabel: ladder ? `${m.name}: price of the company’s marginal buyer, against the tiers of the price ladder` : `${m.name}: realized vs reference price`,
+        }));
+      }
 
       // Producers table with plants built in the run.
       const plantsBy = {};

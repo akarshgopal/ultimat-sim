@@ -1564,7 +1564,8 @@
         UI.kpi('IRR', t.irr == null ? 'none' : UI.pct(t.irr, 1), t.irr == null ? 'cash never repays capital' : (t.irr >= b.discountRate ? 'clears the hurdle' : 'below the hurdle')),
         UI.kpi('Payback', t.paybackYears == null ? 'never' : UI.num(t.paybackYears, 2) + ' yr', t.discountedPaybackYears == null ? 'not within life, discounted' : `${UI.num(t.discountedPaybackYears, 2)} yr discounted`),
       );
-      for (const k of kpis.querySelectorAll('.kpi')) k.classList.add('sim-result');
+      // Only a later year's numbers come from the run (and fade while it updates).
+      if (yearIndex > 0) for (const k of kpis.querySelectorAll('.kpi')) k.classList.add('sim-result');
 
       const pid = drawPid(UI, Store, pathway, pkg);
       pidHost.replaceChildren(pid);
@@ -1614,8 +1615,10 @@
 
   globalThis.Views.plant = {
     title: 'Plant design',
-    // The first year needs no run; the run (in a worker) fills in later years' costs.
-    needsSimulation: true,
+    // The first (default) cost year needs no run: only a later year, in the route's 5th segment
+    // (#/plant/<pathway>/<site>/<size>/<year>), takes the run's cost factors. The run's ✓ marks in
+    // the cost-year list appear once a run exists (from this or another page).
+    needsSimulation: path => Number(path[4]) > 0,
     mount,
     lint: lintPid,
   };

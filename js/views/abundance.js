@@ -174,11 +174,15 @@
           if (!shown.length) { tableHost.replaceChildren(el('p', { class: 'empty', text: `No material matches “${tableQuery}”.` })); return; }
           tableHost.replaceChildren(UI.sortableTable([
             { key: 'name', label: 'Material', get: r => UI.productName(r.product) + (r.tier ? ' ' + r.name : ''),
-              render: r => [el('a', { href: href('markets', r.product), text: UI.productName(r.product) }),
-                r.tier ? el('span', { class: 'cell-sub', text: r.name.split(' — ').slice(1).join(' — ') }) : null,
+              // A material sold down a price ladder has one row per buyer tier, kept together (groupBy):
+              // its name once, then each tier labelled.
+              render: (r, m) => [m.first ? el('a', { href: href('markets', r.product), text: UI.productName(r.product) }) : null,
+                m.first && m.size > 1 ? el('span', { class: 'cell-sub', text: `sold in ${m.size} price tiers, highest-paying first` }) : null,
+                r.tier ? el('span', { class: 'tier-label', text: 'Tier: ' + r.name.split(' — ').slice(1).join(' — ') }) : null,
                 r.madeAsCoproduct ? el('span', { class: 'cell-sub', title: 'the plants that make other materials at world scale yield this much of it', text: 'made as a co-product' }) : null,
                 r.pathwayId ? el('a', { class: 'cell-sub', href: href('pathways', r.pathwayId), text: pathwayName(r.pathwayId) + (r.siteId ? ' · ' + (Store.siteById.get(r.siteId)?.name || r.siteId) : '') }) : null] },
-            { key: 'demand', label: 'World demand', csvLabel: 'World demand (t/yr)', num: true, get: r => r.worldDemandT, render: r => UI.tonnes(r.worldDemandT) + '/yr' },
+            { key: 'demand', label: 'World demand', csvLabel: 'World demand (t/yr)', num: true, get: r => r.worldDemandT, render: r => UI.tonnes(r.worldDemandT) + '/yr',
+              groupValue: members => members.reduce((t, r) => t + (r.worldDemandT || 0), 0) }, // a tiered material sorts by its whole demand
             { key: 'price', label: 'Price', csvLabel: 'Price ($/kg)', num: true, get: r => r.priceUsdPerKg, render: r => UI.usdKg(r.priceUsdPerKg) + '/kg' },
             { key: 'today', label: 'Today', get: r => ORDER.indexOf(t0.get(r.key || r.product)?.status), render: r => [statusTag(t0.get(r.key || r.product).status), el('span', { class: 'cell-sub' }, ratio(t0.get(r.key || r.product)))] },
             pinnedBoard ? { key: 'pinned', label: 'Pinned', get: r => ORDER.indexOf(p0.get(r.key || r.product)?.status), render: r => [statusTag(p0.get(r.key || r.product).status), el('span', { class: 'cell-sub' }, ratio(p0.get(r.key || r.product)))] } : null,
@@ -191,6 +195,7 @@
             { key: 'blocker', label: 'Largest cost item (scenario → frontier)', get: r => r.blocker?.usdPerKg ?? -1,
               render: r => (r.blocker ? [el('span', { text: itemText(r.blocker) }), el('span', { class: 'cell-sub', text: '→ ' + itemText(f0.get(r.key || r.product)?.blocker) })] : el('span', { class: 'muted', text: '—' })) },
           ], shown, { sortKey: 'demand', sortDir: 'desc', compact: true, csv: 'abundance-materials',
+            groupBy: r => (r.tier ? r.product : r.key || r.product), groupOrder: (a, b) => (b.priceUsdPerKg || 0) - (a.priceUsdPerKg || 0),
             rowClass: r => (r.status === 'no-pathway' || r.status === 'coproduct' ? 'is-dim' : '') }));
           };
           renderTable();

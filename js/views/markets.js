@@ -98,7 +98,7 @@
         const shown = rows.filter(r => UI.matches(tableQuery, UI.searchText(r.key) + ' ' + (r.basis || '')));
         if (!shown.length) { tableBox.replaceChildren(el('p', { class: 'empty', text: `No market matches “${tableQuery}”.` })); return; }
         tableBox.replaceChildren(UI.sortableTable(columns, shown, {
-          sortKey: 'out', sortDir: 'desc', csv: 'markets',
+          sortKey: 'out', sortDir: 'desc', remember: 'markets', csv: 'markets',
           rowHref: r => href('markets', r.key),
           rowClass: r => (out(r.key) > 0 ? 'is-supplied' : 'is-unsupplied'),
         }));

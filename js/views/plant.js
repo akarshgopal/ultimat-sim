@@ -1454,7 +1454,7 @@
       const cell = root.querySelector('.pl-grid tbody ' + sel);
       const row = cell?.closest('tr');
       if (!row) return;
-      row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      row.scrollIntoView({ block: 'center', behavior: UI.scrollBehavior() });
       row.classList.remove('is-flash');
       void row.offsetWidth;
       row.classList.add('is-flash');

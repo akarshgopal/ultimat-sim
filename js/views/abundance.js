@@ -194,7 +194,7 @@
             { key: 'kwh', label: 'kWh/kg', num: true, get: r => r.energyKWhPerKg ?? -1, render: r => (Number.isFinite(r.energyKWhPerKg) ? UI.num(r.energyKWhPerKg) : '—') },
             { key: 'blocker', label: 'Largest cost item (scenario → frontier)', get: r => r.blocker?.usdPerKg ?? -1,
               render: r => (r.blocker ? [el('span', { text: itemText(r.blocker) }), el('span', { class: 'cell-sub', text: '→ ' + itemText(f0.get(r.key || r.product)?.blocker) })] : el('span', { class: 'muted', text: '—' })) },
-          ], shown, { sortKey: 'demand', sortDir: 'desc', compact: true, csv: 'abundance-materials',
+          ], shown, { sortKey: 'demand', sortDir: 'desc', remember: 'abundance', compact: true, csv: 'abundance-materials',
             groupBy: r => (r.tier ? r.product : r.key || r.product), groupOrder: (a, b) => (b.priceUsdPerKg || 0) - (a.priceUsdPerKg || 0),
             rowClass: r => (r.status === 'no-pathway' || r.status === 'coproduct' ? 'is-dim' : '') }));
           };
